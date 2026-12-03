@@ -1,0 +1,236 @@
+"""くじの公式サイト（store.toto-dream.com）から、WINNER（バスケ）の対象試合・試合ページ・くじ結果を取る。
+
+ページは「入口で接続を作る → リンクを開く → 自動送信フォーム（CC07Form）→ 本当のページ」の順でしか見られない。
+取り方は common.follow。間隔は3秒以上。robots.txt で禁止の /knowledge/ は取らない。
+オッズと投票率は分析用に保存するだけで、サイトには載せない。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date, datetime, timedelta
+
+from bs4 import BeautifulSoup
+
+import bands
+import common
+from common import JST
+
+BASE = "https://store.toto-dream.com/dcs/subos/screen"
+TOP = BASE + "/pi31/spin049/PGSPIN04901InitWinnerTop.form"
+LIST = BASE + "/pi31/spin049/PGSPIN04901LnkChooseFromScheduleBasket.form"
+GAME = BASE + "/pi31/spin049/PGSPIN04901LnkChooseSaleClosingGameBaskect.form?commodityId={c}&holdCntId={h}"
+RESULTS = BASE + "/pi40/spin058/PGSPIN05801LnkBasketballMatch.form"
+MIN_INTERVAL = 3.0
+
+_ONCLICK = re.compile(r"'([0-9A-Z]+)'\s*,\s*'(\d+)'\s*\)")
+_EMBLEM = re.compile(r"/(\d+)_emb")
+_MMDD = re.compile(r"(\d{1,2})/(\d{1,2})")
+_HHMM = re.compile(r"(\d{1,2}):(\d{2})")
+
+
+def _text(el) -> str:
+    return re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip() if el is not None else ""
+
+
+def parse_onclick(s: str) -> tuple[str, str]:
+    """一覧の onclick から（開催回 holdCntId, 試合 commodityId）。"""
+    m = _ONCLICK.search(s)
+    if not m:
+        raise ValueError(f"onclick が読めない: {s}")
+    return m.group(2), m.group(1)
+
+
+def infer_date(mmdd: str, today: date) -> str:
+    """「12/04」に年を補って「20261204」。月の差が6を超えたら前後の年にする。"""
+    m = _MMDD.search(mmdd)
+    if not m:
+        raise ValueError(f"日付が読めない: {mmdd}")
+    mon, day = int(m.group(1)), int(m.group(2))
+    year = today.year
+    if mon - today.month > 6:
+        year -= 1
+    elif today.month - mon > 6:
+        year += 1
+    return f"{year}{mon:02d}{day:02d}"
+
+
+def _iso(ymd: str, hhmm: str) -> str:
+    h, mi = _HHMM.search(hhmm).groups()
+    return datetime(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:]), int(h), int(mi), tzinfo=JST).isoformat()
+
+
+def _team_name(p) -> str:
+    """「横浜BC<br/><span>（ホーム）</span>」から「横浜BC」。"""
+    for s in p.strings:
+        if s.strip():
+            return s.strip()
+    return ""
+
+
+def _tid(img) -> str:
+    m = _EMBLEM.search(img.get("src", "")) if img is not None else None
+    return m.group(1) if m else ""
+
+
+def parse_list(html: str, today: date) -> list[dict]:
+    """販売中の一覧から Game の並び（日付の見出し → リーグの見出し → 試合のかたまりの順に読む）。"""
+    soup = BeautifulSoup(html, "html.parser")
+    league, section = "", ""
+    games = []
+    for el in soup.select('div.cp-game-list__ttl--cntr, a[onclick*="fwdVictoryForecast"]'):
+        if el.name == "div":
+            words = _text(el).split(" ")
+            league, section = words[0], " ".join(words[1:])
+            continue
+        hold, commodity = parse_onclick(el.get("onclick", ""))
+        ymd = infer_date(_text(el.select_one(".ext-c-game-panel__detail__info__date")), today)
+        tipoff = _text(el.select_one("#gameDt"))
+        dl = _text(el.select_one("#internetSalesTime span"))
+        dl_ymd = infer_date(dl, today)
+        games.append({
+            "gid": f"{hold}-{commodity}", "hold": hold, "commodity": commodity,
+            "league": league, "section": section, "date": ymd, "tipoff": tipoff,
+            "venue": _text(el.select_one("#stadium")),
+            "home": _team_name(el.select_one("#abbHmTeamNm")), "away": _team_name(el.select_one("#abbAwTeamNm")),
+            "home_tid": _tid(el.select_one("#hmTeamEmblemImg img")), "away_tid": _tid(el.select_one("#awTeamEmblemImg img")),
+            "deadline": _iso(dl_ymd, dl.split(" ")[-1]),
+        })
+    return games
+
+
+def _num(s: str) -> float | None:
+    try:
+        return float(s.replace(",", ""))
+    except ValueError:
+        return None
+
+
+def parse_game(html: str) -> dict:
+    """試合ページから 開催回・正式名・オッズの時刻・16通りの文とオッズ・投票率。"""
+    soup = BeautifulSoup(html, "html.parser")
+    t = _text(soup.select_one("#oddsUpdateTime"))
+    m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日.*?(\d{1,2})時(\d{2})分", t)
+    odds_at = datetime(*map(int, m.groups()), tzinfo=JST).isoformat() if m else ""
+    labels, odds = [], []
+    for panel in soup.select("div.cp-unit-panel"):
+        name = panel.select_one("#votePtnNm")
+        if name is None:
+            continue
+        labels.append(_text(name))
+        odds.append(_num(_text(panel.select_one("#refundRate"))))
+    labels, odds = labels[:16], odds[:16]
+    kai = 0
+    for li in soup.select("li.cp-lot-info__basic__list__itm"):
+        if _text(li.select_one(".cp-lot-info__basic__list__ttl")) == "開催回":
+            km = re.search(r"\d+", _text(li.select_one(".cp-lot-info__basic__list__txt")))
+            kai = int(km.group(0)) if km else 0
+    vote = []
+    for sel in ("#hmWinNm", "#awVoteRate"):
+        vm = re.search(r"\d+", _text(soup.select_one(sel)))
+        vote.append(int(vm.group(0)) if vm else 0)
+    return {"kai": kai, "home_full": _text(soup.select_one("#hmTeamNm")), "away_full": _text(soup.select_one("#awTeamNm")),
+            "odds_at": odds_at, "odds": odds, "vote": vote, "labels": labels}
+
+
+# ---- 取得（CLI） ----
+
+def _session() -> common.PoliteSession:
+    sess = common.PoliteSession(MIN_INTERVAL)
+    common.follow(sess, TOP)
+    return sess
+
+
+def games_path(ymd: str) -> str:
+    return f"winner/games/{ymd}.json"
+
+
+def cmd_list() -> int:
+    sess = _session()
+    _, html = common.follow(sess, LIST)
+    games = parse_list(html, common.now_jst().date())
+    by_date: dict[str, list[dict]] = {}
+    for g in games:
+        by_date.setdefault(g["date"], []).append(g)
+    for ymd, gs in sorted(by_date.items()):
+        cur = common.load_json(games_path(ymd), default={})
+        for g in gs:
+            cur[g["gid"]] = {**cur.get(g["gid"], {}), **g}
+        common.save_json(games_path(ymd), dict(sorted(cur.items())))
+    print(f"対象試合 {len(games)} 件（{len(by_date)} 日分）", flush=True)
+    _warn_unknown_teams(games)
+    return 0
+
+
+def _warn_unknown_teams(games: list[dict]) -> None:
+    """Bリーグ公式の結果に一度も出てこないチーム名を警告する（Task 6 でつなぐ）。"""
+    try:
+        import teams
+    except ImportError:
+        return
+    bgames = []
+    for p in (common.data_dir() / "bleague").glob("*/*.json"):
+        bgames.extend(json.loads(p.read_text(encoding="utf-8")).values())
+    if not bgames:
+        return
+    names = teams.unknown_teams(games, bgames)
+    if names:
+        print("::warning::Bリーグ公式の結果と対応の取れないチーム名:", "、".join(names), flush=True)
+
+
+def cmd_odds(ymd: str) -> int:
+    games = common.load_json(games_path(ymd), default={})
+    now = common.now_jst()
+    todo = [g for g in games.values() if datetime.fromisoformat(g["deadline"]) > now]
+    if not todo:
+        print(f"{ymd}：締切前の試合が無い", flush=True)
+        return 0
+    sess = _session()
+    fails = 0
+    for g in sorted(todo, key=lambda x: (x["tipoff"], x["gid"])):
+        try:
+            _, html = common.follow(sess, GAME.format(c=g["commodity"], h=g["hold"]))
+            p = parse_game(html)
+            if len(p["labels"]) != 16:
+                raise ValueError("選択肢が16個そろわない")
+            bands.save_options(bands.options_from_labels(p["labels"]))
+            g.update({"kai": p["kai"], "home_full": p["home_full"], "away_full": p["away_full"]})
+            line = {"at": p["odds_at"] or now.isoformat(timespec="minutes"), "odds": p["odds"], "vote": p["vote"]}
+            path = common.data_dir() / f"winner/odds/{ymd}/{g['gid']}.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(line, ensure_ascii=False) + "\n")
+        except (RuntimeError, ValueError) as e:
+            if isinstance(e, RuntimeError) and "区分" in str(e):
+                raise
+            fails += 1
+            print(f"::warning::{g['gid']} の試合ページが読めない: {e}", flush=True)
+    common.save_json(games_path(ymd), dict(sorted(games.items())))
+    print(f"{ymd}：オッズ {len(todo) - fails}/{len(todo)} 件", flush=True)
+    return 1 if fails else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="くじの公式サイトから取る")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list")
+    o = sub.add_parser("odds")
+    o.add_argument("--date", required=True)
+    r = sub.add_parser("results")
+    r.add_argument("--weeks", type=int, default=2)
+    a = ap.parse_args(argv)
+    if a.cmd == "list":
+        return cmd_list()
+    if a.cmd == "odds":
+        return cmd_odds(a.date)
+    return cmd_results(a.weeks)
+
+
+def cmd_results(weeks: int) -> int:  # Task 4 で作る
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    sys.exit(main())
