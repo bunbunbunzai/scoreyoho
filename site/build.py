@@ -25,6 +25,8 @@ import bands  # noqa: E402
 import common  # noqa: E402
 import config  # noqa: E402
 import form  # noqa: E402
+import imgutil  # noqa: E402
+import og  # noqa: E402
 import score  # noqa: E402
 import sitekit  # noqa: E402
 
@@ -236,8 +238,23 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 
 
 def og_path(g: dict, data: dict) -> str:
-    """共有画像のパス（Task 15 で試合ごとの画像にする）。"""
-    return "/og/default.png"
+    """共有画像のパス。試合日から OG_DAYS 日以内の試合は試合の画像を作り、それより古い試合はサイト共通の画像にする。"""
+    age = (data["now"].date() - datetime.strptime(g["date"], "%Y%m%d").date()).days
+    if age > config.OG_DAYS:
+        return "/og/default.png"
+    pred = data["preds"][g["gid"]]
+    no = pred["marks"]["◎"]
+    row = data["ledger"].get(g["gid"])
+    og.game_image(OUT / "og" / "game" / f"{g['gid']}.png", f"{sitekit.fmt_md(g['date'])} {g['tipoff']}", g["league"],
+                  g["home"], g["away"], bands.label(no, data["options"], g["home"], g["away"]), pred["probs"][no - 1],
+                  sitekit.result_short(row, True) if row else None, probs=pred["probs"], marks=pred["marks"])
+    return f"/og/game/{g['gid']}.png"
+
+
+def build_default_image() -> None:
+    """サイト共通の共有画像（/og/default.png）。"""
+    og.site_image(OUT / "og" / "default.png", config.HEADER_SUB,
+                  ["B.PREMIER・B.ONEの点差を、16通りの確率で予報", "外れも含めた的中率と回収率を公開"])
 
 
 # ---- 日付ページ ----
@@ -610,9 +627,9 @@ def site_paths() -> list[str]:
     return sorted(out, key=lambda p: (p != "/", p))
 
 
-def build_sitemap(data: dict) -> None:
+def build_sitemap(data: dict, paths: list[str]) -> None:
     urls = []
-    for p in site_paths():
+    for p in paths:
         m = lastmod_for(p, data)
         urls.append(f"<url><loc>{esc(config.BASE_URL + p)}</loc>{f'<lastmod>{_iso(m)}</lastmod>' if m else ''}</url>")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -643,6 +660,31 @@ def build_feed(data: dict) -> None:
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
         f"<title>{esc(config.SITE_NAME)}</title><link>{esc(config.BASE_URL)}/</link><description>{esc(config.DESC)}</description>"
         "<language>ja</language>" + "".join(items) + "</channel></rss>\n", encoding="utf-8")
+
+
+def _state_suffix(path: str, data: dict) -> str:
+    """IndexNow で知らせる「状態」に付ける印：試合ページは予報の更新の回数と結果の有無、日付ページは予報と結果の数。
+    （更新日だけだと、同じ日のうちに変わったときに気づけないため）"""
+    m = re.fullmatch(r"/game/([^/]+)/", path)
+    if m:
+        pred = data["preds"].get(m.group(1)) or {}
+        return f"u{len(pred.get('updates', []))}" + ("r" if m.group(1) in data["ledger"] else "")
+    m = re.fullmatch(r"/day/(\d{8})/", path)
+    if m:
+        gids = data["games"].get(m.group(1), {})
+        return f"p{sum(g in data['preds'] for g in gids)}r{sum(g in data['ledger'] for g in gids)}"
+    return ""
+
+
+def build_indexnow(data: dict, paths: list[str]) -> None:
+    """IndexNow 用の「ページ → いまの状態（更新日＋印）」（site/indexnow.py が前に知らせた状態と比べる）と、鍵のファイル。"""
+    state = {p: (lastmod_for(p, data) or "-") + _state_suffix(p, data) for p in paths}
+    (OUT / "indexnow-state.json").write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":"), sort_keys=True),
+                                             encoding="utf-8")
+    k = SITE / "indexnow_key.txt"
+    if k.exists():
+        key = k.read_text(encoding="utf-8").strip()
+        (OUT / f"{key}.txt").write_text(key, encoding="utf-8")
 
 
 def build_robots() -> None:
@@ -677,9 +719,16 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_results(data)
     build_strategy(data)
     build_info_pages()
+    build_default_image()
     build_feed(data)
     build_robots()
-    build_sitemap(data)
+    paths = site_paths()
+    build_sitemap(data, paths)
+    build_indexnow(data, paths)
+    try:
+        imgutil.prune()  # 使われなくなった画像の作り置きを消す
+    except OSError:
+        pass
     build_stats(data)
     print(f"サイトを作った：{OUT}", flush=True)
     return 0

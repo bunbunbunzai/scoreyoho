@@ -1,6 +1,8 @@
 import json
 import os
 import re
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
@@ -19,14 +21,16 @@ FIX = Path(__file__).resolve().parent / "fixtures" / "site"
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     """fixtures/site で build.main() を走らせた出力（今は 2026-12-05 10:00。成績は 12月1日から数える）。"""
+    import imgutil
     out = tmp_path_factory.mktemp("site")
-    old, old_from = os.environ.get("NOW_JST"), config.STATS_FROM
+    old, old_from, old_cache = os.environ.get("NOW_JST"), config.STATS_FROM, imgutil.CACHE
     os.environ["NOW_JST"] = "2026-12-05T10:00"
     config.STATS_FROM = "20261201"
+    imgutil.CACHE = tmp_path_factory.mktemp("imgcache")     # 画像の作り置きをリポジトリに置かない
     try:
         build.main(root=FIX, out=out)
     finally:
-        config.STATS_FROM = old_from
+        config.STATS_FROM, imgutil.CACHE = old_from, old_cache
         if old is None:
             os.environ.pop("NOW_JST", None)
         else:
@@ -171,3 +175,48 @@ def test_info_pages_exist(site):
     for p in ("about", "strategy", "operator", "privacy", "contact"):
         assert (site / p / "index.html").exists()
     assert "ダイレクトメッセージ" in (site / "contact/index.html").read_text()     # CONTACT_MAIL が空のとき
+
+
+# ---- 共有画像・IndexNow・サイトの点検（Task 15） ----
+
+SMOKE = str(Path(__file__).resolve().parent / "site_smoke.py")
+
+
+def test_og_image_size(site):
+    from PIL import Image
+    assert Image.open(site / "og/game/0441-51.png").size == (1200, 630)
+    assert Image.open(site / "og/default.png").size == (1200, 630)
+    assert 'content="https://www.scoreyoho.com/og/game/0441-51.png"' in (site / "game/0441-51/index.html").read_text()
+
+
+def test_old_game_uses_site_image(tmp_path, monkeypatch):     # 試合日から OG_DAYS 日を過ぎた試合はサイト共通の画像
+    monkeypatch.setattr(build, "OUT", tmp_path)
+    pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    data = {"preds": {"0440-51": pred}, "ledger": {}, "options": OPTS, "now": datetime(2027, 1, 4, 10, 0, tzinfo=JST)}
+    assert build.og_path(GAME, data) == "/og/default.png" and not (tmp_path / "og").exists()
+
+
+def test_indexnow_state_and_key(site):
+    state = json.loads((site / "indexnow-state.json").read_text())
+    assert "/game/0441-51/" in state and "/404.html" not in state
+    key = (Path(build.SITE) / "indexnow_key.txt").read_text().strip()
+    assert re.fullmatch(r"[0-9a-f]{32}", key) and (site / f"{key}.txt").read_text() == key
+
+
+def test_indexnow_changed_paths():
+    import indexnow
+    assert indexnow.HOST == config.DOMAIN
+    assert indexnow.changed_paths({"/a/": "1", "/b/": "2"}, {"/a/": "1", "/b/": "1"}) == ["/b/"]
+    assert indexnow.changed_paths({"/a/": "1"}, None) == ["/a/"]
+
+
+def test_smoke_passes(site):
+    assert subprocess.run([sys.executable, SMOKE, str(site)]).returncode == 0
+
+
+def test_smoke_finds_problems(tmp_path):
+    (tmp_path / "index.html").write_text("<html><body><header>WINNER</header></body></html>", encoding="utf-8")
+    r = subprocess.run([sys.executable, SMOKE, str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 1
+    for word in ("title", "description", "canonical", "商品名", "sitemap.xml", "feed.xml", "build-stats.json"):
+        assert word in r.stdout
