@@ -1,0 +1,77 @@
+"""チームの調子・リーグの目安・点差の目安（予報の材料。Bリーグ公式の試合結果だけから計算する）。"""
+from __future__ import annotations
+
+import statistics
+from datetime import date
+
+from teams import norm
+
+DEFAULT_HCA = 2.0     # 試合が30未満のときのホームの平均点差
+DEFAULT_SIGMA = 12.0  # 試合が30未満のときの点差のばらつき
+
+
+def _d(ymd: str) -> date:
+    return date(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:8]))
+
+
+def _finals(bgames: list[dict], before: str) -> list[dict]:
+    return [b for b in bgames if b.get("state") == "FINAL" and b.get("home_score") is not None
+            and b.get("away_score") is not None and b.get("date", "") < before]
+
+
+def team_games(bgames: list[dict], team: str, before: str) -> list[dict]:
+    """before（YYYYMMDD）より前に終わった、そのチームの試合（新しい順）。"""
+    t = norm(team)
+    out = []
+    for b in _finals(bgames, before):
+        if norm(b["home"]) == t:
+            out.append({"date": b["date"], "opp": b["away"], "home": True, "pf": b["home_score"], "pa": b["away_score"],
+                        "margin": b["home_score"] - b["away_score"], "_tip": b.get("tipoff", "")})
+        elif norm(b["away"]) == t:
+            out.append({"date": b["date"], "opp": b["home"], "home": False, "pf": b["away_score"], "pa": b["home_score"],
+                        "margin": b["away_score"] - b["home_score"], "_tip": b.get("tipoff", "")})
+    out.sort(key=lambda x: (x["date"], x["_tip"]), reverse=True)
+    for x in out:
+        del x["_tip"]
+    return out
+
+
+def _avg(xs: list[float]) -> float | None:
+    return round(sum(xs) / len(xs), 1) if xs else None
+
+
+def team_form(bgames: list[dict], team: str, before: str) -> dict:
+    """今季の勝敗・ホーム／アウェイ別・平均得失点・直近5試合の点差・前の試合からの日数。"""
+    gs = team_games(bgames, team, before)
+    w = sum(1 for g in gs if g["margin"] > 0)
+    rest = (_d(before) - _d(gs[0]["date"])).days - 1 if gs else None
+    return {
+        "n": len(gs), "w": w, "l": len(gs) - w,
+        "home_w": sum(1 for g in gs if g["home"] and g["margin"] > 0), "home_l": sum(1 for g in gs if g["home"] and g["margin"] < 0),
+        "away_w": sum(1 for g in gs if not g["home"] and g["margin"] > 0), "away_l": sum(1 for g in gs if not g["home"] and g["margin"] < 0),
+        "pf": _avg([g["pf"] for g in gs]), "pa": _avg([g["pa"] for g in gs]), "margin": _avg([g["margin"] for g in gs]),
+        "margin5": _avg([g["margin"] for g in gs[:5]]) if len(gs) >= 5 else None,
+        "rest_days": rest, "b2b": rest == 0, "last10": gs[:10],
+    }
+
+
+def league_baseline(bgames: list[dict], before: str) -> dict:
+    """ホームの平均点差（hca）と点差のばらつき（母標準偏差）。30試合未満は決めた値。"""
+    ms = [b["home_score"] - b["away_score"] for b in _finals(bgames, before)]
+    if len(ms) < 30:
+        return {"n": len(ms), "hca": DEFAULT_HCA, "sigma": DEFAULT_SIGMA}
+    return {"n": len(ms), "hca": round(statistics.fmean(ms), 1), "sigma": round(statistics.pstdev(ms), 1)}
+
+
+def mu0(hf: dict, af: dict, base: dict) -> float:
+    """データからの点差の目安（ホームから見た点差）。両チームとも3試合以上あるときだけ調子を入れる。"""
+    if hf["n"] >= 3 and af["n"] >= 3:
+        return round(base["hca"] + 0.5 * (hf["margin"] - af["margin"]), 1)
+    return base["hca"]
+
+
+def h2h(bgames: list[dict], home: str, away: str, before: str) -> list[dict]:
+    """今季の直接対決（どちらのホームでも。新しい順）。"""
+    h, a = norm(home), norm(away)
+    out = [b for b in _finals(bgames, before) if {norm(b["home"]), norm(b["away"])} == {h, a}]
+    return sorted(out, key=lambda b: (b["date"], b.get("tipoff", "")), reverse=True)
