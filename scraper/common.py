@@ -25,6 +25,11 @@ def data_dir() -> Path:
 DATA_DIR = data_dir()
 
 
+def pred_dir() -> Path:
+    """予報ファイルの置き場（predictions/）。環境変数 SCORE_PRED_DIR があればそこ（テスト用）。"""
+    return Path(os.environ.get("SCORE_PRED_DIR") or (ROOT / "predictions"))
+
+
 class PoliteSession:
     """前のリクエストから min_interval 秒あけて取りに行く。失敗は少し待って2回までやり直す。"""
 

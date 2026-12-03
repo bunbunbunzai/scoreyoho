@@ -1,0 +1,89 @@
+"""AI が決めた「ホームから見た点差の見込み（mu）とばらつき（sigma）」から、16通りの確率・◎〇▲・自信度を計算する。
+
+確率の求め方：ホームから見た点差を平均 mu・標準偏差 sigma の正規分布とし、整数の点差 k の確率を
+Φ((k+0.5−mu)/σ) − Φ((k−0.5−mu)/σ) とする。規定時間の同点の確率は、延長が小差で決まるので、
+ホームの1～3点差とアウェイの1～3点差に半分ずつ足す。100倍して切り捨て、足りない分を端数の大きい順
+（同じなら番号の小さい順）に1ずつ配る。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+
+import bands
+import common
+
+MARKS = ["◎", "〇", "▲"]
+
+
+def _phi(z: float) -> float:
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def band_probs(mu: float, sigma: float, options: list[dict]) -> list[int]:
+    """16通りの確率（%の整数・合計100）。"""
+    F = lambda x: _phi((x - mu) / sigma)  # noqa: E731
+    tie = F(0.5) - F(-0.5)
+    raw = []
+    for o in options:
+        lo, hi = o["lo"], o["hi"]
+        if o["side"] == "home":
+            p = (1.0 if hi is None else F(hi + 0.5)) - F(lo - 0.5)
+        else:
+            p = F(-lo + 0.5) - (0.0 if hi is None else F(-hi - 0.5))
+        if lo == 1:
+            p += tie / 2
+        raw.append(p * 100)
+    out = [math.floor(x) for x in raw]
+    rest = 100 - sum(out)
+    order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - out[i]), i))
+    for i in order[:rest]:
+        out[i] += 1
+    return out
+
+
+def marks_from(probs: list[int]) -> dict[str, int]:
+    """確率の大きい順に ◎〇▲（同じ確率は番号の小さいほうを先に）。値は選択肢の番号。"""
+    order = sorted(range(len(probs)), key=lambda i: (-probs[i], i))
+    return {m: order[k] + 1 for k, m in enumerate(MARKS)}
+
+
+def confidence(probs: list[int], marks: dict) -> str:
+    """◎〇▲の確率の合計で A（40以上）・B（36〜39）・C（35以下）。200試合たまったら成績で見直す。"""
+    s = sum(probs[marks[m] - 1] for m in MARKS)
+    return "A" if s >= 40 else "B" if s >= 36 else "C"
+
+
+def finalize(pred: dict, options: list[dict]) -> dict:
+    """予報に probs・marks・confidence を入れて返す。"""
+    probs = band_probs(float(pred["mu"]), float(pred["sigma"]), options)
+    marks = marks_from(probs)
+    pred["probs"] = probs
+    pred["marks"] = marks
+    pred["confidence"] = confidence(probs, marks)
+    return pred
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="その日の予報ファイルに確率・印・自信度を書き込む")
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--write", action="store_true")
+    a = ap.parse_args(argv)
+    options = bands.load_options()
+    d = common.pred_dir() / a.date
+    n = 0
+    for p in sorted(d.glob("*.json")) if d.exists() else []:
+        pred = finalize(json.loads(p.read_text(encoding="utf-8")), options)
+        n += 1
+        if a.write:
+            p.write_text(json.dumps(pred, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        else:
+            print(pred["gid"], pred["marks"], pred["confidence"])
+    print(f"{a.date}：{n} 試合", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
