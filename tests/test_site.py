@@ -241,3 +241,10 @@ def test_day_row_waiting_vs_no_forecast():
     after = build.game_cells(GAME, dict(data, now=datetime(2026, 12, 4, 20, 0, tzinfo=JST)))
     assert "予報待ち" in before and "予報なし" not in before
     assert "予報なし" in after and "結果待ち" not in after
+
+
+def test_about_page_states_confidence_rule(site):
+    """予報の方法のページの自信度の区切りは、forecast.py の値から書く（コードと説明がずれないように）。"""
+    import forecast
+    t = (site / "about/index.html").read_text()
+    assert f"Aは{forecast.CONF_A}%以上、Bは{forecast.CONF_B}～{forecast.CONF_A - 1}%、Cは{forecast.CONF_B - 1}%以下" in t

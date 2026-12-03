@@ -8,7 +8,8 @@ from samples import BG, GAME, OPTS
 def test_digest_lines():
     text = digest.digest(GAME, BG, OPTS)    # GAME：0440-51 横浜BC vs 島根 12/04 19:05 締切 18:55、BG：横浜BC 3勝0敗・島根 1勝2敗
     assert text.startswith("■ 0440-51　B.PREMIER　12月4日（金）19:05　横浜BT（締切 18:55）")
-    assert "今季 3勝0敗" in text and "データからの目安：mu0 =" in text and "16 島根勝利30点差以上" in text
+    assert "今季 3勝0敗" in text and "16 島根勝利30点差以上" in text
+    assert "【データからの目安】mu0 = " in text and "sigma の目安 15.0" in text      # 試合が少ないので目安は 15.0。見出しは1回だけ
 
 
 def test_digest_marks_thin_data():

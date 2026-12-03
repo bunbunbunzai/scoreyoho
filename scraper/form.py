@@ -8,6 +8,7 @@ from teams import norm
 
 DEFAULT_HCA = 2.0     # 試合が30未満のときのホームの平均点差
 DEFAULT_SIGMA = 12.0  # 試合が30未満のときの点差のばらつき
+DEFAULT_SIGMA_GUIDE = 15.0  # sigma の目安を出せるだけの試合が無いとき（2026-27季の実測 14.1〜15.0 に合わせた）
 
 
 def _d(ymd: str) -> date:
@@ -68,6 +69,20 @@ def mu0(hf: dict, af: dict, base: dict) -> float:
     if hf["n"] >= 3 and af["n"] >= 3:
         return round(base["hca"] + 0.5 * (hf["margin"] - af["margin"]), 1)
     return base["hca"]
+
+
+def sigma_guide(bgames: list[dict], before: str, min_games: int = 30) -> float:
+    """sigma の目安：before までの試合で、「データからの目安」（mu0）が実際の点差からどれだけ外れたか（標準偏差）。
+    両チームとも3試合以上たってからの試合が min_games に満たないときは DEFAULT_SIGMA_GUIDE。予報の範囲（8〜18）に収める。"""
+    errs = []
+    for b in _finals(bgames, before):
+        hf, af = team_form(bgames, b["home"], b["date"]), team_form(bgames, b["away"], b["date"])
+        if hf["n"] < 3 or af["n"] < 3:
+            continue
+        errs.append(b["home_score"] - b["away_score"] - mu0(hf, af, league_baseline(bgames, b["date"])))
+    if len(errs) < min_games:
+        return DEFAULT_SIGMA_GUIDE
+    return round(min(18.0, max(8.0, statistics.pstdev(errs))), 1)
 
 
 def h2h(bgames: list[dict], home: str, away: str, before: str) -> list[dict]:

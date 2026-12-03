@@ -1,4 +1,9 @@
+import json
+from pathlib import Path
+
 import form
+
+FIX = Path(__file__).resolve().parent / "fixtures"
 
 G = [{"date": "20261101", "home": "A", "away": "B", "home_score": 80, "away_score": 70, "state": "FINAL"},
      {"date": "20261102", "home": "B", "away": "A", "home_score": 75, "away_score": 77, "state": "FINAL"},
@@ -34,3 +39,15 @@ def test_mu0():
 
 def test_h2h():
     assert [x["date"] for x in form.h2h(G, "A", "B", "20261106")] == ["20261102", "20261101"]
+
+
+def test_sigma_guide_defaults_when_few_games():
+    """目安を出せるだけの試合（両チームとも3試合以上たってからの30試合）が無いときは 15.0。"""
+    assert form.sigma_guide(G, "20261106") == 15.0
+
+
+def test_sigma_guide_from_season():
+    """sigma の目安は、それまでの試合で「データからの目安」が実際の点差から外れた大きさ（標準偏差）。生の点差のばらつきより狭い。"""
+    bg = list(json.loads((FIX / "bleague_premier_20261204.json").read_text(encoding="utf-8")).values())   # 2026年12月4日までの B.PREMIER
+    assert form.sigma_guide(bg, "20261204") == 15.0
+    assert form.league_baseline(bg, "20261204")["sigma"] == 16.9

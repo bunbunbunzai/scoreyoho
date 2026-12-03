@@ -50,10 +50,15 @@ def marks_from(probs: list[int]) -> dict[str, int]:
     return {m: order[k] + 1 for k, m in enumerate(MARKS)}
 
 
+# 自信度の区切り（◎〇▲の確率の合計）。2026-27季の12月4日までの411試合を「データからの目安」と sigma の目安で予報したとき、
+# A・B・C がおよそ3分の1ずつになる値（A 33%・B 33%・C 34%）。上位3分の1は、◎〇▲のどれかが当たる割合が高かった。
+CONF_A, CONF_B = 33, 31
+
+
 def confidence(probs: list[int], marks: dict) -> str:
-    """◎〇▲の確率の合計で A（40以上）・B（36〜39）・C（35以下）。200試合たまったら成績で見直す。"""
+    """◎〇▲の確率の合計で A（CONF_A 以上）・B（CONF_B 以上）・C（それ未満）。成績がたまったら見直す。"""
     s = sum(probs[marks[m] - 1] for m in MARKS)
-    return "A" if s >= 40 else "B" if s >= 36 else "C"
+    return "A" if s >= CONF_A else "B" if s >= CONF_B else "C"
 
 
 def finalize(pred: dict, options: list[dict]) -> dict:

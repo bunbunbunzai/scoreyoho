@@ -51,7 +51,7 @@ def digest(game: dict, bgames: list[dict], options: list[dict]) -> str:
         f"{int(b['date'][4:6])}/{int(b['date'][6:])} {b['home']} {b['home_score']}-{b['away_score']} {b['away']}" for b in hh) or "なし"))
     note = "（試合が少ないので決めた値）" if base["n"] < 30 else ""
     lines.append(f"【リーグの目安】今季 {base['n']}試合・ホームの平均点差 {base['hca']:+.1f}・点差のばらつき {base['sigma']}{note}")
-    lines.append(f"【データからの目安】データからの目安：mu0 = {mu0:+.1f}　sigma の目安 {base['sigma']}")
+    lines.append(f"【データからの目安】mu0 = {mu0:+.1f}　sigma の目安 {form.sigma_guide(same, day)}")
     lines.append("【選択肢】")
     lines += [f"{o['no']} {bands.label(o['no'], options, game['home'], game['away'])}" for o in options]
     return "\n".join(lines)
