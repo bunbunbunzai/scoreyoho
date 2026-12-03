@@ -289,3 +289,15 @@ def test_sim_section_dots():
 def test_sim_section_without_overtime():
     pred = {"probs": [0] * 8 + [1, 2, 3, 10, 14, 20, 20, 30], "mu": -40.0, "sigma": 8.0}
     assert "延長戦" not in build.sim_section(GAME, pred, OPTS)
+
+
+def test_sim_counts_overtime_within_close():
+    """延長戦は接戦（3点差以内）のうちの数なので、接戦より多くしない（大差の予報で「接戦 0回（うち延長戦 約10回）」と出ていた）。"""
+    import forecast
+    pred = forecast.finalize({"mu": 24.0, "sigma": 8.0}, OPTS)
+    c = sitekit.sim_counts(pred, OPTS)
+    assert (c["close"], c["ot"]) == (0, 0) and "延長戦" not in build.sim_section(GAME, pred, OPTS)
+    for mu in range(-40, 41, 2):
+        for sigma in (8.0, 11.0, 14.0, 17.0):
+            c = sitekit.sim_counts(forecast.finalize({"mu": float(mu), "sigma": sigma}, OPTS), OPTS)
+            assert c["ot"] <= c["close"] and c["home"] + c["away"] == 10000

@@ -133,6 +133,8 @@ def sim_counts(pred: dict, options: list[dict]) -> dict:
 
     def total(keep) -> int:
         return sum(probs[o["no"] - 1] for o in options if keep(o)) * 100
+    close = total(lambda o: o["lo"] == 1)
+    ot = int(round(forecast.tie_prob(float(pred["mu"]), float(pred["sigma"])) * 10000, -1))
     return {"home": total(lambda o: o["side"] == "home"), "away": total(lambda o: o["side"] == "away"),
-            "close": total(lambda o: o["lo"] == 1), "big": total(lambda o: o["lo"] >= 10),
-            "ot": int(round(forecast.tie_prob(float(pred["mu"]), float(pred["sigma"])) * 10000, -1))}
+            "close": close, "big": total(lambda o: o["lo"] >= 10),
+            "ot": min(ot, close)}   # 延長戦は接戦のうちの数（接戦の%を丸めて0になる大差の予報でも、接戦より多くしない）
