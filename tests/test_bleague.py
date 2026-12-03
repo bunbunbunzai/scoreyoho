@@ -46,3 +46,17 @@ def test_fixture_one_page():
     d = json.loads(raw("bleague_one.json"))
     games, _ = bleague.parse_topics(d["topics"], "B.ONE", None)
     assert games and all(g["home"] and g["away"] and g["state"] for g in games)
+
+
+def test_first_run_takes_whole_season(tmp_data, monkeypatch):
+    """今季の記録がまだ無いときは、月を指定しなくても今季すべてを取る（10月からのチームの成績が要るため）。"""
+    calls = []
+
+    def fake_fetch(league, year, mon):
+        calls.append(mon)
+        return [{"key": f"k-{mon}", "league": "B.PREMIER", "date": "20261204"}]
+    monkeypatch.setattr(bleague, "fetch", fake_fetch)
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    assert bleague.main(["--league", "premier"]) == 0 and calls == ["all"]
+    calls.clear()
+    assert bleague.main(["--league", "premier"]) == 0 and calls == ["12"]       # 2回目からは今月だけ

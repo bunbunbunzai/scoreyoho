@@ -1,0 +1,94 @@
+"""毎日の自動運用のスクリプト：回と対象日の決め方（daily_plan.sh）、回ごとの取得（daily.sh）、完了印の見張り（check_runs.py）。"""
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from common import JST
+
+SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import check_runs  # noqa: E402
+
+
+def run_plan(phase: str, date: str, sched: str, now: str) -> tuple[str, str]:
+    """NOW_EPOCH（日本時間の now）を付けて daily_plan.sh を呼び、(phase, date) を返す。失敗は CalledProcessError。"""
+    epoch = int(datetime.fromisoformat(now).replace(tzinfo=JST).timestamp())
+    out = subprocess.run(["bash", str(SCRIPTS / "daily_plan.sh"), phase, date, sched], env={**os.environ, "NOW_EPOCH": str(epoch)},
+                         capture_output=True, text=True, check=True).stdout
+    kv = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    return kv["phase"], kv["date"]
+
+
+@pytest.mark.parametrize("sched,now,want", [
+    ("10 22 * * *", "2026-12-04T07:10", ("morn", "20261204")),
+    ("20 9 * * *", "2026-12-04T18:20", ("eve", "20261204")),
+    ("30 14 * * *", "2026-12-05T00:10", ("night", "20261204")),    # 0時を過ぎた予備の night は前日
+])
+def test_plan(sched, now, want):
+    assert run_plan("", "", sched, now) == want
+
+
+@pytest.mark.parametrize("sched,phase", [
+    ("10 22 * * *", "morn"), ("50 22 * * *", "morn"), ("40 3 * * *", "noon"), ("20 4 * * *", "noon"),
+    ("20 9 * * *", "eve"), ("0 10 * * *", "eve"), ("50 13 * * *", "night"), ("30 14 * * *", "night"),
+])
+def test_plan_every_cron(sched, phase):
+    assert run_plan("", "", sched, "2026-12-04T12:00")[0] == phase
+
+
+def test_plan_rejects_bad_phase():
+    with pytest.raises(subprocess.CalledProcessError):
+        run_plan("lunch", "", "", "2026-12-04T12:00")
+
+
+def test_plan_manual_and_bad_input():
+    assert run_plan("night", "20261130", "", "2026-12-04T12:00") == ("night", "20261130")
+    assert run_plan("night", "", "", "2026-12-04T23:10") == ("night", "20261204")
+    for args in (("", "", "5 5 * * *"), ("morn", "20261131", "")):                # 知らない cron・無い日付
+        with pytest.raises(subprocess.CalledProcessError):
+            run_plan(*args, "2026-12-04T12:00")
+
+
+def run_daily(tmp_path: Path, phase: str, date: str, fail: str = "") -> tuple[int, list[str]]:
+    """偽の python（呼ばれた引数を書き留め、fail を含む呼び出しだけ失敗する）で daily.sh を走らせる。"""
+    log, bin_dir = tmp_path / "calls.txt", tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "python"
+    fake.write_text(f'#!/usr/bin/env bash\necho "$*" >> "{log}"\n'
+                    f'if [ -n "{fail}" ] && [[ "$*" == *"{fail}"* ]]; then exit 1; fi\nexit 0\n')
+    fake.chmod(0o755)
+    r = subprocess.run(["bash", str(SCRIPTS / "daily.sh"), phase, date], env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"},
+                       capture_output=True, text=True)
+    return r.returncode, log.read_text().splitlines() if log.exists() else []
+
+
+def test_daily_morn_steps(tmp_path):
+    assert run_daily(tmp_path, "morn", "20261231") == (0, [
+        "scraper/toto.py list", "scraper/toto.py odds --date 20261231", "scraper/toto.py odds --date 20270101",
+        "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
+        "scraper/toto.py results --weeks 2", "scraper/score.py"])
+
+
+def test_daily_night_steps(tmp_path):
+    assert run_daily(tmp_path, "night", "20261204") == (0, [
+        "scraper/toto.py results --weeks 2", "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
+        "scraper/score.py"])
+
+
+def test_daily_keeps_going_after_a_failure(tmp_path):
+    rc, calls = run_daily(tmp_path, "eve", "20261204", fail="odds --date 20261205")
+    assert rc == 1 and calls == ["scraper/toto.py list", "scraper/toto.py odds --date 20261205", "scraper/toto.py odds --date 20261204"]
+
+
+def test_check_runs(tmp_path):
+    (tmp_path / "data/winner/games").mkdir(parents=True)
+    (tmp_path / "data/runs").mkdir(parents=True)
+    (tmp_path / "data/winner/games/20261204.json").write_text('{"0440-51": {}}')
+    (tmp_path / "data/runs/20261204-morn.done").write_text("x")
+    assert check_runs.missing(tmp_path, "20261204") == ["night"]
+    assert check_runs.missing(tmp_path, "20261203") == []                          # 試合の無い日は見ない
+    assert check_runs.main(["--date", "20261204", "--root", str(tmp_path)]) == 1

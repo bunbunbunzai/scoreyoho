@@ -1,0 +1,90 @@
+name: daily (毎日の取得と採点)
+
+# 時刻は UTC（日本時間 = UTC+9）。GitHub の定時起動は遅れたり落ちたりするので、回ごとに予備の時刻を1つ置く。
+# 予備は、その回の完了印（data/runs/<日付>-<回>.done）が main にあれば何もしない。
+#   朝   morn   7:10（予備  7:50）：試合の一覧・今日と明日のオッズ・Bリーグの結果・くじの結果・採点
+#   昼   noon  12:40（予備 13:20）：試合の一覧・今日のオッズ
+#   夕方 eve   18:20（予備 19:00）：試合の一覧・明日と今日のオッズ
+#   夜   night 22:50（予備 23:30）：くじの結果・Bリーグの結果・採点
+# 回ごとの中身は scripts/daily.sh。保存（push）のあと、pages が workflow_run で動いてサイトを作り直す。
+on:
+  schedule:
+    - cron: "10 22 * * *"
+    - cron: "50 22 * * *"
+    - cron: "40 3 * * *"
+    - cron: "20 4 * * *"
+    - cron: "20 9 * * *"
+    - cron: "0 10 * * *"
+    - cron: "50 13 * * *"
+    - cron: "30 14 * * *"
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "回（morn / noon / eve / night）"
+        required: true
+        type: choice
+        options: [morn, noon, eve, night]
+      date:
+        description: "対象日 YYYYMMDD（空なら日本時間の今日。0時すぎの night は前日）"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - id: p
+        name: 回と対象日を決める
+        env:
+          PHASE_IN: ${{ inputs.phase }}
+          DATE_IN: ${{ inputs.date }}
+          SCHED: ${{ github.event.schedule }}
+        run: bash scripts/daily_plan.sh "$PHASE_IN" "$DATE_IN" "$SCHED" | tee -a "$GITHUB_OUTPUT"
+      - id: chk
+        name: 済んでいるか確かめる（定時の起動のときだけ）
+        env:
+          M: data/runs/${{ steps.p.outputs.date }}-${{ steps.p.outputs.phase }}.done
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ] && [ -f "$M" ]; then
+            echo "済んでいる: $M"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+      - id: get
+        name: 取得と採点
+        if: steps.chk.outputs.skip == '0'
+        continue-on-error: true
+        run: bash scripts/daily.sh "${{ steps.p.outputs.phase }}" "${{ steps.p.outputs.date }}"
+      - name: 保存
+        if: steps.chk.outputs.skip == '0'
+        env:
+          PHASE: ${{ steps.p.outputs.phase }}
+          D: ${{ steps.p.outputs.date }}
+          OUTCOME: ${{ steps.get.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ]; then mkdir -p data/runs; date -u +%FT%TZ > "data/runs/$D-$PHASE.done"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if [ -f results_ledger.csv ]; then git add results_ledger.csv; fi
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "data $D $PHASE"
+          bash scripts/push_retry.sh -X theirs
+      - name: 取得の失敗を表示
+        if: steps.get.outcome == 'failure'
+        run: |
+          echo "::error::取得か採点が失敗した（途中までのデータは保存済み。完了印は付けていないので、予備の回か手動でやり直す）"
+          exit 1

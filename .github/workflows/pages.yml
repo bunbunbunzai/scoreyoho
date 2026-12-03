@@ -1,0 +1,96 @@
+name: pages (サイトの生成と公開)
+
+# 予報・データ・サイトの変更が main に入ったら、サイトを作り直して公開する（keiba-ai の pages.yml をもとにした）。
+# daily と予備の予報の保存は GITHUB_TOKEN での push なので push の起動が起きない。そのため、終わったときにも動く（workflow_run）。
+on:
+  push:
+    branches: [main]
+    paths: ["predictions/**", "data/winner/**", "data/bleague/**", "results_ledger.csv", "site/**"]
+  workflow_run:
+    workflows: ["daily (毎日の取得と採点)", "予備の予報"]
+    types: [completed]
+  schedule:
+    - cron: "3 15 * * *"   # JST 0:03：日付が変わったら「今日」を切り替える
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false   # 打ち切ると、こまめな push が続くときに公開が終わらないまま続くため
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # 締切後の書き換えの点検に、予報ファイルの履歴を使う
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 締切の後に書き換えた予報が無いか（あれば公開しない）
+        run: python scraper/validate.py --frozen --days 3
+      - name: 採点の決まりの検算（崩れていたら公開しない）
+        run: python tests/test_scoring.py
+      # 共有画像の作り置き。その日の最初の公開で保存し、以後の公開はそれを使う
+      - id: day
+        run: echo "d=$(TZ=Asia/Tokyo date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .imgcache
+          key: imgcache-${{ steps.day.outputs.d }}
+          restore-keys: imgcache-
+      - run: python site/build.py
+        env:
+          GA_ID: ${{ vars.GA_ID }}
+          CONTACT_MAIL: ${{ vars.CONTACT_MAIL }}
+      # 問題があれば公開しない（前に公開した版がそのまま残る。alert が知らせる）
+      - name: できたサイトの点検
+        run: python tests/site_smoke.py _site
+      # 検索エンジン（Bing など）に知らせるページの一覧：前回までに知らせた状態（.indexnow/sent.json。cache で引き継ぐ）と比べる。
+      # 状態を進めるのは、公開と送信が済んだあとだけ。失敗しても公開は止めない
+      - name: 前回までに知らせた内容を読む（IndexNow）
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .indexnow
+          key: indexnow-sent-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-sent-
+      - name: 更新を知らせるページの一覧を作る（IndexNow）
+        continue-on-error: true
+        run: python site/indexnow.py diff
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # 公開は GitHub 側の一時的なエラーで失敗することがある。そのときは少し待って1回だけやり直す
+      - id: d
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 公開のやり直しを待つ
+        if: steps.d.outcome == 'failure'
+        run: sleep 45
+      - id: d2
+        if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: 検索エンジンに更新を知らせる（IndexNow）
+        id: inow
+        if: success()
+        continue-on-error: true
+        run: python site/indexnow.py send
+      - name: 知らせた内容を保存（IndexNow）
+        if: success() && steps.inow.outputs.saved == '1'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-sent-${{ github.run_id }}-${{ github.run_attempt }}

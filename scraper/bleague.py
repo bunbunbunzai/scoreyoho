@@ -85,19 +85,21 @@ def fetch(league: str, year: int, mon: str) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Bリーグ公式の試合結果を取る")
     ap.add_argument("--league", choices=sorted(LEAGUES), required=True)
-    ap.add_argument("--mon", default="", help="all か 2けたの月。省略時は今月（3日までは先月も）")
+    ap.add_argument("--mon", default="", help="all か 2けたの月。省略時は今月（3日までは先月も）。今季の記録がまだ無ければ今季すべて")
     a = ap.parse_args(argv)
     today = common.now_jst().date()
     season = season_of(today)
+    rel = f"bleague/{season}/{a.league}.json"
+    cur = common.load_json(rel, default={})
     if a.mon:
         mons = [a.mon]
+    elif not cur:
+        mons = ["all"]      # 初めての回・季節の変わり目：今季すべて（チームの成績に、開幕からの試合が要るため）
     else:
         mons = [f"{today.month:02d}"]
         if today.day <= 3:
             prev = today.month - 1 or 12
             mons.insert(0, f"{prev:02d}")
-    rel = f"bleague/{season}/{a.league}.json"
-    cur = common.load_json(rel, default={})
     n = 0
     for mon in mons:
         for g in fetch(a.league, season, mon):

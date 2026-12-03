@@ -49,6 +49,15 @@ def diff() -> None:
     LIST.write_text(json.dumps(changed, ensure_ascii=False), encoding="utf-8")
 
 
+def key_served(key: str) -> bool:
+    """サイト直下の <鍵>.txt が公開されていて、中身が鍵と同じか（独自ドメインの設定前は見えない）。"""
+    try:
+        with urllib.request.urlopen(f"https://{HOST}/{key}.txt", timeout=20) as r:
+            return r.read().decode("utf-8").strip() == key
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def post(urls: list[str], key: str) -> int:
     body = json.dumps({"host": HOST, "key": key, "keyLocation": f"https://{HOST}/{key}.txt", "urlList": urls}).encode()
     req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
@@ -65,6 +74,9 @@ def send() -> int:
     out = os.environ.get("GITHUB_OUTPUT")
     if paths:
         key = (HERE / "indexnow_key.txt").read_text().strip()
+        if not key_served(key):   # 検索エンジンが鍵を確かめられない間に送ると、そのページは知らせ済みの扱いになってしまう
+            print(f"indexnow send: https://{HOST}/{key}.txt がまだ見えない（独自ドメインの設定前など）。送らずに次の回へ回す")
+            return 1
         urls = [f"https://{HOST}{p}" for p in paths]
         for i in range(0, len(urls), MAX_PER_POST):
             part = urls[i:i + MAX_PER_POST]

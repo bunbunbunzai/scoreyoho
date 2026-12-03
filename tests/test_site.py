@@ -220,3 +220,15 @@ def test_smoke_finds_problems(tmp_path):
     assert r.returncode == 1
     for word in ("title", "description", "canonical", "商品名", "sitemap.xml", "feed.xml", "build-stats.json"):
         assert word in r.stdout
+
+
+def test_indexnow_waits_until_key_is_served(tmp_path, monkeypatch):
+    """独自ドメインの設定前など、鍵のファイルがまだ見えないときは送らず、知らせた記録も進めない（次の回に回す）。"""
+    import indexnow
+    for name, file in (("LIST", "list.json"), ("SENT", "sent.json"), ("STATE", "state.json")):
+        monkeypatch.setattr(indexnow, name, tmp_path / file)
+    (tmp_path / "list.json").write_text('["/"]')
+    (tmp_path / "state.json").write_text('{"/": "x"}')
+    monkeypatch.setattr(indexnow, "key_served", lambda key: False)
+    monkeypatch.setattr(indexnow, "post", lambda urls, key: pytest.fail("送ってはいけない"))
+    assert indexnow.send() == 1 and not (tmp_path / "sent.json").exists()
