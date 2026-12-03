@@ -228,8 +228,73 @@ def main(argv: list[str] | None = None) -> int:
     return cmd_results(a.weeks)
 
 
-def cmd_results(weeks: int) -> int:  # Task 4 で作る
-    raise NotImplementedError
+_RESULT = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) (?P<label>\S+勝利\S+点差\S*) (?P<hs>\d+) - (?P<as>\d+) "
+                     r"(?P<no>\d+) 当せん金[:：](?P<yen>[\d,]+)円$")
+_CANCEL = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) 不成立(?: \S+)?$")
+
+
+def parse_result_text(text: str) -> dict:
+    """くじ結果の1試合の文を読む。label はページの表示のまま。知らない形は ValueError（特払の形は見本が出てから足す）。"""
+    t = re.sub(r"\s+", " ", text).strip()
+    m = _RESULT.match(t)
+    if m:
+        return {"home": m["home"], "away": m["away"], "status": "当せん", "label": m["label"],
+                "home_score": int(m["hs"]), "away_score": int(m["as"]), "win_no": int(m["no"]),
+                "payout_yen": int(m["yen"].replace(",", ""))}
+    m = _CANCEL.match(t)
+    if m:
+        return {"home": m["home"], "away": m["away"], "status": "不成立", "label": "不成立",
+                "home_score": None, "away_score": None, "win_no": None, "payout_yen": None}
+    raise ValueError(f"くじ結果の形が分からない: {t}")
+
+
+def parse_results(html: str) -> tuple[list[dict], list[str]]:
+    """1週間分のくじ結果。（gid を付けた Result の並び, 読めなかった文の並び）。"""
+    soup = BeautifulSoup(html, "html.parser")
+    out, unknown = [], []
+    for a in soup.select('a[href*="LnkBasketballMatchDetail"]'):
+        href = a.get("href", "")
+        c = re.search(r"commodityId=([0-9A-Z]+)", href)
+        h = re.search(r"holdCntId=(\d+)", href)
+        text = _text(a)
+        try:
+            r = parse_result_text(text)
+        except ValueError:
+            unknown.append(text)
+            continue
+        if c and h:
+            out.append({"gid": f"{h.group(1)}-{c.group(1)}", **r})
+    return out, unknown
+
+
+def prev_week_url(html: str, base_url: str) -> str | None:
+    """前の週の一覧へのリンク。"""
+    from urllib.parse import urljoin
+    a = BeautifulSoup(html, "html.parser").select_one("a.SPIN067__select__week__btn--prev")
+    return urljoin(base_url, a["href"]) if a is not None and a.get("href") else None
+
+
+def cmd_results(weeks: int) -> int:
+    """今週から前へ weeks 週たどって data/winner/results.json に足す。読めない文があれば最後に失敗で終える。"""
+    sess = _session()
+    url, html = common.follow(sess, RESULTS)
+    cur = common.load_json("winner/results.json", default={})
+    unknown_all = []
+    for i in range(weeks):
+        res, unknown = parse_results(html)
+        for r in res:
+            cur[r["gid"]] = r
+        unknown_all.extend(unknown)
+        nxt = prev_week_url(html, url) if i + 1 < weeks else None
+        if not nxt:
+            break
+        url, html = common.follow(sess, nxt)
+    common.save_json("winner/results.json", dict(sorted(cur.items())))
+    print(f"くじ結果 {len(cur)} 件（保存済みの合計）", flush=True)
+    if unknown_all:
+        print("::error::くじ結果の形が分からない文があった（推測では採点しない）:", " / ".join(unknown_all), flush=True)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
