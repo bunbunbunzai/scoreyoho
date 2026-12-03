@@ -122,6 +122,15 @@ def now_jst() -> datetime:
     return datetime.now(JST)
 
 
+WEEKDAYS = "月火水木金土日"
+
+
+def md_jp(ymd: str) -> str:
+    """「20261204」→「12月4日（金）」。"""
+    d = datetime(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:8]))
+    return f"{d.month}月{d.day}日（{WEEKDAYS[d.weekday()]}）"
+
+
 def strip_page(html: str) -> str:
     """script と style を除いた HTML（解析の見本の保存用）。"""
     soup = BeautifulSoup(html, "html.parser")
