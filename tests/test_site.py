@@ -1,5 +1,8 @@
+import json
 import os
 import re
+import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -7,19 +10,23 @@ import pytest
 import build
 import config
 import sitekit
+from common import JST
+from samples import GAME, OPTS
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "site"
 
 
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
-    """fixtures/site で build.main() を走らせた出力（今は 2026-12-05 10:00）。"""
+    """fixtures/site で build.main() を走らせた出力（今は 2026-12-05 10:00。成績は 12月1日から数える）。"""
     out = tmp_path_factory.mktemp("site")
-    old = os.environ.get("NOW_JST")
+    old, old_from = os.environ.get("NOW_JST"), config.STATS_FROM
     os.environ["NOW_JST"] = "2026-12-05T10:00"
+    config.STATS_FROM = "20261201"
     try:
         build.main(root=FIX, out=out)
     finally:
+        config.STATS_FROM = old_from
         if old is None:
             os.environ.pop("NOW_JST", None)
         else:
@@ -91,3 +98,76 @@ def test_day_page_no_forecast(site):
 def test_no_odds_or_votes_shown(site):         # fixtures の odds に入れた 26.1 と、投票率の「44 %」
     t = (site / "game/0440-51/index.html").read_text()
     assert "26.1" not in t and "投票率" not in t
+
+
+# ---- トップ・答え合わせ・説明ページ・サイトマップ（Task 14） ----
+
+def test_next_day():
+    gb = {"20261204": [{"deadline": "2026-12-04T18:55:00+09:00"}], "20261205": [{"deadline": "2026-12-05T11:55:00+09:00"}]}
+    assert sitekit.next_day(gb, datetime(2026, 12, 3, 22, 0, tzinfo=JST)) == "20261204"
+    assert sitekit.next_day(gb, datetime(2026, 12, 4, 19, 0, tzinfo=JST)) == "20261205"
+    assert sitekit.next_day(gb, datetime(2026, 12, 6, 9, 0, tzinfo=JST)) is None
+
+
+def test_day_word():
+    now = datetime(2026, 12, 4, 19, 0, tzinfo=JST)
+    assert sitekit.day_word("20261204", now) == "今日"
+    assert sitekit.day_word("20261205", now) == "明日"
+    assert sitekit.day_word("20261208", now) == "次の試合日"
+
+
+def test_dir_stats(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "x.html").write_text("abc")
+    (tmp_path / "y.txt").write_text("hello")
+    assert sitekit.dir_stats(tmp_path) == {"bytes": 8, "files": 2}
+
+
+def test_top_shows_next_day(site):     # NOW 2026-12-05T10:00 → 20261205 の 0441-51（予報あり）
+    assert "/game/0441-51/" in (site / "index.html").read_text()
+
+
+def test_top_waits_for_forecast():
+    late = dict(GAME, gid="0440-52", tipoff="19:35", deadline="2026-12-04T19:25:00+09:00")
+    data = {"games": {"20261204": {"0440-51": GAME, "0440-52": late}}, "preds": {}, "ledger": {}, "options": OPTS}
+    before = build.top_next(dict(data, now=datetime(2026, 12, 3, 19, 0, tzinfo=JST)))   # 前の日の夜：まだ予報が無い
+    assert "予報は前日の夜（21時台）に出します。" in before and "/game/" not in before
+    same_day = build.top_next(dict(data, now=datetime(2026, 12, 4, 19, 0, tzinfo=JST)))  # 当日：締切を過ぎた試合は「予報なし」
+    assert "予報なし" in same_day and "予報待ち" in same_day and "前日の夜" not in same_day
+
+
+def test_results_page_counts_cancelled(site):
+    assert "不成立" in (site / "results/index.html").read_text()
+
+
+def test_results_and_strategy_numbers(site):   # fixtures の成績：◎的中1試合（購入600円・払戻1,040円）と不成立1試合
+    r = (site / "results/index.html").read_text()
+    assert "173.3%" in r and "不成立（試合中止）は1試合" in r and "/game/0440-51/" in r
+    s = (site / "strategy/index.html").read_text()
+    assert "520.0%" in s and "260.0%" in s and "173.3%" in s
+
+
+def test_sitemap_lists_game_pages(site):
+    t = (site / "sitemap.xml").read_text()
+    assert f"{config.BASE_URL}/game/0440-51/" in t and "/game/0440-53/" not in t
+
+
+def test_noindex_pages_left_out_of_sitemap(site):
+    t = (site / "sitemap.xml").read_text()
+    ET.fromstring(t)
+    assert 'name="robots" content="noindex"' in (site / "404.html").read_text() and "/404.html" not in t
+    assert f"<loc>{config.BASE_URL}/about/</loc>" in t
+
+
+def test_feed_robots_and_build_stats(site):
+    items = ET.parse(site / "feed.xml").getroot().findall("./channel/item")
+    assert items[0].findtext("link") == f"{config.BASE_URL}/game/0441-51/"
+    assert f"Sitemap: {config.BASE_URL}/sitemap.xml" in (site / "robots.txt").read_text()
+    st = json.loads((site / "build-stats.json").read_text())
+    assert set(st) == {"bytes", "files", "built"} and st["files"] > 5
+
+
+def test_info_pages_exist(site):
+    for p in ("about", "strategy", "operator", "privacy", "contact"):
+        assert (site / p / "index.html").exists()
+    assert "ダイレクトメッセージ" in (site / "contact/index.html").read_text()     # CONTACT_MAIL が空のとき

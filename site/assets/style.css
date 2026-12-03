@@ -33,6 +33,7 @@ main.wrap { padding-top: 20px; }
 .site-nav a:hover { border-bottom-color: var(--sky); }
 
 /* 見出しと本文 */
+main ul:not([class]) { padding-left: 1.2em; }
 h1 { font-size: 1.5rem; line-height: 1.4; margin: 8px 0 6px; }
 h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--mist); }
 .lead { margin: 6px 0 18px; }
@@ -93,9 +94,55 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .updates time { display: inline-block; min-width: 6.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .buy { font-size: .85rem; color: var(--muted); border-top: 1px dashed var(--mist); padding-top: 10px; }
 
-/* トップ */
-.top-title { font-size: 1.6rem; }
-.days { padding-left: 1.2em; }
+/* トップ：次の試合日の予報（1試合1行。小さな図は16通りの確率を、左＝ホームの大差勝ち → 右＝アウェイの大差勝ちに並べたもの） */
+.top-title { font-size: 1.35rem; margin-bottom: 0; }
+.top-lead { color: var(--muted); font-size: .9rem; }
+.h-date { margin-left: 10px; font-size: .88rem; font-weight: 400; color: var(--muted); }
+.nx-list { list-style: none; padding: 0; margin: 0; }
+.nx { display: grid; grid-template-columns: 3.1em 1fr; column-gap: 10px; padding: 10px 0; border-top: 1px solid var(--mist); }
+.nx:first-child { border-top: 0; }
+.nx:last-child { border-bottom: 1px solid var(--mist); }
+.nx-time { font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.9; }
+.nx-main { min-width: 0; }
+.nx-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; }
+.nx-match { font-size: 1.08rem; font-weight: 700; text-decoration: none; }
+a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--muted); }
+.nx-match .vs { margin: 0 6px; font-size: .85rem; }
+.nx-lg { color: var(--muted); font-size: .78rem; }
+.nx-fc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; margin-top: 6px; }
+.spark { display: grid; grid-template-columns: repeat(8, 7px) 1px repeat(8, 7px); column-gap: 2px; align-items: end; height: 28px; flex: none; }
+.spark i { display: block; height: calc(var(--h) * 1%); min-height: 2px; background: var(--sky); opacity: .28; border-radius: 1px 1px 0 0; }
+.spark i.a { background: var(--sun); }
+.spark i.on { opacity: 1; }
+.spark b { align-self: stretch; background: var(--mist); }
+.nx-pick { display: inline-flex; align-items: baseline; gap: 2px; line-height: 1.4; }
+.nx-pct { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.nx-conf { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.nx-wait { color: var(--muted); font-size: .92rem; }
+.nx-note { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+.more { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .92rem; }
+.rc { list-style: none; padding: 0; margin: 0; }
+.rc li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 0; border-top: 1px solid var(--mist); }
+
+/* 成績の数字 */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
+.stats div { padding: 6px 10px; background: var(--card); border: 1px solid var(--mist); }
+.stats dt { color: var(--muted); font-size: .78rem; }
+.stats dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.tbl.stat th, .tbl.stat td { white-space: nowrap; }
+.tbl.stat tbody th { font-weight: 400; }
+.tbl.recent td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl.info th { width: 7.5em; font-weight: 400; color: var(--muted); }
+@media (max-width: 560px) {
+  .tbl.recent thead { display: none; }
+  .tbl.recent tr { display: grid; grid-template-columns: 3em 1fr auto; border-bottom: 1px solid var(--mist); padding: 6px 0; }
+  .tbl.recent td { border: 0; padding: 2px 6px; }
+  .tbl.recent td:nth-child(3) { grid-column: 3; grid-row: 1; }
+  .tbl.recent td:nth-child(4), .tbl.recent td:nth-child(6) { grid-column: 2 / 4; font-size: .85rem; text-align: left; }
+  .tbl.recent td:nth-child(5) { display: none; }   /* 購入はどの試合も同じ（600円）なので、狭い画面では省く */
+  .tbl.recent td:nth-child(6)::before { content: "払戻 "; color: var(--muted); }
+}
 
 /* フッター */
 .site-foot { margin-top: 48px; padding: 20px 0 40px; border-top: 1px solid var(--mist); background: var(--card); color: var(--muted); font-size: .8rem; line-height: 1.7; }

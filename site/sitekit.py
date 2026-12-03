@@ -76,3 +76,50 @@ def lead_text(game: dict, pred: dict, options: list[dict]) -> str:
 
 def deadline_passed(game: dict, now: datetime) -> bool:
     return now >= datetime.fromisoformat(game["deadline"])
+
+
+def fmt_ymd(d: str) -> str:
+    """「20261210」→「2026年12月10日」（年をまたいでも読めるように）。"""
+    return f"{int(d[:4])}年{int(d[4:6])}月{int(d[6:8])}日"
+
+
+def next_day(games_by_date: dict[str, list[dict]], now: datetime) -> str | None:
+    """締切前の試合がある、いちばん近い日付（YYYYMMDD）。無ければ None。"""
+    for d in sorted(games_by_date):
+        if any(now < datetime.fromisoformat(g["deadline"]) for g in games_by_date[d]):
+            return d
+    return None
+
+
+def day_word(date: str, now: datetime) -> str:
+    """その日付が今日・明日か。それ以外は「次の試合日」。"""
+    gap = (datetime.strptime(date, "%Y%m%d").date() - now.date()).days
+    return "今日" if gap == 0 else "明日" if gap == 1 else "次の試合日"
+
+
+def rate(n: int, d: int) -> str:
+    """割合の表示。分母0は「—」。"""
+    return "—" if not d else f"{n / d * 100:.1f}%"
+
+
+def yen(n: int | None) -> str:
+    return "—" if n is None else f"{n:,}円"
+
+
+def hit_text(row: dict) -> str:
+    """答え合わせの表の「◎〇▲」の欄。"""
+    status = row.get("status")
+    if status == "不成立":
+        return "不成立"
+    if status == "特払":
+        return "特払い"
+    if status != "当せん":
+        return "結果待ち"
+    m = _win_mark(row)
+    return f"{m}的中" if m else "外れ"
+
+
+def dir_stats(root: Path) -> dict:
+    """フォルダの中身の合計サイズ（バイト）とファイル数。"""
+    files = [f for f in Path(root).rglob("*") if f.is_file()]
+    return {"bytes": sum(f.stat().st_size for f in files), "files": len(files)}
