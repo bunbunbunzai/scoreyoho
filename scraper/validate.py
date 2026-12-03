@@ -1,11 +1,14 @@
-"""予報ファイルの点検と、締切後の書き換えの検出。"""
+"""予報ファイルの点検と、締切の時点の予報へのそろえ（締切の後の書き換え・削除・追加を公開と採点に使わない）。"""
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import bands
 import common
@@ -64,12 +67,6 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
     return e
 
 
-def frozen_violations(items: list[tuple[str, str, str]]) -> list[str]:
-    """（ファイル, 最後のコミット時刻 ISO, 締切 ISO）のうち、コミットが締切より後のもの。"""
-    return [f"締切後に書き換えられた: {path}（{commit} / 締切 {deadline}）"
-            for path, commit, deadline in items if datetime.fromisoformat(commit) > datetime.fromisoformat(deadline)]
-
-
 def _games(day: str) -> dict:
     return common.load_json(f"winner/games/{day}.json", default={})
 
@@ -90,44 +87,111 @@ def cmd_date(day: str) -> int:
     return 1 if bad else 0
 
 
-def cmd_frozen(days: int) -> int:
-    """直近 days 日の予報ファイルの、最後のコミット（作者の時刻。リベースで変わらない）と締切を比べる。"""
-    today = common.now_jst().date()
-    items = []
-    for day_dir in sorted(common.pred_dir().glob("*")):
-        try:
-            day = datetime.strptime(day_dir.name, "%Y%m%d").date()
-        except ValueError:
+def _git(where: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def frozen_state(history: list[tuple[str, datetime, str]], deadline: datetime) -> tuple[bool, str | None]:
+    """そのファイルを触ったコミット（古い順に (sha, コミットの時刻, A/M/D)）から、
+    （締切の後のコミットがあるか, 締切の時点の内容を持つコミット。その時点でファイルが無かったなら None）。"""
+    frozen = None
+    for sha, when, status in history:
+        if when > deadline:
+            return True, frozen
+        frozen = None if status == "D" else sha
+    return False, frozen
+
+
+def _history(root: Path, rel: str) -> dict[str, list[tuple[str, datetime, str]]]:
+    """rel（予報の置き場）の下のファイルごとに、触ったコミットの並び（古い順。名前の変更は削除と追加として扱う）。"""
+    out = _git(root, "log", "--reverse", "--no-renames", "--format=@%H %cI", "--name-status", "--", rel)
+    hist: dict[str, list[tuple[str, datetime, str]]] = {}
+    sha, when = "", None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            sha, iso = line[1:].split(" ", 1)
+            when = datetime.fromisoformat(iso)
+        elif "\t" in line:
+            status, path = line.split("\t", 1)
+            hist.setdefault(path, []).append((sha, when, status[0]))
+    return hist
+
+
+def freeze(now: datetime) -> list[str]:
+    """締切を過ぎた試合の予報ファイルを、締切の時点の内容にそろえる（公開と採点はそろえたものを使う）。
+    締切の後に書き換えた・消した予報は締切の時点の内容に戻し、締切の後に初めて作った予報は消す。
+    時刻はコミットの時刻（%cI。作り直したコミットはその時刻になる）。直したファイルの説明の並びを返す。"""
+    src = common.pred_dir()
+    if not src.exists():
+        return []
+    try:
+        root = Path(_git(src, "rev-parse", "--show-toplevel").strip())
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(f"予報の置き場が git のリポジトリの中に無い: {src}") from e
+    if _git(root, "rev-parse", "--is-shallow-repository").strip() == "true":
+        raise RuntimeError("git の履歴が途中までしか無い（actions/checkout に fetch-depth: 0 が要る）。予報は変えずに止める")
+    rel = src.resolve().relative_to(root.resolve()).as_posix()
+    games: dict[str, dict] = {}
+    msgs = []
+    for path, hist in sorted(_history(root, rel).items()):
+        m = re.fullmatch(re.escape(rel) + r"/(\d{8})/([^/]+)\.json", path)
+        if not m:
             continue
-        if (today - day).days > days:
+        day, gid = m.groups()
+        game = games.setdefault(day, _games(day)).get(gid)
+        if not game:
             continue
-        games = _games(day_dir.name)
-        for p in sorted(day_dir.glob("*.json")):
-            game = games.get(p.stem)
-            if not game:
-                continue
-            out = subprocess.run(["git", "log", "-1", "--format=%aI", "--", str(p)], capture_output=True, text=True, cwd=common.ROOT)
-            if out.stdout.strip():
-                items.append((str(p.relative_to(common.ROOT)) if p.is_relative_to(common.ROOT) else str(p),
-                              out.stdout.strip(), game["deadline"]))
-    bad = frozen_violations(items)
-    for b in bad:
-        print(f"::error::{b}", flush=True)
-    print(f"締切後の書き換えの点検：{len(items)} ファイル、違反 {len(bad)}", flush=True)
-    return 1 if bad else 0
+        deadline = datetime.fromisoformat(game["deadline"])
+        if now < deadline:
+            continue
+        late, frozen = frozen_state(hist, deadline)
+        if not late:
+            continue
+        f = root / path
+        want = _git(root, "show", f"{frozen}:{path}") if frozen else None
+        have = f.read_text(encoding="utf-8") if f.exists() else None
+        if want == have:
+            continue   # 締切の時点の内容に戻してある
+        hhmm = deadline.strftime("%H:%M")
+        if want is None:
+            f.unlink()
+            msgs.append(f"{path}：締切（{hhmm}）の後に作られた予報。公開と採点に使わない")
+        else:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(want, encoding="utf-8")
+            msgs.append(f"{path}：締切（{hhmm}）の後に{'消された' if have is None else '書き換えられた'}予報。締切の時点の内容に戻した")
+    return msgs
+
+
+def cmd_freeze(strict: bool) -> int:
+    """freeze を走らせて、直したファイルを知らせる。GitHub Actions では violations=<数> を出力する。
+    strict なら、直したファイルがあれば 1 で終える（daily 用。pages は公開を済ませてから知らせる）。"""
+    try:
+        msgs = freeze(common.now_jst())
+    except (RuntimeError, subprocess.CalledProcessError) as e:
+        print(f"::error::締切の時点の予報にそろえられない: {e}", flush=True)
+        return 1
+    for m in msgs:
+        print(f"::warning::{m}", flush=True)
+    print(f"締切の時点の予報にそろえる：直したファイル {len(msgs)} 件", flush=True)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"violations={len(msgs)}\n")
+    return 1 if strict and msgs else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="予報ファイルの点検")
     ap.add_argument("--date")
-    ap.add_argument("--frozen", action="store_true")
-    ap.add_argument("--days", type=int, default=3)
+    ap.add_argument("--freeze", action="store_true", help="締切を過ぎた試合の予報を、締切の時点の内容にそろえる")
+    ap.add_argument("--strict", action="store_true", help="--freeze で直したファイルがあれば失敗にする")
     a = ap.parse_args(argv)
-    if a.frozen:
-        return cmd_frozen(a.days)
+    if a.freeze:
+        return cmd_freeze(a.strict)
     if a.date:
         return cmd_date(a.date)
-    ap.error("--date か --frozen を指定する")
+    ap.error("--date か --freeze を指定する")
     return 2
 
 

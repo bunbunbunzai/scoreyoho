@@ -147,10 +147,29 @@ def games_path(ymd: str) -> str:
     return f"winner/games/{ymd}.json"
 
 
+TARGET_LEAGUES = ("B.PREMIER", "B.ONE")   # 予報するのはBリーグだけ（代表戦なども同じ一覧に並ぶ）
+
+
+def is_winner_page(html: str) -> bool:
+    """くじ（WINNER）の公式のページか。メンテナンスや途中の案内のページは違う（0件の成功と見分けるため）。"""
+    m = re.search(r"<title>(.*?)</title>", html, re.S)
+    return bool(m and "WINNER" in m.group(1))
+
+
 def cmd_list() -> int:
     sess = _session()
     _, html = common.follow(sess, LIST)
-    games = parse_list(html, common.now_jst().date())
+    if not is_winner_page(html):
+        print("::error::くじの一覧のページが読めない（メンテナンスか、ページの形が変わった）", flush=True)
+        return 1
+    every = parse_list(html, common.now_jst().date())
+    if not every and "fwdVictoryForecast" in html:
+        print("::error::くじの一覧に試合のかたまりがあるのに読めない（ページの形が変わった）", flush=True)
+        return 1
+    games = [g for g in every if g["league"] in TARGET_LEAGUES]
+    if len(games) < len(every):
+        others = sorted({g["league"] for g in every} - set(TARGET_LEAGUES))
+        print(f"Bリーグ以外の試合 {len(every) - len(games)} 件は扱わない（{'、'.join(others)}）", flush=True)
     by_date: dict[str, list[dict]] = {}
     for g in games:
         by_date.setdefault(g["date"], []).append(g)
@@ -249,7 +268,7 @@ def parse_result_text(text: str) -> dict:
 
 
 def parse_results(html: str) -> tuple[list[dict], list[str]]:
-    """1週間分のくじ結果。（gid を付けた Result の並び, 読めなかった文の並び）。"""
+    """1週間分のくじ結果。（gid を付けた Result の並び, 読めなかった文の並び）。読めなかった試合は status「不明」で並びにも入れる。"""
     soup = BeautifulSoup(html, "html.parser")
     out, unknown = [], []
     for a in soup.select('a[href*="LnkBasketballMatchDetail"]'):
@@ -257,13 +276,18 @@ def parse_results(html: str) -> tuple[list[dict], list[str]]:
         c = re.search(r"commodityId=([0-9A-Z]+)", href)
         h = re.search(r"holdCntId=(\d+)", href)
         text = _text(a)
+        gid = f"{h.group(1)}-{c.group(1)}" if c and h else None
         try:
             r = parse_result_text(text)
         except ValueError:
             unknown.append(text)
+            if gid:   # 「不明」として残す：その試合を、あとで推定の払戻で採点しないため
+                out.append({"gid": gid, "status": "不明", "text": text})
             continue
-        if c and h:
-            out.append({"gid": f"{h.group(1)}-{c.group(1)}", **r})
+        if gid:
+            out.append({"gid": gid, **r})
+        else:
+            unknown.append(text)   # 試合の番号が読めないリンクも、黙って捨てない
     return out, unknown
 
 
@@ -279,22 +303,31 @@ def cmd_results(weeks: int) -> int:
     sess = _session()
     url, html = common.follow(sess, RESULTS)
     cur = common.load_json("winner/results.json", default={})
-    unknown_all = []
+    unknown_all, bad, read = [], False, 0
     for i in range(weeks):
+        if not is_winner_page(html) or "SPIN067__select__week" not in html:
+            print(f"::error::くじ結果のページが読めない（メンテナンスか、ページの形が変わった）: {url}", flush=True)
+            bad = True
+            break
         res, unknown = parse_results(html)
+        read += 1
         for r in res:
+            if r["status"] == "不明" and cur.get(r["gid"], {}).get("status") not in (None, "不明"):
+                continue   # 前に読めた結果は、読めなくなった文で上書きしない
             cur[r["gid"]] = r
         unknown_all.extend(unknown)
         nxt = prev_week_url(html, url) if i + 1 < weeks else None
         if not nxt:
             break
         url, html = common.follow(sess, nxt)
+    if not read:
+        return 1   # 1ページも読めていないので、何も書かない
     common.save_json("winner/results.json", dict(sorted(cur.items())))
     print(f"くじ結果 {len(cur)} 件（保存済みの合計）", flush=True)
     if unknown_all:
         print("::error::くじ結果の形が分からない文があった（推測では採点しない）:", " / ".join(unknown_all), flush=True)
         return 1
-    return 0
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

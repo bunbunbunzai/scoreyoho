@@ -2,10 +2,11 @@ name: daily (毎日の取得と採点)
 
 # 時刻は UTC（日本時間 = UTC+9）。GitHub の定時起動は遅れたり落ちたりするので、回ごとに予備の時刻を1つ置く。
 # 予備は、その回の完了印（data/runs/<日付>-<回>.done）が main にあれば何もしない。
-#   朝   morn   7:10（予備  7:50）：試合の一覧・今日と明日のオッズ・Bリーグの結果・くじの結果・採点
+#   朝   morn   7:10（予備  7:50）：試合の一覧・今日と明日のオッズ・Bリーグの結果・くじの結果・採点・前日の結果がそろったかの見張り
 #   昼   noon  12:40（予備 13:20）：試合の一覧・今日のオッズ
 #   夕方 eve   18:20（予備 19:00）：試合の一覧・明日と今日のオッズ
 #   夜   night 22:50（予備 23:30）：くじの結果・Bリーグの結果・採点
+# 採点の前に、締切の後に書き換えた予報を締切の時点の内容に戻す（戻したものは保存し、この回は失敗にして知らせる）。
 # 回ごとの中身は scripts/daily.sh。保存（push）のあと、pages が workflow_run で動いてサイトを作り直す。
 on:
   schedule:
@@ -41,6 +42,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 予報を締切の時点の内容にそろえるのに、予報ファイルの履歴を使う
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -80,6 +83,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           if [ -f results_ledger.csv ]; then git add results_ledger.csv; fi
+          # 締切の時点の内容に戻した予報（validate.py --freeze が直したもの）も保存する
+          if [ -d predictions ] || git ls-files --error-unmatch predictions >/dev/null 2>&1; then git add -A predictions; fi
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "data $D $PHASE"
           bash scripts/push_retry.sh -X theirs

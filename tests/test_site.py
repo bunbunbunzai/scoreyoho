@@ -232,3 +232,12 @@ def test_indexnow_waits_until_key_is_served(tmp_path, monkeypatch):
     monkeypatch.setattr(indexnow, "key_served", lambda key: False)
     monkeypatch.setattr(indexnow, "post", lambda urls, key: pytest.fail("送ってはいけない"))
     assert indexnow.send() == 1 and not (tmp_path / "sent.json").exists()
+
+
+def test_day_row_waiting_vs_no_forecast():
+    """予報がまだ無い試合は、締切前は「予報待ち」、締切後は「予報なし」。予報の無い試合の結果の欄は「—」（レビュー M1）。"""
+    data = {"preds": {}, "ledger": {}, "options": OPTS}
+    before = build.game_cells(GAME, dict(data, now=datetime(2026, 12, 4, 9, 0, tzinfo=JST)))
+    after = build.game_cells(GAME, dict(data, now=datetime(2026, 12, 4, 20, 0, tzinfo=JST)))
+    assert "予報待ち" in before and "予報なし" not in before
+    assert "予報なし" in after and "結果待ち" not in after

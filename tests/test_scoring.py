@@ -75,6 +75,13 @@ def test_estimated_payout():
     assert score.score_game(PRED, GAME, None, bg, odds, OPTS, today="20261205") is None   # まだ2日たっていない
 
 
+def test_unknown_result_not_estimated():
+    """くじ結果の文が読めなかった試合（不明）は、2日たっても推定の払戻で採点しない（レビュー M2）。"""
+    odds = {"odds": [2.0] * 5 + [3.8] + [2.0] * 10}
+    bg = {"state": "FINAL", "home_score": 91, "away_score": 67}
+    assert score.score_game(PRED, GAME, {"gid": "0440-51", "status": "不明", "text": "x"}, bg, odds, OPTS, today="20261207") is None
+
+
 def _ledger_check() -> int:
     """台帳が、予報と結果から計算し直したものと同じか（ずれは警告だけ）。"""
     path = ROOT / "results_ledger.csv"

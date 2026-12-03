@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import date, datetime, timedelta
 
@@ -70,10 +71,81 @@ def test_unknown_text_kept_out():
     a = '<a href="PGSPIN06701LnkBasketballMatchDetail.form?dateFrom=x&commodityId={c}&holdCntId=0439">{t}</a>'
     html = a.format(c="5N", t="岡山 vs FE名古屋 岡山勝利7～9点差 72 - 63 3 当せん金：1,040円") + a.format(c="5P", t="A vs B 特払 ー")
     res, unknown = toto.parse_results(html)
-    assert [r["gid"] for r in res] == ["0439-5N"] and unknown == ["A vs B 特払 ー"]
+    # 読めない文の試合も「不明」として残す（あとで推定の払戻で採点しないため。レビュー M2）
+    assert [(r["gid"], r["status"]) for r in res] == [("0439-5N", "当せん"), ("0439-5P", "不明")]
+    assert unknown == ["A vs B 特払 ー"]
+
+
+def test_result_link_without_ids_is_unknown():
+    """試合の番号が読めないリンクは、黙って捨てずに「読めない文」に数える。"""
+    text = "岡山 vs FE名古屋 岡山勝利7～9点差 72 - 63 3 当せん金：1,040円"
+    assert toto.parse_results(f'<a href="PGSPIN06701LnkBasketballMatchDetail.form?dateFrom=x">{text}</a>') == ([], [text])
+
+
+WEEK = '<a class="SPIN067__select__week__btn--prev" href="WeekSubtract.form">前の週</a>'
+LINK = '<a href="PGSPIN06701LnkBasketballMatchDetail.form?dateFrom=x&commodityId={c}&holdCntId=0439">{t}</a>'
+
+
+def test_results_keep_known_and_record_unknown(tmp_data, monkeypatch):
+    """前に読めた結果は、あとで読めなくなっても上書きしない。初めての読めない結果は「不明」で残し、失敗で終える。"""
+    (tmp_data / "winner").mkdir(parents=True)
+    known = {"gid": "0439-5P", "home": "A", "away": "B", "status": "当せん", "label": "A勝利1～3点差", "home_score": 80,
+             "away_score": 78, "win_no": 1, "payout_yen": 500}
+    (tmp_data / "winner/results.json").write_text(json.dumps({"0439-5P": known}, ensure_ascii=False), encoding="utf-8")
+    _serve(monkeypatch, "<html><head><title>スポーツくじ「WINNER」</title></head><body>" + WEEK
+           + LINK.format(c="5P", t="A vs B 特払 ー") + LINK.format(c="5Q", t="C vs D 特払 ー") + "</body></html>")
+    assert toto.cmd_results(1) == 1
+    saved = json.loads((tmp_data / "winner/results.json").read_text(encoding="utf-8"))
+    assert saved["0439-5P"] == known and saved["0439-5Q"]["status"] == "不明"
 
 
 def test_results_fixtures():
     res, unknown = toto.parse_results(raw("toto_results_cancel.html"))
     assert not unknown and any(r["status"] == "不成立" for r in res)
     assert "WeekSubtract.form" in toto.prev_week_url(raw("toto_results.html"), toto.RESULTS)
+
+
+def _serve(monkeypatch, html: str) -> None:
+    """cmd_* が取りに行くページを html にする（通信しない）。"""
+    monkeypatch.setattr(toto, "_session", lambda: None)
+    monkeypatch.setattr(toto.common, "follow", lambda sess, url: (url, html))
+
+
+def test_list_keeps_only_bleague(tmp_data, monkeypatch):
+    """くじの一覧に代表戦などBリーグ以外の試合があっても、予報・採点の対象にしない（レビュー I3）。"""
+    html = raw("toto_list.html").replace('id="gameAssortment">B.PREMIER</p>', 'id="gameAssortment">男子日本代表</p>', 1)
+    _serve(monkeypatch, html)
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    assert toto.cmd_list() == 0
+    saved = [g for f in (tmp_data / "winner/games").glob("*.json") for g in json.loads(f.read_text(encoding="utf-8")).values()]
+    every = toto.parse_list(html, date(2026, 12, 4))
+    other = [g for g in every if g["league"] == "男子日本代表"]
+    assert other and len(saved) == len(every) - len(other)
+    assert {g["league"] for g in saved} <= {"B.PREMIER", "B.ONE"}
+
+
+MAINT = "<html><head><title>メンテナンスのお知らせ</title></head><body>ただいまメンテナンス中です</body></html>"
+WINNER_PAGE = '<html><head><title>スポーツくじ「WINNER」</title></head><body>{}</body></html>'
+
+
+def test_list_fails_on_unexpected_page(tmp_data, monkeypatch):
+    """くじのページでない（メンテナンス）・試合のかたまりがあるのに読めない（形の変更）ときは、0件の成功にせず失敗で終える（レビュー I2）。"""
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    _serve(monkeypatch, MAINT)
+    assert toto.cmd_list() == 1
+    _serve(monkeypatch, WINNER_PAGE.format("<button onclick=\"fwdVictoryForecast('0440','51')\">試合</button>"))
+    assert toto.cmd_list() == 1
+    assert not (tmp_data / "winner/games").exists()
+
+
+def test_list_with_no_games_on_sale(tmp_data, monkeypatch):
+    """くじのページで、販売中の試合が本当に無いときは成功（シーズンの合間など）。"""
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    _serve(monkeypatch, WINNER_PAGE.format("販売中のくじはありません"))
+    assert toto.cmd_list() == 0
+
+
+def test_results_fail_on_unexpected_page(tmp_data, monkeypatch):
+    """くじ結果のページに週の切り替えが無い（メンテナンス・形の変更）ときは失敗で終え、何も書かない。"""
+    _serve(monkeypatch, MAINT)
+    assert toto.cmd_results(1) == 1 and not (tmp_data / "winner/results.json").exists()

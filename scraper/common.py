@@ -35,7 +35,7 @@ class PoliteSession:
 
     def __init__(self, min_interval: float):
         self.min_interval = min_interval
-        self._last = 0.0
+        self._last = time.monotonic()   # 最初のリクエストの前にも間隔をあける（直前の工程の取得から数えて）
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "ja"})
 

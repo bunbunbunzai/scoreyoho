@@ -1,3 +1,10 @@
+import json
+import os
+import subprocess
+from datetime import datetime
+
+import pytest
+
 import forecast
 import validate
 from samples import GAME, OPTS, pred
@@ -37,7 +44,85 @@ def test_other_game_rejected():
     assert validate.check(p, GAME, OPTS)
 
 
-def test_frozen_after_deadline():
-    f = "predictions/20261204/0440-51.json"
-    assert len(validate.frozen_violations([(f, "2026-12-04T19:00:00+09:00", "2026-12-04T18:55:00+09:00")])) == 1
-    assert validate.frozen_violations([(f, "2026-12-04T18:30:00+09:00", "2026-12-04T18:55:00+09:00")]) == []
+def test_frozen_state():
+    """ファイルを触ったコミット（古い順）から、締切の後のコミットがあるかと、締切の時点の内容を持つコミットを決める。"""
+    t = lambda hm: datetime.fromisoformat(f"2026-12-04T{hm}:00+09:00")  # noqa: E731
+    dl = t("18:55")
+    assert validate.frozen_state([("a", t("10:00"), "A"), ("b", t("12:00"), "M")], dl) == (False, "b")
+    assert validate.frozen_state([("a", t("10:00"), "A"), ("b", t("19:30"), "M"), ("c", t("19:45"), "M")], dl) == (True, "a")
+    assert validate.frozen_state([("a", t("19:30"), "A")], dl) == (True, None)
+    assert validate.frozen_state([("a", t("10:00"), "A"), ("b", t("12:00"), "D"), ("c", t("19:30"), "A")], dl) == (True, None)
+
+
+def _git(repo, *args, when=None):
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+    if when:
+        env.update(GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, env=env, capture_output=True, text=True).stdout
+
+
+def _commit(repo, when):
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", when, when=when)
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """12月4日の4試合（締切 18:55）のうち3試合の予報を、10:00 にコミットしたリポジトリ。今は12月5日 10:00。"""
+    r = tmp_path / "repo"
+    (r / "data/winner/games").mkdir(parents=True)
+    (r / "predictions/20261204").mkdir(parents=True)
+    games = {g: dict(GAME, gid=g) for g in ("0440-50", "0440-51", "0440-52", "0440-53")}
+    (r / "data/winner/games/20261204.json").write_text(json.dumps(games, ensure_ascii=False), encoding="utf-8")
+    _git(r, "init", "-q", "-b", "main")
+    for g in ("0440-50", "0440-51", "0440-52"):
+        (r / f"predictions/20261204/{g}.json").write_text(f'{{"v": 1, "gid": "{g}"}}\n', encoding="utf-8")
+    _commit(r, "2026-12-04T10:00:00+09:00")
+    monkeypatch.setenv("SCORE_DATA_DIR", str(r / "data"))
+    monkeypatch.setenv("SCORE_PRED_DIR", str(r / "predictions"))
+    monkeypatch.setenv("NOW_JST", "2026-12-05T10:00")
+    return r
+
+
+def test_frozen_after_deadline(repo):
+    """締切の後に書き換えた・消した予報は締切の時点の内容に戻し、締切の後に初めて作った予報は使わない。
+    書き換えを元に戻したものは問題にしない。サイト全体は止めない（レビュー I1）。"""
+    p = repo / "predictions/20261204"
+    (p / "0440-50.json").write_text('{"v": 2}\n')
+    (p / "0440-51.json").write_text('{"v": 2}\n')
+    (p / "0440-52.json").unlink()
+    (p / "0440-53.json").write_text('{"v": 2}\n')
+    _commit(repo, "2026-12-04T19:30:00+09:00")
+    (p / "0440-50.json").write_text('{"v": 1, "gid": "0440-50"}\n')
+    _commit(repo, "2026-12-04T19:45:00+09:00")
+    msgs = validate.freeze(validate.common.now_jst())
+    assert [m.split("：")[0] for m in msgs] == [f"predictions/20261204/0440-5{n}.json" for n in (1, 2, 3)]
+    assert (p / "0440-51.json").read_text() == '{"v": 1, "gid": "0440-51"}\n'
+    assert (p / "0440-52.json").read_text() == '{"v": 1, "gid": "0440-52"}\n'
+    assert not (p / "0440-53.json").exists()
+    assert validate.freeze(validate.common.now_jst()) == []          # そろえたあとは何も言わない
+
+
+def test_freeze_cli_reports(repo, tmp_path, monkeypatch):
+    """pages はそろえた予報で公開してから知らせる（violations の数を出す）。daily は --strict で失敗にする。"""
+    (repo / "predictions/20261204/0440-51.json").write_text('{"v": 2}\n')
+    _commit(repo, "2026-12-04T19:30:00+09:00")
+    out = tmp_path / "gh_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    assert validate.main(["--freeze", "--strict"]) == 1 and out.read_text().splitlines()[-1] == "violations=1"
+    assert validate.main(["--freeze"]) == 0 and out.read_text().splitlines()[-1] == "violations=0"
+
+
+def test_freeze_refuses_shallow_history(repo, tmp_path, monkeypatch):
+    """履歴が途中までしか無い取り出し（fetch-depth: 1）では、締切の前後が分からないので何も変えずに止める。"""
+    (repo / "data/note.txt").write_text("x")
+    _commit(repo, "2026-12-05T09:00:00+09:00")
+    shallow = tmp_path / "shallow"
+    subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{repo}", str(shallow)], check=True, capture_output=True)
+    monkeypatch.setenv("SCORE_PRED_DIR", str(shallow / "predictions"))
+    before = sorted(x.name for x in (shallow / "predictions/20261204").iterdir())
+    with pytest.raises(RuntimeError):
+        validate.freeze(validate.common.now_jst())
+    assert validate.main(["--freeze"]) == 1
+    assert sorted(x.name for x in (shallow / "predictions/20261204").iterdir()) == before

@@ -53,7 +53,10 @@ def _days(a: str, b: str) -> int:
 
 
 def score_game(pred, game, res, bgame, odds_last, options, today: str) -> dict | None:
-    """台帳の1行。結果が無ければ、2日たっていて最終スコアとオッズがあれば推定、それ以外は None（結果待ち）。"""
+    """台帳の1行。結果が無ければ、2日たっていて最終スコアとオッズがあれば推定、それ以外は None（結果待ち）。
+    くじ結果の文が読めなかった試合（status「不明」）は、推定でも採点しない。"""
+    if res and res.get("status") == "不明":
+        return None
     m = pred["marks"]
     row = {"date": game["date"], "gid": game["gid"], "league": game["league"], "home": game["home"], "away": game["away"],
            "honmei": m["◎"], "taikou": m["〇"], "tanana": m["▲"], "confidence": pred.get("confidence", ""),

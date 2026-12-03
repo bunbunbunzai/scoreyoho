@@ -270,10 +270,12 @@ def day_rows(date: str, data: dict) -> dict[str, list[dict]]:
 def game_cells(g: dict, data: dict) -> str:
     pred = data["preds"].get(g["gid"])
     row = data["ledger"].get(g["gid"])
-    res = esc(sitekit.result_short(row, sitekit.deadline_passed(g, data["now"])))
+    passed = sitekit.deadline_passed(g, data["now"])
+    res = esc(sitekit.result_short(row, passed))
     match = f"{esc(g['home'])} vs {esc(g['away'])}"
-    if not pred:
-        return f'<td>{esc(g["tipoff"])}</td><td>{match}</td><td>予報なし</td><td>—</td><td>{res}</td>'
+    if not pred:   # 締切前は「予報待ち」。締切を過ぎたら「予報なし」で、採点もしないので結果の欄は「—」
+        return (f'<td>{esc(g["tipoff"])}</td><td>{match}</td><td>{"予報なし" if passed else "予報待ち"}</td><td>—</td>'
+                f'<td>{"—" if passed else res}</td>')
     no = pred["marks"]["◎"]
     pick = f'{esc(bands.label(no, data["options"], g["home"], g["away"]))}（{pred["probs"][no - 1]}%）'
     return (f'<td>{esc(g["tipoff"])}</td><td><a href="/game/{g["gid"]}/">{match}</a></td><td>◎ {pick}</td>'

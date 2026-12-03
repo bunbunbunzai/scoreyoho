@@ -67,16 +67,18 @@ def run_daily(tmp_path: Path, phase: str, date: str, fail: str = "") -> tuple[in
 
 
 def test_daily_morn_steps(tmp_path):
-    assert run_daily(tmp_path, "morn", "20261231") == (0, [
-        "scraper/toto.py list", "scraper/toto.py odds --date 20261231", "scraper/toto.py odds --date 20270101",
+    """採点の前に予報を締切の時点の内容にそろえ（レビュー I1）、最後に前日の試合の結果がそろったかを見る（レビュー I2）。"""
+    assert run_daily(tmp_path, "morn", "20270101") == (0, [
+        "scraper/toto.py list", "scraper/toto.py odds --date 20270101", "scraper/toto.py odds --date 20270102",
         "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
-        "scraper/toto.py results --weeks 2", "scraper/score.py"])
+        "scraper/toto.py results --weeks 2", "scraper/validate.py --freeze --strict", "scraper/score.py",
+        "scripts/check_runs.py --results --date 20261231"])
 
 
 def test_daily_night_steps(tmp_path):
     assert run_daily(tmp_path, "night", "20261204") == (0, [
         "scraper/toto.py results --weeks 2", "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
-        "scraper/score.py"])
+        "scraper/validate.py --freeze --strict", "scraper/score.py"])
 
 
 def test_daily_keeps_going_after_a_failure(tmp_path):
@@ -92,3 +94,21 @@ def test_check_runs(tmp_path):
     assert check_runs.missing(tmp_path, "20261204") == ["night"]
     assert check_runs.missing(tmp_path, "20261203") == []                          # 試合の無い日は見ない
     assert check_runs.main(["--date", "20261204", "--root", str(tmp_path)]) == 1
+
+
+def test_check_results(tmp_path):
+    """次の朝の見張り：前日の試合ごとに、くじの結果とBリーグ公式の最終スコアがあるか（取得が黙って0件になったのに気づくため。レビュー I2）。"""
+    import json
+    from samples import GAME
+    games = {"0440-51": GAME, "0440-52": dict(GAME, gid="0440-52", home="三遠", away="北海道"),
+             "0440-53": dict(GAME, gid="0440-53", home="滋賀", away="A東京")}
+    results = {"0440-51": {"status": "当せん"}, "0440-52": {"status": "不成立"}}
+    final = {"key": "1", "league": "B.PREMIER", "date": "20261204", "home": "横浜BC", "away": "島根", "home_score": 80, "away_score": 78,
+             "state": "FINAL"}
+    for rel, obj in (("winner/games/20261204.json", games), ("winner/results.json", results), ("bleague/2026/premier.json", {"1": final})):
+        (tmp_path / "data" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "data" / rel).write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    assert check_runs.missing_results(tmp_path, "20261204") == ["0440-53 滋賀 vs A東京：くじの結果が無い",
+                                                                "0440-53 滋賀 vs A東京：Bリーグ公式の最終スコアが無い"]
+    assert check_runs.missing_results(tmp_path, "20261203") == []
+    assert check_runs.main(["--results", "--date", "20261204", "--root", str(tmp_path)]) == 1

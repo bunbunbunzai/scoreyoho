@@ -42,3 +42,12 @@ def test_now_jst_reads_env(monkeypatch):
     n = common.now_jst()
     assert (n.year, n.month, n.day, n.hour, n.minute) == (2026, 12, 4, 18, 0)
     assert n.utcoffset().total_seconds() == 9 * 3600
+
+
+def test_polite_session_waits_before_first_request(monkeypatch):
+    """前の工程（別のプロセス）の直後でも取得の間隔を守れるよう、最初のリクエストの前にも min_interval 待つ（レビュー M4）。"""
+    slept = []
+    monkeypatch.setattr(common.time, "monotonic", lambda: 100.0)
+    monkeypatch.setattr(common.time, "sleep", lambda s: slept.append(s))
+    common.PoliteSession(3)._wait()
+    assert slept == [3]

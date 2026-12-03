@@ -38,8 +38,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: 締切の後に書き換えた予報が無いか（あれば公開しない）
-        run: python scraper/validate.py --frozen --days 3
+      # 締切の後に書き換えた・消した・作った予報は、締切の時点の内容に戻してから使う（公開と採点）。
+      # 直したものがあっても公開は止めず、最後の手順で失敗にして知らせる
+      - name: 予報を締切の時点の内容にそろえる
+        id: freeze
+        run: python scraper/validate.py --freeze
       - name: 採点の決まりの検算（崩れていたら公開しない）
         run: python tests/test_scoring.py
       # 共有画像の作り置き。その日の最初の公開で保存し、以後の公開はそれを使う
@@ -94,3 +97,8 @@ jobs:
         with:
           path: .indexnow
           key: indexnow-sent-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 締切の後の書き換えを知らせる（公開は締切の時点の内容で済んでいる）
+        if: success() && steps.freeze.outputs.violations != '0'
+        run: |
+          echo "::error::締切の後に書き換え・削除・追加された予報があった。公開と採点には締切の時点の内容を使った。「予報を締切の時点の内容にそろえる」の記録を見て、リポジトリの予報ファイルを締切の時点に戻す（daily の朝・夜の回も自動で戻して保存する）"
+          exit 1
