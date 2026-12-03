@@ -267,3 +267,25 @@ def test_sim_counts_extreme():
 def test_tie_prob():
     import forecast
     assert round(forecast.tie_prob(0.0, 12.0), 4) == 0.0332
+
+
+def _sim(html: str) -> str:
+    return re.search(r'<section class="sec sim">.*?</section>', html, re.S).group(0)
+
+
+def test_game_page_has_simulation(site):
+    s = _sim((site / "game/0441-51/index.html").read_text())
+    assert "この試合を1万回くり返したら" in s and "神戸の勝ち 2,300回（23%）" in s and "A千葉の勝ち 7,700回（77%）" in s
+    assert "3点差以内の接戦 2,000回" in s and "（うち延長戦 約280回）" in s and "10点差以上 5,000回" in s
+    assert s.count('<i class="h">') == 23 and s.count('<i class="a">') == 77
+
+
+def test_sim_section_dots():
+    pred = {"probs": [0] * 8 + [1, 2, 3, 10, 14, 20, 20, 30], "mu": -40.0, "sigma": 8.0}
+    s = build.sim_section(dict(GAME, home="A<B"), pred, OPTS)
+    assert s.count('<i class="h">') == 0 and s.count('<i class="a">') == 100 and "A&lt;B" in s and "A<B" not in s
+
+
+def test_sim_section_without_overtime():
+    pred = {"probs": [0] * 8 + [1, 2, 3, 10, 14, 20, 20, 30], "mu": -40.0, "sigma": 8.0}
+    assert "延長戦" not in build.sim_section(GAME, pred, OPTS)

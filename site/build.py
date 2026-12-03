@@ -171,6 +171,23 @@ def _prob_table(pred: dict, options: list[dict], g: dict) -> str:
             f'<th>選択肢</th><th class="num">確率</th></tr></thead><tbody>{rows}</tbody></table></details>')
 
 
+def sim_section(g: dict, pred: dict, options: list[dict]) -> str:
+    """「この試合を1万回くり返したら」：予報の確率を回数に言いかえる（100個の点の1つが100試合。ホームの勝ちを先に並べる）。"""
+    c = sitekit.sim_counts(pred, options)
+    home, away = esc(g["home"]), esc(g["away"])
+    nh = c["home"] // 100
+    dots = '<i class="h"></i>' * nh + '<i class="a"></i>' * (100 - nh)
+    ot = f'<span class="sim-w">（うち延長戦 約{c["ot"]:,}回）</span>' if c["ot"] else ""
+    return (f'<section class="sec sim"><h2>この試合を1万回くり返したら</h2>'
+            f'<p class="note">予報の確率どおりに1万回くり返したとすると、平均してこうなる。</p><div class="sim-body">'
+            f'<div class="sim-grid" role="img" aria-label="100試合のうち{home}の勝ちが{nh}試合、{away}の勝ちが{100 - nh}試合">{dots}</div>'
+            f'<div class="sim-text"><p class="sim-key"><b class="kh"></b>{home}の勝ち<b class="ka"></b>{away}の勝ち（点1つが100試合）</p>'
+            f'<p class="sim-wins"><span class="sim-w">{home}の勝ち {c["home"]:,}回（{c["home"] // 100}%）</span>　'
+            f'<span class="sim-w">{away}の勝ち {c["away"]:,}回（{c["away"] // 100}%）</span></p>'
+            f'<p class="sim-more"><span class="sim-w">3点差以内の接戦 {c["close"]:,}回</span>{ot}　'
+            f'<span class="sim-w">10点差以上 {c["big"]:,}回</span></p></div></div></section>')
+
+
 def _form_table(g: dict, data: dict) -> str:
     same = data["bgames"].get(g["league"], [])
     hf = form.team_form(same, g["home"], g["date"])
@@ -227,6 +244,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <p class="conf">自信度 <b>{esc(pred.get('confidence', ''))}</b>（◎〇▲の確率の合計で決まる。A がいちばん高い）</p>
 {_prob_table(pred, opts, g)}
 </section>
+{sim_section(g, pred, opts)}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
 <section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>

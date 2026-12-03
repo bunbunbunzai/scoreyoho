@@ -72,6 +72,21 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .marks .num { margin-left: auto; font-weight: 700; }
 .probs summary { cursor: pointer; color: var(--sky); font-size: .9rem; }
 
+/* この試合を1万回くり返したら：100個の点（1つが100試合）。青＝ホームの勝ち、橙＝アウェイの勝ち */
+.sim-body { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.sim-grid { display: grid; grid-template-columns: repeat(10, 14px); gap: 4px; flex: none; }
+.sim-grid i { width: 14px; height: 14px; border-radius: 50%; background: var(--sun); }
+.sim-grid i.h { background: var(--sky); }
+.sim-text { flex: 1 1 15em; min-width: 0; }
+.sim-key { margin: 0 0 6px; color: var(--muted); font-size: .82rem; }
+.sim-key b { display: inline-block; width: .75em; height: .75em; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: -.05em; }
+.sim-key b:first-child { margin-left: 0; }
+.sim-key .kh { background: var(--sky); }
+.sim-key .ka { background: var(--sun); }
+.sim-wins { margin: 0 0 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim-more { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.sim-w { display: inline-block; white-space: nowrap; }   /* 句の途中で折り返さない */
+
 /* 表 */
 .tbl { width: 100%; border-collapse: collapse; font-size: .92rem; background: var(--card); }
 .tbl th, .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--mist); text-align: left; vertical-align: top; }
