@@ -10,7 +10,7 @@ SISTER = ("競馬全頭ログ", "https://www.ai-keiba-log.com/")
 OFFICIAL_URL = "https://www.toto-dream.com/"
 HELP_URL = "https://www.ncasa-japan.jp/you-do/treatment/treatment-map/"
 GA_ID = os.environ.get("GA_ID", ""); CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
-STATS_FROM = "20261210"   # 成績を数え始める日。Task 17 で公開初日に直す
+STATS_FROM = "20261204"   # 成績を数え始める日（最初に予報を公開した試合日）
 OG_DAYS = 30
 BRAND = "#0b5cad"; ACCENT = "#f26b1d"      # ホーム勝ちの帯は BRAND、アウェイ勝ちの帯は ACCENT
 FOOT_DISCLAIMER = "予報は情報提供を目的としたもので、的中や利益を保証するものではありません。くじの購入はご自身の判断と責任で行ってください。"
