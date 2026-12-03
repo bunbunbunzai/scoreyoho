@@ -22,6 +22,11 @@ def _phi(z: float) -> float:
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
+def tie_prob(mu: float, sigma: float) -> float:
+    """規定の時間で同点（延長戦）になる確率。band_probs では、この分をホームとアウェイの「1～3点差」に半分ずつ足している。"""
+    return _phi((0.5 - mu) / sigma) - _phi((-0.5 - mu) / sigma)
+
+
 def band_probs(mu: float, sigma: float, options: list[dict]) -> list[int]:
     """16通りの確率（%の整数・合計100）。"""
     F = lambda x: _phi((x - mu) / sigma)  # noqa: E731

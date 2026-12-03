@@ -11,6 +11,7 @@ if _SCRAPER not in sys.path:
 
 import bands  # noqa: E402
 import common  # noqa: E402
+import forecast  # noqa: E402
 import score  # noqa: E402
 
 MARKS = ["◎", "〇", "▲"]
@@ -123,3 +124,15 @@ def dir_stats(root: Path) -> dict:
     """フォルダの中身の合計サイズ（バイト）とファイル数。"""
     files = [f for f in Path(root).rglob("*") if f.is_file()]
     return {"bytes": sum(f.stat().st_size for f in files), "files": len(files)}
+
+
+def sim_counts(pred: dict, options: list[dict]) -> dict:
+    """予報の確率どおりに1万回くり返したときの、平均の回数。勝ち・接戦（3点差以内）・10点差以上はページの16通りの確率（整数の%）×100、
+    延長戦は規定の時間で同点になる確率×1万を10回単位に丸めたもの（延長戦は「接戦」に含まれる）。"""
+    probs = pred["probs"]
+
+    def total(keep) -> int:
+        return sum(probs[o["no"] - 1] for o in options if keep(o)) * 100
+    return {"home": total(lambda o: o["side"] == "home"), "away": total(lambda o: o["side"] == "away"),
+            "close": total(lambda o: o["lo"] == 1), "big": total(lambda o: o["lo"] >= 10),
+            "ot": int(round(forecast.tie_prob(float(pred["mu"]), float(pred["sigma"])) * 10000, -1))}

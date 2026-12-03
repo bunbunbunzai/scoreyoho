@@ -248,3 +248,22 @@ def test_about_page_states_confidence_rule(site):
     import forecast
     t = (site / "about/index.html").read_text()
     assert f"Aは{forecast.CONF_A}%以上、Bは{forecast.CONF_B}～{forecast.CONF_A - 1}%、Cは{forecast.CONF_B - 1}%以下" in t
+
+
+# ---- 「この試合を1万回くり返したら」（2026-12-04 の計画） ----
+
+def test_sim_counts():                                     # fixtures の 0441-51（神戸 vs A千葉、mu −8・sigma 11）
+    pred = json.loads((FIX / "predictions/20261205/0441-51.json").read_text(encoding="utf-8"))
+    opts = json.loads((FIX / "data/winner/basket_options.json").read_text(encoding="utf-8"))
+    assert sitekit.sim_counts(pred, opts) == {"home": 2300, "away": 7700, "close": 2000, "big": 5000, "ot": 280}
+
+
+def test_sim_counts_extreme():
+    pred = {"probs": [0] * 8 + [1, 2, 3, 10, 14, 20, 20, 30], "mu": -40.0, "sigma": 8.0}
+    c = sitekit.sim_counts(pred, OPTS)
+    assert (c["home"], c["away"], c["home"] + c["away"], c["ot"]) == (0, 10000, 10000, 0)
+
+
+def test_tie_prob():
+    import forecast
+    assert round(forecast.tie_prob(0.0, 12.0), 4) == 0.0332
