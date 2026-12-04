@@ -30,6 +30,7 @@ import imgutil  # noqa: E402
 import og  # noqa: E402
 import score  # noqa: E402
 import sitekit  # noqa: E402
+import teams  # noqa: E402
 
 OUT = ROOT / "_site"
 ASSETS = SITE / "assets"
@@ -214,6 +215,34 @@ def _form_table(g: dict, data: dict) -> str:
             f"<tbody>{body}</tbody></table><p class=\"note\">Bリーグ公式の試合結果から計算（この試合の前日まで）。</p>")
 
 
+def recent_html(g: dict, bgames: list[dict]) -> str:
+    """両チームの直近5試合と、今季の同じ対戦（どちらもこの試合の日より前に終わった試合だけ。新しい順）。"""
+    def md(d: str) -> str:
+        return f"{int(d[4:6])}/{int(d[6:8])}"
+
+    def team_block(team: str, cls: str) -> str:
+        gs = form.team_games(bgames, team, g["date"])[:5]
+        if not gs:
+            lines = '<p class="note">今季の試合はまだ無い。</p>'
+        else:
+            lis = "".join(f'<li>{md(x["date"])} {"○" if x["margin"] > 0 else "●"} {x["pf"]}-{x["pa"]} {esc(x["opp"])}'
+                          f'（{"ホーム" if x["home"] else "アウェイ"}）</li>' for x in gs)
+            lines = f'<ol class="rg">{lis}</ol>'
+        return f'<div><p class="rc-team {cls}">{esc(team)}</p>{lines}</div>'
+
+    home, away = g["home"], g["away"]
+    meets = [x for x in form.team_games(bgames, home, g["date"]) if teams.norm(x["opp"]) == teams.norm(away)]
+    if meets:
+        lis = "".join(
+            f'<li>{md(x["date"])} {esc(home)} {x["pf"]}-{x["pa"]} {esc(away)}（{esc(home)}のホーム）</li>' if x["home"] else
+            f'<li>{md(x["date"])} {esc(away)} {x["pa"]}-{x["pf"]} {esc(home)}（{esc(away)}のホーム）</li>' for x in meets)
+        h2h = f'<ul class="h2h">{lis}</ul>'
+    else:
+        h2h = "<p>今季はこの試合が初めての対戦。</p>"
+    return (f'<h3>直近5試合（この試合の前まで）</h3><div class="recent">{team_block(home, "t-home")}{team_block(away, "t-away")}</div>'
+            f"<h3>今季の対戦</h3>{h2h}")
+
+
 def _fmt_at(at: str) -> str:
     try:
         t = datetime.fromisoformat(at)
@@ -246,7 +275,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 </section>
 {sim_section(g, pred, opts)}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
-<section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}</section>
+<section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}{recent_html(g, data["bgames"].get(g["league"], []))}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
 <aside class="buy"><p>くじの購入は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）から。締切は試合開始の10分前（ネット購入）です。</p></aside>

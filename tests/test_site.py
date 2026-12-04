@@ -349,3 +349,28 @@ def test_game_description_has_win_pct(site):
     t = (site / "game/0440-51/index.html").read_text()
     d = re.search(r'<meta name="description" content="([^"]*)"', t).group(1)
     assert d == "12月4日 19:05、B.PREMIER 横浜BC vs 島根のAI予想。勝つ確率は横浜BC 59%・島根 41%。いちばん起きやすい点差は「横浜BC勝利1～3点差」（12%）。"
+
+
+def test_game_page_recent_games(site):            # fixtures の bleague：横浜BC と島根の11月の5試合
+    t = (site / "game/0440-51/index.html").read_text()
+    assert "<h3>直近5試合（この試合の前まで）</h3>" in t and "<h3>今季の対戦</h3>" in t
+    yb = ["<li>11/29 ○ 85-80 島根（ホーム）</li>", "<li>11/22 ○ 75-70 B（アウェイ）</li>", "<li>11/21 ○ 80-70 A（ホーム）</li>"]
+    assert t.index(yb[0]) < t.index(yb[1]) < t.index(yb[2])
+    assert "<li>11/29 ● 80-85 横浜BC（アウェイ）</li>" in t and "<li>11/22 ● 70-88 D（アウェイ）</li>" in t
+    assert "<li>11/29 横浜BC 85-80 島根（横浜BCのホーム）</li>" in t
+
+
+def test_game_page_recent_games_empty(site):      # 0441-51 の神戸・A千葉は fixtures に試合が無い
+    t = (site / "game/0441-51/index.html").read_text()
+    assert t.count("今季の試合はまだ無い。") == 2 and "今季はこの試合が初めての対戦。" in t
+
+
+def test_recent_html_edges():
+    fin = lambda d, h, a, hs, as_: {"date": d, "tipoff": "15:05", "home": h, "away": a,  # noqa: E731
+                                    "home_score": hs, "away_score": as_, "state": "FINAL"}
+    bg = [fin("20261128", "島根", "A<B", 90, 80),      # 前の対戦は相手（島根）のホーム
+          fin("20261204", "A<B", "島根", 70, 60)]      # この試合と同じ日の記録は入れない
+    h = build.recent_html(dict(GAME, home="A<B", date="20261204"), bg)
+    assert "<li>11/28 島根 90-80 A&lt;B（島根のホーム）</li>" in h
+    assert "<li>11/28 ● 80-90 島根（アウェイ）</li>" in h and "<li>11/28 ○ 90-80 A&lt;B（ホーム）</li>" in h
+    assert "12/4" not in h and "A<B" not in h
