@@ -64,7 +64,8 @@ export class LeagueDO {
       try {
         // サイトの配信は10分ほど古い内容を返すことがあるので、分ごとに違う URL で読む
         const r = await fetch(`${origin}${path}?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout(10_000) });
-        return r.ok ? await r.json() : null;
+        // 中身は文字列のまま渡す（版＝中身の sha256 と照らし合わせるため）
+        return r.ok ? await r.text() : null;
       } catch {
         return null;
       }

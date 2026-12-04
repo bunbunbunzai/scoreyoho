@@ -46,3 +46,9 @@ test("months close on the 4th 00:00 JST of the next month", () => {
   assert.equal(R.monthOf("20261231"), "202612");
   assert.equal(R.closeAt("202612"), Date.parse("2027-01-04T00:00:00+09:00"));
 });
+test("names: no invisible or direction characters, no operator look-alikes", () => {
+  for (const bad of ["スコア​太郎", "‮abcdef", "運営公式", "管理者さん", "admin1", "スコア予報ファン", "AI公式", "ＡＩ太郎"])
+    assert.throws(() => R.checkName(bad), (e) => e instanceof R.RuleError && e.status === 400, bad);
+  assert.equal(R.checkName("aiko").name, "aiko");
+  assert.equal(R.checkName("あいこ").name, "あいこ");
+});

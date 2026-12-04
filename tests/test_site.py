@@ -466,6 +466,15 @@ def test_vs_page_and_entries(site_vs):
     assert "AI vs あなた" in (site_vs / "privacy/index.html").read_text()
 
 
+def test_vs_privacy_does_not_contradict_the_game(site_vs, site):
+    """勝負に名前（ニックネーム）を入れてもらうなら、「名前…を集めていない」とは書かない。"""
+    said = "名前やメールアドレスなどの個人情報を集めていない"
+    on = (site_vs / "privacy/index.html").read_text()
+    assert said not in on
+    assert "本名やメールアドレスなどの個人情報を集めていない" in on and "本名は入れないでほしい" in on
+    assert said in (site / "privacy/index.html").read_text()      # 勝負が無いときは、今までどおり
+
+
 def test_vs_api_must_be_https():
     assert config.clean_vs_api("https://x.workers.dev/") == "https://x.workers.dev"
     assert config.clean_vs_api("http://127.0.0.1:8787") == "http://127.0.0.1:8787"

@@ -1,0 +1,30 @@
+name: league-admin (AI vs あなた：参加者を消す)
+
+# 手動実行だけ。不適切な名前の参加者や、確認に使った参加者を、選択ごと消す。
+# 管理の合言葉は Secrets の LEAGUE_ADMIN_TOKEN から読む（手で扱わない）。
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "消す参加者の名前（ランキングに出ている名前でよい）"
+        required: true
+      api:
+        description: "サーバーの URL（空ならリポジトリの変数 VS_API。公開前の確認では https://scoreyoho-league.<名前>.workers.dev）"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 参加者を消す
+        env:
+          NAME: ${{ inputs.name }}
+          API_INPUT: ${{ inputs.api }}
+          VS_API: ${{ vars.VS_API }}
+          TOKEN: ${{ secrets.LEAGUE_ADMIN_TOKEN }}
+        run: bash league/scripts/remove-player.sh

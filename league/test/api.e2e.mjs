@@ -1,6 +1,7 @@
 // node test/api.e2e.mjs：手元の Workers（wrangler dev --local）を起こして、HTTP で通しの確認をする。
 // 架空の /vsgame/ を返す小さなサーバーを 127.0.0.1:8790 に立て、Worker の DATA_ORIGIN をそこに向ける。
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import http from "node:http";
 import assert from "node:assert/strict";
 import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -21,17 +22,19 @@ const month = today.slice(0, 6);
 const game = (deadline, ai, result = null) =>
   ({ sport: "basket", league: "B.PREMIER", home: "横浜BC", away: "島根", deadline, ai, result });
 
+// サイトと同じく、版は日のファイルの中身の sha256 の先頭12文字
 const files = {};
-function publish(games, version) {
-  files[`/vsgame/${today}.json`] = { date: today, games };
-  files["/vsgame/index.json"] = { days: { [today]: version } };
+function publish(games) {
+  const text = JSON.stringify({ date: today, games });
+  files[`/vsgame/${today}.json`] = text;
+  files["/vsgame/index.json"] = JSON.stringify({ days: { [today]: createHash("sha256").update(text).digest("hex").slice(0, 12) } });
 }
-publish({ "e2e-open": game(jstIso(now + 3 * 3600e3), 4), "e2e-closed": game(jstIso(now - 3600e3), 4) }, "v1");
+publish({ "e2e-open": game(jstIso(now + 3 * 3600e3), 4), "e2e-closed": game(jstIso(now - 3600e3), 4) });
 
 const data = http.createServer((req, res) => {
   const body = files[new URL(req.url, "http://x").pathname];
   res.writeHead(body ? 200 : 404, { "content-type": "application/json" });
-  res.end(body ? JSON.stringify(body) : "{}");
+  res.end(body ?? "{}");
 });
 
 let worker;
@@ -86,7 +89,7 @@ async function main() {
   ok("登録・名前・選ぶ・変える・締切後は409・登録なしは401");
 
   publish({ "e2e-open": game(jstIso(now + 3 * 3600e3), 4, { status: "当せん", win_no: 5, payout_yen: 1000, margin: 17, est: 0 }),
-            "e2e-closed": game(jstIso(now - 3600e3), 4, { status: "当せん", win_no: 5, payout_yen: 1000, margin: 17, est: 0 }) }, "v2");
+            "e2e-closed": game(jstIso(now - 3600e3), 4, { status: "当せん", win_no: 5, payout_yen: 1000, margin: 17, est: 0 }) });
   assert.equal((await fetch(`${API}/__scheduled?cron=*/10+*+*+*+*`)).status, 200);
   const me = (await call("GET", `/api/me?month=${month}`, { token })).json;
   assert.deepEqual([me.name, me.games, me.stake, me.ret, me.hits, me.w], ["テスト太郎", 1, 200, 1000, 1, 1]);

@@ -10,6 +10,7 @@ wrangler dev（DATA_ORIGIN をそのサイトに向けたもの）につない�
 from __future__ import annotations
 
 import functools
+import hashlib
 import http.server
 import json
 import os
@@ -114,8 +115,11 @@ def main() -> int:
             # 結果を入れて、定時の取り込み
             day = json.loads((site / "vsgame" / f"{today}.json").read_text(encoding="utf-8"))
             day["games"][open_gid]["result"] = {"status": "当せん", "win_no": 12, "payout_yen": 1240, "margin": -12, "est": 0}
-            (site / "vsgame" / f"{today}.json").write_text(json.dumps(day, ensure_ascii=False), encoding="utf-8")
-            (site / "vsgame/index.json").write_text(json.dumps({"days": {today: "walk-2"}}), encoding="utf-8")
+            text = json.dumps(day, ensure_ascii=False)
+            (site / "vsgame" / f"{today}.json").write_text(text, encoding="utf-8")
+            # 版はサイトと同じく、日のファイルの中身の sha256 の先頭12文字（合わないと取り込まない）
+            version = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+            (site / "vsgame/index.json").write_text(json.dumps({"days": {today: version}}), encoding="utf-8")
             urllib.request.urlopen(f"{API}/__scheduled?cron=*/10+*+*+*+*", timeout=30)
             page.goto(f"http://127.0.0.1:{SITE_PORT}/game/{open_gid}/")
             page.wait_for_function("document.querySelector('.vs-msg').textContent.includes('AIとの勝負')")

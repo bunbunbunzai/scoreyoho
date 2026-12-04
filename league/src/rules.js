@@ -9,7 +9,9 @@
 export const STAKE = 200;
 export const MIN_GAMES = 10;
 export const NAME_MIN = 2, NAME_MAX = 12;
-const RESERVED = ["ai", "スコア予報", "運営", "管理者", "admin"];
+// 運営やAIと見分けにくい名前は使えない（含んでいたら不可。「ai」は「aiko」などを残すため、ai＋英字以外の場合だけ）
+const RESERVED_PARTS = ["スコア予報", "運営", "管理者", "admin"];
+const RESERVED_AI = /^ai($|[^a-z])/;
 
 // バスケの16通り（サイトの data/winner/basket_options.json と同じ。テストで一致を確かめる）。hi が null は「30点差以上」
 const SPANS = [[1, 3], [4, 6], [7, 9], [10, 14], [15, 19], [20, 24], [25, 29], [30, null]];
@@ -59,9 +61,10 @@ export function checkName(raw) {
   const name = String(raw ?? "").normalize("NFKC").trim();
   const n = [...name].length;
   if (n < NAME_MIN || n > NAME_MAX) throw new RuleError(400, `名前は${NAME_MIN}〜${NAME_MAX}文字で入れてください。`);
-  if (/[<>&"'\\/\u0000-\u001f\u007f]/.test(name) || /https?:|www\./i.test(name)) throw new RuleError(400, "名前に使えない文字が入っています。");
+  // 記号・URL・見えない文字や向きを変える文字（ゼロ幅・左右の向きの制御など）は不可
+  if (/[<>&"'\\/\u0000-\u001f\u007f]/.test(name) || /\p{Cf}/u.test(name) || /https?:|www\./i.test(name)) throw new RuleError(400, "名前に使えない文字が入っています。");
   const key = nameKey(name);
-  if (RESERVED.includes(key)) throw new RuleError(400, "その名前は使えません。");
+  if (RESERVED_AI.test(key) || RESERVED_PARTS.some((w) => key.includes(w))) throw new RuleError(400, "その名前は使えません。");
   return { name, key };
 }
 
@@ -73,8 +76,10 @@ export function rankRows(rows, minGames = MIN_GAMES) {
   ok.sort((a, b) => cmp(a, b) || b.games - a.games || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return ok.map(r => {
     const rank = 1 + ok.filter(o => cmp(o, r) < 0).length;
-    return { rank, title: rank <= 3 ? `${rank}位` : "", name: r.name, roi: r.ret / r.stake,
-             games: r.games, hits: r.hits, w: r.w, l: r.l, d: r.d };
+    const out = { rank, title: rank <= 3 ? `${rank}位` : "", name: r.name, roi: r.ret / r.stake,
+                  games: r.games, hits: r.hits, w: r.w, l: r.l, d: r.d };
+    if (r.uid !== undefined) out._uid = r.uid;   // 保存する順位の表でだけ使う（外には出さない）
+    return out;
   });
 }
 
@@ -84,4 +89,12 @@ export function monthOf(date) { return String(date).slice(0, 6); }
 export function closeAt(month) {
   const y = Number(month.slice(0, 4)), m = Number(month.slice(4, 6));   // m は1〜12
   return Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 4) - 9 * 3600e3;
+}
+
+/** 保存した順位の行（rank・title・roi を持つ）を、行を消したあとに付け直す。 */
+export function rerank(rows) {
+  return rows.map((r) => {
+    const rank = 1 + rows.filter((o) => o.roi > r.roi).length;
+    return { ...r, rank, title: rank <= 3 ? `${rank}位` : "" };
+  });
 }
