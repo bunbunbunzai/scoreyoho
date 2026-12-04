@@ -1,0 +1,21 @@
+name = "scoreyoho-league"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# 「AI vs あなた」の記録と採点。競馬全頭ログの keiba-league とは別の Worker・別の DB
+[[durable_objects.bindings]]
+name = "LEAGUE"
+class_name = "LeagueDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LeagueDO"]
+
+[vars]
+SITE_ORIGIN = "https://www.scoreyoho.com"
+# 試合と結果（/vsgame/）を読む先。手元の確認では --var DATA_ORIGIN:http://127.0.0.1:8790 のように差し替える
+DATA_ORIGIN = "https://www.scoreyoho.com"
+# 秘密の値（wrangler secret で登録。ここには書かない）：ADMIN_TOKEN
+
+[triggers]
+crons = ["*/10 * * * *"]

@@ -1,0 +1,46 @@
+name: league (AI vs あなた：テストと Workers への配備)
+
+# push：league/ が変わったらテストだけ。
+# 手動実行（deploy=yes）：テストが通ったら scoreyoho-league の Worker を配備する（競馬全頭ログの keiba-league とは別物）。
+# 必要な Secrets：CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID（競馬と同じ値でよい）、LEAGUE_ADMIN_TOKEN
+on:
+  push:
+    paths: ["league/**", ".github/workflows/league.yml"]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "yes で Workers に配備する"
+        required: false
+        default: "no"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ルールと記録のテスト
+        run: cd league && npm ci --no-audit --no-fund && npm test
+      - name: HTTP の通しテスト（手元の Workers）
+        run: cd league && node test/api.e2e.mjs
+  deploy:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: league
+          command: deploy
+          secrets: |
+            ADMIN_TOKEN
+        env:
+          ADMIN_TOKEN: ${{ secrets.LEAGUE_ADMIN_TOKEN }}
