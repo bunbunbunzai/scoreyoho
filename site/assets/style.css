@@ -123,6 +123,11 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .nx-match { font-size: 1.08rem; font-weight: 700; text-decoration: none; }
 a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--muted); }
 .nx-match .vs { margin: 0 6px; font-size: .85rem; }
+/* 勝つ確率（チーム名の横）。色はチーム名と同じ：ホームが空色、アウェイが橙 */
+.wp { margin: 0 3px; font-size: .88em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wp.h { color: var(--sky); }
+.wp.a { color: var(--sun); }
+.tbl.day .vs { margin: 0 4px; font-size: .85em; }
 .nx-lg { color: var(--muted); font-size: .78rem; }
 .nx-fc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; margin-top: 6px; }
 .spark { display: grid; grid-template-columns: repeat(8, 7px) 1px repeat(8, 7px); column-gap: 2px; align-items: end; height: 28px; flex: none; }

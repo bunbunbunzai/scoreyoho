@@ -138,3 +138,11 @@ def sim_counts(pred: dict, options: list[dict]) -> dict:
     return {"home": total(lambda o: o["side"] == "home"), "away": total(lambda o: o["side"] == "away"),
             "close": close, "big": total(lambda o: o["lo"] >= 10),
             "ot": min(ot, close)}   # 延長戦は接戦のうちの数（接戦の%を丸めて0になる大差の予報でも、接戦より多くしない）
+
+
+def win_pct(pred: dict, options: list[dict]) -> tuple[int, int]:
+    """勝つ確率（ホームの%, アウェイの%）：そのチームが勝つ点差8通りの確率の合計。試合ページの「1万回」の勝ちの回数と同じ割合。"""
+    probs = pred["probs"]
+    home = sum(probs[o["no"] - 1] for o in options if o["side"] == "home")
+    away = sum(probs[o["no"] - 1] for o in options if o["side"] == "away")
+    return home, away

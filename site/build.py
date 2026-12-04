@@ -286,12 +286,24 @@ def day_rows(date: str, data: dict) -> dict[str, list[dict]]:
     return {k: by[k] for k in LEAGUE_ORDER + sorted(set(by) - set(LEAGUE_ORDER)) if k in by}
 
 
+WIN_NOTE = "チーム名の横の%は、予報での勝つ確率。"
+
+
+def match_html(g: dict, pred: dict | None, options: list[dict]) -> str:
+    """「ホーム vs アウェイ」。予報があれば、チーム名の横に勝つ確率（試合ページの「1万回」と同じ数字）。"""
+    if not pred:
+        return f'<span class="t-home">{esc(g["home"])}</span><span class="vs">vs</span><span class="t-away">{esc(g["away"])}</span>'
+    h, a = sitekit.win_pct(pred, options)
+    return (f'<span class="t-home">{esc(g["home"])}</span><b class="wp h">{h}%</b><span class="vs">vs</span>'
+            f'<b class="wp a">{a}%</b><span class="t-away">{esc(g["away"])}</span>')
+
+
 def game_cells(g: dict, data: dict) -> str:
     pred = data["preds"].get(g["gid"])
     row = data["ledger"].get(g["gid"])
     passed = sitekit.deadline_passed(g, data["now"])
     res = esc(sitekit.result_short(row, passed))
-    match = f"{esc(g['home'])} vs {esc(g['away'])}"
+    match = match_html(g, pred, data["options"])
     if not pred:   # 締切前は「予報待ち」。締切を過ぎたら「予報なし」で、採点もしないので結果の欄は「—」
         return (f'<td>{esc(g["tipoff"])}</td><td>{match}</td><td>{"予報なし" if passed else "予報待ち"}</td><td>—</td>'
                 f'<td>{"—" if passed else res}</td>')
@@ -309,7 +321,8 @@ def build_day(date: str, data: dict) -> None:
         secs.append(f'<section class="sec"><h2>{esc(league)}</h2><table class="tbl day"><thead><tr><th>開始</th><th>対戦</th>'
                     f'<th>いちばん起きやすい点差</th><th>自信度</th><th>結果</th></tr></thead><tbody>{trs}</tbody></table></section>')
     has_pred = any(g["gid"] in data["preds"] for g in data["games"].get(date, {}).values())
-    body = f'<h1>{esc(md)}の予報</h1><p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。</p>{"".join(secs)}'
+    note = WIN_NOTE if has_pred else ""
+    body = f'<h1>{esc(md)}の予報</h1><p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
     write(f"/day/{date}/", page(f"{md}のBリーグ全試合の予報｜{config.SITE_NAME}", body, f"/day/{date}/",
                                 desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全試合のスコア予報と結果。", noindex=not has_pred))
 
@@ -332,7 +345,7 @@ def _spark(pred: dict) -> str:
 
 def _next_row(g: dict, data: dict) -> str:
     pred = data["preds"].get(g["gid"])
-    match = f'<span class="t-home">{esc(g["home"])}</span><span class="vs">vs</span><span class="t-away">{esc(g["away"])}</span>'
+    match = match_html(g, pred, data["options"])
     lg = f'<span class="nx-lg">{esc(g["league"])}</span>'
     if pred:
         no = pred["marks"]["◎"]
@@ -360,6 +373,8 @@ def top_next(data: dict) -> str:
     gs = sorted(data["games"][d].values(), key=lambda g: (g["tipoff"], _league_key(g), g["gid"]))
     waiting = any(g["gid"] not in data["preds"] and not sitekit.deadline_passed(g, now) for g in gs)
     note = '<p class="nx-note">予報は前日の夜（21時台）に出します。</p>' if waiting and now.strftime("%Y%m%d") < d else ""
+    if any(g["gid"] in data["preds"] for g in gs):
+        note += f'<p class="nx-note">{WIN_NOTE}</p>'
     rows = "".join(_next_row(g, data) for g in gs)
     md = esc(sitekit.fmt_md(d))
     return (f'<section class="sec next"><h2>{sitekit.day_word(d, now)}の予報<span class="h-date">{md}・{len(gs)}試合</span></h2>'

@@ -301,3 +301,36 @@ def test_sim_counts_overtime_within_close():
         for sigma in (8.0, 11.0, 14.0, 17.0):
             c = sitekit.sim_counts(forecast.finalize({"mu": float(mu), "sigma": sigma}, OPTS), OPTS)
             assert c["ot"] <= c["close"] and c["home"] + c["away"] == 10000
+
+
+# ---- 一覧の勝つ確率・題名の「予想」・直近の試合（2026-12-04 の計画） ----
+
+def test_win_pct():
+    opts = json.loads((FIX / "data/winner/basket_options.json").read_text(encoding="utf-8"))
+    p51 = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    p41 = json.loads((FIX / "predictions/20261205/0441-51.json").read_text(encoding="utf-8"))
+    assert sitekit.win_pct(p51, opts) == (59, 41) and sitekit.win_pct(p41, opts) == (23, 77)
+
+
+def test_match_html_escapes_and_skips_without_forecast():
+    pred = {"probs": [0] * 8 + [1, 2, 3, 10, 14, 20, 20, 30]}
+    h = build.match_html(dict(GAME, home="A<B"), pred, OPTS)
+    assert '<b class="wp h">0%</b>' in h and '<b class="wp a">100%</b>' in h and "A&lt;B" in h and "A<B" not in h
+    assert "wp" not in build.match_html(GAME, None, OPTS)
+
+
+def test_top_and_day_show_win_pct(site):
+    top = (site / "index.html").read_text()
+    assert ('<span class="t-home">神戸</span><b class="wp h">23%</b><span class="vs">vs</span>'
+            '<b class="wp a">77%</b><span class="t-away">A千葉</span>') in top
+    day = (site / "day/20261204/index.html").read_text()
+    assert '<b class="wp h">59%</b>' in day and '<b class="wp a">41%</b>' in day
+    assert day.count('class="wp h"') == 2                 # 0440-53 は予報なし（名前だけ）
+    assert "チーム名の横の%は、予報での勝つ確率。" in top and "チーム名の横の%は、予報での勝つ確率。" in day
+
+
+def test_top_without_forecast_has_no_win_pct():
+    data = {"games": {"20261204": {"0440-51": GAME}}, "preds": {}, "ledger": {}, "options": OPTS,
+            "now": datetime(2026, 12, 3, 19, 0, tzinfo=JST)}
+    t = build.top_next(data)
+    assert "wp" not in t and "勝つ確率" not in t
