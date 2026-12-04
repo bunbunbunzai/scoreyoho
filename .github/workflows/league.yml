@@ -39,6 +39,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: league
+          wranglerVersion: "4.171.0"     # テストと同じ版で配備する（指定しないと古い版が使われる）
           command: deploy
           secrets: |
             ADMIN_TOKEN
