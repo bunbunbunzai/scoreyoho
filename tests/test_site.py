@@ -21,6 +21,21 @@ FIX = Path(__file__).resolve().parent / "fixtures" / "site"
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     """fixtures/site で build.main() を走らせた出力（今は 2026-12-05 10:00。成績は 12月1日から数える）。"""
+    return _build_site(tmp_path_factory)
+
+
+@pytest.fixture(scope="module")
+def site_vs(tmp_path_factory):
+    """同じ出力を、「AI vs あなた」のサーバーの URL（VS_API）を入れて作ったもの。"""
+    old = config.VS_API
+    config.VS_API = "https://vs.example.test"
+    try:
+        return _build_site(tmp_path_factory)
+    finally:
+        config.VS_API = old
+
+
+def _build_site(tmp_path_factory):
     import imgutil
     out = tmp_path_factory.mktemp("site")
     old, old_from, old_cache = os.environ.get("NOW_JST"), config.STATS_FROM, imgutil.CACHE
@@ -416,3 +431,49 @@ def test_vsgame_index_and_no_odds(site):
     t = (site / "vsgame/20261204.json").read_text()
     assert "26.1" not in t and "投票" not in t and "odds" not in t
     assert "/vsgame/" not in (site / "sitemap.xml").read_text()
+
+
+
+# ---- AI vs あなた（2026-12-04 の計画）：画面 ----
+
+def test_vs_absent_without_api(site):
+    for f in site.rglob("*.html"):
+        h = f.read_text()
+        assert "vs.js" not in h and "data-vs-game" not in h and 'href="/vs/"' not in h, f
+    assert not (site / "vs").exists()
+
+
+def _vs_sec(html: str) -> str:
+    return re.search(r'<section class="sec vs"[^>]*data-vs-game.*?</section>', html, re.S).group(0)
+
+
+def test_game_page_has_vs_section(site_vs):
+    s = _vs_sec((site_vs / "game/0440-51/index.html").read_text())
+    assert [int(n) for n in re.findall(r'data-no="(\d+)"', s)] == [8, 7, 6, 5, 4, 3, 2, 1] + list(range(9, 17))
+    assert re.search(r'<button[^>]*class="[^"]*\bai\b[^"]*"[^>]*data-no="1"', s) or re.search(r'<button[^>]*data-no="1"[^>]*class="[^"]*\bai\b', s)
+    for attr in ('data-deadline="2026-12-04T18:55:00+09:00"', 'data-date="20261204"', 'data-gid="0440-51"', 'data-api="https://vs.example.test"'):
+        assert attr in s
+    assert 'href="/toto' not in s and "toto-dream" not in s          # ゲームの中に購入のリンクを置かない
+
+
+def test_vs_page_and_entries(site_vs):
+    v = (site_vs / "vs/index.html").read_text()
+    for words in ("1回200円", "月10試合以上", "近いほうの勝ち", "賞品はない", "ブラウザのデータを消すと"):
+        assert words in v, words
+    assert "data-vs-board" in v and "data-vs-me" in v
+    top = (site_vs / "index.html").read_text()
+    assert "AIと点差で勝負する（無料・登録なし）" in top and 'href="/vs/"' in top and "vs.js" in top
+    assert "AI vs あなた" in (site_vs / "privacy/index.html").read_text()
+
+
+def test_vs_api_must_be_https():
+    assert config.clean_vs_api("https://x.workers.dev/") == "https://x.workers.dev"
+    assert config.clean_vs_api("http://127.0.0.1:8787") == "http://127.0.0.1:8787"
+    assert config.clean_vs_api("http://localhost:8787") == "http://localhost:8787"
+    for bad in ("http://evil.example", "javascript:alert(1)", "https://x.dev\" onmouseover=\"x", ""):
+        assert config.clean_vs_api(bad) == ""
+
+
+def test_vs_js_never_uses_innerhtml():
+    js = (build.ASSETS / "vs.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in js and "outerHTML" not in js and "insertAdjacentHTML" not in js

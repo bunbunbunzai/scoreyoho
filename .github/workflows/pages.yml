@@ -57,6 +57,7 @@ jobs:
         env:
           GA_ID: ${{ vars.GA_ID }}
           CONTACT_MAIL: ${{ vars.CONTACT_MAIL }}
+          VS_API: ${{ vars.VS_API }}           # 「AI vs あなた」のサーバーの URL（空のあいだはゲームを出さない）
       # 問題があれば公開しない（前に公開した版がそのまま残る。alert が知らせる）
       - name: できたサイトの点検
         run: python tests/site_smoke.py _site

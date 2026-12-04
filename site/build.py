@@ -46,6 +46,15 @@ def _ver(name: str) -> str:
     return hashlib.sha1(p.read_bytes()).hexdigest()[:8] if p.exists() else "0"
 
 
+def _vs_script() -> str:
+    """「AI vs あなた」の画面の部品（サーバーの URL が無いときは読み込まない）。"""
+    return f'<script src="/vs.js?v={_ver("vs.js")}" defer></script>' if config.VS_API else ""
+
+
+def _vs_nav() -> str:
+    return '<a href="/vs/">AI vs あなた</a>' if config.VS_API else ""
+
+
 def _ga() -> str:
     if not config.GA_ID:
         return ""
@@ -81,12 +90,12 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
-<script src="/app.js?v={_ver('app.js')}" defer></script>{_ga()}
+<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}
 </head><body>
 <header class="site-head"><div class="wrap head-in">
 <a class="brand" href="/">{MARK_SVG}<span>{esc(config.SITE_NAME)}</span></a>
 <span class="brand-sub">{esc(config.HEADER_SUB)}</span>
-<nav class="site-nav" aria-label="メイン"><a href="/">今日の予報</a><a href="/results/">予報の答え合わせ</a><a href="/about/">予報の方法</a></nav>
+<nav class="site-nav" aria-label="メイン"><a href="/">今日の予報</a><a href="/results/">予報の答え合わせ</a><a href="/about/">予報の方法</a>{_vs_nav()}</nav>
 </div></header>
 <main class="wrap">
 {body}
@@ -277,6 +286,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <p class="conf">自信度 <b>{esc(pred.get('confidence', ''))}</b>（◎〇▲の確率の合計で決まる。A がいちばん高い）</p>
 {_prob_table(pred, opts, g)}
 </section>
+{vs_section(g, pred, opts)}
 {sim_section(g, pred, opts)}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
 <section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}{recent_html(g, data["bgames"].get(g["league"], []))}</section>
@@ -296,6 +306,35 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 def game_title(g: dict) -> str:
     """試合ページの題名（サイト名の前まで）。検索する人の言葉に合わせて「予想」を入れる。見出しと本文は「予報」のまま。"""
     return f"{g['home']} vs {g['away']}の予想（{sitekit.fmt_md_plain(g['date'])}・{g['league']}）点差の確率"
+
+
+def vs_section(g: dict, pred: dict, options: list[dict]) -> str:
+    """「AI vs あなた」：点差の16通りのボタン（左がホームの大差勝ち、右がアウェイの大差勝ち。予報の図と同じ並び）。
+    選ぶ・変える・結果を出すのは vs.js。サーバーの URL（VS_API）が無いときは何も出さない。購入のリンクは置かない。"""
+    if not config.VS_API:
+        return ""
+    ai = pred["marks"]["◎"]
+    by_no = {o["no"]: o for o in options}
+
+    def btn(no: int) -> str:
+        o = by_no[no]
+        side = "h" if o["side"] == "home" else "a"
+        short = f'{o["lo"]}〜{o["hi"]}' if o["hi"] else f'{o["lo"]}〜'
+        mark = '<span class="vs-ai">AI◎</span>' if no == ai else ""
+        return (f'<button type="button" class="vs-b {side}{" ai" if no == ai else ""}" data-no="{no}" aria-pressed="false" '
+                f'aria-label="{esc(bands.label(no, options, g["home"], g["away"]))}">{esc(short)}{mark}</button>')
+    order = list(range(8, 0, -1)) + list(range(9, 17))
+    return (f'<section class="sec vs" id="vs" data-vs-game data-api="{esc(config.VS_API)}" data-date="{esc(g["date"])}" '
+            f'data-gid="{esc(g["gid"])}" data-deadline="{esc(g["deadline"])}" data-ai="{ai}" '
+            f'data-home="{esc(g["home"])}" data-away="{esc(g["away"])}">'
+            '<h2>AI vs あなた</h2>'
+            '<p class="vs-lead">点差の16通りから1つ選んで、AIの◎と勝負する（無料・登録なし）。締切（試合開始の10分前）まで何度でも変えられる。</p>'
+            f'<div class="vs-teams"><span class="t-home">{esc(g["home"])}の勝ち（点差）</span><span class="t-away">{esc(g["away"])}の勝ち（点差）</span></div>'
+            f'<div class="vs-btns" role="group" aria-label="点差を選ぶ">{"".join(btn(n) for n in order)}</div>'
+            '<form class="vs-name" hidden><label>ランキングに出す名前（2〜12文字）<input name="name" maxlength="24" autocomplete="nickname" required></label>'
+            '<button type="submit">この名前で参加する</button></form>'
+            '<p class="vs-msg" aria-live="polite"></p>'
+            '<p class="note"><a href="/vs/">ランキングとルール</a></p></section>')
 
 
 def og_path(g: dict, data: dict) -> str:
@@ -474,7 +513,8 @@ def top_stats(data: dict) -> str:
 
 
 def build_top(data: dict) -> None:
-    body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1><p class="lead top-lead">{esc(config.DESC)}</p>'
+    entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
+    body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1><p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
             f"{top_next(data)}{top_recent(data)}{top_stats(data)}")
     write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/"))
 
@@ -619,6 +659,14 @@ def operator_body() -> str:
 <section class="sec"><h2>免責事項</h2><p>このサイトの予報と情報は、正確さや完全さを保証するものではない。この情報を使って生じた損害について、運営者は責任を負わない。</p></section>"""
 
 
+def vs_privacy() -> str:
+    if not config.VS_API:
+        return ""
+    return ('<section class="sec"><h2>AI vs あなた</h2><p>「AI vs あなた」に参加するときだけ、ランキングに出す名前（ニックネーム）を入れてもらう。'
+            "参加の記録は、ブラウザの中（ローカルストレージ）に保存する合言葉でつながる。サーバーには合言葉をそのまま残さず、元に戻せない形にして保存する。"
+            "メールアドレスは集めない。登録が続くのを防ぐため、接続元のIPアドレスから作った目印を1時間だけ持つ（IPアドレスそのものは保存しない）。</p></section>")
+
+
 def privacy_body() -> str:
     if config.GA_ID:
         ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている。Googleアナリティクスはデータを集めるためにCookieを使い、'
@@ -631,7 +679,7 @@ def privacy_body() -> str:
 <p class="lead">このサイトが扱う情報と、その使い方。会員登録は無く、名前やメールアドレスを入れなくても、すべてのページを見られる。</p>
 <section class="sec"><h2>個人情報</h2><p>このサイトは、見ている人の名前やメールアドレスなどの個人情報を集めていない。お問い合わせでいただいた情報は返事のためだけに使い、法令に基づく場合を除いて第三者に渡さない。</p></section>
 <section class="sec"><h2>アクセス解析</h2>{ga}</section>
-<section class="sec"><h2>画面の明るさの設定</h2><p>「画面の明るさを切り替える」で選んだ設定は、次に開いたときのために、その端末のブラウザの中（ローカルストレージ）に保存する。サーバーには送らない。</p></section>
+{vs_privacy()}<section class="sec"><h2>画面の明るさの設定</h2><p>「画面の明るさを切り替える」で選んだ設定は、次に開いたときのために、その端末のブラウザの中（ローカルストレージ）に保存する。サーバーには送らない。</p></section>
 <section class="sec"><h2>広告</h2><p>今は広告やアフィリエイトのリンクを載せていない。載せるときは「PR」と書き、このページにも書き足す。</p></section>
 <p class="note">2026年12月に制定。必要に応じて変えることがある。</p>"""
 
@@ -693,6 +741,37 @@ def lastmod_for(path: str, data: dict) -> str | None:
     if m:
         return min(m.group(1), today)
     return today if path in ("/", "/results/", "/strategy/") else None
+
+
+# ---- AI vs あなた：ランキングとルールのページ（/vs/） ----
+
+VS_RULES = [
+    "選べるのは、予報を出している試合。締切（試合開始の10分前）まで何度でも変えられ、締切を過ぎると変えられない。",
+    "採点は、選んだ点差を1回200円で買ったとして行う。当たれば実際の払戻、外れは0円。特払いの試合は、どの点差でも特払いの額。不成立（試合中止）と結果待ちの試合は数えない。",
+    "順位は、その月の回収率（払戻の合計÷購入の合計）の高い順。月10試合以上選んだ人だけが対象。同じ回収率は同じ順位で、1〜3位に称号が付く（今月の分は暫定）。",
+    "AIとの勝負は、実際の点差に近いほうの勝ち。選んだ帯の中なら近さは0、外なら帯のいちばん近い端までの点数。同じ近さなら引き分け。AIの◎が無い試合は数えない。",
+    "月は試合の日付で分け、翌月4日0時に締めて順位を確定する。確定したあとに結果が直っても、その月の順位は変えない。",
+    "締切前は、自分の選んだ点差だけが見える。ほかの人の選択は出さない。",
+    "名前は2〜12文字。記号とURLは使えない。不適切な名前は消すことがある。",
+    "参加の記録は、このブラウザに保存する合言葉でつながっている。ブラウザのデータを消すと、別の参加者になる。",
+    "このゲームは無料で、賞品はない。実際のくじの購入とは関係ない。",
+]
+
+
+def build_vs() -> None:
+    """「AI vs あなた」のランキングと自分の成績（中身は vs.js がサーバーから読む）とルール。VS_API が無いときは作らない。"""
+    if not config.VS_API:
+        return
+    api = esc(config.VS_API)
+    rules = "".join(f"<li>{esc(r)}</li>" for r in VS_RULES)
+    body = (f'<h1>AI vs あなた</h1><p class="lead">試合ごとに点差の16通りから1つ選んで、AIの◎と勝負する。'
+            '無料で、名前を入れるだけ（登録・ログインは無い）。選ぶのは各試合のページから。</p>'
+            f'<section class="sec"><h2>今月のランキング</h2><div data-vs-board="this" data-api="{api}"><p class="note">読み込み中。</p></div></section>'
+            f'<section class="sec"><h2>先月のランキング</h2><div data-vs-board="last" data-api="{api}"><p class="note">読み込み中。</p></div></section>'
+            f'<section class="sec"><h2>あなたの成績</h2><div data-vs-me data-api="{api}"><p>まだ参加していない。試合のページの「AI vs あなた」から選ぶと、ここに出る。</p></div></section>'
+            f'<section class="sec"><h2>ルール</h2><ul class="vs-rules">{rules}</ul></section>')
+    write("/vs/", page(f"AI vs あなた（点差でAIと勝負・月間ランキング）｜{config.SITE_NAME}", body, "/vs/",
+                       desc="Bリーグの試合ごとに点差を1つ選んで、AIの予報と勝負する無料のゲーム。月ごとの回収率でランキングを出す。"))
 
 
 # ---- AI vs あなた：サーバーが読む試合と結果（/vsgame/） ----
@@ -847,6 +926,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
         build_day(date, data)
     build_top(data)
     build_vsgame(data)
+    build_vs()
     build_results(data)
     build_strategy(data)
     build_info_pages()

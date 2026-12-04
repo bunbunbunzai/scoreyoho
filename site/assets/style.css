@@ -177,3 +177,29 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .theme-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--mist); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
 .to-top { position: fixed; right: 14px; bottom: 14px; background: var(--ink); color: var(--card); text-decoration: none; font-size: .8rem; padding: 6px 12px; border-radius: 16px; }
+
+/* AI vs あなた（ボタンは予報の図と同じ並び：左がホームの大差勝ち、右がアウェイの大差勝ち。狭い画面は2段） */
+.vs-entry { margin: 6px 0 16px; }
+.vs-entry a { font-weight: 700; }
+.vs-lead { margin: 0 0 8px; }
+.vs-teams { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; font-weight: 700; margin: 4px 0; }
+.vs-btns { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; }
+.vs-b { position: relative; min-height: 44px; padding: 6px 0; border: 1px solid; border-radius: 6px; background: var(--card);
+  font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; line-height: 1.2; cursor: pointer; }
+.vs-b.h { border-color: var(--sky); color: var(--sky); }
+.vs-b.a { border-color: var(--sun); color: var(--sun); }
+.vs-b.on.h { background: var(--sky); color: #fff; }
+.vs-b.on.a { background: var(--sun); color: #fff; }
+.vs-b:disabled { cursor: default; opacity: .55; }
+.vs-b.on:disabled { opacity: 1; }
+.vs-ai { display: block; font-size: .62rem; font-weight: 700; }
+.vs-msg { min-height: 1.6em; margin: 8px 0 0; font-weight: 600; }
+.vs-name { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 10px 0 0; }
+.vs-name label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
+.vs-name input { font: inherit; padding: 6px 8px; border: 1px solid var(--mist); border-radius: 6px; background: var(--card); color: var(--ink); }
+.vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: #fff; cursor: pointer; }
+.vs-month { font-weight: 700; margin: 0 0 4px; }
+.vs-rules li { margin: 4px 0; }
+@media (max-width: 560px) {
+  .vs-btns { grid-template-columns: repeat(8, 1fr); }
+}

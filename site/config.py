@@ -1,5 +1,6 @@
 """サイトの設定（ここ以外に同じ値を書かない）。"""
 import os
+import re
 
 SITE_NAME = "スコア予報"
 HEADER_SUB = "Bリーグの全試合をAIが予報"            # 名前・ロゴのそばに商品名を入れない
@@ -10,6 +11,21 @@ SISTER = ("競馬全頭ログ", "https://www.ai-keiba-log.com/")
 OFFICIAL_URL = "https://www.toto-dream.com/"
 HELP_URL = "https://www.ncasa-japan.jp/you-do/treatment/treatment-map/"
 GA_ID = os.environ.get("GA_ID", ""); CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
+
+
+def clean_vs_api(raw: str) -> str:
+    """「AI vs あなた」のサーバーの URL。https:// のものと、手元の確認用の http://localhost・http://127.0.0.1 だけを使う。
+    ほかの値は使わない（空にして知らせる）。空のときは、サイトにゲームを一切出さない。"""
+    v = (raw or "").strip().rstrip("/")
+    if not v:
+        return ""
+    if re.fullmatch(r"https://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?", v) or re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d+)?", v):
+        return v
+    print(f"VS_API が使えない形なので、ゲームを出さない: {v[:40]}")
+    return ""
+
+
+VS_API = clean_vs_api(os.environ.get("VS_API", ""))
 STATS_FROM = "20261204"   # 成績を数え始める日（最初に予報を公開した試合日）
 OG_DAYS = 30
 BRAND = "#0b5cad"; ACCENT = "#f26b1d"      # ホーム勝ちの帯は BRAND、アウェイ勝ちの帯は ACCENT
