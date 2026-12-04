@@ -32,6 +32,18 @@ def test_plan(sched, now, want):
     assert run_plan("", "", sched, now) == want
 
 
+@pytest.mark.parametrize("sched,now,want", [
+    # GitHub の時刻指定は大きく遅れることがある（2026-12-05：22:50 の night が翌朝 6:41 に、18:20 の eve が 3:07 に動き、
+    # 12/5 の回として完了印を付けたので、その日の正しい回が止まるところだった）。対象日は、起動した時刻ではなく予定の時刻から決める
+    ("50 13 * * *", "2026-12-05T06:41", ("night", "20261204")),
+    ("20 9 * * *", "2026-12-05T03:07", ("eve", "20261204")),
+    ("10 22 * * *", "2026-12-05T09:30", ("morn", "20261205")),
+    ("40 3 * * *", "2026-12-05T13:00", ("noon", "20261205")),
+])
+def test_plan_late_schedule_keeps_its_own_day(sched, now, want):
+    assert run_plan("", "", sched, now) == want
+
+
 @pytest.mark.parametrize("sched,phase", [
     ("10 22 * * *", "morn"), ("50 22 * * *", "morn"), ("40 3 * * *", "noon"), ("20 4 * * *", "noon"),
     ("20 9 * * *", "eve"), ("0 10 * * *", "eve"), ("50 13 * * *", "night"), ("30 14 * * *", "night"),
