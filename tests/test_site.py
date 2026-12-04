@@ -87,7 +87,6 @@ def test_header_has_no_product_names(site):
 def test_game_page_shows_forecast_and_result(site):
     t = (site / "game/0440-51/index.html").read_text()
     assert "スコア予報" in t and "見立て" in t and "◎的中" in t and "払戻1,040円" in t
-    assert "<title>横浜BC vs 島根の予報（12月4日（金）・B.PREMIER）｜スコア予報</title>" in t
 
 
 def test_game_page_cancelled(site):
@@ -334,3 +333,19 @@ def test_top_without_forecast_has_no_win_pct():
             "now": datetime(2026, 12, 3, 19, 0, tzinfo=JST)}
     t = build.top_next(data)
     assert "wp" not in t and "勝つ確率" not in t
+
+
+def test_titles_use_yosou(site):
+    game = (site / "game/0440-51/index.html").read_text()
+    assert "<title>横浜BC vs 島根の予想（12月4日・B.PREMIER）点差の確率｜スコア予報</title>" in game
+    assert "<h2>スコア予報</h2>" in game                      # 見出しは「予報」のまま
+    day = (site / "day/20261204/index.html").read_text()
+    assert "<title>12月4日のBリーグ予想（全3試合）｜スコア予報</title>" in day and "全3試合のAI予想と結果。" in day
+    assert "<title>スコア予報｜Bリーグ全試合の点差をAIが予想</title>" in (site / "index.html").read_text()
+    assert "<title>横浜BC vs 島根の予想（12月4日・B.PREMIER）点差の確率</title>" in (site / "feed.xml").read_text()
+
+
+def test_game_description_has_win_pct(site):
+    t = (site / "game/0440-51/index.html").read_text()
+    d = re.search(r'<meta name="description" content="([^"]*)"', t).group(1)
+    assert d == "12月4日 19:05、B.PREMIER 横浜BC vs 島根のAI予想。勝つ確率は横浜BC 59%・島根 41%。いちばん起きやすい点差は「横浜BC勝利1～3点差」（12%）。"

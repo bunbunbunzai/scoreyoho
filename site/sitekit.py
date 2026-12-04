@@ -22,6 +22,11 @@ def fmt_md(d: str) -> str:
     return common.md_jp(d)
 
 
+def fmt_md_plain(d: str) -> str:
+    """「20261204」→「12月4日」（曜日なし。題名のかっこの中で使う）。"""
+    return f"{int(d[4:6])}月{int(d[6:8])}日"
+
+
 def roi_text(stake: int, ret: int) -> str:
     """回収率の表示。購入0は「—」。"""
     return "—" if not stake else f"{ret / stake * 100:.1f}%"

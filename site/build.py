@@ -251,9 +251,18 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 {"" if row else result_html}
 <aside class="buy"><p>くじの購入は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）から。締切は試合開始の10分前（ネット購入）です。</p></aside>
 </article>"""
-    title = f"{g['home']} vs {g['away']}の予報（{sitekit.fmt_md(g['date'])}・{g['league']}）｜{config.SITE_NAME}"
-    desc = f"{sitekit.fmt_md(g['date'])}の{league}「{g['home']} vs {g['away']}」のスコア予報。{sitekit.lead_text(g, pred, opts)}"
+    title = f"{game_title(g)}｜{config.SITE_NAME}"
+    h, a = sitekit.win_pct(pred, opts)
+    no = pred["marks"]["◎"]
+    desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}のAI予想。"
+            f"勝つ確率は{g['home']} {h}%・{g['away']} {a}%。"
+            f"いちばん起きやすい点差は「{bands.label(no, opts, g['home'], g['away'])}」（{pred['probs'][no - 1]}%）。")
     write(f"/game/{g['gid']}/", page(title, body, f"/game/{g['gid']}/", desc=desc, og_image=og_path(g, data)))
+
+
+def game_title(g: dict) -> str:
+    """試合ページの題名（サイト名の前まで）。検索する人の言葉に合わせて「予想」を入れる。見出しと本文は「予報」のまま。"""
+    return f"{g['home']} vs {g['away']}の予想（{sitekit.fmt_md_plain(g['date'])}・{g['league']}）点差の確率"
 
 
 def og_path(g: dict, data: dict) -> str:
@@ -323,8 +332,9 @@ def build_day(date: str, data: dict) -> None:
     has_pred = any(g["gid"] in data["preds"] for g in data["games"].get(date, {}).values())
     note = WIN_NOTE if has_pred else ""
     body = f'<h1>{esc(md)}の予報</h1><p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
-    write(f"/day/{date}/", page(f"{md}のBリーグ全試合の予報｜{config.SITE_NAME}", body, f"/day/{date}/",
-                                desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全試合のスコア予報と結果。", noindex=not has_pred))
+    n = len(data["games"].get(date, {}))
+    write(f"/day/{date}/", page(f"{sitekit.fmt_md_plain(date)}のBリーグ予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
+                                desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全{n}試合のAI予想と結果。", noindex=not has_pred))
 
 
 # ---- トップ ----
@@ -433,7 +443,7 @@ def top_stats(data: dict) -> str:
 def build_top(data: dict) -> None:
     body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1><p class="lead top-lead">{esc(config.DESC)}</p>'
             f"{top_next(data)}{top_recent(data)}{top_stats(data)}")
-    write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合のスコアをAIが予報", body, "/"))
+    write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/"))
 
 
 # ---- 予報の答え合わせ・買い方別 ----
@@ -689,7 +699,7 @@ def build_feed(data: dict) -> None:
     for g in games[:30]:
         pred = data["preds"][g["gid"]]
         url = esc(f"{config.BASE_URL}/game/{g['gid']}/")
-        title = f"{g['home']} vs {g['away']}の予報（{sitekit.fmt_md(g['date'])}・{g['league']}）"
+        title = game_title(g)
         items.append(f"<item><title>{esc(title)}</title><link>{url}</link><guid>{url}</guid><pubDate>{_pub_date(g, pred)}</pubDate>"
                      f"<description>{esc(sitekit.lead_text(g, pred, data['options']))}</description></item>")
     (OUT / "feed.xml").write_text(
