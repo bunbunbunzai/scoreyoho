@@ -14,5 +14,5 @@
 
 1. GitHub Secrets に `CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`（競馬と同じ値でよい）と `LEAGUE_ADMIN_TOKEN`（長いランダムな文字列）を登録する。
 2. Actions →「league」→ Run workflow（deploy=`yes`）。出てきた `https://scoreyoho-league.<サブドメイン>.workers.dev` を控える。
-3. 手元で `VS_API=<その URL>` のサイトを作り、本番のサーバーで登録・選択・締切後の拒否・その夜の採点を確かめる。確かめた参加者は、Actions の **league-admin** を手動実行して消す（名前と、公開前ならサーバーの URL を入れる。管理の合言葉は Secrets から読むので手で扱わない）。
+3. Actions の **league-check** を手動実行して、本番のサーバーで登録・選択・締切後の拒否（mode=full）と、その夜の採点（夜の取得のあとに mode=read で AI の成績）を確かめる。確かめた参加者は、Actions の **league-admin** を手動実行して消す（名前と、公開前ならサーバーの URL を入れる。管理の合言葉は Secrets から読むので手で扱わない）。
 4. GitHub の repository variable `VS_API` にその URL を入れ、サイトを作り直す（ここで一般公開。`VS_API` が空のあいだは、サイトにゲームを一切出さない）。

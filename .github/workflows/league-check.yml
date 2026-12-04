@@ -1,0 +1,33 @@
+name: league-check (AI vs あなた：本番の通しの確認)
+
+# 手動実行だけ。本番のサーバーに、サイトと同じ形で問い合わせて確かめる（秘密の値は使わない）。
+#   read：CORS と今月の順位（AIの成績）。夜の取得のあとに動かすと、採点が見える。
+#   full：登録・選ぶ・変える・締切後の拒否・自分の成績まで。確認用の参加者が1人残るので、league-admin で消す。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "read か full"
+        required: false
+        default: "read"
+      api:
+        description: "サーバーの URL（空ならリポジトリの変数 VS_API）"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 本番の通しの確認
+        env:
+          MODE: ${{ inputs.mode }}
+          API: ${{ inputs.api || vars.VS_API }}
+        run: node league/test/live.check.mjs
