@@ -56,7 +56,68 @@ def test_first_run_takes_whole_season(tmp_data, monkeypatch):
         calls.append(mon)
         return [{"key": f"k-{mon}", "league": "B.PREMIER", "date": "20261204"}]
     monkeypatch.setattr(bleague, "fetch", fake_fetch)
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: "20261204")
     monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
     assert bleague.main(["--league", "premier"]) == 0 and calls == ["all"]
     calls.clear()
     assert bleague.main(["--league", "premier"]) == 0 and calls == ["12"]       # 2回目からは今月だけ
+
+
+def test_date_from_title():
+    """試合ページの題名（<title>・og:title）の「2026/12/04」から日付を取る。"""
+    t = '<html><head><title>りそなグループ B.LEAGUE 2026-27 B1 リーグ戦 2026/12/04 横浜BC VS 島根 | B.LEAGUE</title></head></html>'
+    assert bleague.date_from_title(t) == "20261204"
+    og = '<html><head><meta property="og:title" content="B.LEAGUE リーグ戦 2026/1/9 横浜BC VS 島根"></head></html>'
+    assert bleague.date_from_title(og) == "20260109"
+    assert bleague.date_from_title("<html><title>B.LEAGUE</title></html>") is None
+
+
+def _run(monkeypatch, tmp_data, saved, fetched, details, now="2026-12-04T22:50"):
+    """保存済み saved のあと、一覧が fetched を返し、試合ページが details（key→日付）を返すときに保存されるもの。"""
+    (tmp_data / "bleague" / "2026").mkdir(parents=True, exist_ok=True)
+    (tmp_data / "bleague" / "2026" / "premier.json").write_text(json.dumps(saved), encoding="utf-8")
+    asked = []
+
+    def fake_detail(sess, key):
+        asked.append(key)
+        return details.get(key)
+    monkeypatch.setattr(bleague, "fetch", lambda league, year, mon: [dict(g) for g in fetched])
+    monkeypatch.setattr(bleague, "detail_date", fake_detail)
+    monkeypatch.setenv("NOW_JST", now)
+    assert bleague.main(["--league", "premier"]) == 0
+    out = json.loads((tmp_data / "bleague" / "2026" / "premier.json").read_text(encoding="utf-8"))
+    return {k: g["date"] for k, g in out.items()}, asked
+
+
+def _g(key, d):
+    return {"key": key, "league": "B.PREMIER", "date": d, "home": "横浜BC", "away": "島根", "state": "FINAL"}
+
+
+def test_todays_games_take_the_date_from_their_game_page(tmp_data, monkeypatch):
+    """公式の一覧は、その日の試合に日付の見出しを付けないことがある（2026-12-04 の夜）。
+    見出しが無い試合も、前の日の見出しが続いて見える試合も、試合ページの日付で保存する。"""
+    saved = {"old": _g("old", "20261202")}
+    dates, asked = _run(monkeypatch, tmp_data, saved,
+                        [_g("old", "20261202"), _g("a", ""), _g("b", "20261202")], {"a": "20261204", "b": "20261204"})
+    assert dates == {"old": "20261202", "a": "20261204", "b": "20261204"}
+    assert asked == ["a", "b"]                       # 保存済みの試合は確かめない
+
+
+def test_saved_date_is_kept(tmp_data, monkeypatch):
+    """保存済みの日付は、一覧で見出しが無くても、前の日の見出しが続いていても変えない。"""
+    saved = {"a": _g("a", "20261204"), "b": _g("b", "20261204")}
+    dates, asked = _run(monkeypatch, tmp_data, saved, [_g("a", ""), _g("b", "20261203")], {})
+    assert dates == {"a": "20261204", "b": "20261204"} and asked == []
+
+
+def test_old_heading_dates_are_trusted_without_asking(tmp_data, monkeypatch):
+    """8日以上前の見出しの日付はそのまま使う（今季をまとめて取る初めての回に、試合ページを全部読まないため）。"""
+    dates, asked = _run(monkeypatch, tmp_data, {}, [_g("a", "20261126"), _g("b", "20261128")], {"b": "20261128"})
+    assert dates == {"a": "20261126", "b": "20261128"} and asked == ["b"]
+
+
+def test_game_without_a_date_is_not_saved(tmp_data, monkeypatch):
+    """日付を確かめられない新しい試合は保存しない（次の回にまた確かめる）。空の日付の行は残さない。"""
+    saved = {"bad": _g("bad", "")}
+    dates, asked = _run(monkeypatch, tmp_data, saved, [_g("bad", ""), _g("new", "20261203")], {})
+    assert dates == {} and asked == ["bad", "new"]
