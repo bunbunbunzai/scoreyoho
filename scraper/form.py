@@ -16,8 +16,13 @@ def _d(ymd: str) -> date:
 
 
 def _finals(bgames: list[dict], before: str) -> list[dict]:
+    # 日付の読めなかった結果（YYYYMMDD でないもの）は数えない。並びも日数の計算も日付に頼るため
     return [b for b in bgames if b.get("state") == "FINAL" and b.get("home_score") is not None
-            and b.get("away_score") is not None and b.get("date", "") < before]
+            and b.get("away_score") is not None and _ymd(b.get("date")) and b["date"] < before]
+
+
+def _ymd(v) -> bool:
+    return isinstance(v, str) and len(v) == 8 and v.isdigit()
 
 
 def last_final_date(bgames: list[dict], before: str) -> str | None:

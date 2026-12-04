@@ -495,3 +495,12 @@ def test_vs_css_hides_name_form_and_menu_does_not_break_words():
     assert re.search(r"\.vs-name\[hidden\]\s*\{\s*display:\s*none", css)
     assert re.search(r"\.site-nav a\s*\{[^}]*white-space:\s*nowrap", css)
     assert re.search(r"\.site-nav\s*\{[^}]*flex-wrap:\s*wrap", css)
+
+
+def test_recent_survives_a_result_without_a_date():
+    """日付の無い結果が混じっても、試合ページは作れる（2026-12-04 の夜にサイトの生成が止まった）。"""
+    g = {"date": "20261205", "home": "横浜BC", "away": "島根", "league": "B.PREMIER"}
+    bg = [{"date": "20261128", "home": "横浜BC", "away": "島根", "home_score": 80, "away_score": 70, "state": "FINAL"},
+          {"date": "", "home": "横浜BC", "away": "島根", "home_score": 77, "away_score": 91, "state": "FINAL"}]
+    h = build.recent_html(g, bg)
+    assert "11/28" in h and "77-91" not in h

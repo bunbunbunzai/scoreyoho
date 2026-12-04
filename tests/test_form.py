@@ -51,3 +51,12 @@ def test_sigma_guide_from_season():
     bg = list(json.loads((FIX / "bleague_premier_20261204.json").read_text(encoding="utf-8")).values())   # 2026年12月4日までの B.PREMIER
     assert form.sigma_guide(bg, "20261204") == 15.0
     assert form.league_baseline(bg, "20261204")["sigma"] == 16.9
+
+
+def test_rows_without_a_date_are_ignored():
+    """日付の読めなかった結果（2026-12-04 の夜、その日の試合が日付なしで入った）は、どこにも数えない。"""
+    bad = G + [{"date": "", "home": "A", "away": "B", "home_score": 50, "away_score": 90, "state": "FINAL"},
+               {"date": "2026", "home": "B", "away": "A", "home_score": 50, "away_score": 90, "state": "FINAL"}]
+    assert form.team_games(bad, "A", "20261110") == form.team_games(G, "A", "20261110")
+    assert form.last_final_date(bad, "20261110") == "20261105"
+    assert form.team_form(bad, "A", "20261110") == form.team_form(G, "A", "20261110")
