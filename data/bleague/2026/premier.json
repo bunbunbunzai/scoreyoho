@@ -3027,5 +3027,83 @@
   "state": "FINAL",
   "pref": "兵庫県",
   "arena": "Gアリ"
+ },
+ "506612": {
+  "key": "506612",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:05",
+  "home": "横浜BC",
+  "away": "島根",
+  "home_score": 77,
+  "away_score": 91,
+  "state": "FINAL",
+  "pref": "神奈川県",
+  "arena": "横浜BT"
+ },
+ "506613": {
+  "key": "506613",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:05",
+  "home": "三遠",
+  "away": "北海道",
+  "home_score": 110,
+  "away_score": 85,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "豊橋"
+ },
+ "506614": {
+  "key": "506614",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:35",
+  "home": "三河",
+  "away": "宇都宮",
+  "home_score": 83,
+  "away_score": 71,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "WA刈谷"
+ },
+ "506615": {
+  "key": "506615",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:05",
+  "home": "名古屋D",
+  "away": "長崎",
+  "home_score": 85,
+  "away_score": 86,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "IGアリ"
+ },
+ "506616": {
+  "key": "506616",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:05",
+  "home": "滋賀",
+  "away": "A東京",
+  "home_score": 90,
+  "away_score": 93,
+  "state": "FINAL",
+  "pref": "滋賀県",
+  "arena": "滋賀DH"
+ },
+ "506617": {
+  "key": "506617",
+  "league": "B.PREMIER",
+  "date": "",
+  "tipoff": "19:05",
+  "home": "佐賀",
+  "away": "富山",
+  "home_score": 75,
+  "away_score": 81,
+  "state": "FINAL",
+  "pref": "佐賀県",
+  "arena": "Sアリ"
  }
 }
