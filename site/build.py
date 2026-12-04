@@ -11,7 +11,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -695,6 +695,57 @@ def lastmod_for(path: str, data: dict) -> str | None:
     return today if path in ("/", "/results/", "/strategy/") else None
 
 
+# ---- AI vs あなた：サーバーが読む試合と結果（/vsgame/） ----
+
+def _int_or_none(v) -> int | None:
+    try:
+        return int(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def vsgame_day(date: str, data: dict) -> dict:
+    """「AI vs あなた」のサーバーが読む、その日の試合と結果。予報のある試合だけ。
+    結果は採点に要る status・win_no・payout_yen・margin（ホームから見た点差）・est だけ（オッズ・投票率は入れない）。"""
+    games = {}
+    for gid, g in sorted(data["games"].get(date, {}).items()):
+        pred = data["preds"].get(gid)
+        if not pred:
+            continue
+        row = data["ledger"].get(gid)
+        result = None
+        if row and row.get("status"):
+            off = row["status"] == "不成立"
+            hs, as_ = _int_or_none(row.get("home_score")), _int_or_none(row.get("away_score"))
+            result = {"status": row["status"],
+                      "win_no": None if off else _int_or_none(row.get("win_no")),
+                      "payout_yen": None if off else _int_or_none(row.get("payout_yen")),
+                      "margin": None if off or hs is None or as_ is None else hs - as_,
+                      "est": 1 if str(row.get("est")) == "1" else 0}
+        games[gid] = {"sport": "basket", "league": g["league"], "home": g["home"], "away": g["away"],
+                      "deadline": g["deadline"], "ai": pred["marks"]["◎"], "result": result}
+    return {"date": date, "games": games}
+
+
+def build_vsgame(data: dict) -> None:
+    """今月と先月の日付で、予報のある試合がある日だけ /vsgame/<日付>.json を書き、/vsgame/index.json に日付ごとの版を書く。
+    VS_API が空でも書く（公開前の確認で、本番のサーバーがここを読むため）。"""
+    now = data["now"]
+    months = {now.strftime("%Y%m"), (now.replace(day=1) - timedelta(days=1)).strftime("%Y%m")}
+    (OUT / "vsgame").mkdir(parents=True, exist_ok=True)
+    days = {}
+    for date in sorted(data["games"]):
+        if date[:6] not in months:
+            continue
+        day = vsgame_day(date, data)
+        if not day["games"]:
+            continue
+        text = json.dumps(day, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        (OUT / "vsgame" / f"{date}.json").write_text(text, encoding="utf-8")
+        days[date] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    (OUT / "vsgame" / "index.json").write_text(json.dumps({"days": days}, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+
+
 def site_paths() -> list[str]:
     """出力先にある、検索に載せるページ（noindex のページを除く）のパス。"""
     out = []
@@ -795,6 +846,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
                 build_game(g, data["preds"][gid], data["ledger"].get(gid), data)
         build_day(date, data)
     build_top(data)
+    build_vsgame(data)
     build_results(data)
     build_strategy(data)
     build_info_pages()

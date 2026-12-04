@@ -397,3 +397,22 @@ def test_recent_html_states_data_cutoff():
 def test_game_page_form_note_states_cutoff(site):
     t = (site / "game/0440-51/index.html").read_text()
     assert "Bリーグ公式の試合結果から（11/29の試合まで）。" in t and "この試合の前日まで" not in t
+
+
+# ---- AI vs あなた（2026-12-04 の計画）：サイトが公開するデータ /vsgame/ ----
+
+def test_vsgame_day_file(site):                     # fixtures：12/4 は 0440-51（当せん）・0440-52（不成立）・0440-53（予報なし）
+    d = json.loads((site / "vsgame/20261204.json").read_text())
+    g = d["games"]
+    assert set(g) == {"0440-51", "0440-52"} and d["date"] == "20261204"
+    assert g["0440-51"]["ai"] == 1 and g["0440-51"]["sport"] == "basket" and g["0440-51"]["deadline"] == "2026-12-04T18:55:00+09:00"
+    assert g["0440-51"]["result"] == {"status": "当せん", "win_no": 1, "payout_yen": 1040, "margin": 2, "est": 0}
+    assert g["0440-52"]["result"]["status"] == "不成立" and g["0440-52"]["result"]["win_no"] is None
+
+
+def test_vsgame_index_and_no_odds(site):
+    idx = json.loads((site / "vsgame/index.json").read_text())["days"]
+    assert set(idx) == {"20261204", "20261205"} and all(len(v) == 12 for v in idx.values())
+    t = (site / "vsgame/20261204.json").read_text()
+    assert "26.1" not in t and "投票" not in t and "odds" not in t
+    assert "/vsgame/" not in (site / "sitemap.xml").read_text()
