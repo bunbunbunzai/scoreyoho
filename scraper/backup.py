@@ -1,9 +1,11 @@
 """予備の予報：締切の3時間前になっても定期タスクの予報が無い試合を、API（Sonnet）で同じ手順書に沿って予報する。
+--hours で「締切が何時間先までの試合か」を変えられる（定期タスクの9:50の起動は14で、その日の残りの全試合）。
 
 1日の上限は MAX_PER_DAY 試合（data/ai_usage.jsonl の今日の件数で数える）。
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import datetime, timedelta
@@ -61,12 +63,27 @@ def make(game: dict, digest_text: str, now: datetime) -> dict | None:
             "made_by": "予備"}
 
 
+def _hours(text: str) -> float:
+    """--hours の値：0より大きく24以下の時間。"""
+    try:
+        h = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"時間は数で書く（指定: {text}）") from None
+    if not 0 < h <= 24:
+        raise argparse.ArgumentTypeError(f"時間は0より大きく24以下（指定: {text}）")
+    return h
+
+
 def main(argv: list[str] | None = None) -> int:
-    write = "--write" in (argv if argv is not None else sys.argv[1:])
+    ap = argparse.ArgumentParser(description="締切が近いのに予報の無い試合を、API で予報する")
+    ap.add_argument("--write", action="store_true", help="予報ファイルを書く（無ければ数えるだけ）")
+    ap.add_argument("--hours", type=_hours, default=3.0, help="締切が今から何時間先までの試合を対象にするか（既定3）")
+    args = ap.parse_args(argv if argv is not None else sys.argv[1:])
+    write = args.write
     now = common.now_jst()
     day = now.strftime("%Y%m%d")
     games = list(common.load_json(f"winner/games/{day}.json", default={}).values())
-    todo = targets(games, digest.have_preds(day), now)
+    todo = targets(games, digest.have_preds(day), now, args.hours)
     room = MAX_PER_DAY - ai.count_today("backup")
     if todo and room <= 0:
         print(f"::warning::予備の予報は今日の上限（{MAX_PER_DAY}試合）に達した。残り {len(todo)} 試合は予報なし", flush=True)

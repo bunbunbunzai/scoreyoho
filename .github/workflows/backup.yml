@@ -1,11 +1,18 @@
 name: 予備の予報
 
 # 締切の3時間前になっても定期タスクの予報が無い試合を、API で予報する（日本時間 8:05〜19:05 の毎時）。
+# GitHub の定時起動は遅れたり落ちたりするので、Claude の定期タスク「スコア予報：取得の起動」が毎日 9:50 に
+# hours=14 で起動し、その日の残りの全試合を対象にする。
 on:
   schedule:
     - cron: "5 23 * * *"
     - cron: "5 0-10 * * *"
   workflow_dispatch:
+    inputs:
+      hours:
+        description: "締切が今から何時間先までの試合を対象にするか（0より大きく24以下。定時の起動は3）"
+        required: false
+        default: "3"
 
 permissions:
   contents: write
@@ -28,7 +35,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-        run: python scraper/backup.py --write
+          HOURS: ${{ inputs.hours }}
+        run: python scraper/backup.py --write --hours "${HOURS:-3}"
       - name: 保存する
         if: always()
         run: |

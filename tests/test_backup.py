@@ -13,6 +13,35 @@ def test_targets():
     assert [x["gid"] for x in backup.targets(games, {"d"}, now)] == ["b"]     # a は締切間近、c は3時間より先、d は予報あり
 
 
+def _run_main(monkeypatch, argv):
+    """main を外の取得なしで動かし、targets に渡った hours を返す。"""
+    import common
+    import digest
+    seen = {}
+    monkeypatch.setattr(common, "now_jst", lambda: datetime(2026, 12, 5, 9, 50, tzinfo=JST))
+    monkeypatch.setattr(common, "load_json", lambda rel, default=None: {})
+    monkeypatch.setattr(digest, "have_preds", lambda day: set())
+    monkeypatch.setattr(ai, "count_today", lambda kind: 0)
+    monkeypatch.setattr(backup, "targets", lambda games, have, now, hours=3.0: seen.setdefault("hours", hours) and [])
+    assert backup.main(argv) == 0
+    return seen["hours"]
+
+
+def test_main_hours_default_is_3(monkeypatch):
+    assert _run_main(monkeypatch, ["--write"]) == 3.0
+
+
+def test_main_hours_from_argument(monkeypatch):
+    assert _run_main(monkeypatch, ["--write", "--hours", "14"]) == 14.0
+
+
+def test_main_rejects_bad_hours(monkeypatch):
+    import pytest
+    for bad in (["--hours", "0"], ["--hours", "-1"], ["--hours", "x"], ["--hours", "25"]):
+        with pytest.raises(SystemExit):
+            backup.main(bad)
+
+
 def test_make_reads_json(monkeypatch):
     monkeypatch.setattr(ai, "ask", lambda *a, **k: '{"mu": 4.0, "sigma": 12.0, "summary": "横浜BCがやや上回る見込みだ。", "points": ["ホームで5勝2敗", "島根は連戦"]}')
     p = backup.make(GAME, "材料", NOW)
