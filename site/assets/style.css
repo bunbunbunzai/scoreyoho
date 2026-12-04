@@ -28,8 +28,8 @@ main.wrap { padding-top: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: .06em; }
 .brand-mark { width: 24px; height: 24px; color: var(--sky); align-self: center; }
 .brand-sub { color: var(--muted); font-size: .8rem; }
-.site-nav { display: flex; gap: 14px; width: 100%; font-size: .92rem; }
-.site-nav a { color: var(--ink); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; width: 100%; font-size: .92rem; }
+.site-nav a { color: var(--ink); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .site-nav a:hover { border-bottom-color: var(--sky); }
 
 /* 見出しと本文 */
@@ -195,6 +195,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .vs-ai { display: block; font-size: .62rem; font-weight: 700; }
 .vs-msg { min-height: 1.6em; margin: 8px 0 0; font-weight: 600; }
 .vs-name { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 10px 0 0; }
+.vs-name[hidden] { display: none; }
 .vs-name label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
 .vs-name input { font: inherit; padding: 6px 8px; border: 1px solid var(--mist); border-radius: 6px; background: var(--card); color: var(--ink); }
 .vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: #fff; cursor: pointer; }

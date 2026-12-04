@@ -477,3 +477,12 @@ def test_vs_api_must_be_https():
 def test_vs_js_never_uses_innerhtml():
     js = (build.ASSETS / "vs.js").read_text(encoding="utf-8")
     assert "innerHTML" not in js and "outerHTML" not in js and "insertAdjacentHTML" not in js
+
+
+def test_vs_css_hides_name_form_and_menu_does_not_break_words():
+    """手元の通しの確認の写真で見つかった2つ：名前の欄が参加後も出たまま（display:flex が hidden に勝っていた）と、
+    ヘッダーの項目が4つになってスマホで単語の途中で折り返す。"""
+    css = (build.ASSETS / "style.css").read_text(encoding="utf-8")
+    assert re.search(r"\.vs-name\[hidden\]\s*\{\s*display:\s*none", css)
+    assert re.search(r"\.site-nav a\s*\{[^}]*white-space:\s*nowrap", css)
+    assert re.search(r"\.site-nav\s*\{[^}]*flex-wrap:\s*wrap", css)

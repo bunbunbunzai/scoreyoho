@@ -3,12 +3,16 @@
 import { spawn } from "node:child_process";
 import http from "node:http";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DIR = fileURLToPath(new URL("..", import.meta.url));
 const DATA_PORT = 8790, API_PORT = 8787, API = `http://127.0.0.1:${API_PORT}`;
 const ADMIN = "test-admin-token";
+// 毎回まっさらな保存先で動かす（前の回の試合や登録の回数が残らないように）
+const STATE = mkdtempSync(join(tmpdir(), "vs-e2e-"));
 
 const jstIso = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 19) + "+09:00";
 const now = Date.now();
@@ -49,7 +53,7 @@ async function main() {
   await new Promise((resolve) => data.listen(DATA_PORT, "127.0.0.1", resolve));
   writeFileSync(new URL("../.dev.vars", import.meta.url), `ADMIN_TOKEN=${ADMIN}\n`);
   worker = spawn("npx", ["wrangler", "dev", "--local", "--port", String(API_PORT), "--ip", "127.0.0.1", "--test-scheduled",
-    "--var", `DATA_ORIGIN:http://127.0.0.1:${DATA_PORT}`], { cwd: DIR, stdio: ["ignore", "pipe", "pipe"], detached: true,
+    "--persist-to", STATE, "--var", `DATA_ORIGIN:http://127.0.0.1:${DATA_PORT}`], { cwd: DIR, stdio: ["ignore", "pipe", "pipe"], detached: true,
       // 手元の配信（127.0.0.1）への読み込みが、環境の proxy を通らないように
       env: { ...process.env, NO_PROXY: "127.0.0.1,localhost", no_proxy: "127.0.0.1,localhost" } });
   let log = "";
@@ -102,4 +106,5 @@ main().then(() => { console.log(`全部OK（${checks.length}件）`); }, (e) => 
   .finally(() => {
     data.close();
     if (worker) { try { process.kill(-worker.pid, "SIGTERM"); } catch { /* もう止まっている */ } }
+    setTimeout(() => rmSync(STATE, { recursive: true, force: true }), 1500);
   });
