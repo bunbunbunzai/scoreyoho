@@ -20,6 +20,11 @@ def _finals(bgames: list[dict], before: str) -> list[dict]:
             and b.get("away_score") is not None and b.get("date", "") < before]
 
 
+def last_final_date(bgames: list[dict], before: str) -> str | None:
+    """before（YYYYMMDD）より前に終わった試合のうち、いちばん新しい日付（無ければ None）。どこまでの結果を使ったかを示すのに使う。"""
+    return max((b["date"] for b in _finals(bgames, before)), default=None)
+
+
 def team_games(bgames: list[dict], team: str, before: str) -> list[dict]:
     """before（YYYYMMDD）より前に終わった、そのチームの試合（新しい順）。"""
     t = norm(team)

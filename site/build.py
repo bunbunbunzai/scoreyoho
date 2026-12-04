@@ -212,7 +212,7 @@ def _form_table(g: dict, data: dict) -> str:
             ("前の試合から", rest)]
     body = "".join(f"<tr><th>{t}</th>{cells(hf, fn)}{cells(af, fn)}</tr>" for t, fn in rows)
     return (f'<table class="tbl form"><thead><tr><th></th><th>{esc(g["home"])}</th><th>{esc(g["away"])}</th></tr></thead>'
-            f"<tbody>{body}</tbody></table><p class=\"note\">Bリーグ公式の試合結果から計算（この試合の前日まで）。</p>")
+            f"<tbody>{body}</tbody></table>")   # 出典といつまでの結果かは、この節の最後（recent_html）に書く
 
 
 def recent_html(g: dict, bgames: list[dict]) -> str:
@@ -231,6 +231,9 @@ def recent_html(g: dict, bgames: list[dict]) -> str:
         return f'<div><p class="rc-team {cls}">{esc(team)}</p>{lines}</div>'
 
     home, away = g["home"], g["away"]
+    # どこまでの結果を使ったか。土曜の夜に作る日曜の試合ページは、土曜の結果をまだ取り込んでいないことがあるので、
+    # 「初めての対戦」と言い切らずに、いつまでの結果かを書く
+    asof = form.last_final_date(bgames, g["date"])
     meets = [x for x in form.team_games(bgames, home, g["date"]) if teams.norm(x["opp"]) == teams.norm(away)]
     if meets:
         lis = "".join(
@@ -238,9 +241,10 @@ def recent_html(g: dict, bgames: list[dict]) -> str:
             f'<li>{md(x["date"])} {esc(away)} {x["pa"]}-{x["pf"]} {esc(home)}（{esc(away)}のホーム）</li>' for x in meets)
         h2h = f'<ul class="h2h">{lis}</ul>'
     else:
-        h2h = "<p>今季はこの試合が初めての対戦。</p>"
-    return (f'<h3>直近5試合（この試合の前まで）</h3><div class="recent">{team_block(home, "t-home")}{team_block(away, "t-away")}</div>'
-            f"<h3>今季の対戦</h3>{h2h}")
+        h2h = f"<p>{md(asof)}までの結果に、今季の対戦は無い。</p>" if asof else "<p>今季の対戦は無い。</p>"
+    src = f"Bリーグ公式の試合結果から（{md(asof)}の試合まで）。" if asof else "Bリーグ公式の試合結果から。"
+    return (f'<h3>直近5試合（この試合の前まで）</h3><div class="rc-cols">{team_block(home, "t-home")}{team_block(away, "t-away")}</div>'
+            f'<h3>今季の対戦</h3>{h2h}<p class="note">{src}</p>')
 
 
 def _fmt_at(at: str) -> str:

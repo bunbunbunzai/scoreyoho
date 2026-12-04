@@ -362,7 +362,7 @@ def test_game_page_recent_games(site):            # fixtures の bleague：横�
 
 def test_game_page_recent_games_empty(site):      # 0441-51 の神戸・A千葉は fixtures に試合が無い
     t = (site / "game/0441-51/index.html").read_text()
-    assert t.count("今季の試合はまだ無い。") == 2 and "今季はこの試合が初めての対戦。" in t
+    assert t.count("今季の試合はまだ無い。") == 2 and "11/29までの結果に、今季の対戦は無い。" in t
 
 
 def test_recent_html_edges():
@@ -374,3 +374,26 @@ def test_recent_html_edges():
     assert "<li>11/28 島根 90-80 A&lt;B（島根のホーム）</li>" in h
     assert "<li>11/28 ● 80-90 島根（アウェイ）</li>" in h and "<li>11/28 ○ 90-80 A&lt;B（ホーム）</li>" in h
     assert "12/4" not in h and "A<B" not in h
+
+
+def test_recent_columns_do_not_style_results_table(site):
+    """直近の試合の2列の入れ物は、答え合わせの「直近50試合」の表（table.tbl.recent）と別の名前にする（最終レビュー #1）。"""
+    css = (build.ASSETS / "style.css").read_text(encoding="utf-8")
+    assert not re.search(r"(^|[\s,}])\.recent\b", css)
+    assert '<div class="rc-cols">' in (site / "game/0440-51/index.html").read_text()
+
+
+def test_recent_html_states_data_cutoff():
+    """土曜の夜に作る日曜の試合ページは、土曜の結果をまだ取り込んでいないことがある。
+    「初めての対戦」と言い切らず、いつまでの結果かを書く（最終レビュー #2）。"""
+    fin = lambda d, h, a, hs, as_: {"date": d, "tipoff": "15:05", "home": h, "away": a,  # noqa: E731
+                                    "home_score": hs, "away_score": as_, "state": "FINAL"}
+    h = build.recent_html(dict(GAME, date="20261206"), [fin("20261128", "島根", "C", 90, 80)])
+    assert "Bリーグ公式の試合結果から（11/28の試合まで）。" in h and "11/28までの結果に、今季の対戦は無い。" in h
+    assert "初めての対戦" not in h
+    assert "今季の対戦は無い。" in build.recent_html(GAME, [])      # 結果がまだ1つも無いとき
+
+
+def test_game_page_form_note_states_cutoff(site):
+    t = (site / "game/0440-51/index.html").read_text()
+    assert "Bリーグ公式の試合結果から（11/29の試合まで）。" in t and "この試合の前日まで" not in t
