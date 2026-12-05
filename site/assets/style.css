@@ -204,3 +204,10 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 @media (max-width: 560px) {
   .vs-btns { grid-template-columns: repeat(8, 1fr); }
 }
+
+/* 見出しの下の絵。主題は右側（左は空）なので、小さい画面では縦を少し高くして右寄せで切り取る */
+.banner { margin: 4px 0 16px; }
+.banner img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; object-fit: cover; object-position: right center; border: 1px solid var(--mist); border-radius: 6px; }
+@media (max-width: 560px) { .banner img { aspect-ratio: 16 / 8; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .banner img { filter: brightness(.86); } }
+:root[data-theme="dark"] .banner img { filter: brightness(.86); }

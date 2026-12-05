@@ -504,3 +504,35 @@ def test_recent_survives_a_result_without_a_date():
           {"date": "", "home": "横浜BC", "away": "島根", "home_score": 77, "away_score": 91, "state": "FINAL"}]
     h = build.recent_html(g, bg)
     assert "11/28" in h and "77-91" not in h
+
+
+BANNERS = {"index.html": "top", "day/20261204/index.html": "games", "results/index.html": "results",
+           "about/index.html": "method", "operator/index.html": "about"}
+
+
+def test_banners_under_the_heading(site):
+    """主なページは、見出しのすぐ下に見出し画像（Codex で作った絵。飾りなので alt は空）。小さい画面向けに webp を3つの幅で作る。"""
+    for path, slug in BANNERS.items():
+        h = (site / path).read_text(encoding="utf-8")
+        assert f'/img/ban-{slug}.jpg' in h, path
+        assert h.index('class="banner"') > h.index("</h1>"), path
+        assert f'/img/ban-{slug}-400.webp?v=' in h and 'alt=""' in h and 'width="1600" height="580"' in h, path
+    for slug in set(BANNERS.values()):
+        assert (site / "img" / f"ban-{slug}.jpg").exists()
+        for w in (400, 800, 1600):
+            assert (site / "img" / f"ban-{slug}-{w}.webp").stat().st_size > 1000
+
+
+def test_banner_on_the_vs_page(site_vs):
+    assert "/img/ban-vs.jpg" in (site_vs / "vs/index.html").read_text(encoding="utf-8")
+
+
+def test_no_banner_on_game_pages_or_without_a_picture(site):
+    assert 'class="banner"' not in (site / "game/0440-51/index.html").read_text(encoding="utf-8")
+    assert build.banner("nope") == ""
+
+
+def test_banner_css_keeps_the_picture_side_on_phones():
+    """絵の主題は右側にある（左は空）。小さい画面では縦を少し高くし、右寄せで切り取る。"""
+    css = (build.ASSETS / "style.css").read_text(encoding="utf-8")
+    assert ".banner img" in css and "object-position: right center" in css and "aspect-ratio: 16 / 5" in css

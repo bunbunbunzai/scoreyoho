@@ -46,6 +46,38 @@ def _ver(name: str) -> str:
     return hashlib.sha1(p.read_bytes()).hexdigest()[:8] if p.exists() else "0"
 
 
+IMG = ASSETS / "img"
+BANNER_WIDTHS = (400, 800, 1600)
+
+
+def _webp(src: Path, out: Path, w: int) -> None:
+    from PIL import Image
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        if im.width > w:
+            im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        im.save(out, "WEBP", quality=80, method=6)
+
+
+def banner(slug: str) -> str:
+    """見出しの下の絵（site/assets/img/ban-<slug>.jpg があるときだけ。Codex で作った絵）。
+    小さい画面向けに webp を3つの幅で作る（作り置きを使う）。飾りなので alt は空。"""
+    src = IMG / f"ban-{slug}.jpg"
+    if not src.exists():
+        return ""
+    out = OUT / "img"
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, out / src.name)
+    sig = imgutil.file_sig(src)
+    v = sig.rsplit(":", 1)[-1][:8]
+    for w in BANNER_WIDTHS:
+        imgutil.cached(out / f"ban-{slug}-{w}.webp", ("banner", sig, w), lambda o, w=w: _webp(src, o, w))
+    srcset = ", ".join(f"/img/ban-{slug}-{w}.webp?v={v} {w}w" for w in BANNER_WIDTHS)
+    return (f'<div class="banner"><picture><source type="image/webp" srcset="{srcset}" sizes="(max-width: 960px) 100vw, 928px">'
+            f'<img src="/img/ban-{slug}.jpg?v={v}" alt="" width="1600" height="580" loading="eager" fetchpriority="high" decoding="async">'
+            f'</picture></div>')
+
+
 def _vs_script() -> str:
     """「AI vs あなた」の画面の部品（サーバーの URL が無いときは読み込まない）。"""
     return f'<script src="/vs.js?v={_ver("vs.js")}" defer></script>' if config.VS_API else ""
@@ -403,7 +435,7 @@ def build_day(date: str, data: dict) -> None:
                     f'<th>いちばん起きやすい点差</th><th>自信度</th><th>結果</th></tr></thead><tbody>{trs}</tbody></table></section>')
     has_pred = any(g["gid"] in data["preds"] for g in data["games"].get(date, {}).values())
     note = WIN_NOTE if has_pred else ""
-    body = f'<h1>{esc(md)}の予報</h1><p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
+    body = f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
     n = len(data["games"].get(date, {}))
     write(f"/day/{date}/", page(f"{sitekit.fmt_md_plain(date)}のBリーグ予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
                                 desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全{n}試合のAI予想と結果。", noindex=not has_pred))
@@ -514,7 +546,7 @@ def top_stats(data: dict) -> str:
 
 def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
-    body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1><p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
+    body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1>{banner("top")}<p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
             f"{top_next(data)}{top_recent(data)}{top_stats(data)}")
     write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/"))
 
@@ -566,7 +598,7 @@ def build_results(data: dict) -> None:
     since = config.STATS_FROM
     rows = [r for r in data["ledger"].values() if r["date"] >= since]
     s = score.summary(rows, score.DEFAULT, since)
-    head = (f'<h1>予報の答え合わせ</h1><p class="lead">{esc(sitekit.fmt_ymd(since))}からの全試合の予報を、外れも含めて採点している。'
+    head = (f'<h1>予報の答え合わせ</h1>{banner("results")}<p class="lead">{esc(sitekit.fmt_ymd(since))}からの全試合の予報を、外れも含めて採点している。'
             '買い方は◎〇▲を各200円（1試合600円）。採点の決まりは<a href="/about/">予報の方法</a>に書いている。</p>')
     if not rows:
         body = head + f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。最初の試合が終わると、ここに出す。</p>"
@@ -614,7 +646,7 @@ def build_strategy(data: dict) -> None:
 
 def about_body() -> str:
     since = esc(sitekit.fmt_ymd(config.STATS_FROM))
-    return f"""<h1>予報の方法</h1>
+    return f"""<h1>予報の方法</h1>{banner("method")}
 <p class="lead">{esc(config.SITE_NAME)}は、くじ（WINNER）の対象になっているBリーグ（B.PREMIER・B.ONE）の全試合について、AI（Anthropic社のClaude）が最終スコアの点差を予報し、外れも含めた成績を公開している。</p>
 <section class="sec"><h2>材料</h2><ul>
 <li>使うのは公式の記録だけだ。Bリーグ公式サイトの試合結果（今季の勝敗、得点と失点、ホームとアウェイの成績、前の試合からの日数、直接対決）と、くじの対象の試合と締切を使う。</li>
@@ -645,7 +677,7 @@ def about_body() -> str:
 
 def operator_body() -> str:
     sister_name, sister_url = config.SISTER
-    return f"""<h1>運営者情報</h1>
+    return f"""<h1>運営者情報</h1>{banner("about")}
 <table class="tbl info"><tbody>
 <tr><th>サイト名</th><td>{esc(config.SITE_NAME)}（{esc(config.HEADER_SUB)}）</td></tr>
 <tr><th>URL</th><td>{esc(config.BASE_URL)}/</td></tr>
@@ -771,7 +803,7 @@ def build_vs() -> None:
         return
     api = esc(config.VS_API)
     rules = "".join(f"<li>{esc(r)}</li>" for r in VS_RULES)
-    body = (f'<h1>AI vs あなた</h1><p class="lead">試合ごとに点差の16通りから1つ選んで、AIの◎と勝負する。'
+    body = (f'<h1>AI vs あなた</h1>{banner("vs")}<p class="lead">試合ごとに点差の16通りから1つ選んで、AIの◎と勝負する。'
             '無料で、名前を入れるだけ（登録・ログインは無い）。選ぶのは各試合のページから。</p>'
             f'<section class="sec"><h2>今月のランキング</h2><div data-vs-board="this" data-api="{api}"><p class="note">読み込み中。</p></div></section>'
             f'<section class="sec"><h2>先月のランキング</h2><div data-vs-board="last" data-api="{api}"><p class="note">読み込み中。</p></div></section>'
