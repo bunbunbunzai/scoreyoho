@@ -91,3 +91,39 @@ test("lopsided forecasts still make valid games", () => {
     }
   }
 });
+
+// 実況：出来事から短い文を作る
+function mk(evs, periods, extra = {}) {
+  let h = 0, a = 0;
+  const events = evs.map(([t, q, left, team, pts, kind]) => {
+    if (team === "home") h += pts; else a += pts;
+    return { t, q, left, team, pts, kind, home: h, away: a };
+  });
+  return { final: { home: h, away: a }, regulation: { home: h, away: a }, ot: false, band: 0,
+           periods: periods.map(([home, away, len]) => ({ home, away, len: len || 600 })), events, ...extra };
+}
+const NAMES = { home: "神戸", away: "A千葉" };
+
+test("commentary tells the story of the game", () => {
+  const g = mk([[30, 1, 570, "home", 2, "2pt"], [60, 1, 540, "away", 3, "3pt"], [90, 1, 510, "home", 1, "ft1"],
+                [120, 1, 480, "away", 3, "3pt"], [150, 1, 450, "away", 3, "3pt"], [180, 1, 420, "away", 2, "2pt"],
+                [400, 1, 200, "away", 2, "2pt"], [900, 2, 300, "home", 3, "3pt"], [1500, 3, 300, "home", 2, "2pt"],
+                [2350, 4, 50, "away", 3, "3pt"]], [[3, 13], [3, 0], [2, 0], [0, 3]]);
+  const lines = GS.commentary(g, NAMES);
+  const text = lines.map((l) => l.text).join("\n");
+  for (const want of ["A千葉が3点シュートで逆転。2-3", "3-3の同点", "A千葉が8点連続", "A千葉のリードが10点に広がる",
+                      "第1クォーター終了。3-13", "前半終了。6-13", "第3クォーター終了。8-13", "残り1分、8-13",
+                      "試合終了。A千葉が8点差で勝利"]) {
+    assert.ok(text.includes(want), `「${want}」が無い：\n${text}`);
+  }
+  for (const bad of ["絶対", "必ず", "確実", "鉄板"]) assert.ok(!text.includes(bad));
+  for (let i = 1; i < lines.length; i++) assert.ok(lines[i].t >= lines[i - 1].t, "時刻の順");
+});
+
+test("commentary sends a tied game to overtime", () => {
+  const g = mk([[100, 1, 500, "home", 2, "2pt"], [700, 2, 500, "away", 2, "2pt"], [2500, 5, 200, "home", 3, "3pt"]],
+               [[2, 0], [0, 2], [0, 0], [0, 0], [3, 0, 300]], { ot: true, regulation: { home: 2, away: 2 } });
+  const text = GS.commentary(g, NAMES).map((l) => l.text).join("\n");
+  assert.ok(text.includes("同点で延長戦へ。"), text);
+  assert.ok(text.includes("試合終了。神戸が3点差で勝利"), text);
+});

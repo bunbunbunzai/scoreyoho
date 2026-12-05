@@ -138,7 +138,53 @@
     return { final: final, regulation: reg, ot: ot, periods: periods, events: events, band: bandOf(h - a, p.bands) };
   }
 
-  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, DEFAULT_BANDS: DEFAULT_BANDS };
+  var KIND = { "3pt": "3点シュート", "2pt": "シュート", "ft2": "フリースロー", "ft1": "フリースロー", "and1": "バスケットカウント" };
+
+  /** 実況の文（古い順）。出来事から、先制・逆転・同点・勝ち越し・連続得点・リードの広がり・残り1分・期の終わり・試合終了を作る。 */
+  function commentary(game, names) {
+    var out = [{ t: 0, text: "試合開始。" }], h = 0, a = 0, run = { team: null, pts: 0, told: false };
+    var told = { home: {}, away: {} }, start = 0, k = 0, evs = game.events;
+    function sc() { return h + "-" + a; }
+    function leader() { return h > a ? "home" : a > h ? "away" : null; }
+    game.periods.forEach(function (pd, idx) {
+      var q = idx + 1, end = start + pd.len, lastMin = q < 4;
+      function minuteLeft() {
+        if (!lastMin) { lastMin = true; out.push({ t: end - 60, text: "残り1分、" + sc() + "。" }); }
+      }
+      for (; k < evs.length && evs[k].q === q; k++) {
+        var e = evs[k];
+        if (e.left <= 60) minuteLeft();
+        if (!e.pts) continue;
+        var before = leader();
+        if (e.team === "home") h += e.pts; else a += e.pts;
+        var now = leader(), name = names[e.team], how = KIND[e.kind] || "シュート";
+        if (h + a === e.pts) out.push({ t: e.t, text: name + "が" + how + "で先制。" + sc() });
+        else if (now === null) out.push({ t: e.t, text: name + "が追いつき、" + sc() + "の同点。" });
+        else if (before === null) out.push({ t: e.t, text: name + "が" + how + "で勝ち越し。" + sc() });
+        else if (before !== now) out.push({ t: e.t, text: name + "が" + how + "で逆転。" + sc() });
+        if (run.team === e.team) run.pts += e.pts; else run = { team: e.team, pts: e.pts, told: false };
+        if (run.pts >= 8 && !run.told) { run.told = true; out.push({ t: e.t, text: name + "が" + run.pts + "点連続。" }); }
+        [10, 15, 20].forEach(function (th) {
+          if (now && Math.abs(h - a) >= th && !told[now][th]) {
+            told[now][th] = true;
+            out.push({ t: e.t, text: names[now] + "のリードが" + th + "点に広がる。" });
+          }
+        });
+      }
+      minuteLeft();
+      if (q === 1 || q === 3) out.push({ t: end, text: "第" + q + "クォーター終了。" + sc() });
+      else if (q === 2) out.push({ t: end, text: "前半終了。" + sc() });
+      else if (q === 4 && game.ot) out.push({ t: end, text: "同点で延長戦へ。" + sc() });
+      start = end;
+    });
+    var w = game.final.home > game.final.away ? "home" : "away";
+    out.push({ t: start, text: "試合終了。" + names[w] + "が" + Math.abs(game.final.home - game.final.away) + "点差で勝利" +
+                              (game.ot ? "（延長）" : "") + "。" });
+    return out.map(function (l, i) { return [l, i]; })
+      .sort(function (x, y) { return x[0].t - y[0].t || x[1] - y[1]; }).map(function (x) { return x[0]; });
+  }
+
+  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;
 })(typeof window !== "undefined" ? window : globalThis);
