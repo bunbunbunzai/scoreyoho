@@ -350,5 +350,170 @@
   "away_score": 71,
   "win_no": 4,
   "payout_yen": 980
+ },
+ "0440-56": {
+  "gid": "0440-56",
+  "home": "神戸",
+  "away": "A千葉",
+  "status": "当せん",
+  "label": "神戸勝利1～3点差",
+  "home_score": 77,
+  "away_score": 74,
+  "win_no": 1,
+  "payout_yen": 1680
+ },
+ "0440-57": {
+  "gid": "0440-57",
+  "home": "京都",
+  "away": "広島",
+  "status": "当せん",
+  "label": "京都勝利4～6点差",
+  "home_score": 92,
+  "away_score": 88,
+  "win_no": 2,
+  "payout_yen": 1580
+ },
+ "0440-58": {
+  "gid": "0440-58",
+  "home": "群馬",
+  "away": "信州",
+  "status": "当せん",
+  "label": "群馬勝利4～6点差",
+  "home_score": 95,
+  "away_score": 89,
+  "win_no": 2,
+  "payout_yen": 1240
+ },
+ "0440-59": {
+  "gid": "0440-59",
+  "home": "千葉J",
+  "away": "茨城",
+  "status": "当せん",
+  "label": "千葉J勝利4～6点差",
+  "home_score": 113,
+  "away_score": 109,
+  "win_no": 2,
+  "payout_yen": 1100
+ },
+ "0440-5G": {
+  "gid": "0440-5G",
+  "home": "岩手",
+  "away": "福島",
+  "status": "当せん",
+  "label": "福島勝利7～9点差",
+  "home_score": 79,
+  "away_score": 88,
+  "win_no": 11,
+  "payout_yen": 940
+ },
+ "0440-5H": {
+  "gid": "0440-5H",
+  "home": "愛媛",
+  "away": "徳島",
+  "status": "当せん",
+  "label": "徳島勝利7～9点差",
+  "home_score": 74,
+  "away_score": 82,
+  "win_no": 11,
+  "payout_yen": 1280
+ },
+ "0440-5I": {
+  "gid": "0440-5I",
+  "home": "岡山",
+  "away": "立川",
+  "status": "当せん",
+  "label": "岡山勝利7～9点差",
+  "home_score": 88,
+  "away_score": 81,
+  "win_no": 3,
+  "payout_yen": 920
+ },
+ "0440-5J": {
+  "gid": "0440-5J",
+  "home": "岐阜",
+  "away": "熊本",
+  "status": "当せん",
+  "label": "熊本勝利20～24点差",
+  "home_score": 74,
+  "away_score": 95,
+  "win_no": 14,
+  "payout_yen": 980
+ },
+ "0440-5K": {
+  "gid": "0440-5K",
+  "home": "鹿児島",
+  "away": "東京Z",
+  "status": "当せん",
+  "label": "鹿児島勝利20～24点差",
+  "home_score": 96,
+  "away_score": 73,
+  "win_no": 6,
+  "payout_yen": 2720
+ },
+ "0440-5L": {
+  "gid": "0440-5L",
+  "home": "奈良",
+  "away": "FE名古屋",
+  "status": "当せん",
+  "label": "FE名古屋勝利7～9点差",
+  "home_score": 73,
+  "away_score": 82,
+  "win_no": 11,
+  "payout_yen": 1380
+ },
+ "0440-5M": {
+  "gid": "0440-5M",
+  "home": "福井",
+  "away": "横浜EX",
+  "status": "当せん",
+  "label": "横浜EX勝利10～14点差",
+  "home_score": 76,
+  "away_score": 90,
+  "win_no": 12,
+  "payout_yen": 1400
+ },
+ "0440-5N": {
+  "gid": "0440-5N",
+  "home": "金沢",
+  "away": "新潟",
+  "status": "当せん",
+  "label": "金沢勝利4～6点差",
+  "home_score": 91,
+  "away_score": 85,
+  "win_no": 2,
+  "payout_yen": 1520
+ },
+ "0440-5O": {
+  "gid": "0440-5O",
+  "home": "越谷",
+  "away": "香川",
+  "status": "当せん",
+  "label": "越谷勝利30点差以上",
+  "home_score": 92,
+  "away_score": 59,
+  "win_no": 8,
+  "payout_yen": 460
+ },
+ "0440-5P": {
+  "gid": "0440-5P",
+  "home": "山形",
+  "away": "静岡",
+  "status": "当せん",
+  "label": "静岡勝利30点差以上",
+  "home_score": 84,
+  "away_score": 116,
+  "win_no": 16,
+  "payout_yen": 1320
+ },
+ "0440-5Q": {
+  "gid": "0440-5Q",
+  "home": "青森",
+  "away": "福岡",
+  "status": "当せん",
+  "label": "福岡勝利30点差以上",
+  "home_score": 59,
+  "away_score": 102,
+  "win_no": 16,
+  "payout_yen": 2000
  }
 }
