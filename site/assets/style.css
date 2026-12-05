@@ -244,3 +244,5 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .pe-score { font-weight: 700; }
 .pe-log ol { padding-left: 1.4em; }
 @media (prefers-reduced-motion: reduce) { .pb-hit .pb-score { animation: none; } }
+.play-court-box { margin-top: 10px; }
+.play-court { display: block; width: 100%; border: 1px solid var(--mist); border-radius: 6px; }

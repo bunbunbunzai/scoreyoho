@@ -208,6 +208,154 @@
     return names[b.side] + "勝利" + b.lo + (b.hi == null ? "点差以上" : "〜" + b.hi + "点差");
   }
 
+  // ---- 画面 B：上から見たコート（28m×15m）。攻める側の5人が攻めるゴールの半面に並び、守る側が近くにつく。
+  //      ボールは2〜3回パスされてからシュートの弧を描き、入れば「+3」などを出す。フリースローは線から。----
+  var CW = 28, CH = 15, HOOP = 1.575;
+  var OFF = [[7.2, 0], [5.6, -4.6], [5.6, 4.6], [1.4, -6.2], [2.4, 2.0]];        // 攻める側（ゴールからの距離・横のずれ）
+  var FT_SPOTS = [[2.6, -2.7], [2.6, 2.7], [4.0, -2.7], [4.0, 2.7], [7.6, -3.2], [7.6, 3.2], [8.2, 0], [4.9, -2.7], [4.9, 2.7]];
+
+  function courtFactory(box, names) {
+    var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), dpr = 1, Wp = 0, Hp = 0, G = null, poss = [], starts = [];
+    cv.setAttribute("role", "img");
+    cv.setAttribute("aria-label", "上から見たコート：" + names.home + "（青）と" + names.away + "（橙）");
+    box.append(cv);
+    function color(name, fallback) {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    function size() {
+      var w = Math.max(240, Math.floor(box.clientWidth || 600));
+      dpr = window.devicePixelRatio || 1;
+      Wp = w; Hp = Math.round(w * CH / CW);
+      cv.style.height = Hp + "px";
+      cv.width = Math.round(Wp * dpr); cv.height = Math.round(Hp * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    var X = function (x) { return x / CW * Wp; }, Y = function (y) { return y / CH * Hp; };
+    function lines() {
+      var ink = color("--muted", "#5b6b7c");
+      ctx.fillStyle = color("--card", "#fff");
+      ctx.fillRect(0, 0, Wp, Hp);
+      ctx.strokeStyle = ink; ctx.lineWidth = 1;
+      ctx.strokeRect(X(0) + .5, Y(0) + .5, X(CW) - 1, Y(CH) - 1);
+      ctx.beginPath(); ctx.moveTo(X(14), Y(0)); ctx.lineTo(X(14), Y(CH)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(14), Y(7.5), X(1.8), 0, 2 * Math.PI); ctx.stroke();
+      [0, 1].forEach(function (side) {
+        var bx = side ? CW : 0, dir = side ? -1 : 1, hx = bx + dir * HOOP;
+        ctx.strokeRect(Math.min(X(bx), X(bx + dir * 5.8)), Y(7.5 - 2.45), Math.abs(X(5.8)), Y(4.9));     // ペイント
+        ctx.beginPath(); ctx.arc(X(bx + dir * 5.8), Y(7.5), X(1.8), 0, 2 * Math.PI); ctx.stroke();        // フリースローの円
+        ctx.beginPath();                                                                                   // 3点の線
+        ctx.moveTo(X(bx), Y(0.9)); ctx.lineTo(X(bx + dir * 2.99), Y(0.9));
+        var a0 = Math.asin(6.6 / 6.75);
+        if (side) ctx.arc(X(hx), Y(7.5), X(6.75), Math.PI + a0, Math.PI - a0, true);
+        else ctx.arc(X(hx), Y(7.5), X(6.75), -a0, a0, false);
+        ctx.lineTo(X(bx), Y(14.1)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(bx + dir * 1.2), Y(6.6)); ctx.lineTo(X(bx + dir * 1.2), Y(8.4)); ctx.stroke(); // ボード
+        ctx.beginPath(); ctx.arc(X(hx), Y(7.5), X(0.23), 0, 2 * Math.PI); ctx.strokeStyle = color("--sun", "#f26b1d"); ctx.stroke();
+        ctx.strokeStyle = ink;
+      });
+    }
+    function attacksRight(team, q) { return (team === "home") === (q <= 2); }     // 前半はホームが右へ、後半は左へ
+    function abs(d, s, right) { return [right ? CW - d : d, 7.5 + s]; }
+    function jit(i, k) { var r = rng(i * 97 + k + 1); return [(r() - .5) * 1.2, (r() - .5) * 1.2]; }
+    function spots(pi) {
+      var p = poss[pi], right = attacksRight(p.team, p.q), o = [], d = [];
+      var hoop = abs(HOOP, 0, right);
+      var ft = p.kind === "ft1" || p.kind === "ft2";
+      for (var i = 0; i < 5; i++) {
+        var sp = ft ? (i === 0 ? [5.8, 0] : FT_SPOTS[i * 2 - 1]) : OFF[i], j = ft ? [0, 0] : jit(pi, i);
+        var a = abs(sp[0] + j[0], sp[1] + j[1], right);
+        o.push(a);
+        if (ft) d.push(abs(FT_SPOTS[i * 2 - 2 < 0 ? 0 : i * 2 - 2][0], FT_SPOTS[i * 2 - 2 < 0 ? 0 : i * 2 - 2][1] * (i ? 1 : -1), right));
+        else d.push([a[0] + (hoop[0] - a[0]) * .3, a[1] + (hoop[1] - a[1]) * .3]);
+      }
+      return { off: o, def: d, hoop: hoop };
+    }
+    function holders(pi) {
+      var p = poss[pi], r = rng(pi * 131 + 7), seq = [0];
+      var n = 2 + Math.floor(r() * 2);
+      for (var k = 0; k < n; k++) { var nx; do { nx = Math.floor(r() * 5); } while (nx === seq[seq.length - 1]); seq.push(nx); }
+      if (p.kind === "3pt") seq[seq.length - 1] = [0, 1, 2, 3][Math.floor(r() * 4)];
+      if (p.kind === "ft1" || p.kind === "ft2") seq = [0];
+      return seq;
+    }
+    function lerp(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+    function ease(f) { return f < 0 ? 0 : f > 1 ? 1 : f * f * (3 - 2 * f); }
+    function dot(p, r, fill) {
+      ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(4, X(r)), 0, 2 * Math.PI);
+      ctx.fillStyle = fill; ctx.fill();
+    }
+    function frame(t) {
+      lines();
+      if (!G || !poss.length) return;
+      var pi = 0;
+      while (pi < poss.length - 1 && poss[pi].end <= t) pi++;
+      var p = poss[pi], f = Math.max(0, Math.min(1, (t - p.start) / Math.max(1, p.end - p.start)));
+      if (t >= p.end) f = 1;
+      var cur = spots(pi), prev = pi > 0 ? spots(pi - 1) : cur, m = ease(f / 0.3);
+      var other = p.team === "home" ? "away" : "home";
+      var offC = color(p.team === "home" ? "--sky" : "--sun", "#0b5cad"), defC = color(other === "home" ? "--sky" : "--sun", "#f26b1d");
+      // 前の攻撃で守っていた側が、こんどは攻める
+      var offPos = cur.off.map(function (a, i) { return lerp(prev.def[i], a, m); });
+      var defPos = cur.def.map(function (a, i) { return lerp(prev.off[i], a, m); });
+      ctx.globalAlpha = .9;
+      defPos.forEach(function (a) { dot(a, .42, defC); });
+      offPos.forEach(function (a) { dot(a, .42, offC); });
+      ctx.globalAlpha = 1;
+      // ボール
+      var seq = holders(pi), ft = p.kind === "ft1" || p.kind === "ft2", ball, h = 0;
+      var shootAt = ft ? 0.55 : 0.78;
+      if (f < shootAt) {
+        var span = shootAt - 0.3, k = Math.max(0, Math.min(seq.length - 1, Math.floor((f - 0.3) / span * seq.length)));
+        if (f < 0.3) ball = offPos[seq[0]];
+        else {
+          var local = ((f - 0.3) / span * seq.length) - k, a0 = offPos[seq[k]], a1 = offPos[seq[Math.min(k + 1, seq.length - 1)]];
+          ball = local > 0.7 && k < seq.length - 1 ? lerp(a0, a1, (local - 0.7) / 0.3) : a0;
+        }
+      } else {
+        var u = (f - shootAt) / (1 - shootAt);
+        ball = lerp(offPos[seq[seq.length - 1]], cur.hoop, u);
+        h = Math.sin(Math.PI * u);
+      }
+      ctx.beginPath(); ctx.ellipse(X(ball[0]), Y(ball[1]) + 2, Math.max(3, X(.2)), Math.max(2, X(.12)), 0, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill();
+      dot([ball[0], ball[1] - h * 0.9], .2 + h * .12, "#d9661f");
+      ctx.strokeStyle = "#5a2c0e"; ctx.lineWidth = 1; ctx.stroke();
+      // 入った直後は「+3」などを出す
+      for (var q = pi; q >= 0 && q >= pi - 1; q--) {
+        var e = poss[q];
+        if (e.pts && t >= e.end && t < e.end + 30) {
+          var hp = spots(q).hoop, c = color(e.team === "home" ? "--sky" : "--sun", "#0b5cad");
+          ctx.font = "bold " + Math.max(14, Math.round(Wp / 28)) + "px sans-serif";
+          ctx.fillStyle = c; ctx.textAlign = "center";
+          ctx.fillText("+" + e.pts, X(hp[0] + (hp[0] > 14 ? -2.2 : 2.2)), Y(hp[1] - 1.6));
+        }
+      }
+    }
+    function reset(game) {
+      G = game; poss = []; starts = [];
+      var s = 0;
+      game.periods.forEach(function (pd) { starts.push(s); s += pd.len; });
+      var prevEnd = {};
+      game.events.forEach(function (e) {
+        var st = prevEnd[e.q] != null ? prevEnd[e.q] : starts[e.q - 1];
+        poss.push({ start: st, end: e.t, q: e.q, team: e.team, pts: e.pts, kind: e.kind });
+        prevEnd[e.q] = e.t;
+      });
+      size();
+      frame(0);
+    }
+    size();
+    lines();
+    window.addEventListener("resize", function () { size(); if (G) frame(G._t || 0); else lines(); });
+    return {
+      reset: reset,
+      onEvent: function () {},
+      frame: function (t) { if (G) G._t = t; frame(t); }
+    };
+  }
+  root.GameSimCourt = courtFactory;
+
   function mount(sec) {
     var dataEl = sec.querySelector(".play-data"), rootEl = sec.querySelector(".play-root");
     if (!dataEl || !rootEl || rootEl.getAttribute("data-ready")) return;
