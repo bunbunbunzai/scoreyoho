@@ -184,7 +184,230 @@
       .sort(function (x, y) { return x[0].t - y[0].t || x[1] - y[1]; }).map(function (x) { return x[0]; });
   }
 
-  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS };
+  // ---- 画面（ブラウザのときだけ）：得点板・点差の推移・実況・操作・終わりの表示 ----
+  var RATE = 2400 / 70;                     // 試合の秒 / 実際の秒（40分を約70秒で見せる）
+  var SVGNS = "http://www.w3.org/2000/svg", uid = 0;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+  function mmss(s) {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function bandLabel(b, names) {
+    if (b.label) return b.label;
+    return names[b.side] + "勝利" + b.lo + (b.hi == null ? "点差以上" : "〜" + b.hi + "点差");
+  }
+
+  function mount(sec) {
+    var dataEl = sec.querySelector(".play-data"), rootEl = sec.querySelector(".play-root");
+    if (!dataEl || !rootEl || rootEl.getAttribute("data-ready")) return;
+    rootEl.setAttribute("data-ready", "1");
+    var D = JSON.parse(dataEl.textContent), names = { home: D.home, away: D.away }, id = ++uid;
+    var bands = D.bands && D.bands.length === 16 ? D.bands : DEFAULT_BANDS;
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // 得点板
+    var board = el("div", "play-board"), hScore = el("b", "pb-score", "0"), aScore = el("b", "pb-score", "0");
+    var qEl = el("span", "pb-q", "第1Q"), clockEl = el("span", "pb-clock", "10:00");
+    var hb = el("div", "pb-team pb-home"), ab = el("div", "pb-team pb-away"), mid = el("div", "pb-mid");
+    hb.append(el("span", "pb-name", D.home), hScore);
+    ab.append(aScore, el("span", "pb-name", D.away));
+    mid.append(qEl, clockEl);
+    board.append(hb, mid, ab);
+    // コート（上から見た2D）の置き場
+    var courtBox = el("div", "play-court-box");
+    // 点差の推移（上がホームのリード、下がアウェイのリード）
+    var W = 600, H = 120, M = H / 2;
+    var chart = svgEl("svg", { "class": "play-chart", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "点差の推移" });
+    var defs = svgEl("defs"), cTop = "pc-top-" + id, cBot = "pc-bot-" + id;
+    var clipT = svgEl("clipPath", { id: cTop }), clipB = svgEl("clipPath", { id: cBot });
+    clipT.append(svgEl("rect", { x: 0, y: 0, width: W, height: M }));
+    clipB.append(svgEl("rect", { x: 0, y: M, width: W, height: M }));
+    defs.append(clipT, clipB);
+    var grid = svgEl("g", { "class": "pc-grid" });
+    var areaT = svgEl("path", { "class": "pc-home", "clip-path": "url(#" + cTop + ")" });
+    var areaB = svgEl("path", { "class": "pc-away", "clip-path": "url(#" + cBot + ")" });
+    var line = svgEl("path", { "class": "pc-line" });
+    var tTop = svgEl("text", { x: 4, y: 12, "class": "pc-label" }), tBot = svgEl("text", { x: 4, y: H - 4, "class": "pc-label" });
+    tTop.textContent = D.home + "のリード";
+    tBot.textContent = D.away + "のリード";
+    chart.append(defs, grid, areaT, areaB, svgEl("line", { x1: 0, y1: M, x2: W, y2: M, "class": "pc-mid" }), line, tTop, tBot);
+    // 実況（最新3行）
+    var log = el("ol", "play-log");
+    log.setAttribute("aria-live", "polite");
+    // 操作
+    var ctrl = el("div", "play-ctrl");
+    function btn(act, label) {
+      var b = el("button", "", label);
+      b.type = "button";
+      b.setAttribute("data-act", act);
+      ctrl.append(b);
+      return b;
+    }
+    var bStart = btn("start", "試合開始"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
+    btn("skip", "結果まで飛ばす");
+    btn("again", "もう一度");
+    var bSpeak = btn("speak", "読み上げ");
+    [bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    var endSlot = el("div", "play-end-slot");
+    rootEl.append(board, courtBox, chart, log, ctrl, endSlot);
+
+    var S = { game: null, lines: [], t: 0, speed: 1, raf: 0, last: 0, ei: 0, li: 0, running: false, speak: false,
+              total: 2400, xmax: 2400, pts: [[0, 0]], court: null };
+    if (root.GameSimCourt) S.court = root.GameSimCourt(courtBox, names);
+
+    function periodAt(t) {
+      var s = 0, ps = S.game.periods;
+      for (var i = 0; i < ps.length; i++) {
+        if (t < s + ps[i].len || i === ps.length - 1) return { q: i + 1, left: s + ps[i].len - t };
+        s += ps[i].len;
+      }
+      return { q: 1, left: 600 };
+    }
+    function drawChart(t) {
+      var g = S.game;
+      if (g.ot && t > 2400) S.xmax = S.total;
+      var maxAbs = 10;
+      S.pts.forEach(function (p) { maxAbs = Math.max(maxAbs, Math.abs(p[1])); });
+      maxAbs *= 1.15;
+      var X = function (x) { return (Math.min(x, S.xmax) / S.xmax * W).toFixed(1); };
+      var Y = function (m) { return (M - m / maxAbs * (M - 4)).toFixed(1); };
+      var d = "M0 " + M, prev = 0;
+      S.pts.forEach(function (p) { d += " L" + X(p[0]) + " " + Y(prev) + " L" + X(p[0]) + " " + Y(p[1]); prev = p[1]; });
+      d += " L" + X(t) + " " + Y(prev);
+      line.setAttribute("d", d);
+      var area = d + " L" + X(t) + " " + M + " Z";
+      areaT.setAttribute("d", area);
+      areaB.setAttribute("d", area);
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      for (var q = 600; q < S.xmax; q += 600) grid.append(svgEl("line", { x1: X(q), y1: 0, x2: X(q), y2: H }));
+      if (S.xmax > 2400) grid.append(svgEl("line", { x1: X(2400), y1: 0, x2: X(2400), y2: H, "class": "pc-ot" }));
+    }
+    function say(text) {
+      if (!S.speak || !root.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      root.speechSynthesis.speak(u);
+    }
+    function addLine(text) {
+      log.append(el("li", "", text));
+      while (log.children.length > 3) log.removeChild(log.firstChild);
+      say(text);
+    }
+    function applyUntil(t) {
+      var g = S.game;
+      while (S.ei < g.events.length && g.events[S.ei].t <= t) {
+        var e = g.events[S.ei++];
+        if (e.pts) {
+          S.pts.push([e.t, e.home - e.away]);
+          hScore.textContent = e.home;
+          aScore.textContent = e.away;
+          (e.team === "home" ? hb : ab).classList.remove("pb-hit");
+          void (e.team === "home" ? hb : ab).offsetWidth;
+          (e.team === "home" ? hb : ab).classList.add("pb-hit");
+        }
+        if (S.court) S.court.onEvent(e);
+      }
+      while (S.li < S.lines.length && S.lines[S.li].t <= t) addLine(S.lines[S.li++].text);
+      var pa = periodAt(Math.min(t, S.total));
+      qEl.textContent = pa.q <= 4 ? "第" + pa.q + "Q" : "延長";
+      clockEl.textContent = mmss(pa.left);
+      drawChart(Math.min(t, S.total));
+      if (S.court) S.court.frame(Math.min(t, S.total));
+    }
+    function stop() {
+      if (S.raf) cancelAnimationFrame(S.raf);
+      S.raf = 0;
+      S.running = false;
+      if (root.speechSynthesis) root.speechSynthesis.cancel();
+    }
+    function finish() {
+      stop();
+      applyUntil(Infinity);
+      var g = S.game, fin = g.final;
+      var find = function (no) { for (var i = 0; i < bands.length; i++) if (bands[i].no === no) return bands[i]; return null; };
+      var b = find(g.band), hon = find(D.marks && D.marks["◎"]);
+      var box = el("div", "play-end");
+      box.append(el("p", "pe-score", "最終スコア　" + D.home + " " + fin.home + "-" + fin.away + " " + D.away + (g.ot ? "（延長）" : "")));
+      if (b) box.append(el("p", "", "入った帯：" + bandLabel(b, names) + (b.p != null ? "（予報では" + b.p + "%）" : "")));
+      if (hon) box.append(el("p", "", g.band === hon.no ? "AIの◎と同じ点差だった。" : "AIの◎は「" + bandLabel(hon, names) + "」だった。"));
+      if (D.result) {
+        var rb = find(D.result.win_no);
+        box.append(el("p", "pe-real", "実際の結果：" + D.result.home + "-" + D.result.away + (rb ? "（" + bandLabel(rb, names) + "）" : "")));
+      }
+      var det = el("details", "pe-log"), all = el("ol");
+      det.append(el("summary", "", "実況をすべて見る"));
+      S.lines.forEach(function (l) { all.append(el("li", "", l.text)); });
+      det.append(all);
+      box.append(det);
+      endSlot.replaceChildren(box);
+    }
+    function tick(ts) {
+      if (!S.running) return;
+      if (!S.last) S.last = ts;
+      var dt = Math.min(0.25, (ts - S.last) / 1000);
+      S.last = ts;
+      S.t += dt * RATE * S.speed;
+      if (S.t >= S.total) { finish(); return; }
+      applyUntil(S.t);
+      S.raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      stop();
+      S.game = draw({ mu: D.mu, sigma: D.sigma, total: D.total, bands: bands }, (Math.random() * 4294967296) >>> 0);
+      S.lines = commentary(S.game, names);
+      S.total = S.game.periods.reduce(function (a, p) { return a + p.len; }, 0);
+      S.xmax = 2400;
+      S.t = 0; S.ei = 0; S.li = 0; S.last = 0; S.pts = [[0, 0]];
+      hScore.textContent = "0";
+      aScore.textContent = "0";
+      log.replaceChildren();
+      endSlot.replaceChildren();
+      if (S.court) S.court.reset(S.game);
+      S.running = true;
+      bStart.textContent = "試合開始";
+      if (reduce) { finish(); return; }
+      applyUntil(0);
+      S.raf = requestAnimationFrame(tick);
+    }
+    function setSpeed(v, b) {
+      S.speed = S.speed === v ? 1 : v;
+      bX2.setAttribute("aria-pressed", String(S.speed === 2));
+      bX4.setAttribute("aria-pressed", String(S.speed === 4));
+    }
+    ctrl.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null;
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      if (act === "start") { if (!S.running) start(); }
+      else if (act === "x2") setSpeed(2);
+      else if (act === "x4") setSpeed(4);
+      else if (act === "skip") { if (S.running) finish(); }
+      else if (act === "again") start();
+      else if (act === "speak") {
+        S.speak = !S.speak;
+        bSpeak.setAttribute("aria-pressed", String(S.speak));
+        if (!S.speak && root.speechSynthesis) root.speechSynthesis.cancel();
+      }
+    });
+  }
+
+  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;
+  if (typeof document !== "undefined") {
+    var go = function () { Array.prototype.forEach.call(document.querySelectorAll("section.play"), mount); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+    else go();
+  }
 })(typeof window !== "undefined" ? window : globalThis);
