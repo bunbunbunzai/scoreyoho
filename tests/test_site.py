@@ -536,3 +536,34 @@ def test_banner_css_keeps_the_picture_side_on_phones():
     """絵の主題は右側にある（左は空）。小さい画面では縦を少し高くし、右寄せで切り取る。"""
     css = (build.ASSETS / "style.css").read_text(encoding="utf-8")
     assert ".banner img" in css and "object-position: right center" in css and "aspect-ratio: 16 / 5" in css
+
+
+def _play(site, gid):
+    h = (site / f"game/{gid}/index.html").read_text(encoding="utf-8")
+    return json.loads(re.search(r'<script type="application/json" class="play-data">(.*?)</script>', h, re.S).group(1))
+
+
+def test_play_section_on_game_pages(site):
+    """試合シミュレーションの欄：「1万回」の欄のすぐ下に、抽選の材料（予報と同じ mu・sigma・16通り・◎〇▲）を埋め込む。"""
+    h = (site / "game/0440-51/index.html").read_text(encoding="utf-8")
+    assert h.index("この試合を1万回くり返したら") < h.index('class="sec play"') < h.index("<h2>見立て</h2>")
+    d = _play(site, "0440-51")
+    pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    assert (d["mu"], d["sigma"]) == (pred["mu"], pred["sigma"]) and [b["p"] for b in d["bands"]] == pred["probs"]
+    assert len(d["bands"]) == 16 and d["marks"] == pred["marks"] and d["total"] > 100
+    assert {"no", "side", "lo", "hi", "label", "p"} <= set(d["bands"][0])
+    assert "予報の確率から抽選した1つの例で、実際の試合の結果ではない。" in h and "/gamesim.js?v=" in h
+
+
+def test_play_result_only_when_finished(site):
+    assert _play(site, "0440-51")["result"] == {"home": 80, "away": 78, "win_no": 1}   # fixture の当せん
+    assert _play(site, "0441-51")["result"] is None                                   # 12/5（まだ試合前）
+
+
+def test_play_json_cannot_break_the_page():
+    pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    opts = json.loads((FIX / "data/winner/basket_options.json").read_text(encoding="utf-8"))
+    opts = opts["options"] if isinstance(opts, dict) else opts
+    g = {"gid": "x", "date": "20261205", "home": 'A"</script><b>', "away": "B", "league": "B.PREMIER"}
+    out = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}})
+    assert "</script><b>" not in out and "<\\/script>" in out

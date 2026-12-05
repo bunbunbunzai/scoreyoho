@@ -60,3 +60,15 @@ def test_rows_without_a_date_are_ignored():
     assert form.team_games(bad, "A", "20261110") == form.team_games(G, "A", "20261110")
     assert form.last_final_date(bad, "20261110") == "20261105"
     assert form.team_form(bad, "A", "20261110") == form.team_form(G, "A", "20261110")
+
+
+def test_expected_total_and_league_total():
+    """試合シミュレーションの合計点の目安：両チームの平均得点・失点から。試合が少ないときはリーグの平均（30試合未満は決めた値）。"""
+    hf = {"n": 5, "pf": 82.0, "pa": 78.0}
+    af = {"n": 4, "pf": 76.0, "pa": 80.0}
+    assert form.expected_total(hf, af, 165.0) == 158.0          # (82+80)/2 + (76+78)/2 = 81 + 77
+    assert form.expected_total({**hf, "n": 2}, af, 163.4) == 163.4
+    assert form.league_total(G, "20261110") == form.DEFAULT_TOTAL   # 30試合未満
+    many = [{"date": "202611%02d" % (1 + i % 9), "home": "A", "away": "B", "home_score": 80, "away_score": 85 + i % 2,
+             "state": "FINAL"} for i in range(40)]
+    assert form.league_total(many, "20261120") == 165.5

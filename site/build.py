@@ -296,6 +296,34 @@ def _fmt_at(at: str) -> str:
         return at
 
 
+def play_data(g: dict, pred: dict, options: list[dict], data: dict) -> dict:
+    """試合シミュレーションの材料（ブラウザの gamesim.js が、予報と同じ確率で1試合を抽選する）。"""
+    bg = data["bgames"].get(g["league"], [])
+    hf, af = form.team_form(bg, g["home"], g["date"]), form.team_form(bg, g["away"], g["date"])
+    row = data["ledger"].get(g["gid"])
+    result = None
+    if row and row.get("status") in ("当せん", "特払") and _int_or_none(row.get("home_score")) is not None \
+            and _int_or_none(row.get("away_score")) is not None:
+        result = {"home": _int_or_none(row["home_score"]), "away": _int_or_none(row["away_score"]),
+                  "win_no": _int_or_none(row.get("win_no"))}
+    bl = [{"no": o["no"], "side": o["side"], "lo": o["lo"], "hi": o["hi"],
+           "label": bands.label(o["no"], options, g["home"], g["away"]), "p": pred["probs"][o["no"] - 1]} for o in options]
+    return {"home": g["home"], "away": g["away"], "mu": pred["mu"], "sigma": pred["sigma"],
+            "total": form.expected_total(hf, af, form.league_total(bg, g["date"])),
+            "bands": bl, "marks": pred["marks"], "result": result}
+
+
+def play_section(g: dict, pred: dict, options: list[dict], data: dict) -> str:
+    """「この試合をシミュレーションで見る」の欄。材料は JSON で埋め込み（「</」は「<\\/」にして script を閉じさせない）、
+    動かすのは gamesim.js。自動では動かさない。"""
+    d = json.dumps(play_data(g, pred, options, data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (f'<section class="sec play" id="play"><h2>この試合をシミュレーションで見る</h2>'
+            f'<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。</p>'
+            f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
+            f'<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
+            f'<script src="/gamesim.js?v={_ver("gamesim.js")}" defer></script></section>')
+
+
 def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
@@ -320,6 +348,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 </section>
 {vs_section(g, pred, opts)}
 {sim_section(g, pred, opts)}
+{play_section(g, pred, opts, data)}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
 <section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}{recent_html(g, data["bgames"].get(g["league"], []))}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>

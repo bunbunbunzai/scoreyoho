@@ -8,6 +8,7 @@ from teams import norm
 
 DEFAULT_HCA = 2.0     # 試合が30未満のときのホームの平均点差
 DEFAULT_SIGMA = 12.0  # 試合が30未満のときの点差のばらつき
+DEFAULT_TOTAL = 165.0  # 試合が30未満のときの、1試合の合計点（両チームの得点の和）の目安
 DEFAULT_SIGMA_GUIDE = 15.0  # sigma の目安を出せるだけの試合が無いとき（2026-27季の実測 14.1〜15.0 に合わせた）
 
 
@@ -72,6 +73,21 @@ def league_baseline(bgames: list[dict], before: str) -> dict:
     if len(ms) < 30:
         return {"n": len(ms), "hca": DEFAULT_HCA, "sigma": DEFAULT_SIGMA}
     return {"n": len(ms), "hca": round(statistics.fmean(ms), 1), "sigma": round(statistics.pstdev(ms), 1)}
+
+
+def league_total(bgames: list[dict], before: str) -> float:
+    """before より前の試合の、1試合の合計点の平均（小数1桁）。30試合未満は DEFAULT_TOTAL。"""
+    ts = [b["home_score"] + b["away_score"] for b in _finals(bgames, before)]
+    return round(statistics.fmean(ts), 1) if len(ts) >= 30 else DEFAULT_TOTAL
+
+
+def expected_total(hf: dict, af: dict, league: float) -> float:
+    """試合シミュレーションの合計点の目安。両チームとも3試合以上なら、
+    （ホームの平均得点＋アウェイの平均失点）/2 ＋（アウェイの平均得点＋ホームの平均失点）/2。それ以外はリーグの平均。"""
+    vals = (hf.get("pf"), hf.get("pa"), af.get("pf"), af.get("pa"))
+    if hf.get("n", 0) >= 3 and af.get("n", 0) >= 3 and None not in vals:
+        return round((hf["pf"] + af["pa"]) / 2 + (af["pf"] + hf["pa"]) / 2, 1)
+    return league
 
 
 def mu0(hf: dict, af: dict, base: dict) -> float:
