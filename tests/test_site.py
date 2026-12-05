@@ -567,3 +567,13 @@ def test_play_json_cannot_break_the_page():
     g = {"gid": "x", "date": "20261205", "home": 'A"</script><b>', "away": "B", "league": "B.PREMIER"}
     out = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}})
     assert "</script><b>" not in out and "<\\/script>" in out
+
+
+def test_lab_player_page_is_hidden(site):
+    """3D の選手モデルを確かめる見本の画面は隠しページ（noindex・サイトマップに入れない・どこからもリンクしない）。"""
+    h = (site / "lab/player/index.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex">' in h and '"three": "/3d/three.module.min.js"' in h
+    assert "/lab/" not in (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert (site / "3d/three.module.min.js").stat().st_size > 100_000
+    assert "/lab/" not in (site / "index.html").read_text(encoding="utf-8")
+    assert "/lab-player.js?v=" in h

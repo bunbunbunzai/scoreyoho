@@ -246,3 +246,4 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 @media (prefers-reduced-motion: reduce) { .pb-hit .pb-score { animation: none; } }
 .play-court-box { margin-top: 10px; }
 .play-court { display: block; width: 100%; border: 1px solid var(--mist); border-radius: 6px; }
+.lab-view canvas { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--mist); }

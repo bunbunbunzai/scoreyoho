@@ -978,6 +978,18 @@ def copy_assets() -> None:
     for p in ASSETS.glob("*"):
         if p.is_file():
             shutil.copy2(p, OUT / p.name)
+    if (ASSETS / "3d").is_dir():   # three.js と選手のモデル（3D）
+        shutil.copytree(ASSETS / "3d", OUT / "3d", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))
+
+
+def build_lab() -> None:
+    """3D の選手モデルを確かめる見本の画面（隠しページ。noindex で、どこからもリンクしない）。"""
+    imports = json.dumps({"imports": {"three": "/3d/three.module.min.js", "three/addons/": "/3d/addons/"}})
+    body = (f'<h1>3D の選手モデル（見本）</h1><p class="lead">試合シミュレーションの3D表示に使う選手のモデルを確かめるためのページ。'
+            f'ふつうのページからはリンクしていない。</p><div class="lab-view"></div><p class="lab-msg">読み込み中…</p>'
+            f'<div class="lab-btns play-ctrl"></div><script type="importmap">{imports}</script>'
+            f'<script type="module" src="/lab-player.js?v={_ver("lab-player.js")}"></script>')
+    write("/lab/player/", page(f"3D の選手モデル（見本）｜{config.SITE_NAME}", body, "/lab/player/", noindex=True))
 
 
 def main(root: Path | None = None, out: Path | None = None) -> int:
@@ -998,6 +1010,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_results(data)
     build_strategy(data)
     build_info_pages()
+    build_lab()
     build_default_image()
     build_feed(data)
     build_robots()
