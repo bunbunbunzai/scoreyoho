@@ -16,10 +16,11 @@ box.append(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#dfe7ef");
+scene.fog = new THREE.Fog("#dfe7ef", 12, 30);
 const camera = new THREE.PerspectiveCamera(35, 1.6, 0.1, 100);
-camera.position.set(3.0, 1.9, 4.4);
+camera.position.set(2.1, 1.55, 3.1);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.0, 0);
+controls.target.set(0, 0.95, 0);
 controls.enableDamping = true;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8796a8, 1.3));
@@ -30,7 +31,7 @@ sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
 // 床（コートの板）と、白い線を少し
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: "#d8ae78", roughness: 0.65 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#d8ae78", roughness: 0.65 }));
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
@@ -49,7 +50,7 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 let mixer = null;
 const actions = {};
 const uniforms = [];
@@ -94,7 +95,8 @@ new GLTFLoader().load("/3d/player.glb", (gltf) => {
 });
 
 renderer.setAnimationLoop(() => {
-  const dt = clock.getDelta();
+  timer.update();
+  const dt = timer.getDelta();
   if (mixer) mixer.update(dt);
   controls.update();
   renderer.render(scene, camera);
