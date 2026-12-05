@@ -78,26 +78,23 @@
     return xs;
   }
 
-  /** 1つの期の攻撃の列（両チームのプレーと外れを交互に並べ、長さの合計を期の長さにそろえる）。 */
+  /** 1つの期の攻撃の列。両チームの攻撃の回数をそろえて必ず交互に並べ（外れも1回の攻撃）、長さの合計を期の長さにそろえる。
+   *  最後の攻撃は期の終わりの0〜20秒前に終える（毎回ブザーと同時に決まる形にしない）。 */
   function periodEvents(q, len, start, pts, first, r) {
-    var teams = ["home", "away"], lists = {};
-    teams.forEach(function (side) {
-      var plays = playsFor(pts[side], r);
-      var n = Math.max(plays.length, Math.round((18 + (r() * 4 - 2)) * len / PERIOD));
-      while (plays.length < n) plays.push({ kind: "miss", pts: 0 });
-      lists[side] = shuffle(plays, r);
+    var lists = { home: playsFor(pts.home, r), away: playsFor(pts.away, r) };
+    var n = Math.max(lists.home.length, lists.away.length, Math.round((18 + (r() * 4 - 2)) * len / PERIOD));
+    ["home", "away"].forEach(function (side) {
+      while (lists[side].length < n) lists[side].push({ kind: "miss", pts: 0 });
+      lists[side] = shuffle(lists[side], r);
     });
-    var other = first === "home" ? "away" : "home", seq = [], i = 0;
-    while (i < lists[first].length || i < lists[other].length) {
-      if (i < lists[first].length) seq.push([first, lists[first][i]]);
-      if (i < lists[other].length) seq.push([other, lists[other][i]]);
-      i++;
-    }
+    var other = first === "home" ? "away" : "home", seq = [];
+    for (var i = 0; i < n; i++) { seq.push([first, lists[first][i]]); seq.push([other, lists[other][i]]); }
     var durs = seq.map(function () { return 8 + 16 * r(); });
-    var scale = len / durs.reduce(function (a, b) { return a + b; }, 0), cum = 0;
+    var used = Math.round((len - 20 * r()) * 10) / 10;
+    var scale = used / durs.reduce(function (a, b) { return a + b; }, 0), cum = 0;
     return seq.map(function (s, k) {
       cum += durs[k] * scale;
-      var t = k === seq.length - 1 ? len : Math.min(len, Math.round(cum * 10) / 10);
+      var t = k === seq.length - 1 ? used : Math.min(used, Math.round(cum * 10) / 10);
       return { t: start + t, q: q, left: Math.max(0, Math.round((len - t) * 10) / 10), team: s[0], pts: s[1].pts, kind: s[1].kind };
     });
   }
@@ -164,12 +161,11 @@
         else if (before !== now) out.push({ t: e.t, text: name + "が" + how + "で逆転。" + sc() });
         if (run.team === e.team) run.pts += e.pts; else run = { team: e.team, pts: e.pts, told: false };
         if (run.pts >= 8 && !run.told) { run.told = true; out.push({ t: e.t, text: name + "が" + run.pts + "点連続。" }); }
+        var crossed = 0;
         [10, 15, 20].forEach(function (th) {
-          if (now && Math.abs(h - a) >= th && !told[now][th]) {
-            told[now][th] = true;
-            out.push({ t: e.t, text: names[now] + "のリードが" + th + "点に広がる。" });
-          }
+          if (now && Math.abs(h - a) >= th && !told[now][th]) { told[now][th] = true; crossed = th; }
         });
+        if (crossed) out.push({ t: e.t, text: names[now] + "のリードが" + Math.abs(h - a) + "点に広がる。" + sc() });
       }
       minuteLeft();
       if (q === 1 || q === 3) out.push({ t: end, text: "第" + q + "クォーター終了。" + sc() });
@@ -182,6 +178,27 @@
                               (game.ot ? "（延長）" : "") + "。" });
     return out.map(function (l, i) { return [l, i]; })
       .sort(function (x, y) { return x[0].t - y[0].t || x[1] - y[1]; }).map(function (x) { return x[0]; });
+  }
+
+  /** 読み上げ。読んでいる途中の文は切らない。読み終えたら、待っている文のうちいちばん新しい1つを読む（それより古い文は飛ばす）。
+   *  synth は speechSynthesis、Utter は SpeechSynthesisUtterance（テストでは偽物）。 */
+  function speaker(synth, Utter) {
+    var busy = false, next = null, gen = 0;
+    function speakNow(text) {
+      var g = gen, u = new Utter(text);
+      u.lang = "ja-JP";
+      busy = true;
+      u.onend = u.onerror = function () {
+        if (g !== gen) return;               // 止めたあとに届いた、前の文の知らせ
+        busy = false;
+        if (next !== null) { var t = next; next = null; speakNow(t); }
+      };
+      synth.speak(u);
+    }
+    return {
+      say: function (text) { if (busy || synth.speaking) next = text; else speakNow(text); },
+      stop: function () { gen++; busy = false; next = null; synth.cancel(); }
+    };
   }
 
   // ---- 画面（ブラウザのときだけ）：得点板・点差の推移・実況・操作・終わりの表示 ----
@@ -208,11 +225,67 @@
     return names[b.side] + "勝利" + b.lo + (b.hi == null ? "点差以上" : "〜" + b.hi + "点差");
   }
 
+  // ---- コートの形。位置はゴールの中心から見た [奥行き, 横]（m）。3点の線は半径6.75m、角では横6.6m ----
+  var FORM = [[7.3, 0], [5.0, -5.4], [5.0, 5.4], [0.5, -6.85], [1.8, 1.6]];                 // 攻める側のふだんの並び
+  var THREE_SPOTS = [[7.5, 0], [5.2, -5.6], [5.2, 5.6], [0.4, -6.85], [0.4, 6.85]];         // 3点シュート（線の外）
+  var TWO_SPOTS = [[1.6, -1.5], [1.6, 1.5], [4.0, -2.4], [4.0, 2.4], [0.9, -3.4], [0.9, 3.4]]; // 2点シュート（線の内）
+  var FT_LINE = 5.8 - 1.575;                                                                   // フリースローの線
+
+  /** シュートを打つ位置。3点は線の外（外へだけずらす）、2点（バスケットカウントを含む）は線の内。 */
+  function shotSpot(kind, i) {
+    var r = rng(i * 131 + 7);
+    if (kind === "ft1" || kind === "ft2") return [FT_LINE, 0];
+    if (kind === "miss") kind = r() < 0.38 ? "3pt" : "2pt";
+    if (kind === "3pt") {
+      var s = THREE_SPOTS[Math.floor(r() * THREE_SPOTS.length)], k = 1 + r() * 0.05;
+      return [s[0] * k, clamp(s[1] * k, -7, 7)];                    // 角でもサイドラインの内側
+    }
+    var s2 = TWO_SPOTS[Math.floor(r() * TWO_SPOTS.length)];
+    return [s2[0] + (r() - 0.5) * 0.6, s2[1] + (r() - 0.5) * 0.6];
+  }
+
+  /** シュートのボール [奥行き, 横, 高さ（0〜1）]。u は打ってからの進み（0〜1）。
+   *  入ればゴールの中心へ落ちる。外れればリングの縁まで飛び（u=0.8）、そこから弾んで離れる。 */
+  function ballOnShot(from, made, seed, u) {
+    if (made) return [from[0] * (1 - u), from[1] * (1 - u), Math.sin(Math.PI * u)];
+    var a0 = Math.atan2(from[1], from[0]), rim = [Math.cos(a0) * 0.25, Math.sin(a0) * 0.25];
+    if (u <= 0.8) {
+      var v = u / 0.8;
+      return [from[0] + (rim[0] - from[0]) * v, from[1] + (rim[1] - from[1]) * v, Math.sin(Math.PI * v)];
+    }
+    var r = rng(seed * 17 + 3), w = (u - 0.8) / 0.2, ang = a0 + (r() - 0.5) * 1.6, L = 1.4 + r() * 1.2;
+    return [Math.max(-1.2, rim[0] + Math.cos(ang) * L * w), rim[1] + Math.sin(ang) * L * w, 0.35 * Math.sin(Math.PI * w)];
+  }
+
+  /** フリースローのときの10人。打つ人は線の上、レーンの脇は守る側が手前の2か所と奥の1か所、攻める側が2か所。 */
+  function ftSpots() {
+    return { off: [[FT_LINE, 0], [1.7, -2.75], [1.7, 2.75], [7.6, -3.4], [7.6, 3.4]],
+             def: [[0.6, -2.75], [0.6, 2.75], [2.8, -2.75], [7.0, 1.6], [8.6, -1.2]] };
+  }
+
+  /** 1回の攻撃の10人の位置（ゴールから見た形）と、ボールを持つ人の順番（最後がシュートを打つ人）。 */
+  function layout(kind, i) {
+    if (kind === "ft1" || kind === "ft2") { var f = ftSpots(); return { off: f.off, def: f.def, seq: [0] }; }
+    var r = rng(i * 97 + 11), spot = shotSpot(kind, i), sh = 0, best = Infinity;
+    // シュートを打つのは、ふだんの並びでその位置にいちばん近い人（ほかの人の場所に重ならない）
+    FORM.forEach(function (s, k) { var d = Math.hypot(s[0] - spot[0], s[1] - spot[1]); if (d < best) { best = d; sh = k; } });
+    var off = FORM.map(function (s, k) {
+      return k === sh ? spot : [clamp(s[0] + (r() - 0.5) * 0.8, -0.9, 9), clamp(s[1] + (r() - 0.5) * 0.8, -7, 7)];
+    });
+    // 守る側は、それぞれの相手とゴールのあいだ（相手から1〜1.5mほどゴール寄り）
+    var def = off.map(function (s) {
+      var d = Math.hypot(s[0], s[1]), back = 0.85 + d * 0.08 + (r() - 0.5) * 0.3, k = (d - back) / d;
+      return [s[0] * k, s[1] * k];
+    });
+    var seq = [0], n = 2 + Math.floor(r() * 2);
+    for (var k = 0; k < n; k++) { var nx; do { nx = Math.floor(r() * 5); } while (nx === seq[seq.length - 1]); seq.push(nx); }
+    if (seq[seq.length - 1] !== sh) seq.push(sh);
+    return { off: off, def: def, seq: seq };
+  }
+
   // ---- 画面 B：上から見たコート（28m×15m）。攻める側の5人が攻めるゴールの半面に並び、守る側が近くにつく。
-  //      ボールは2〜3回パスされてからシュートの弧を描き、入れば「+3」などを出す。フリースローは線から。----
+  //      ボールは2〜3回パスされてからシュートを打ち、入れば「+3」などを出す。外れはリングで弾む。フリースローは線から。----
   var CW = 28, CH = 15, HOOP = 1.575;
-  var OFF = [[7.2, 0], [5.6, -4.6], [5.6, 4.6], [1.4, -6.2], [2.4, 2.0]];        // 攻める側（ゴールからの距離・横のずれ）
-  var FT_SPOTS = [[2.6, -2.7], [2.6, 2.7], [4.0, -2.7], [4.0, 2.7], [7.6, -3.2], [7.6, 3.2], [8.2, 0], [4.9, -2.7], [4.9, 2.7]];
 
   function courtFactory(box, names) {
     var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), dpr = 1, Wp = 0, Hp = 0, G = null, poss = [], starts = [];
@@ -256,28 +329,11 @@
       });
     }
     function attacksRight(team, q) { return (team === "home") === (q <= 2); }     // 前半はホームが右へ、後半は左へ
-    function abs(d, s, right) { return [right ? CW - d : d, 7.5 + s]; }
-    function jit(i, k) { var r = rng(i * 97 + k + 1); return [(r() - .5) * 1.2, (r() - .5) * 1.2]; }
+    function toCourt(p, right) { return [right ? CW - (HOOP + p[0]) : HOOP + p[0], 7.5 + p[1]]; }
     function spots(pi) {
-      var p = poss[pi], right = attacksRight(p.team, p.q), o = [], d = [];
-      var hoop = abs(HOOP, 0, right);
-      var ft = p.kind === "ft1" || p.kind === "ft2";
-      for (var i = 0; i < 5; i++) {
-        var sp = ft ? (i === 0 ? [5.8, 0] : FT_SPOTS[i * 2 - 1]) : OFF[i], j = ft ? [0, 0] : jit(pi, i);
-        var a = abs(sp[0] + j[0], sp[1] + j[1], right);
-        o.push(a);
-        if (ft) d.push(abs(FT_SPOTS[i * 2 - 2 < 0 ? 0 : i * 2 - 2][0], FT_SPOTS[i * 2 - 2 < 0 ? 0 : i * 2 - 2][1] * (i ? 1 : -1), right));
-        else d.push([a[0] + (hoop[0] - a[0]) * .3, a[1] + (hoop[1] - a[1]) * .3]);
-      }
-      return { off: o, def: d, hoop: hoop };
-    }
-    function holders(pi) {
-      var p = poss[pi], r = rng(pi * 131 + 7), seq = [0];
-      var n = 2 + Math.floor(r() * 2);
-      for (var k = 0; k < n; k++) { var nx; do { nx = Math.floor(r() * 5); } while (nx === seq[seq.length - 1]); seq.push(nx); }
-      if (p.kind === "3pt") seq[seq.length - 1] = [0, 1, 2, 3][Math.floor(r() * 4)];
-      if (p.kind === "ft1" || p.kind === "ft2") seq = [0];
-      return seq;
+      var p = poss[pi], right = attacksRight(p.team, p.q), L = layout(p.kind, pi);
+      var conv = function (a) { return toCourt(a, right); };
+      return { off: L.off.map(conv), def: L.def.map(conv), hoop: toCourt([0, 0], right), rel: L, right: right };
     }
     function lerp(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
     function ease(f) { return f < 0 ? 0 : f > 1 ? 1 : f * f * (3 - 2 * f); }
@@ -293,17 +349,17 @@
       var p = poss[pi], f = Math.max(0, Math.min(1, (t - p.start) / Math.max(1, p.end - p.start)));
       if (t >= p.end) f = 1;
       var cur = spots(pi), prev = pi > 0 ? spots(pi - 1) : cur, m = ease(f / 0.3);
-      var other = p.team === "home" ? "away" : "home";
+      var same = pi > 0 && poss[pi - 1].team === p.team, other = p.team === "home" ? "away" : "home";
       var offC = color(p.team === "home" ? "--sky" : "--sun", "#0b5cad"), defC = color(other === "home" ? "--sky" : "--sun", "#f26b1d");
-      // 前の攻撃で守っていた側が、こんどは攻める
-      var offPos = cur.off.map(function (a, i) { return lerp(prev.def[i], a, m); });
-      var defPos = cur.def.map(function (a, i) { return lerp(prev.off[i], a, m); });
+      // 攻守が入れ替わるときは、前の攻撃で守っていた5人がこんどは攻める（同じチームが続けて攻めるときはそのまま）
+      var offPos = cur.off.map(function (a, i) { return lerp(same ? prev.off[i] : prev.def[i], a, m); });
+      var defPos = cur.def.map(function (a, i) { return lerp(same ? prev.def[i] : prev.off[i], a, m); });
       ctx.globalAlpha = .9;
       defPos.forEach(function (a) { dot(a, .42, defC); });
       offPos.forEach(function (a) { dot(a, .42, offC); });
       ctx.globalAlpha = 1;
-      // ボール
-      var seq = holders(pi), ft = p.kind === "ft1" || p.kind === "ft2", ball, h = 0;
+      // ボール：2〜3回パスしてからシュート。外れはリングの縁で弾んで離れる
+      var seq = cur.rel.seq, ft = p.kind === "ft1" || p.kind === "ft2", ball, h = 0;
       var shootAt = ft ? 0.55 : 0.78;
       if (f < shootAt) {
         var span = shootAt - 0.3, k = Math.max(0, Math.min(seq.length - 1, Math.floor((f - 0.3) / span * seq.length)));
@@ -314,8 +370,9 @@
         }
       } else {
         var u = (f - shootAt) / (1 - shootAt);
-        ball = lerp(offPos[seq[seq.length - 1]], cur.hoop, u);
-        h = Math.sin(Math.PI * u);
+        var b3 = ballOnShot(cur.rel.off[seq[seq.length - 1]], p.pts > 0, pi, u);
+        ball = toCourt(b3, cur.right);
+        h = b3[2];
       }
       ctx.beginPath(); ctx.ellipse(X(ball[0]), Y(ball[1]) + 2, Math.max(3, X(.2)), Math.max(2, X(.12)), 0, 0, 2 * Math.PI);
       ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill();
@@ -389,7 +446,8 @@
     var tTop = svgEl("text", { x: 4, y: 12, "class": "pc-label" }), tBot = svgEl("text", { x: 4, y: H - 4, "class": "pc-label" });
     tTop.textContent = D.home + "のリード";
     tBot.textContent = D.away + "のリード";
-    chart.append(defs, grid, areaT, areaB, svgEl("line", { x1: 0, y1: M, x2: W, y2: M, "class": "pc-mid" }), line, tTop, tBot);
+    var midLine = svgEl("line", { x1: 0, y1: M, x2: W, y2: M, "class": "pc-mid" });
+    chart.append(defs, grid, areaT, areaB, midLine, line, tTop, tBot);
     // 実況（最新3行）
     var log = el("ol", "play-log");
     log.setAttribute("aria-live", "polite");
@@ -408,11 +466,26 @@
     var bSpeak = btn("speak", "読み上げ");
     [bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     var endSlot = el("div", "play-end-slot");
+    endSlot.setAttribute("aria-live", "polite");
     rootEl.append(board, courtBox, chart, log, ctrl, endSlot);
 
     var S = { game: null, lines: [], t: 0, speed: 1, raf: 0, last: 0, ei: 0, li: 0, running: false, speak: false,
-              total: 2400, xmax: 2400, pts: [[0, 0]], court: null };
+              total: 2400, xmax: 2400, pts: [[0, 0]], court: null, bulk: false };
     if (root.GameSimCourt) S.court = root.GameSimCourt(courtBox, names);
+    var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
+
+    // グラフは実際の幅のまま描く（縮めて描くと、スマホで文字が小さくなる）
+    function fitChart() {
+      var w = Math.round(chart.getBoundingClientRect().width) || 600;
+      if (w === W) return;
+      W = w;
+      chart.setAttribute("viewBox", "0 0 " + W + " " + H);
+      clipT.firstChild.setAttribute("width", W);
+      clipB.firstChild.setAttribute("width", W);
+      midLine.setAttribute("x2", W);
+    }
+    fitChart();
+    window.addEventListener("resize", function () { fitChart(); if (S.game) drawChart(Math.min(S.t, S.total)); });
 
     function periodAt(t) {
       var s = 0, ps = S.game.periods;
@@ -441,16 +514,21 @@
       for (var q = 600; q < S.xmax; q += 600) grid.append(svgEl("line", { x1: X(q), y1: 0, x2: X(q), y2: H }));
       if (S.xmax > 2400) grid.append(svgEl("line", { x1: X(2400), y1: 0, x2: X(2400), y2: H, "class": "pc-ot" }));
     }
-    function say(text) {
-      if (!S.speak || !root.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "ja-JP";
-      root.speechSynthesis.speak(u);
-    }
+    function say(text) { if (S.speak && !S.bulk && voice) voice.say(text); }
     function addLine(text) {
       log.append(el("li", "", text));
       while (log.children.length > 3) log.removeChild(log.firstChild);
+      if (!S.bulk) trimLog();
       say(text);
+    }
+    // 実況の枠（高さは固定）に入りきらない古い行を消す。新しい行は折り返しても必ず全部見える
+    function trimLog() {
+      while (log.children.length > 1) {
+        var used = 0;
+        for (var i = 0; i < log.children.length; i++) used += log.children[i].offsetHeight;
+        if (used <= log.clientHeight) break;
+        log.removeChild(log.firstChild);
+      }
     }
     function applyUntil(t) {
       var g = S.game;
@@ -477,11 +555,15 @@
       if (S.raf) cancelAnimationFrame(S.raf);
       S.raf = 0;
       S.running = false;
-      if (root.speechSynthesis) root.speechSynthesis.cancel();
+      if (voice) voice.stop();
     }
     function finish() {
       stop();
+      S.bulk = true;                        // 残りをまとめて進めるあいだは読み上げない
       applyUntil(Infinity);
+      S.bulk = false;
+      trimLog();
+      if (S.lines.length) say(S.lines[S.lines.length - 1].text);
       var g = S.game, fin = g.final;
       var find = function (no) { for (var i = 0; i < bands.length; i++) if (bands[i].no === no) return bands[i]; return null; };
       var b = find(g.band), hon = find(D.marks && D.marks["◎"]);
@@ -494,6 +576,7 @@
         box.append(el("p", "pe-real", "実際の結果：" + D.result.home + "-" + D.result.away + (rb ? "（" + bandLabel(rb, names) + "）" : "")));
       }
       var det = el("details", "pe-log"), all = el("ol");
+      det.open = reduce;                    // 動きを減らす設定では、実況の全文を最初から開いておく
       det.append(el("summary", "", "実況をすべて見る"));
       S.lines.forEach(function (l) { all.append(el("li", "", l.text)); });
       det.append(all);
@@ -516,6 +599,7 @@
       S.lines = commentary(S.game, names);
       S.total = S.game.periods.reduce(function (a, p) { return a + p.len; }, 0);
       S.xmax = 2400;
+      fitChart();
       S.t = 0; S.ei = 0; S.li = 0; S.last = 0; S.pts = [[0, 0]];
       hScore.textContent = "0";
       aScore.textContent = "0";
@@ -545,12 +629,13 @@
       else if (act === "speak") {
         S.speak = !S.speak;
         bSpeak.setAttribute("aria-pressed", String(S.speak));
-        if (!S.speak && root.speechSynthesis) root.speechSynthesis.cancel();
+        if (!S.speak && voice) voice.stop();
       }
     });
   }
 
-  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount };
+  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
+              speaker: speaker, court: { shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;
   if (typeof document !== "undefined") {

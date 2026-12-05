@@ -127,3 +127,93 @@ test("commentary sends a tied game to overtime", () => {
   assert.ok(text.includes("同点で延長戦へ。"), text);
   assert.ok(text.includes("試合終了。神戸が3点差で勝利"), text);
 });
+
+// ---- 最終レビューの指摘（コートの形・実況の数字・攻撃の交互・ブザーの得点） ----
+const C = GS.court;
+const dist = (p) => Math.hypot(p[0], p[1]);   // ゴールの中心からの距離（m）
+
+test("three-pointers start beyond the arc and twos inside", () => {
+  for (let i = 0; i < 600; i++) {
+    assert.ok(dist(C.shotSpot("3pt", i)) >= 6.8, `3pt ${i}: ${C.shotSpot("3pt", i)}`);
+    assert.ok(dist(C.shotSpot("and1", i)) < 6.6 && dist(C.shotSpot("2pt", i)) < 6.6, `2pt ${i}`);
+  }
+});
+
+test("a missed shot ends away from the basket, a made one in it", () => {
+  for (let i = 0; i < 50; i++) {
+    const from = C.shotSpot(i % 2 ? "3pt" : "2pt", i);
+    assert.ok(dist(C.ballOnShot(from, true, i, 1)) <= 0.05);
+    assert.ok(dist(C.ballOnShot(from, false, i, 1)) >= 0.8);
+  }
+});
+
+test("free throws show ten separate players", () => {
+  const s = C.ftSpots(), all = s.off.concat(s.def);
+  assert.equal(all.length, 10);
+  for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) assert.ok(Math.hypot(all[i][0] - all[j][0], all[i][1] - all[j][1]) >= 0.6);
+});
+
+test("possessions alternate within a period and few quarters end with a basket at the buzzer", () => {
+  let periods = 0, buzzer = 0;
+  for (let s = 1; s <= 300; s++) {
+    const g = GS.draw(P, s);
+    for (let i = 1; i < g.events.length; i++) {
+      if (g.events[i].q === g.events[i - 1].q) assert.notEqual(g.events[i].team, g.events[i - 1].team, `seed ${s} event ${i}`);
+    }
+    g.periods.forEach((_, k) => {
+      const evs = g.events.filter((e) => e.q === k + 1);
+      periods++;
+      if (evs.length && evs[evs.length - 1].pts > 0 && evs[evs.length - 1].left <= 1) buzzer++;
+    });
+  }
+  assert.ok(buzzer / periods < 0.15, `ブザーと同時の得点が ${(100 * buzzer / periods).toFixed(1)}%`);
+});
+
+test("lead lines state the actual lead on the scoreboard", () => {
+  for (let s = 1; s <= 200; s++) {
+    const g = GS.draw(P, s);
+    for (const l of GS.commentary(g, NAMES)) {
+      const m = /のリードが(\d+)点に広がる。(\d+)-(\d+)/.exec(l.text);
+      if (/のリードが/.test(l.text)) assert.ok(m && +m[1] === Math.abs(+m[2] - +m[3]), l.text);
+    }
+  }
+});
+
+test("players never stand on top of each other and stay on the court", () => {
+  for (const kind of ["3pt", "2pt", "and1", "miss", "ft1", "ft2"]) {
+    for (let i = 0; i < 400; i++) {
+      const L = C.layout(kind, i), all = L.off.concat(L.def);
+      for (let a = 0; a < 10; a++) {
+        assert.ok(Math.abs(all[a][1]) <= 7.05 && all[a][0] >= -1.2 && all[a][0] <= 12.4, `${kind} ${i}: 選手${a}がコートの外 ${all[a]}`);
+        for (let b = a + 1; b < 10; b++) {
+          const d = Math.hypot(all[a][0] - all[b][0], all[a][1] - all[b][1]);
+          assert.ok(d >= 0.6, `${kind} ${i}: 選手${a}と${b}が重なる（${d.toFixed(2)}m）`);
+        }
+      }
+      const sh = L.off[L.seq[L.seq.length - 1]], want = C.shotSpot(kind, i);
+      assert.deepEqual(sh, want, `${kind} ${i}: 最後にボールを持つ人がシュートの位置にいる`);
+    }
+  }
+});
+
+test("speech never cuts a line off and reads the newest waiting line next", () => {
+  const spoken = [];
+  let cancels = 0;
+  const synth = { speaking: false, speak(u) { spoken.push(u); }, cancel() { cancels++; } };
+  function Utter(t) { this.text = t; }
+  const sp = GS.speaker(synth, Utter);
+  const said = () => spoken.map((u) => u.text);
+  sp.say("a"); sp.say("b"); sp.say("c");
+  assert.deepEqual(said(), ["a"], "b と c は a を読み終えるまで待つ");
+  assert.equal(cancels, 0, "読んでいる文は切らない");
+  spoken[0].onend();
+  assert.deepEqual(said(), ["a", "c"], "待っていたうちの新しい方だけを読む");
+  spoken[1].onend();
+  sp.say("d");
+  assert.deepEqual(said(), ["a", "c", "d"]);
+  sp.stop();
+  assert.equal(cancels, 1);
+  spoken[2].onend();                       // 止めたあとに届いた、前の文の終わりの知らせは無視する
+  sp.say("e");
+  assert.deepEqual(said(), ["a", "c", "d", "e"]);
+});

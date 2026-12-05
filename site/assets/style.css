@@ -233,8 +233,9 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .pc-grid line { stroke: var(--mist); stroke-width: 1; }
 .pc-grid .pc-ot { stroke-dasharray: 4 3; }
 .pc-label { font-size: 11px; fill: var(--muted); }
-.play-log { list-style: none; margin: 6px 0; padding: 0; min-height: 4.8em; }
-.play-log li { padding: 2px 0; border-bottom: 1px dotted var(--mist); }
+/* 実況は3行ぶんの高さに固定し、新しい行を下にそろえる（行が増えても下のボタンが動かない。入りきらない古い行はスクリプトが消す） */
+.play-log { list-style: none; margin: 6px 0; padding: 0; height: calc(5.25em + 15px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.play-log li { flex: none; padding: 2px 0; border-bottom: 1px dotted var(--mist); }
 .play-ctrl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .play-ctrl button { font: inherit; font-size: .9rem; padding: 6px 12px; border: 1px solid var(--sky); border-radius: 6px; background: var(--card); color: var(--sky); cursor: pointer; }
 .play-ctrl button[data-act="start"] { background: var(--sky); color: #fff; }

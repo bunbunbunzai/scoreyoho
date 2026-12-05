@@ -4,6 +4,8 @@ tests/fixtures/site でサイトを作って 127.0.0.1:8768 で配り、試合�
 (a) 開いただけでは動かない (b) 試合開始 → ×4 → 結果まで飛ばす で終わりの表示が1つ（最終スコア・予報での確率・◎・実際の結果）
 (c) 途中で「もう一度」を続けて押しても終わりの表示は1つ (d) コンソールのエラーが0 (e) 幅390pxで横にはみ出さない
 (f) 動きを減らす設定では、試合開始の直後に終わりの表示 (g) 2Dコートの絵が試合中に動く。写真は /home/claude/shots/sim-*.png。
+最終レビューの指摘から：(h) 読み上げ中に「結果まで飛ばす」を押しても、読むのは終わりの1文だけ (i) スマホでもグラフの文字が読める大きさ
+(j) 試合中にボタンの位置が動かない (k) 動きを減らす設定では実況の全文が開いている (l) 終わりの表示が読み上げソフトに伝わる
 
 使い方：python3 tests/ui_gamesim.py（リポジトリの直下から）
 """
@@ -25,6 +27,11 @@ import build  # noqa: E402
 PORT = 8768
 SHOTS = Path("/home/claude/shots")
 GAME = "/game/0440-51/"
+# 読み上げを数える（本物の音声合成の代わり）
+SPEECH_STUB = """window.__spoken = [];
+window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+Object.defineProperty(window, "speechSynthesis", { configurable: true,
+  value: { speaking: false, speak: function (u) { window.__spoken.push(u.text); }, cancel: function () {} } });"""
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -52,6 +59,7 @@ def main() -> int:
             for label, vw, vh, dpr in (("pc", 1280, 900, 1), ("sp", 390, 844, 2)):
                 ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr)
                 pg = ctx.new_page()
+                pg.add_init_script(SPEECH_STUB)
                 errors: list[str] = []
                 pg.on("console", lambda m, e=errors: e.append(m.text) if m.type == "error" else None)
                 pg.on("pageerror", lambda ex, e=errors: e.append(str(ex)))
@@ -61,9 +69,15 @@ def main() -> int:
                 pg.wait_for_timeout(1500)
                 check(pg.locator(".play-end").count() == 0 and pg.locator(".play-board").inner_text() == clock0,
                       f"{label} (a) 開いただけでは動かない", fails)
+                check(pg.locator(".play-end-slot[aria-live=polite]").count() == 1, f"{label} (l) 終わりの表示が読み上げソフトに伝わる", fails)
+                pg.click(".play-ctrl [data-act=speak]")
                 pg.click(".play-ctrl [data-act=start]")
                 pg.click(".play-ctrl [data-act=x4]")
-                pg.wait_for_timeout(1200)
+                tops = []
+                for _ in range(6):
+                    pg.wait_for_timeout(200)
+                    tops.append(pg.evaluate("document.querySelector('.play-ctrl').getBoundingClientRect().top + scrollY"))
+                check(max(tops) - min(tops) <= 1, f"{label} (j) 試合中にボタンの位置が動かない {tops}", fails)
                 if label == "sp":
                     pg.screenshot(path=str(SHOTS / "sim-mid-sp.png"), full_page=False)
                 if pg.locator(".play-court").count():
@@ -73,7 +87,14 @@ def main() -> int:
                     check(c1 != c2, f"{label} (g) 2Dコートの絵が試合中に動く", fails)
                 else:
                     check(False, f"{label} (g) 2Dコートがある", fails)
+                if label == "sp":
+                    lab = pg.evaluate("document.querySelector('.play-chart .pc-label').getBoundingClientRect().height")
+                    ch = pg.evaluate("document.querySelector('.play-chart').getBoundingClientRect().height")
+                    check(lab >= 9 and ch >= 110, f"sp (i) スマホでもグラフの文字が読める大きさ（文字 {lab:.1f}px・グラフ {ch:.0f}px）", fails)
+                n0 = pg.evaluate("window.__spoken.length")
                 pg.click(".play-ctrl [data-act=skip]")
+                n1 = pg.evaluate("window.__spoken.length")
+                check(n1 - n0 <= 1, f"{label} (h) 読み上げ中に飛ばしても、読むのは終わりの1文だけ（{n1 - n0}文）", fails)
                 end = pg.locator(".play-end")
                 txt = end.inner_text() if end.count() == 1 else ""
                 check(end.count() == 1 and "最終スコア" in txt and "（予報では" in txt and "◎" in txt and "実際の結果：80-78" in txt,
@@ -90,10 +111,14 @@ def main() -> int:
                 ctx.close()
             ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
             pg = ctx.new_page()
+            pg.add_init_script(SPEECH_STUB)
             pg.goto(url, wait_until="load")
+            pg.click(".play-ctrl [data-act=speak]")
             pg.click(".play-ctrl [data-act=start]")
             pg.wait_for_timeout(300)
             check(pg.locator(".play-end").count() == 1, "(f) 動きを減らす設定では、試合開始の直後に終わりの表示", fails)
+            check(pg.evaluate("document.querySelector('details.pe-log').open") is True, "(k) 動きを減らす設定では実況の全文が開いている", fails)
+            check(pg.evaluate("window.__spoken.length") <= 1, "(h) 動きを減らす設定で読み上げても、読むのは終わりの1文だけ", fails)
             ctx.close()
             b.close()
         srv.shutdown()
