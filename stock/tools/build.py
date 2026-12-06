@@ -18,7 +18,7 @@ FINAL = Path(sys.argv[1]) if len(sys.argv) > 1 else STOCK
 FONTS = STOCK.parent / "site" / "fonts"            # サイトと同じ字（Noto Sans JP）
 FONT_B, FONT_R = str(FONTS / "NotoSansJP-Bold.otf"), str(FONTS / "NotoSansJP-Regular.otf")
 PAPER, INK, MUTED, MIST = (246, 248, 251), (20, 32, 46), (91, 107, 124), (217, 226, 236)
-SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "chara": (4, 390)}   # 列の数・1枚の幅
+SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "chara": (5, 310)}   # 列の数・1枚の幅
 
 
 def sheet(group: str, title: str, rows: list, out: Path) -> None:
