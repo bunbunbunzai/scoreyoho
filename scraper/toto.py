@@ -1,4 +1,4 @@
-"""くじの公式サイト（store.toto-dream.com）から、WINNER（バスケ）の対象試合・試合ページ・くじ結果を取る。
+"""くじの公式サイト（store.toto-dream.com）から、WINNER（バスケ・サッカー）の対象試合・試合ページ・くじ結果を取る。
 
 ページは「入口で接続を作る → リンクを開く → 自動送信フォーム（CC07Form）→ 本当のページ」の順でしか見られない。
 取り方は common.follow。間隔は3秒以上。robots.txt で禁止の /knowledge/ は取らない。
@@ -10,12 +10,14 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from datetime import date, datetime, timedelta
 
 from bs4 import BeautifulSoup
 
 import bands
 import common
+import soccer
 from common import JST
 
 BASE = "https://store.toto-dream.com/dcs/subos/screen"
@@ -23,12 +25,26 @@ TOP = BASE + "/pi31/spin049/PGSPIN04901InitWinnerTop.form"
 LIST = BASE + "/pi31/spin049/PGSPIN04901LnkChooseFromScheduleBasket.form"
 GAME = BASE + "/pi31/spin049/PGSPIN04901LnkChooseSaleClosingGameBaskect.form?commodityId={c}&holdCntId={h}"
 RESULTS = BASE + "/pi40/spin058/PGSPIN05801LnkBasketballMatch.form"
+# サッカー（アドレスの綴りは公式のまま：Succer）
+S_LIST = BASE + "/pi31/spin049/PGSPIN04901LnkChooseFromScheduleSuccer.form"
+S_GAME = BASE + "/pi31/spin049/PGSPIN04901LnkChooseSaleClosingGameSuccer.form?commodityId={c}&holdCntId={h}"
+S_RESULTS = BASE + "/pi31/spin049/PGSPIN04901LnkCheckKujiResultSoccer.form"
 MIN_INTERVAL = 3.0
 
 _ONCLICK = re.compile(r"'([0-9A-Z]+)'\s*,\s*'(\d+)'\s*\)")
 _EMBLEM = re.compile(r"/(\d+)_emb")
 _MMDD = re.compile(r"(\d{1,2})/(\d{1,2})")
 _HHMM = re.compile(r"(\d{1,2}):(\d{2})")
+
+
+def han(s: str) -> str:
+    """全角の英数字を半角にする（「Ｇ大阪」→「G大阪」）。サッカーのチーム名と選択肢の文に使う。"""
+    return unicodedata.normalize("NFKC", s)
+
+
+def sport_of(g: dict) -> str:
+    """その試合の競技（"basket" か "soccer"）。sport の欄が無い試合はバスケ。"""
+    return g.get("sport") or "basket"
 
 
 def _text(el) -> str:
@@ -75,8 +91,11 @@ def _tid(img) -> str:
     return m.group(1) if m else ""
 
 
-def parse_list(html: str, today: date) -> list[dict]:
-    """販売中の一覧から Game の並び（日付の見出し → リーグの見出し → 試合のかたまりの順に読む）。"""
+def parse_list(html: str, today: date, sport: str = "basket") -> list[dict]:
+    """販売中の一覧から Game の並び（日付の見出し → リーグの見出し → 試合のかたまりの順に読む）。
+    サッカーの一覧には販売前の試合も並ぶが、読むのは販売中のかたまり（試合の番号がある）だけ。"""
+    soccer_ = sport == "soccer"
+    name = (lambda el: han(_team_name(el))) if soccer_ else _team_name
     soup = BeautifulSoup(html, "html.parser")
     league, section = "", ""
     games = []
@@ -86,7 +105,7 @@ def parse_list(html: str, today: date) -> list[dict]:
             league, section = words[0], " ".join(words[1:])
             continue
         hold, commodity = parse_onclick(el.get("onclick", ""))
-        ymd = infer_date(_text(el.select_one(".ext-c-game-panel__detail__info__date")), today)
+        ymd = infer_date(_text(el.select_one(".ext-c-game-panel__detail__info__date, .c-game-panel__detail__info__date")), today)
         tipoff = _text(el.select_one("#gameDt"))
         dl = _text(el.select_one("#internetSalesTime span"))
         dl_ymd = infer_date(dl, today)
@@ -94,9 +113,10 @@ def parse_list(html: str, today: date) -> list[dict]:
             "gid": f"{hold}-{commodity}", "hold": hold, "commodity": commodity,
             "league": league, "section": section, "date": ymd, "tipoff": tipoff,
             "venue": _text(el.select_one("#stadium")),
-            "home": _team_name(el.select_one("#abbHmTeamNm")), "away": _team_name(el.select_one("#abbAwTeamNm")),
+            "home": name(el.select_one("#abbHmTeamNm")), "away": name(el.select_one("#abbAwTeamNm")),
             "home_tid": _tid(el.select_one("#hmTeamEmblemImg img")), "away_tid": _tid(el.select_one("#awTeamEmblemImg img")),
             "deadline": _iso(dl_ymd, dl.split(" ")[-1]),
+            **({"sport": "soccer"} if soccer_ else {}),
         })
     return games
 
@@ -108,27 +128,35 @@ def _num(s: str) -> float | None:
         return None
 
 
-def parse_game(html: str) -> dict:
-    """試合ページから 開催回・正式名・オッズの時刻・16通りの文とオッズ・投票率。"""
+def parse_game(html: str, sport: str = "basket") -> dict:
+    """試合ページから 開催回・正式名・オッズの時刻・選択肢の文とオッズ・投票率。
+    バスケは16通り（ページの並びの順）。サッカーは18通りを公式の番号の順に並べ、投票率は［ホーム, 引き分け, アウェイ］。"""
     soup = BeautifulSoup(html, "html.parser")
     t = _text(soup.select_one("#oddsUpdateTime"))
     m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日.*?(\d{1,2})時(\d{2})分", t)
     odds_at = datetime(*map(int, m.groups()), tzinfo=JST).isoformat() if m else ""
-    labels, odds = [], []
+    labels, odds, nums = [], [], []
     for panel in soup.select("div.cp-unit-panel"):
         name = panel.select_one("#votePtnNm")
         if name is None:
             continue
         labels.append(_text(name))
         odds.append(_num(_text(panel.select_one("#refundRate"))))
-    labels, odds = labels[:16], odds[:16]
+        nums.append(_text(panel.select_one("#serialNumImg")))
+    if sport == "soccer":
+        if sorted(nums, key=lambda s: int(s) if s.isdigit() else 0) != [str(i) for i in range(1, 19)]:
+            raise ValueError(f"選択肢の番号が1〜18でそろわない: {nums}")
+        order = sorted(range(18), key=lambda i: int(nums[i]))
+        labels, odds = [han(labels[i]) for i in order], [odds[i] for i in order]
+    else:
+        labels, odds = labels[:16], odds[:16]
     kai = 0
     for li in soup.select("li.cp-lot-info__basic__list__itm"):
         if _text(li.select_one(".cp-lot-info__basic__list__ttl")) == "開催回":
             km = re.search(r"\d+", _text(li.select_one(".cp-lot-info__basic__list__txt")))
             kai = int(km.group(0)) if km else 0
     vote = []
-    for sel in ("#hmWinNm", "#awVoteRate"):
+    for sel in (("#hmVoteRate", "#drawVoteRate", "#awVoteRate") if sport == "soccer" else ("#hmWinNm", "#awVoteRate")):
         vm = re.search(r"\d+", _text(soup.select_one(sel)))
         vote.append(int(vm.group(0)) if vm else 0)
     return {"kai": kai, "home_full": _text(soup.select_one("#hmTeamNm")), "away_full": _text(soup.select_one("#awTeamNm")),
@@ -147,7 +175,15 @@ def games_path(ymd: str) -> str:
     return f"winner/games/{ymd}.json"
 
 
-TARGET_LEAGUES = ("B.PREMIER", "B.ONE")   # 予報するのはBリーグだけ（代表戦なども同じ一覧に並ぶ）
+TARGET_LEAGUES = ("B.PREMIER", "B.ONE")   # バスケで予報するのはBリーグだけ（代表戦なども同じ一覧に並ぶ）
+SOCCER_LEAGUES = ("J1リーグ", "J2リーグ", "J3リーグ", "天皇杯")   # サッカーはこれと、名前に「ルヴァン」を含む大会
+
+
+def is_target(g: dict) -> bool:
+    """予報する試合か（リーグ・大会で決める）。"""
+    if sport_of(g) == "soccer":
+        return g["league"] in SOCCER_LEAGUES or "ルヴァン" in g["league"]
+    return g["league"] in TARGET_LEAGUES
 
 
 def is_winner_page(html: str) -> bool:
@@ -157,19 +193,26 @@ def is_winner_page(html: str) -> bool:
 
 
 def cmd_list() -> int:
+    """バスケとサッカーの販売中の試合を読んで、日付ごとのファイルに足す。片方のページが読めなくても、もう片方は保存する（失敗で終える）。"""
     sess = _session()
-    _, html = common.follow(sess, LIST)
-    if not is_winner_page(html):
-        print("::error::くじの一覧のページが読めない（メンテナンスか、ページの形が変わった）", flush=True)
-        return 1
-    every = parse_list(html, common.now_jst().date())
-    if not every and "fwdVictoryForecast" in html:
-        print("::error::くじの一覧に試合のかたまりがあるのに読めない（ページの形が変わった）", flush=True)
-        return 1
-    games = [g for g in every if g["league"] in TARGET_LEAGUES]
-    if len(games) < len(every):
-        others = sorted({g["league"] for g in every} - set(TARGET_LEAGUES))
-        print(f"Bリーグ以外の試合 {len(every) - len(games)} 件は扱わない（{'、'.join(others)}）", flush=True)
+    today = common.now_jst().date()
+    games, rc = [], 0
+    for sport, url, what in (("basket", LIST, "バスケ"), ("soccer", S_LIST, "サッカー")):
+        _, html = common.follow(sess, url)
+        if not is_winner_page(html):
+            print(f"::error::くじの一覧（{what}）のページが読めない（メンテナンスか、ページの形が変わった）", flush=True)
+            rc = 1
+            continue
+        every = parse_list(html, today, sport)
+        if not every and "fwdVictoryForecast" in html:
+            print(f"::error::くじの一覧（{what}）に試合のかたまりがあるのに読めない（ページの形が変わった）", flush=True)
+            rc = 1
+            continue
+        keep = [g for g in every if is_target(g)]
+        if len(keep) < len(every):
+            others = sorted({g["league"] for g in every if not is_target(g)})
+            print(f"{what}：対象でない試合 {len(every) - len(keep)} 件は扱わない（{'、'.join(others)}）", flush=True)
+        games += keep
     by_date: dict[str, list[dict]] = {}
     for g in games:
         by_date.setdefault(g["date"], []).append(g)
@@ -178,9 +221,10 @@ def cmd_list() -> int:
         for g in gs:
             cur[g["gid"]] = {**cur.get(g["gid"], {}), **g}
         common.save_json(games_path(ymd), dict(sorted(cur.items())))
-    print(f"対象試合 {len(games)} 件（{len(by_date)} 日分）", flush=True)
-    _warn_unknown_teams(games)
-    return 0
+    n_soccer = sum(1 for g in games if sport_of(g) == "soccer")
+    print(f"対象試合 {len(games)} 件（{len(by_date)} 日分。うちサッカー {n_soccer} 件）", flush=True)
+    _warn_unknown_teams([g for g in games if sport_of(g) == "basket"])
+    return rc
 
 
 def _warn_unknown_teams(games: list[dict]) -> None:
@@ -210,11 +254,16 @@ def cmd_odds(ymd: str) -> int:
     fails = 0
     for g in sorted(todo, key=lambda x: (x["tipoff"], x["gid"])):
         try:
-            _, html = common.follow(sess, GAME.format(c=g["commodity"], h=g["hold"]))
-            p = parse_game(html)
-            if len(p["labels"]) != 16:
-                raise ValueError("選択肢が16個そろわない")
-            bands.save_options(bands.options_from_labels(p["labels"]))
+            sp = sport_of(g)
+            _, html = common.follow(sess, (S_GAME if sp == "soccer" else GAME).format(c=g["commodity"], h=g["hold"]))
+            p = parse_game(html, sp)
+            if sp == "soccer":
+                if p["labels"] != [soccer.official(no, g["home"], g["away"]) for no in range(1, 19)]:
+                    raise ValueError("選択肢の文が、決めてある18通りと合わない（公式の説明を確かめる）")
+            else:
+                if len(p["labels"]) != 16:
+                    raise ValueError("選択肢が16個そろわない")
+                bands.save_options(bands.options_from_labels(p["labels"]))
             g.update({"kai": p["kai"], "home_full": p["home_full"], "away_full": p["away_full"]})
             line = {"at": p["odds_at"] or now.isoformat(timespec="minutes"), "odds": p["odds"], "vote": p["vote"]}
             path = common.data_dir() / f"winner/odds/{ymd}/{g['gid']}.jsonl"
