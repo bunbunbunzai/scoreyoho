@@ -1043,6 +1043,96 @@
   "note": ""
  },
  {
+  "file": "chara/chara-k.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補K：ロボットの双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
+  "file": "chara/chara-l.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補L：てるてる坊主の双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
+  "file": "chara/chara-m.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補M：雲の子の双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
+  "file": "chara/chara-n.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補N：レインコートの子の双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
+  "file": "chara/chara-o.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補O：風見鶏のひよこの双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
+  "file": "chara/chara-p.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "候補P：雨つぶ（しずく）の双子",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "候補",
+   "3回目",
+   "双子"
+  ],
+  "note": "3回目の案（ボールそのもの以外の双子）。ユーザーが検討中"
+ },
+ {
   "file": "chara/chara-e.jpg",
   "kind": "chara",
   "width": 1024,
