@@ -19,6 +19,9 @@ TOP = BASE + "/pi31/spin049/PGSPIN04901InitWinnerTop.form"
 LIST = BASE + "/pi31/spin049/PGSPIN04901LnkChooseFromScheduleBasket.form"
 GAME = BASE + "/pi31/spin049/PGSPIN04901LnkChooseSaleClosingGameBaskect.form?commodityId={c}&holdCntId={h}"
 RESULTS = BASE + "/pi40/spin058/PGSPIN05801LnkBasketballMatch.form"
+S_LIST = BASE + "/pi31/spin049/PGSPIN04901LnkChooseFromScheduleSuccer.form"          # 公式の綴りのまま（Succer）
+S_GAME = BASE + "/pi31/spin049/PGSPIN04901LnkChooseSaleClosingGameSuccer.form?commodityId={c}&holdCntId={h}"
+S_RESULTS = BASE + "/pi31/spin049/PGSPIN04901LnkCheckKujiResultSoccer.form"
 BLEAGUE = ("https://www.bleague.jp/schedule/?data_format=json&year={year}&mon=all&event={event}"
            "&club=&tab={tab}&ha=&fb=2&index=0")
 ONCLICK = re.compile(r"fwdVictoryForecast'\s*,\s*'[^']*'\s*,\s*'([0-9A-Z]+)'\s*,\s*'(\d+)'")
@@ -32,6 +35,24 @@ def save(name: str, text: str) -> None:
 def prev_week(html: str, url: str) -> str | None:
     a = BeautifulSoup(html, "html.parser").select_one("a.SPIN067__select__week__btn--prev")
     return urljoin(url, a["href"]) if a and a.get("href") else None
+
+
+def soccer(toto) -> None:
+    """サッカーの見本：販売中と販売前の一覧、試合ページ、くじ結果（今週と前の週）。"""
+    _, lst = common.follow(toto, S_LIST)
+    save("toto_soccer_list.html", common.strip_page(lst))
+    m = ONCLICK.search(lst)
+    if m:
+        _, game = common.follow(toto, S_GAME.format(c=m.group(1), h=m.group(2)))
+        save("toto_soccer_game.html", common.strip_page(game))
+    else:
+        print("::warning::販売中のサッカーの試合が無かったので toto_soccer_game.html は取れなかった", flush=True)
+    url, page = common.follow(toto, S_RESULTS)
+    save("toto_soccer_results.html", common.strip_page(page))
+    nxt = prev_week(page, url)
+    if nxt:
+        _, page = common.follow(toto, nxt)
+        save("toto_soccer_results_prev.html", common.strip_page(page))
 
 
 def main() -> None:
@@ -59,6 +80,7 @@ def main() -> None:
         url, page = common.follow(toto, nxt)
     else:
         print("::warning::8週さかのぼっても「不成立」の週が無かった", flush=True)
+    soccer(toto)
     season = now.year if now.month >= 7 else now.year - 1
     bl = common.PoliteSession(10.0)
     for name, tab, event in (("premier", 1, 2), ("one", 2, 7)):
