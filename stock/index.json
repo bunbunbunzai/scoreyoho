@@ -774,6 +774,275 @@
   "note": "左下はアイコンが重なるので空けてある"
  },
  {
+  "file": "twins/twins-pair.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・基本（2人で並ぶ）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "基本"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーボールの子・基本",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "基本"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケットボールの子・基本",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "基本"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-guide.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・案内する",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "guide",
+   "案内",
+   "こちらへ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-guide.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・案内する",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "guide",
+   "案内",
+   "こちらへ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-point.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・予報を説明する",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "point",
+   "説明",
+   "指し棒",
+   "予報"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-point.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・予報を説明する",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "point",
+   "説明",
+   "指し棒",
+   "予報"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-happy.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・当たって喜ぶ",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "happy",
+   "的中",
+   "喜ぶ",
+   "当たり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-happy.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・当たって喜ぶ",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "happy",
+   "的中",
+   "喜ぶ",
+   "当たり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-sad.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・外れてしょんぼり",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "sad",
+   "外れ",
+   "しょんぼり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-sad.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・外れてしょんぼり",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "sad",
+   "外れ",
+   "しょんぼり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-think.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・考え中",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "think",
+   "考える",
+   "予想中"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-think.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・考え中",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "think",
+   "考える",
+   "予想中"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-surprise.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・びっくり",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "surprise",
+   "驚く",
+   "番狂わせ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-surprise.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・びっくり",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "surprise",
+   "驚く",
+   "番狂わせ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-highfive.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・ハイタッチ",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "highfive",
+   "的中",
+   "喜ぶ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-wave.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・手を振る",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "wave",
+   "あいさつ"
+  ],
+  "note": ""
+ },
+ {
   "file": "chara/chara-e.jpg",
   "kind": "chara",
   "width": 1024,
@@ -785,7 +1054,7 @@
    "候補",
    "2回目"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案（サッカーとバスケの感じを強めた）。使わない"
  },
  {
   "file": "chara/chara-f.jpg",
@@ -799,7 +1068,7 @@
    "候補",
    "2回目"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案（サッカーとバスケの感じを強めた）。使わない"
  },
  {
   "file": "chara/chara-g.jpg",
@@ -814,7 +1083,7 @@
    "2回目",
    "2人組"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案（サッカーとバスケの感じを強めた）。使わない"
  },
  {
   "file": "chara/chara-h.jpg",
@@ -828,7 +1097,7 @@
    "候補",
    "2回目"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案（サッカーとバスケの感じを強めた）。使わない"
  },
  {
   "file": "chara/chara-i.jpg",
@@ -842,7 +1111,7 @@
    "候補",
    "2回目"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案（サッカーとバスケの感じを強めた）。使わない"
  },
  {
   "file": "chara/chara-j.jpg",
@@ -857,7 +1126,7 @@
    "2回目",
    "2人組"
   ],
-  "note": "2回目の案（サッカーとバスケの感じを強めた）。まだ決めていない"
+  "note": "2回目の案。ユーザーがこの案を選び、双子（twins/）のもとになった"
  },
  {
   "file": "chara/chara-a.jpg",
@@ -871,7 +1140,7 @@
    "候補",
    "1回目"
   ],
-  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」"
+  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」。使わない"
  },
  {
   "file": "chara/chara-b.jpg",
@@ -885,7 +1154,7 @@
    "候補",
    "1回目"
   ],
-  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」"
+  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」。使わない"
  },
  {
   "file": "chara/chara-c.jpg",
@@ -899,7 +1168,7 @@
    "候補",
    "1回目"
   ],
-  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」"
+  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」。使わない"
  },
  {
   "file": "chara/chara-d.jpg",
@@ -913,6 +1182,6 @@
    "候補",
    "1回目"
   ],
-  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」"
+  "note": "1回目の案。ユーザーの感想は「もっとサッカーやバスケ感もほしい」。使わない"
  }
 ]

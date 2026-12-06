@@ -18,7 +18,23 @@ FINAL = Path(sys.argv[1]) if len(sys.argv) > 1 else STOCK
 FONTS = STOCK.parent / "site" / "fonts"            # サイトと同じ字（Noto Sans JP）
 FONT_B, FONT_R = str(FONTS / "NotoSansJP-Bold.otf"), str(FONTS / "NotoSansJP-Regular.otf")
 PAPER, INK, MUTED, MIST = (246, 248, 251), (20, 32, 46), (91, 107, 124), (217, 226, 236)
-SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "chara": (5, 310)}   # 列の数・1枚の幅
+SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "twins": (5, 310), "chara": (5, 310)}   # 列の数・1枚の幅
+
+
+def fname(name: str) -> str:
+    """一覧の名前からファイル名。拡張子の無い名前は JPG（背景の透けた絵は .png まで書いてある）。"""
+    return name if "." in name else f"{name}.jpg"
+
+
+def flat(im: Image.Image) -> Image.Image:
+    """背景の透けた絵は、白の上に置いて見せる。"""
+    if im.mode == "P" or "A" in im.mode:              # 256色の PNG も、透けている所を持っている
+        im = im.convert("RGBA")
+    if im.mode != "RGBA":
+        return im.convert("RGB")
+    bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    bg.alpha_composite(im)
+    return bg.convert("RGB")
 
 
 def sheet(group: str, title: str, rows: list, out: Path) -> None:
@@ -26,7 +42,7 @@ def sheet(group: str, title: str, rows: list, out: Path) -> None:
     fb, fr, ft = ImageFont.truetype(FONT_B, 17), ImageFont.truetype(FONT_R, 14), ImageFont.truetype(FONT_B, 26)
     cells = []
     for name, use, sport, _tags, _note in rows:
-        im = Image.open(STOCK / group / f"{name}.jpg").convert("RGB")
+        im = flat(Image.open(STOCK / group / fname(name)))
         th = im.resize((cw, round(im.height * cw / im.width)), Image.LANCZOS)
         cell = Image.new("RGB", (cw, th.height + 52), PAPER)
         cell.paste(th, (0, 0))
@@ -37,7 +53,7 @@ def sheet(group: str, title: str, rows: list, out: Path) -> None:
             size -= 1
             f = ImageFont.truetype(FONT_B, size)
         d.text((2, th.height + 5), use, fill=INK, font=f)
-        d.text((2, th.height + 29), f"{name}.jpg　{M.SPORT_JA[sport]}", fill=MUTED, font=fr)
+        d.text((2, th.height + 29), f"{fname(name)}　{M.SPORT_JA[sport]}", fill=MUTED, font=fr)
         cells.append(cell)
     gap, pad, head = 18, 28, 64
     ch = max(c.height for c in cells)
@@ -57,14 +73,15 @@ def main() -> None:
     for group, _title, _about, rows in M.GROUPS:
         (STOCK / group).mkdir(parents=True, exist_ok=True)
         for name, use, sport, tags, note in rows:
-            src = FINAL / group / f"{name}.jpg"
+            src = FINAL / group / fname(name)
             if not src.exists():
                 missing.append(str(src))
                 continue
-            if src.resolve() != (STOCK / group / f"{name}.jpg").resolve():
-                shutil.copyfile(src, STOCK / group / f"{name}.jpg")
-            w, h = Image.open(src).size
-            index.append({"file": f"{group}/{name}.jpg", "kind": group, "width": w, "height": h,
+            if src.resolve() != (STOCK / group / fname(name)).resolve():
+                shutil.copyfile(src, STOCK / group / fname(name))
+            with Image.open(src) as im:
+                w, h = im.size
+            index.append({"file": f"{group}/{fname(name)}", "kind": group, "width": w, "height": h,
                           "use": use, "sport": sport, "tags": tags, "note": note})
     if missing:
         sys.exit("絵が無い：\n" + "\n".join(missing))
@@ -81,7 +98,7 @@ def main() -> None:
         lines.append(f"## {title}（`{group}/`、{len(rows)}枚）\n\n{about}。見本：[sheet-{group}.jpg](sheet-{group}.jpg)\n")
         lines.append("| ファイル | 使いみち | 競技 | 気をつけること |\n|---|---|---|---|")
         for name, use, sport, _tags, note in rows:
-            lines.append(f"| `{name}.jpg` | {use} | {M.SPORT_JA[sport]} | {note} |")
+            lines.append(f"| `{fname(name)}` | {use} | {M.SPORT_JA[sport]} | {note} |")
         lines.append("")
     lines.append(README_TAIL)
     (STOCK / "README.md").write_text("\n".join(lines), encoding="utf-8")
@@ -96,10 +113,10 @@ README_HEAD = """# ためてある絵（stock）
 Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報の絵です。**まだサイトでは使っていません。**
 サイトを作るプログラム（`site/build.py`）はこのフォルダーを見ないので、ここに置いただけではサイトは変わりません。
 
-- 作った日：2026-12-06（全部で {n} 枚）
+- 作った日：2026-12-06〜07（全部で {n} 枚）
 - 何がどれかは、下の表と `index.json`（プログラムから選ぶとき用。競技と、探すときの言葉が入っている）
 - 表の「競技」：「両方」はサッカーとバスケの両方（ボールや会場）が絵に入っている。「問わない」はどちらも入っておらず、どの競技のページにも使える
-- 見本の一覧：`sheet-banners.jpg`・`sheet-columns.jpg`・`sheet-sns.jpg`・`sheet-chara.jpg`
+- 見本の一覧：`sheet-banners.jpg`・`sheet-columns.jpg`・`sheet-sns.jpg`・`sheet-twins.jpg`・`sheet-chara.jpg`
 - 切り出す前の元の画像（PNG）：パソコンの `ドキュメント\\Codex\\2026-12-04\\new-chat\\stock\\original`
 
 ## 使い方
@@ -108,6 +125,10 @@ Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報
   その絵を見出しの下に出す（webp も自動で作る）。パソコンでは上下の端が7%ずつ切れ、スマホでは右側の7割だけが見える。
 - **記事の絵**：`columns/col-<題材>.jpg` を、記事の上の絵と、その記事の共有画像（og:image）に使う。題材は `index.json` の `tags` で探せる。
 - **SNS用の下地**：真ん中に文字や図を重ねて使う（`site/og.py` と同じやり方）。
+- **キャラクター（双子）**：`twins/` の PNG は背景が透けているので、ページのどこにでも置ける。夜の画面や色のついた場所では、
+  紺の線が背景に溶けるので、白いふちを付ける。ページでは CSS の
+  `filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)`、
+  画像に焼き込むなら `stock/tools/cutout.py` の「白いふち」。
 - 使った絵は、ここから消さなくてよい（同じ絵を別の記事でも使う）。
 
 ## 絵柄の決まり
@@ -115,6 +136,16 @@ Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報
 - 「天気予報 × スポーツ」。天気図の等圧線・前線の記号・晴れや雲のマークと、ボール・コート・スタジアムの組み合わせ
 - 色：空色 #0b5cad、オレンジ #f26b1d、紙の白 #f6f8fb、紺 #14202e、淡い灰青 #d9e2ec。芝の緑は使わない
 - 平面的なイラスト。文字・数字・ロゴ・エンブレム・実在のクラブや選手を思わせるものは入れない。人は後ろ姿か小さなシルエット
+
+## キャラクター（双子）の決まり
+
+- サイトのキャラクターは、サッカーボールの子とバスケットボールの子の双子（2026-12-07 にユーザーが決めた。候補 J がもと）
+- 双子なので、顔・手足・くつ・背の高さは同じ。違うのは体（ボール）と持ち物だけ
+  - サッカーボールの子：白と紺のボール。空色と白の傘
+  - バスケットボールの子：オレンジのボール。晴れマークの白い旗
+- 顔は、紺の丸い目が2つと小さな口。手は白、くつは空色。線は紺
+- 名前はまだ無い。どこにどう出すかも、まだ決めていない
+  （案：サッカーのページにはサッカーボールの子、バスケのページにはバスケットボールの子、両方を扱うページには2人）
 """
 
 README_TAIL = """## 作り足すとき
@@ -124,6 +155,7 @@ README_TAIL = """## 作り足すとき
 
 - 上の「絵柄の決まり」
 - 大きさ：見出し画像は 2172×724（主題は右側6割、左4割は余白。上下の端にも余白）。記事の絵は 1730×909（主題は真ん中）。正方形は 1254×1254
+- 双子の絵：「基本の絵（twins-pair・twin-soccer・twin-basket）と同じ2人で」と書き、正方形 1254×1254、背景は透明（透過PNG）、影や地面は無し
 - 「切り出し・縮小は不要。PNG のまま、作業フォルダーの `stock\\original` に、指定のファイル名で保存」
 
 できた PNG は、パソコンの `ドキュメント\\Codex\\<日付>\\<会話の名前>\\stock\\original` に入る。取り込んでから、次の順で足す。
@@ -132,6 +164,7 @@ README_TAIL = """## 作り足すとき
    - 見出し画像：`python stock/tools/cut.py <元.png> stock/banners/ban-<名前>.jpg 1600 580 1.0`（最後の数は左右の寄せ。1.0＝右寄せ、0.5＝真ん中）
    - 記事の絵：`python stock/tools/autoframe.py <元.png> stock/columns/col-<題材>.jpg 1200 630`（主題のまわりに余白を残して切る。numpy が要る）
    - SNS用：`python stock/tools/cut.py <元.png> stock/sns/<名前>.jpg 1200 630`（正方形は `1080 1080`、X のヘッダーは `1500 500`）
+   - 双子：`python stock/tools/cutout.py <元.png> stock/twins/<名前>.png`（背景を透明にして 1024×1024 にそろえる。numpy が要る）
 2. 見出し画像は、サイトでの見え方（パソコンとスマホ）を見る：`python stock/tools/site_view.py <確認用.jpg> stock/banners/ban-<名前>.jpg`
 3. `stock/tools/manifest.py` に1行足して、`python stock/tools/build.py` を動かす（この README・`index.json`・見本の一覧が作り直される）
 """
