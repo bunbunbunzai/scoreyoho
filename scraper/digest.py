@@ -1,4 +1,5 @@
-"""予報の材料（AI が読む文）。数字は form.py が Bリーグ公式の試合結果から計算したものだけ。"""
+"""予報の材料（AI が読む文）。バスケの数字は form.py が Bリーグ公式の試合結果から、
+サッカーの数字は sform.py がくじ公式のくじ結果（90分のスコア）から計算したものだけ。"""
 from __future__ import annotations
 
 import argparse
@@ -10,6 +11,8 @@ import bands
 import bleague
 import common
 import form
+import sform
+import soccer
 
 CUTOFF = timedelta(minutes=20)  # 締切の20分前を過ぎたら予報を書かない・変えない
 
@@ -57,6 +60,57 @@ def digest(game: dict, bgames: list[dict], options: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _md(d: str) -> str:
+    return f"{int(d[4:6])}/{int(d[6:8])}"
+
+
+def _soccer_team(name: str, f: dict) -> list[str]:
+    if not f["n"]:
+        head = f"【{name}】今季のリーグ戦なし"
+    else:
+        head = (f"【{name}】{f['league']} 今季 {f['w']}勝{f['d']}分{f['l']}敗（ホーム {f['home_w']}勝{f['home_d']}分{f['home_l']}敗・"
+                f"アウェイ {f['away_w']}勝{f['away_d']}分{f['away_l']}敗）　1試合平均 {f['gf']}得点・{f['ga']}失点")
+    if f["rest_days"] is not None:
+        head += f"　前の試合から中{f['rest_days']}日"
+    lines = [head]
+    if f["last5"]:
+        games = [f"{_md(g['date'])} {'ホーム' if g['home'] else 'アウェイ'} 対{g['opp']} "
+                 f"{'○' if g['gf'] > g['ga'] else '△' if g['gf'] == g['ga'] else '●'} {g['gf']}-{g['ga']}"
+                 + ("" if g["league"] == f["league"] else f"（{g['league']}）") for g in f["last5"]]
+        lines.append("  直近5試合：" + "、".join(games))
+    return lines
+
+
+def digest_soccer(game: dict, hist: dict) -> str:
+    """サッカーの1試合の材料の文。"""
+    day = game["date"]
+    hf, af = sform.team_form(hist, game["home"], day), sform.team_form(hist, game["away"], day)
+    league = game["league"] + (f" {game['section']}" if game.get("section") else "")
+    dl = datetime.fromisoformat(game["deadline"]).strftime("%H:%M")
+    lines = [f"■ {game['gid']}　{league}　{common.md_jp(day)}{game['tipoff']}　{game.get('venue', '')}（締切 {dl}）　サッカー（90分の結果）",
+             f"ホーム：{game.get('home_full') or game['home']}（{game['home']}）／アウェイ：{game.get('away_full') or game['away']}（{game['away']}）"]
+    lines += _soccer_team(game["home"], hf) + _soccer_team(game["away"], af)
+    hh = sform.h2h(hist, game["home"], game["away"], day)
+    lines.append("【直接対決（今季）】" + ("、".join(
+        f"{_md(g['date'])} {g['home']} {g['home_score']}-{g['away_score']} {g['away']}" for g in hh) or "なし"))
+    for lg in dict.fromkeys(x for x in (hf["league"], af["league"]) if x):
+        b = sform.baseline(hist, lg, day)
+        tail = "（試合が少ないので決めた値）" if b["thin"] else f"・引き分け {b['draw_rate']}%"
+        lines.append(f"【リーグの目安】{lg} 今季 {b['n']}試合・ホームの平均 {b['home_goals']}得点・アウェイの平均 {b['away_goals']}得点{tail}")
+    gd = sform.guide(hist, game)
+    h, d, a = soccer.wdl(soccer.probs(gd["lh0"], gd["la0"]))
+    lines.append(f"【データからの目安】lh0 = {gd['lh0']:.2f}　la0 = {gd['la0']:.2f}（ホームの勝ち {h}%・引き分け {d}%・アウェイの勝ち {a}%）")
+    if gd["note"]:
+        lines += gd["note"].split("\n")
+    lines.append("【選択肢】（スコアはホーム−アウェイの順）")
+    lines += [f"{no} {soccer.label(no, game['home'], game['away'])}" for no in range(1, 19)]
+    return "\n".join(lines)
+
+
+def is_soccer(game: dict) -> bool:
+    return game.get("sport") == "soccer"
+
+
 def pending(games: dict[str, dict], have: set[str], now: datetime) -> list[str]:
     """予報ファイルが無く、今が締切の20分前より前の試合（ティップオフ順）。"""
     todo = [g for g in games.values() if g["gid"] not in have and now < datetime.fromisoformat(g["deadline"]) - CUTOFF]
@@ -85,14 +139,17 @@ def main(argv: list[str] | None = None) -> int:
     if a.pending:
         for gid in pending(games, have_preds(a.date), common.now_jst()):
             g = games[gid]
-            print(gid, g["league"], g["tipoff"], f"{g['home']} vs {g['away']}")
+            print(gid, g["league"], g["tipoff"], f"{g['home']} vs {g['away']}", "サッカー" if is_soccer(g) else "バスケ")
         return 0
     if a.game:
         g = games.get(a.game)
         if not g:
             print(f"{a.date} に {a.game} は無い", file=sys.stderr)
             return 1
-        print(digest(g, load_bgames(g["league"], a.date), bands.load_options()))
+        if is_soccer(g):
+            print(digest_soccer(g, common.load_json("soccer/hist.json", default={})))
+        else:
+            print(digest(g, load_bgames(g["league"], a.date), bands.load_options()))
         return 0
     print(json.dumps(sorted(games), ensure_ascii=False))
     return 0
