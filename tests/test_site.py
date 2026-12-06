@@ -678,3 +678,50 @@ def test_results_page_has_dataset_and_site_csv(site):
     assert rows[0] == score.COLUMNS and [r[1] for r in rows[1:]] == ["0440-51", "0440-52"]
     h = (site / "results/index.html").read_text(encoding="utf-8")
     assert 'href="/results.csv"' in h and "results_ledger.csv" not in h
+
+
+# ---- 日付の一覧（/days/）と、前の日・次の日 ----
+
+def test_forecast_days_skips_days_without_forecasts():
+    games = {"20261205": {"b": {}}, "20261204": {"a": {}, "x": {}}, "20261206": {"c": {}}}
+    assert sitekit.forecast_days(games, {"a": {}, "b": {}}) == ["20261204", "20261205"]
+    assert sitekit.forecast_days(games, {}) == []
+
+
+def test_days_page_lists_days_newest_first_with_month_headings(site):
+    h = (site / "days/index.html").read_text(encoding="utf-8")
+    assert "<title>日付の一覧（これまでの予報と結果）｜スコア予報</title>" in h
+    assert 0 < h.index('href="/day/20261205/"') < h.index('href="/day/20261204/"')
+    assert "<h2>2026年12月</h2>" in h
+    li = re.search(r'<li>(?:(?!</li>).)*href="/day/20261204/".*?</li>', h, re.S).group(0)
+    assert "予報2試合" in li and "回収率173.3%" in li and "的中1試合" in li
+    li5 = re.search(r'<li>(?:(?!</li>).)*href="/day/20261205/".*?</li>', h, re.S).group(0)
+    assert "予報1試合" in li5 and "回収率" not in li5
+    assert _ld_of(site, "/days/", "BreadcrumbList")[0]["itemListElement"][-1]["name"] == "日付の一覧"
+
+
+def test_days_page_month_headings_cross_the_year():
+    g = {"gid": "a", "home": "A", "away": "B", "tipoff": "15:05", "league": "B.ONE", "deadline": "2026-12-31T14:55:00+09:00"}
+    data = {"games": {"20261231": {"a": dict(g, date="20261231")}, "20270102": {"b": dict(g, gid="b", date="20270102")}},
+            "preds": {"a": {}, "b": {}}, "ledger": {}, "now": datetime(2027, 1, 3, 9, 0, tzinfo=JST)}
+    h = build.days_body(["20261231", "20270102"], data)
+    assert 0 < h.index("<h2>2027年1月</h2>") < h.index("<h2>2026年12月</h2>")
+    assert 0 < h.index('href="/day/20270102/"') < h.index('href="/day/20261231/"')
+
+
+def test_day_page_links_to_previous_and_next_day(site):
+    d4 = (site / "day/20261204/index.html").read_text(encoding="utf-8")
+    nav4 = re.search(r'<nav class="daynav".*?</nav>', d4, re.S).group(0)
+    assert 'rel="next" href="/day/20261205/"' in nav4 and 'rel="prev"' not in nav4 and 'href="/days/"' in nav4
+    d5 = (site / "day/20261205/index.html").read_text(encoding="utf-8")
+    nav5 = re.search(r'<nav class="daynav".*?</nav>', d5, re.S).group(0)
+    assert 'rel="prev" href="/day/20261204/"' in nav5 and 'rel="next"' not in nav5
+
+
+def test_days_is_linked_from_footer_top_and_sitemap(site):
+    for f in site.rglob("*.html"):
+        foot = re.search(r"<footer.*?</footer>", f.read_text(encoding="utf-8"), re.S).group(0)
+        assert 'href="/days/"' in foot, f
+    main = re.search(r"<main.*?</main>", (site / "index.html").read_text(encoding="utf-8"), re.S).group(0)
+    assert 'href="/days/"' in main
+    assert "<loc>https://www.scoreyoho.com/days/</loc>" in (site / "sitemap.xml").read_text(encoding="utf-8")

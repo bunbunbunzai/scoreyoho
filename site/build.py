@@ -162,7 +162,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}<a href="{esc(config.HELP_URL)}" rel="noopener" target="_blank">困ったときの相談先（依存症対策全国センター）</a></p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で確かめてください。</p>
-<p class="foot-links"><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
+<p class="foot-links"><a href="/days/">日付の一覧</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -530,7 +530,8 @@ def build_day(date: str, data: dict) -> None:
                     f'<th>いちばん起きやすい点差</th><th>自信度</th><th>結果</th></tr></thead><tbody>{trs}</tbody></table></section>')
     has_pred = any(g["gid"] in data["preds"] for g in data["games"].get(date, {}).values())
     note = WIN_NOTE if has_pred else ""
-    body = f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
+    body = (f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>'
+            f'{"".join(secs)}{day_nav(date, data)}')
     n = len(data["games"].get(date, {}))
     listed = [g for gs in day_rows(date, data).values() for g in gs if g["gid"] in data["preds"]]
     lds = [{"@type": "ItemList", "name": f"{md}の予報",
@@ -538,7 +539,57 @@ def build_day(date: str, data: dict) -> None:
                                  "name": f"{g['home']} vs {g['away']}"} for i, g in enumerate(listed)]}] if listed else []
     write(f"/day/{date}/", page(f"{sitekit.fmt_md_plain(date)}のBリーグ予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
                                 desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全{n}試合のAI予想と結果。", noindex=not has_pred,
-                                crumbs=[(f"{md}の予報", f"/day/{date}/")], ld_items=lds))
+                                crumbs=[DAYS_CRUMB, (f"{md}の予報", f"/day/{date}/")], ld_items=lds))
+
+
+# ---- 日付の一覧 ----
+
+DAYS_CRUMB = ("日付の一覧", "/days/")
+
+
+def day_nav(date: str, data: dict) -> str:
+    """日付ページの下の、前の日・日付の一覧・次の日（予報のある日の中で）。"""
+    days = sitekit.forecast_days(data["games"], data["preds"])
+    prev = max((d for d in days if d < date), default=None)
+    nxt = min((d for d in days if d > date), default=None)
+    a = f'<a rel="prev" href="/day/{prev}/">前の日：{esc(sitekit.fmt_md(prev))}</a>' if prev else "<span></span>"
+    b = f'<a rel="next" href="/day/{nxt}/">次の日：{esc(sitekit.fmt_md(nxt))}</a>' if nxt else "<span></span>"
+    return f'<nav class="daynav" aria-label="日付">{a}<a href="/days/">日付の一覧</a>{b}</nav>'
+
+
+def _day_line(d: str, data: dict) -> str:
+    """日付の一覧の1行：その日の予報の数と、採点が済んでいれば的中と回収率。"""
+    n = sum(1 for gid in data["games"].get(d, {}) if gid in data["preds"])
+    rows = [r for r in data["ledger"].values() if r["date"] == d]
+    s = score.summary(rows, score.DEFAULT, "0")
+    today = data["now"].strftime("%Y%m%d")
+    if s["games"]:
+        state = f'的中{s["hits"]}試合・回収率{sitekit.roi_text(s["stake"], s["ret"])}'
+    elif s["cancelled"]:
+        state = "不成立"
+    else:
+        state = "試合前" if d > today else "今日" if d == today else "結果待ち"
+    return (f'<li><a href="/day/{d}/">{esc(sitekit.fmt_md(d))}</a><span class="dl-n">予報{n}試合</span>'
+            f'<span class="dl-s">{esc(state)}</span></li>')
+
+
+def days_body(days: list[str], data: dict) -> str:
+    """日付の一覧の本文。新しい順に、月ごとの見出しで。"""
+    head = ('<h1>日付の一覧</h1><p class="lead">これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける。</p>')
+    if not days:
+        return head + "<p>まだ予報を出した日は無い。</p>"
+    secs = []
+    for ym in sorted({d[:6] for d in days}, reverse=True):
+        lis = "".join(_day_line(d, data) for d in sorted((d for d in days if d[:6] == ym), reverse=True))
+        secs.append(f'<section class="sec"><h2>{int(ym[:4])}年{int(ym[4:])}月</h2><ul class="daylist">{lis}</ul></section>')
+    return head + "".join(secs)
+
+
+def build_days(data: dict) -> None:
+    days = sitekit.forecast_days(data["games"], data["preds"])
+    write("/days/", page(f"日付の一覧（これまでの予報と結果）｜{config.SITE_NAME}", days_body(days, data), "/days/",
+                         desc=f"{config.SITE_NAME}がこれまでに予報を出した日の一覧。日ごとの的中と回収率から、その日の予報と結果へ行ける。",
+                         crumbs=[DAYS_CRUMB]))
 
 
 # ---- トップ ----
@@ -607,7 +658,8 @@ def top_recent(data: dict) -> str:
     """トップの「直近の答え合わせ」：台帳でいちばん新しい日付の試合。"""
     rows = list(data["ledger"].values())
     if not rows:
-        return '<section class="sec"><h2>直近の答え合わせ</h2><p>最初の試合が終わると、ここに結果と払戻を出す。</p></section>'
+        return ('<section class="sec"><h2>直近の答え合わせ</h2><p>最初の試合が終わると、ここに結果と払戻を出す。</p>'
+                '<p class="more"><a href="/days/">日付の一覧</a></p></section>')
     d = max(r["date"] for r in rows)
     day = _by_time([r for r in rows if r["date"] == d], data)[::-1]   # その日の中は開始の早い順
     s = score.summary(day, score.DEFAULT, d)
@@ -622,7 +674,7 @@ def top_recent(data: dict) -> str:
     if s["cancelled"]:
         line += f'不成立は{s["cancelled"]}試合。'
     return (f'<section class="sec"><h2>直近の答え合わせ</h2><p>{esc(line)}</p><ul class="rc">{items}</ul>'
-            f'<p class="more"><a href="/day/{d}/">{esc(md)}の予報と結果</a></p></section>')
+            f'<p class="more"><a href="/day/{d}/">{esc(md)}の予報と結果</a><a href="/days/">日付の一覧</a></p></section>')
 
 
 def _stats_dl(s: dict) -> str:
@@ -899,7 +951,7 @@ def lastmod_for(path: str, data: dict) -> str | None:
     m = re.fullmatch(r"/day/(\d{8})/", path)
     if m:
         return min(m.group(1), today)
-    return today if path in ("/", "/results/", "/strategy/") else None
+    return today if path in ("/", "/results/", "/strategy/", "/days/") else None
 
 
 # ---- AI vs あなた：ランキングとルールのページ（/vs/） ----
@@ -1096,6 +1148,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
             if gid in data["preds"]:
                 build_game(g, data["preds"][gid], data["ledger"].get(gid), data)
         build_day(date, data)
+    build_days(data)
     build_top(data)
     build_vsgame(data)
     build_vs()

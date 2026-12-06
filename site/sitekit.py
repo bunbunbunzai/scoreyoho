@@ -97,6 +97,11 @@ def next_day(games_by_date: dict[str, list[dict]], now: datetime) -> str | None:
     return None
 
 
+def forecast_days(games: dict, preds: dict) -> list[str]:
+    """予報を1つでも出した日（YYYYMMDD）。古い順。"""
+    return sorted(d for d, gs in games.items() if any(gid in preds for gid in gs))
+
+
 def day_word(date: str, now: datetime) -> str:
     """その日付が今日・明日か。それ以外は「次の試合日」。"""
     gap = (datetime.strptime(date, "%Y%m%d").date() - now.date()).days
