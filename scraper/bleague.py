@@ -1,17 +1,18 @@
 """Bリーグ公式（www.bleague.jp）から、今季の試合結果を取る。
 
-結果の一覧は JSON（{"topics": [HTMLの断片…], "index": 次の位置}）で20試合ずつ返る。
-日付は、日付が変わる試合の前にだけ付く見出しにあるので、ページをまたいで引き継ぐ。間隔は10秒以上。
-ただし、その日の試合には見出しが付かないことがある（2026-12-04 の夜。見出しが無いか、前の日の見出しが続いて見える）。
-そこで、新しく見つけた試合のうち見出しの日付が7日以内のもの・日付の無いものは、公式の試合ページの題名で日付を確かめる。
-保存済みの日付は変えない。
+結果の一覧は JSON（{"topics": [HTMLの断片…], "index": 次の位置}）で返る。間隔は10秒以上。取り方は3つある。
+- 今季すべて（mon=all）：日付が変わる試合の前に、日付の見出しが付く。ページをまたいで引き継ぐ。初めての回と、長くあいたときに使う。
+- 日を指定（mon と day）：その日の試合だけが返る。見出しは付かないので、指定した日の日付で保存する。毎日の取得はこれ。
+- 月だけ（mon）：その月の最初の試合日の試合しか返らない（2026-12-06 に確認。12/5・12/6 の結果が抜けた原因）。毎日の取得には使わない。
+見出しで日付を決める取り方（今季すべて・月だけ）では、新しく見つけた試合のうち見出しの日付が7日以内のもの・日付の無いものを、
+公式の試合ページの題名で確かめ、保存済みの日付は変えない（2026-12-04 の夜、見出しの無い一覧で日付を取り違えたため）。
 """
 from __future__ import annotations
 
 import argparse
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 from bs4 import BeautifulSoup
 
@@ -24,6 +25,7 @@ URL = ("https://www.bleague.jp/schedule/?data_format=json&year={year}&mon={mon}&
 DETAIL_URL = "https://www.bleague.jp/game_detail/?ScheduleKey={key}"
 MIN_INTERVAL = 10.0
 TRUST_HEADING_DAYS = 7    # これより前の日付の見出しは、試合ページで確かめずに使う（今季をまとめて取る回に全部読まないため）
+MAX_DAYS = 10             # 日ごとに取るのはこの日数まで。これより長くあいたら、今季すべてを取り直す
 
 
 def season_of(d: date) -> int:
@@ -101,13 +103,21 @@ def detail_date(sess, key: str) -> str | None:
         return None
 
 
-def fetch(league: str, year: int, mon: str) -> list[dict]:
-    """その月（"all" なら今季すべて）の結果を、index を進めながら全部取る。"""
+def fetch(league: str, year: int, mon: str, day: str = "") -> list[dict]:
+    """結果の一覧を、index を進めながら全部取る。year は今季の年（1〜6月の試合も今季の年のまま）。
+    - mon="all"：今季すべて（日付の見出しが付く）。
+    - mon と day：その日の試合だけ（見出しは付かないので、その日の日付を入れて返す）。
+    - mon だけ：公式の一覧は、その月の最初の試合日の試合しか返さない（2026-12-06 に確認）。毎日の取得には使わない。"""
     lg = LEAGUES[league]
     sess = common.PoliteSession(MIN_INTERVAL)
     index, cur, out = 0, None, []
+    if day:
+        cur = f"{year + 1 if int(mon) < 7 else year}{mon}{day}"
     while True:
-        r = sess.get(URL.format(year=year, mon=mon, event=lg["event"], tab=lg["tab"], index=index))
+        url = URL.format(year=year, mon=mon, event=lg["event"], tab=lg["tab"], index=index)
+        if day:
+            url += f"&day={day}"
+        r = sess.get(url)
         d = r.json()
         topics = d.get("topics") or []
         if not topics:
@@ -121,34 +131,48 @@ def fetch(league: str, year: int, mon: str) -> list[dict]:
     return out
 
 
+def days_to_fetch(cur: dict, today: date) -> list[date] | None:
+    """日ごとに取る日の並び：最後に最終スコア（FINAL）を保存した日の次の日から今日まで。少なくとも前の日と今日は取り直す。
+    MAX_DAYS より長くあいていれば None（今季すべてを取り直す）。"""
+    finals = [d for d in (_ymd(g.get("date")) for g in cur.values() if g.get("state") == "FINAL") if d]
+    start = today - timedelta(days=1)
+    if finals:
+        start = min(start, max(finals) + timedelta(days=1))
+    n = (today - start).days + 1
+    if n > MAX_DAYS:
+        return None
+    return [start + timedelta(days=i) for i in range(n)]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Bリーグ公式の試合結果を取る")
     ap.add_argument("--league", choices=sorted(LEAGUES), required=True)
-    ap.add_argument("--mon", default="", help="all か 2けたの月。省略時は今月（3日までは先月も）。今季の記録がまだ無ければ今季すべて")
+    ap.add_argument("--mon", default="", help="all か 2けたの月。省略時は日ごと（最後に結果を取った日の次の日から今日まで）。"
+                                              "今季の記録がまだ無いときと、長くあいたときは今季すべて")
     a = ap.parse_args(argv)
     today = common.now_jst().date()
     season = season_of(today)
     rel = f"bleague/{season}/{a.league}.json"
     cur = common.load_json(rel, default={})
-    if a.mon:
-        mons = [a.mon]
-    elif not cur:
-        mons = ["all"]      # 初めての回・季節の変わり目：今季すべて（チームの成績に、開幕からの試合が要るため）
-    else:
-        mons = [f"{today.month:02d}"]
-        if today.day <= 3:
-            prev = today.month - 1 or 12
-            mons.insert(0, f"{prev:02d}")
+    days = None if (a.mon or not cur) else days_to_fetch(cur, today)
+    # 取り方の並び：（月, 日）。日が空なら、月や今季すべての指定（見出しの日付を使う）
+    plan = [(f"{d.month:02d}", f"{d.day:02d}") for d in days] if days else [(a.mon or "all", "")]
     n = 0
     sess = None
-    for mon in mons:
-        for g in fetch(a.league, season, mon):
+    per_day = []
+    for mon, day in plan:
+        games = fetch(a.league, season, mon, day)
+        if day:
+            per_day.append(f"{int(mon)}/{int(day)} {sum(1 for g in games if g.get('state') == 'FINAL')}/{len(games)}")
+        for g in games:
             key = g["key"]
             if not key:
                 continue
             old = cur.get(key) or {}
             heading = _ymd(g["date"])
-            if _ymd(old.get("date")):
+            if day and heading:
+                pass                              # 日を指定して取った試合：その日の日付がいちばん確か（保存済みと違えば直す）
+            elif _ymd(old.get("date")):
                 g["date"] = old["date"]          # 保存済みの日付は変えない
             elif not (heading and (today - heading).days > TRUST_HEADING_DAYS):
                 sess = sess or common.PoliteSession(MIN_INTERVAL)
@@ -162,7 +186,8 @@ def main(argv: list[str] | None = None) -> int:
             cur[key] = g
             n += 1
     common.save_json(rel, dict(sorted(cur.items())))
-    print(f"{LEAGUES[a.league]['name']}：{n} 試合を取得（保存済みの合計 {len(cur)}）", flush=True)
+    how = f"日ごと（最終スコアのある試合/試合：{'、'.join(per_day)}）" if per_day else f"{a.mon or 'all'} の指定"
+    print(f"{LEAGUES[a.league]['name']}：{n} 試合を取得（保存済みの合計 {len(cur)}）。{how}", flush=True)
     return 0
 
 
