@@ -815,3 +815,38 @@ def test_top_and_results_show_favourite_accuracy_and_payout_note(site):
         assert "勝つチームの的中" in m and build.PAYOUT_NOTE in m, f
         assert "100.0%" in m and "1試合中1試合" in m, f
     assert build.PAYOUT_NOTE == "このくじは売上の50%を払戻にあてるので、買った人全体の平均の回収率は50%になる。"
+
+
+# ---- 色のコントラストと、横に送れる表の影 ----
+
+CSS = (Path(build.SITE) / "assets" / "style.css").read_text(encoding="utf-8")
+
+
+def _lum(hex_):
+    h = hex_.lstrip("#")
+    def f(c):
+        c = int(c, 16) / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(h[0:2]) + 0.7152 * f(h[2:4]) + 0.0722 * f(h[4:6])
+
+
+def _contrast(a, b):
+    la, lb = _lum(a), _lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def test_away_text_colour_meets_contrast():
+    root = re.search(r":root \{(.*?)\}", CSS, re.S).group(1)
+    var = dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", root))
+    assert "sun-ink" in var
+    assert _contrast(var["sun-ink"], var["card"]) >= 4.5 and _contrast(var["sun-ink"], var["paper"]) >= 4.5
+    for sel in (".t-away", ".wp.a", ".fc-head .a", ".pb-away .pb-name"):
+        rule = re.search(re.escape(sel) + r" \{([^}]*)\}", CSS).group(1)
+        assert "color: var(--sun-ink)" in rule, sel
+    dark = re.findall(r'data-theme="dark"\] \{([^}]*)\}', CSS)[0]
+    assert "--sun-ink:" in dark and _contrast(re.search(r"--sun-ink:\s*(#[0-9a-fA-F]{6})", dark).group(1), "#0f1823") >= 4.5
+
+
+def test_scroll_tables_show_an_edge_shadow():
+    rule = re.search(r"\.scroll \{([^}]*)\}", CSS).group(1)
+    assert "overflow-x: auto" in rule and "background-attachment" in rule and "local" in rule

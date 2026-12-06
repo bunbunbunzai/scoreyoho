@@ -2,6 +2,7 @@
 :root {
   --sky: #0b5cad;
   --sun: #f26b1d;
+  --sun-ink: #b84a0c;   /* 橙の文字用（白地で 5.2、ページの地色で 4.9）。棒・点・枠は --sun のまま */
   --paper: #f6f8fb;
   --card: #ffffff;
   --ink: #14202e;
@@ -10,9 +11,9 @@
   --font: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --sky: #5aa2ec; --sun: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
+  :root:not([data-theme="light"]) { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
 }
-:root[data-theme="dark"] { --sky: #5aa2ec; --sun: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
+:root[data-theme="dark"] { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -45,7 +46,7 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 /* 試合の題（チームの色は図の色と同じ） */
 .match { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 1.9rem; margin: 4px 0 2px; }
 .t-home { color: var(--sky); }
-.t-away { color: var(--sun); }
+.t-away { color: var(--sun-ink); }
 .vs { color: var(--muted); font-size: 1rem; font-weight: 400; }
 .fullnames { margin: 0; }
 
@@ -55,7 +56,7 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .fc-head { font-size: .82rem; margin-bottom: 2px; }
 .fc-head .h { text-align: right; color: var(--sky); font-weight: 700; }
 .fc-head .m { text-align: center; color: var(--muted); }
-.fc-head .a { color: var(--sun); font-weight: 700; }
+.fc-head .a { color: var(--sun-ink); font-weight: 700; }
 .fc-row { min-height: 32px; border-top: 1px solid var(--mist); }
 .fc-band { text-align: center; font-size: .85rem; color: var(--muted); }
 .fc-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -132,7 +133,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 /* 勝つ確率（チーム名の横）。色はチーム名と同じ：ホームが空色、アウェイが橙 */
 .wp { margin: 0 3px; font-size: .88em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wp.h { color: var(--sky); }
-.wp.a { color: var(--sun); }
+.wp.a { color: var(--sun-ink); }
 .tbl.day .vs { margin: 0 4px; font-size: .85em; }
 .nx-lg { color: var(--muted); font-size: .78rem; }
 .nx-fc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; margin-top: 6px; }
@@ -156,7 +157,16 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .stats div { padding: 6px 10px; background: var(--card); border: 1px solid var(--mist); }
 .stats dt { color: var(--muted); font-size: .78rem; }
 .stats dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.scroll { overflow-x: auto; }
+/* 横に送れる表：端に影を出して、続きがあることを示す（端まで送ると、その側の影は消える） */
+.scroll { overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--card) 40%, transparent) left center / 36px 100% no-repeat,
+    linear-gradient(to left, var(--card) 40%, transparent) right center / 36px 100% no-repeat,
+    radial-gradient(farthest-side at 0 50%, rgba(20, 32, 46, .28), transparent) left center / 12px 100% no-repeat,
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 32, 46, .28), transparent) right center / 12px 100% no-repeat,
+    var(--card);
+  background-attachment: local, local, scroll, scroll, scroll; }
+.scroll > .tbl { background: transparent; }
 .tbl.stat th, .tbl.stat td { white-space: nowrap; }
 .tbl.stat tbody th { font-weight: 400; }
 .tbl.recent td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -188,9 +198,9 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .vs-b { position: relative; min-height: 44px; padding: 6px 0; border: 1px solid; border-radius: 6px; background: var(--card);
   font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; line-height: 1.2; cursor: pointer; }
 .vs-b.h { border-color: var(--sky); color: var(--sky); }
-.vs-b.a { border-color: var(--sun); color: var(--sun); }
-.vs-b.on.h { background: var(--sky); color: #fff; }
-.vs-b.on.a { background: var(--sun); color: #fff; }
+.vs-b.a { border-color: var(--sun); color: var(--sun-ink); }
+.vs-b.on.h { background: var(--sky); color: var(--card); }
+.vs-b.on.a { background: var(--sun-ink); border-color: var(--sun-ink); color: var(--card); }
 .vs-b:disabled { cursor: default; opacity: .55; }
 .vs-b.on:disabled { opacity: 1; }
 .vs-ai { display: block; font-size: .62rem; font-weight: 700; }
@@ -220,7 +230,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .pb-away { justify-content: flex-end; }
 .pb-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-home .pb-name { color: var(--sky); }
-.pb-away .pb-name { color: var(--sun); }
+.pb-away .pb-name { color: var(--sun-ink); }
 .pb-score { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pb-hit .pb-score { animation: pb-hit .5s ease-out; }
 @keyframes pb-hit { from { transform: scale(1.25); } to { transform: scale(1); } }
