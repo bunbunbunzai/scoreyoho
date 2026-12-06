@@ -151,7 +151,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .rc li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 0; border-top: 1px solid var(--mist); }
 
 /* 成績の数字 */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 8px; }
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 .stats div { padding: 6px 10px; background: var(--card); border: 1px solid var(--mist); }
 .stats dt { color: var(--muted); font-size: .78rem; }
 .stats dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }

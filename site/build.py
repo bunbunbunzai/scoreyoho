@@ -741,19 +741,31 @@ def top_recent(data: dict) -> str:
             f'<p class="more"><a href="/day/{d}/">{esc(md)}の予報と結果</a><a href="/days/">日付の一覧</a></p></section>')
 
 
-def _stats_dl(s: dict) -> str:
+PAYOUT_NOTE = "このくじは売上の50%を払戻にあてるので、買った人全体の平均の回収率は50%になる。"
+
+
+def _stats_dl(s: dict, fav: tuple[int, int]) -> str:
     return (f'<dl class="stats"><div><dt>回収率</dt><dd>{sitekit.roi_text(s["stake"], s["ret"])}</dd></div>'
             f'<div><dt>◎の的中率</dt><dd>{sitekit.rate(s["hit_honmei"], s["games"])}</dd></div>'
+            f'<div><dt>勝つチームの的中</dt><dd>{sitekit.rate(fav[0], fav[1])}</dd></div>'
             f'<div><dt>試合数</dt><dd>{s["games"]}</dd></div></dl>')
+
+
+def _fav_note(fav: tuple[int, int]) -> str:
+    """「勝つチームの的中」の説明の文。"""
+    return (f"勝つチームの的中は、予報で勝つ確率の高かったチームが実際に勝った割合（{fav[1]}試合中{fav[0]}試合。"
+            "五分の予報は数えない）。")
 
 
 def top_stats(data: dict) -> str:
     """トップの「これまでの成績」：STATS_FROM 以降の ◎〇▲ の回収率・◎の的中率・試合数。"""
     since = config.STATS_FROM
-    s = score.summary(list(data["ledger"].values()), score.DEFAULT, since)
+    rows = [r for r in data["ledger"].values() if str(r.get("date", "")) >= since]
+    s = score.summary(rows, score.DEFAULT, since)
     if s["games"]:
-        body = (_stats_dl(s) + f'<p class="note">{esc(sitekit.fmt_ymd(since))}から。◎〇▲を各200円で買ったときの回収率。'
-                "不成立の試合は除く。</p>")
+        fav = sitekit.fav_stats(rows, data["preds"], data["options"])
+        body = (_stats_dl(s, fav) + f'<p class="note">{esc(sitekit.fmt_ymd(since))}から。◎〇▲を各200円で買ったときの回収率。'
+                f"不成立の試合は除く。{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p>")
     else:
         body = f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。</p>"
     return (f'<section class="sec"><h2>これまでの成績</h2>{body}'
@@ -831,9 +843,11 @@ def build_results(data: dict) -> None:
     if not rows:
         body = head + f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。最初の試合が終わると、ここに出す。</p>"
     else:
-        overall = (f'<section class="sec"><h2>全体</h2>{_stats_dl(s)}<p>的中（◎〇▲のどれか）は{s["hits"]}試合'
+        fav = sitekit.fav_stats(rows, data["preds"], data["options"])
+        overall = (f'<section class="sec"><h2>全体</h2>{_stats_dl(s, fav)}<p>的中（◎〇▲のどれか）は{s["hits"]}試合'
                    f'（{sitekit.rate(s["hits"], s["games"])}）。購入{sitekit.yen(s["stake"])}・払戻{sitekit.yen(s["ret"])}。'
-                   f'不成立（試合中止）は{s["cancelled"]}試合で、購入にも払戻にも入れていない。</p></section>')
+                   f'不成立（試合中止）は{s["cancelled"]}試合で、購入にも払戻にも入れていない。</p>'
+                   f'<p class="note">{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p></section>')
         leagues = _breakdown("リーグ別", _group(rows, lambda r: r["league"], LEAGUE_ORDER))
         months = sorted({r["date"][:6] for r in rows}, reverse=True)
         monthly = _breakdown("月別", [(f"{int(m[:4])}年{int(m[4:])}月", [r for r in rows if r["date"][:6] == m]) for m in months])

@@ -791,3 +791,27 @@ def test_top_has_no_today_section_once_all_are_scored(tmp_path_factory):
 
 def test_top_has_no_today_section_on_a_day_without_games(tmp_path_factory):
     assert 'class="sec today"' not in _top_main(tmp_path_factory, "2026-12-06T12:00")
+
+
+# ---- 成績の見せ方（くじの払戻の基準・勝つチームの的中） ----
+
+def test_fav_stats_counts_only_decided_games_with_a_favourite():
+    fav_home = {"probs": [10, 10, 10, 10, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0], "marks": {"◎": 1, "〇": 2, "▲": 3}}     # ホーム70%
+    even = {"probs": [7, 7, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6], "marks": {"◎": 1, "〇": 2, "▲": 9}}               # 50% と 50%
+    preds = {"a": fav_home, "b": fav_home, "c": fav_home, "d": fav_home, "e": even}
+    rows = [{"gid": "a", "status": "当せん", "home_score": 80, "away_score": 70},      # 有利な側が勝ち
+            {"gid": "b", "status": "当せん", "home_score": 70, "away_score": 80},      # 有利な側が負け
+            {"gid": "c", "status": "不成立", "home_score": None, "away_score": None},
+            {"gid": "d", "status": "特払", "home_score": 80, "away_score": 70},
+            {"gid": "e", "status": "当せん", "home_score": 80, "away_score": 70},      # 五分の予報
+            {"gid": "f", "status": "当せん", "home_score": 80, "away_score": 70}]      # 予報なし
+    assert sitekit.fav_stats(rows, preds, OPTS) == (1, 2)
+    assert sitekit.fav_stats([], preds, OPTS) == (0, 0)
+
+
+def test_top_and_results_show_favourite_accuracy_and_payout_note(site):
+    for f in ("index.html", "results/index.html"):
+        m = re.search(r"<main.*?</main>", (site / f).read_text(encoding="utf-8"), re.S).group(0)
+        assert "勝つチームの的中" in m and build.PAYOUT_NOTE in m, f
+        assert "100.0%" in m and "1試合中1試合" in m, f
+    assert build.PAYOUT_NOTE == "このくじは売上の50%を払戻にあてるので、買った人全体の平均の回収率は50%になる。"
