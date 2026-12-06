@@ -850,3 +850,25 @@ def test_away_text_colour_meets_contrast():
 def test_scroll_tables_show_an_edge_shadow():
     rule = re.search(r"\.scroll \{([^}]*)\}", CSS).group(1)
     assert "overflow-x: auto" in rule and "background-attachment" in rule and "local" in rule
+
+
+# ---- アイコンと llms.txt ----
+
+def test_icons_are_built(site):
+    from PIL import Image
+    ico = Image.open(site / "favicon.ico")
+    assert {(16, 16), (32, 32), (48, 48)} <= set(ico.info.get("sizes") or ico.ico.sizes())
+    assert Image.open(site / "apple-touch-icon.png").size == (180, 180)
+    for f in site.rglob("*.html"):
+        assert '<link rel="apple-touch-icon" href="/apple-touch-icon.png">' in f.read_text(encoding="utf-8"), f
+    assert _ld_of(site, "/", "Organization")[0]["logo"] == "https://www.scoreyoho.com/apple-touch-icon.png"
+
+
+def test_llms_txt_describes_the_site(site):
+    t = (site / "llms.txt").read_text(encoding="utf-8")
+    assert t.startswith("# スコア予報\n")
+    for s in ("https://www.scoreyoho.com/results.csv", "https://www.scoreyoho.com/results/", "https://www.scoreyoho.com/about/",
+              "https://www.scoreyoho.com/days/", "https://www.scoreyoho.com/sitemap.xml"):
+        assert s in t, s
+    for w in ("絶対", "必ず", "確実", "儲か", "鉄板", "稼げる", "必勝"):
+        assert w not in t

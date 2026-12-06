@@ -111,7 +111,8 @@ def ld(obj: dict) -> str:
 def site_ld() -> list[dict]:
     """サイトそのものと運営者（トップに入れる）。"""
     home = f"{config.BASE_URL}/"
-    org = {"@type": "Organization", "@id": f"{home}#org", "name": config.SITE_NAME, "url": home, "sameAs": [config.X_URL, config.IG_URL]}
+    org = {"@type": "Organization", "@id": f"{home}#org", "name": config.SITE_NAME, "url": home,
+           "logo": f"{config.BASE_URL}/apple-touch-icon.png", "sameAs": [config.X_URL, config.IG_URL]}
     site = {"@type": "WebSite", "@id": f"{home}#site", "name": config.SITE_NAME, "url": home, "inLanguage": "ja",
             "description": config.DESC, "publisher": {"@id": org["@id"]}}
     return [site, org]
@@ -145,6 +146,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@scoreyoho">
 <meta name="theme-color" content="{config.BRAND}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
 <script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
@@ -1191,6 +1193,55 @@ def build_robots() -> None:
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {config.BASE_URL}/sitemap.xml\n", encoding="utf-8")
 
 
+def _mark_image(size: int, bg: tuple | None = None, pad: float = 0.0):
+    """サイトの印（favicon.svg と同じ形）を size×size の画像にする。bg が None なら背景は透明。pad は余白の割合。"""
+    from PIL import Image, ImageDraw
+    k = 8                                        # 大きく描いてから縮める（縁をなめらかにする）
+    n = size * k
+    im = Image.new("RGBA", (n, n), bg + (255,) if bg else (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u = n * (1 - 2 * pad) / 24                   # favicon.svg は 24×24 の中に描いてある
+    o = n * pad
+
+    def box(x, y, w, h):
+        return [o + x * u, o + y * u, o + (x + w) * u, o + (y + h) * u]
+    d.rounded_rectangle(box(2, 9, 20, 13), radius=2 * u, fill=(11, 92, 173, 255))
+    d.ellipse(box(13, 2, 8, 8), fill=(242, 107, 29, 255))
+    d.rounded_rectangle(box(5, 13, 5, 5), radius=u, fill=(255, 255, 255, 255))
+    d.rounded_rectangle(box(13, 13, 5, 5), radius=u, fill=(255, 255, 255, 255))
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def build_icons() -> None:
+    """favicon.ico（16・32・48）と、スマホのホーム画面用のアイコン（180×180。白地）。"""
+    _mark_image(48).save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    _mark_image(180, bg=(255, 255, 255), pad=0.14).convert("RGB").save(OUT / "apple-touch-icon.png", optimize=True)
+
+
+def build_llms() -> None:
+    """llms.txt：AI がこのサイトを読むときの案内（サイトの説明と、主なページ・データの場所）。"""
+    b = config.BASE_URL
+    lines = [
+        f"# {config.SITE_NAME}", "", f"> {config.DESC}", "",
+        "- 予報は前日の夜（21時台）と当日の朝（8時前）に出す。締切（試合開始の10分前）の20分前より後は変えない。",
+        f"- 成績は{sitekit.fmt_ymd(config.STATS_FROM)}の試合から数え、外れた試合も不成立の試合もすべて載せている。",
+        "- 予報は情報提供を目的としたもので、的中や利益を保証するものではない。", "",
+        "## 主なページ", "",
+        f"- [今日の予報]({b}/): 次の試合日の全試合の予報、直近の答え合わせ、これまでの成績",
+        f"- [予報の答え合わせ]({b}/results/): 的中率と回収率（リーグ別・月別・自信度別）と、直近50試合の結果",
+        f"- [買い方別の回収率]({b}/strategy/): ◎だけ・◎と〇・◎〇▲の買い方で比べた成績",
+        f"- [予報の方法]({b}/about/): 材料、確率の出し方、◎〇▲と自信度、予報を出す時刻、採点の決まり",
+        f"- [日付の一覧]({b}/days/): これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける", "",
+        "## データ", "",
+        f"- [成績の記録（CSV）]({b}/results.csv): 1試合1行。予報の◎〇▲、自信度、結果、払戻",
+        f"- [サイトマップ]({b}/sitemap.xml)",
+        f"- [更新のフィード]({b}/feed.xml)", "",
+        "## 試合ページ", "",
+        f"- 1試合に1ページ（{b}/game/＜試合の番号＞/）。点差の16通りの確率、勝つ確率、見立て、チームの調子、結果を載せている。",
+    ]
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def build_stats(data: dict) -> None:
     """サイト全体の大きさとファイル数（GitHub Pages の上限は1GB。size.yml が公開中のこれを読む）。必ず最後に書く。"""
     stats = sitekit.dir_stats(OUT)
@@ -1238,6 +1289,8 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_default_image()
     build_feed(data)
     build_robots()
+    build_icons()
+    build_llms()
     paths = site_paths()
     build_sitemap(data, paths)
     build_indexnow(data, paths)
