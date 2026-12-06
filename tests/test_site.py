@@ -852,6 +852,19 @@ def test_scroll_tables_show_an_edge_shadow():
     assert "overflow-x: auto" in rule and "background-attachment" in rule and "local" in rule
 
 
+def test_scroll_shadow_has_its_own_colour_in_dark_mode():
+    """暗い画面では、明るい画面用の影（濃い色）は地色に埋もれて見えない。暗い画面には別の色を当てる。"""
+    rule = re.search(r"\.scroll \{([^}]*)\}", CSS).group(1)
+    assert "var(--shade)" in rule and "rgba(" not in rule
+    light = re.search(r":root \{(.*?)\}", CSS, re.S).group(1)
+    darks = re.findall(r'(?::root:not\(\[data-theme="light"\]\)|:root\[data-theme="dark"\]) \{(.*?)\}', CSS, re.S)
+    assert len(darks) == 2
+
+    def shade(block):
+        return re.search(r"--shade:\s*([^;]+);", block).group(1).strip()
+    assert shade(darks[0]) == shade(darks[1]) != shade(light)
+
+
 # ---- アイコンと llms.txt ----
 
 def test_icons_are_built(site):

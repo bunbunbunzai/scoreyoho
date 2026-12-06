@@ -3,6 +3,7 @@
   --sky: #0b5cad;
   --sun: #f26b1d;
   --sun-ink: #b84a0c;   /* 橙の文字用（白地で 5.2、ページの地色で 4.9）。棒・点・枠は --sun のまま */
+  --shade: rgba(20, 32, 46, .28);   /* 横に送れる表の、端の影。暗い画面では明るい色にする（濃い色は地色に埋もれる） */
   --paper: #f6f8fb;
   --card: #ffffff;
   --ink: #14202e;
@@ -11,9 +12,9 @@
   --font: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
+  :root:not([data-theme="light"]) { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --shade: rgba(230, 237, 245, .3); --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
 }
-:root[data-theme="dark"] { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
+:root[data-theme="dark"] { --sky: #5aa2ec; --sun: #ff9150; --sun-ink: #ff9150; --shade: rgba(230, 237, 245, .3); --paper: #0f1823; --card: #16222f; --ink: #e6edf5; --muted: #9fb0c2; --mist: #2a3a4c; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -162,8 +163,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
   background:
     linear-gradient(to right, var(--card) 40%, transparent) left center / 36px 100% no-repeat,
     linear-gradient(to left, var(--card) 40%, transparent) right center / 36px 100% no-repeat,
-    radial-gradient(farthest-side at 0 50%, rgba(20, 32, 46, .28), transparent) left center / 12px 100% no-repeat,
-    radial-gradient(farthest-side at 100% 50%, rgba(20, 32, 46, .28), transparent) right center / 12px 100% no-repeat,
+    radial-gradient(farthest-side at 0 50%, var(--shade), transparent) left center / 12px 100% no-repeat,
+    radial-gradient(farthest-side at 100% 50%, var(--shade), transparent) right center / 12px 100% no-repeat,
     var(--card);
   background-attachment: local, local, scroll, scroll, scroll; }
 .scroll > .tbl { background: transparent; }
