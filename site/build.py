@@ -349,6 +349,42 @@ def play_section(g: dict, pred: dict, options: list[dict], data: dict) -> str:
             f'<script src="/gamesim.js?v={_ver("gamesim.js")}" defer></script></section>')
 
 
+def _start_iso(g: dict) -> str:
+    """試合の開始（日本時間の ISO 8601）。"""
+    return f"{g['date'][:4]}-{g['date'][4:6]}-{g['date'][6:8]}T{g['tipoff']}:00+09:00"
+
+
+def event_ld(g: dict, pred: dict, row: dict | None, desc: str, sport: str = "Basketball") -> dict:
+    """試合の構造化データ（SportsEvent）。不成立の試合は EventCancelled。"""
+    url = f"{config.BASE_URL}/game/{g['gid']}/"
+    cancelled = bool(row) and row.get("status") == "不成立"
+    out = {"@type": "SportsEvent", "@id": f"{url}#event", "name": f"{g['home']} vs {g['away']}", "startDate": _start_iso(g),
+           "eventStatus": "https://schema.org/EventCancelled" if cancelled else "https://schema.org/EventScheduled",
+           "homeTeam": {"@type": "SportsTeam", "name": g.get("home_full") or g["home"]},
+           "awayTeam": {"@type": "SportsTeam", "name": g.get("away_full") or g["away"]},
+           "sport": sport, "url": url, "description": desc}
+    if g.get("venue"):
+        out["location"] = {"@type": "Place", "name": g["venue"]}
+    return out
+
+
+def game_modified(g: dict, pred: dict, row: dict | None) -> str:
+    """試合ページが最後に変わった時刻（ISO 8601）：予報の最後の更新。結果の出た試合は、試合の日の23時以降。"""
+    ups = [datetime.fromisoformat(u["at"]) for u in pred.get("updates", []) if u.get("at")]
+    last = max(ups) if ups else datetime.fromisoformat(_start_iso(g))
+    if row:
+        last = max(last, datetime.fromisoformat(_start_iso(g)).replace(hour=23, minute=0))
+    return last.isoformat()
+
+
+def webpage_ld(url: str, title: str, desc: str, modified: str, about: str = "") -> dict:
+    out = {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "ja", "dateModified": modified,
+           "isPartOf": {"@id": f"{config.BASE_URL}/#site"}}
+    if about:
+        out["mainEntity"] = {"@id": about}
+    return out
+
+
 def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
@@ -386,7 +422,12 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}のAI予想。"
             f"勝つ確率は{g['home']} {h}%・{g['away']} {a}%。"
             f"いちばん起きやすい点差は「{bands.label(no, opts, g['home'], g['away'])}」（{pred['probs'][no - 1]}%）。")
-    write(f"/game/{g['gid']}/", page(title, body, f"/game/{g['gid']}/", desc=desc, og_image=og_path(g, data)))
+    path = f"/game/{g['gid']}/"
+    url = f"{config.BASE_URL}{path}"
+    lds = [webpage_ld(url, title, desc, game_modified(g, pred, row), about=f"{url}#event"),
+           event_ld(g, pred, row, sitekit.lead_text(g, pred, opts))]
+    crumbs = [(f"{sitekit.fmt_md(g['date'])}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
+    write(path, page(title, body, path, desc=desc, og_image=og_path(g, data), crumbs=crumbs, ld_items=lds))
 
 
 def game_title(g: dict) -> str:
@@ -491,8 +532,13 @@ def build_day(date: str, data: dict) -> None:
     note = WIN_NOTE if has_pred else ""
     body = f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}のBリーグの試合（くじの対象）の予報と結果。{note}</p>{"".join(secs)}'
     n = len(data["games"].get(date, {}))
+    listed = [g for gs in day_rows(date, data).values() for g in gs if g["gid"] in data["preds"]]
+    lds = [{"@type": "ItemList", "name": f"{md}の予報",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{config.BASE_URL}/game/{g['gid']}/",
+                                 "name": f"{g['home']} vs {g['away']}"} for i, g in enumerate(listed)]}] if listed else []
     write(f"/day/{date}/", page(f"{sitekit.fmt_md_plain(date)}のBリーグ予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
-                                desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全{n}試合のAI予想と結果。", noindex=not has_pred))
+                                desc=f"{md}のBリーグ（B.PREMIER・B.ONE）全{n}試合のAI予想と結果。", noindex=not has_pred,
+                                crumbs=[(f"{md}の予報", f"/day/{date}/")], ld_items=lds))
 
 
 # ---- トップ ----
@@ -648,6 +694,18 @@ def _recent_tr(r: dict) -> str:
             f'<td class="num">{stake}</td><td class="num">{ret}</td></tr>')
 
 
+def dataset_ld(rows: list[dict], since: str) -> dict:
+    """成績の記録（/results.csv）の構造化データ。"""
+    last = max(r["date"] for r in rows)
+    return {"@type": "Dataset", "name": f"{config.SITE_NAME}の成績（予報と結果の記録）",
+            "description": (f"{config.SITE_NAME}が出した全試合の予報（◎〇▲と自信度）と、試合の結果・くじの払戻を、1試合1行で記録した表。"
+                            "外れた試合と不成立の試合も含む。"),
+            "url": f"{config.BASE_URL}/results/", "inLanguage": "ja", "isAccessibleForFree": True,
+            "creator": {"@type": "Organization", "name": config.SITE_NAME, "url": f"{config.BASE_URL}/"},
+            "temporalCoverage": f"{_iso(since)}/{_iso(last)}", "dateModified": _iso(last),
+            "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{config.BASE_URL}/results.csv"}]}
+
+
 def build_results(data: dict) -> None:
     since = config.STATS_FROM
     rows = [r for r in data["ledger"].values() if r["date"] >= since]
@@ -667,11 +725,12 @@ def build_results(data: dict) -> None:
         recent = "".join(_recent_tr(r) for r in _by_time(rows, data)[:50])
         table = ('<section class="sec"><h2>直近50試合</h2><table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th>'
                  f'<th>結果</th><th class="num">購入</th><th class="num">払戻</th></tr></thead><tbody>{recent}</tbody></table>'
-                 f'<p class="note">全試合の採点の記録は<a href="{esc(config.REPO)}/blob/main/results_ledger.csv">CSV</a>でも見られる。</p></section>')
+                 '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p></section>')
         body = head + overall + leagues + monthly + conf + table
     write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
                             desc="Bリーグ全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・自信度別と、直近の試合の結果。",
-                            crumbs=[RESULTS_CRUMB]))
+                            crumbs=[RESULTS_CRUMB], ld_items=[dataset_ld(rows, since)] if rows else None))
+    score.write_ledger(sorted(rows, key=lambda r: (r["date"], r["gid"])), OUT / "results.csv")
 
 
 STRATEGY_NAMES = {"◎": "◎だけ", "◎〇": "◎と〇", "◎〇▲": "◎〇▲"}

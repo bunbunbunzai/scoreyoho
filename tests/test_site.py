@@ -622,3 +622,59 @@ def test_pages_have_breadcrumbs(site):
 
 def test_vs_page_has_breadcrumb(site_vs):
     assert _ld_of(site_vs, "/vs/", "BreadcrumbList")[0]["itemListElement"][-1]["name"] == "AI vs あなた"
+
+
+def test_game_page_has_sports_event(site):
+    ev = _ld_of(site, "/game/0440-51/", "SportsEvent")
+    assert len(ev) == 1
+    e = ev[0]
+    assert e["name"] == "横浜BC vs 島根" and e["startDate"] == "2026-12-04T19:05:00+09:00" and e["sport"] == "Basketball"
+    assert e["location"] == {"@type": "Place", "name": "横浜BT"}
+    assert e["homeTeam"] == {"@type": "SportsTeam", "name": "横浜ビー・コルセアーズ"}
+    assert e["awayTeam"] == {"@type": "SportsTeam", "name": "島根スサノオマジック"}
+    assert e["eventStatus"] == "https://schema.org/EventScheduled" and e["url"] == "https://www.scoreyoho.com/game/0440-51/"
+    assert "最も起きやすく" in e["description"]
+    bc = _ld_of(site, "/game/0440-51/", "BreadcrumbList")[0]["itemListElement"]
+    assert [(i["name"], i["item"]) for i in bc] == [("トップ", "https://www.scoreyoho.com/"),
+                                                    ("12月4日（金）の試合", "https://www.scoreyoho.com/day/20261204/"),
+                                                    ("横浜BC vs 島根", "https://www.scoreyoho.com/game/0440-51/")]
+
+
+def test_cancelled_game_is_marked_cancelled(site):
+    assert _ld_of(site, "/game/0440-52/", "SportsEvent")[0]["eventStatus"] == "https://schema.org/EventCancelled"
+
+
+def test_game_page_has_webpage_with_modified_date(site):
+    wp = _ld_of(site, "/game/0440-51/", "WebPage")
+    assert len(wp) == 1 and wp[0]["url"] == "https://www.scoreyoho.com/game/0440-51/" and wp[0]["inLanguage"] == "ja"
+    pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    last = max(datetime.fromisoformat(u["at"]) for u in pred["updates"])
+    mod = datetime.fromisoformat(wp[0]["dateModified"])
+    assert wp[0]["dateModified"].endswith("+09:00") and mod >= last
+    assert mod >= datetime.fromisoformat("2026-12-04T19:05:00+09:00")        # 結果の出た試合は、試合の日以降
+    before = _ld_of(site, "/game/0441-51/", "WebPage")[0]                    # まだ試合前の試合は、予報の最後の更新
+    p2 = json.loads((FIX / "predictions/20261205/0441-51.json").read_text(encoding="utf-8"))
+    assert datetime.fromisoformat(before["dateModified"]) == max(datetime.fromisoformat(u["at"]) for u in p2["updates"])
+
+
+def test_day_page_lists_forecast_games_only(site):
+    il = _ld_of(site, "/day/20261204/", "ItemList")
+    assert len(il) == 1
+    urls = [i["url"] for i in il[0]["itemListElement"]]
+    assert urls == ["https://www.scoreyoho.com/game/0440-51/", "https://www.scoreyoho.com/game/0440-52/"]
+    assert [i["position"] for i in il[0]["itemListElement"]] == [1, 2]
+    bc = _ld_of(site, "/day/20261204/", "BreadcrumbList")[0]["itemListElement"]
+    assert bc[-1]["name"] == "12月4日（金）の予報" and bc[-1]["item"] == "https://www.scoreyoho.com/day/20261204/"
+
+
+def test_results_page_has_dataset_and_site_csv(site):
+    import csv
+    import score
+    ds = _ld_of(site, "/results/", "Dataset")
+    assert len(ds) == 1 and len(ds[0]["description"]) >= 50
+    assert ds[0]["distribution"] == [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://www.scoreyoho.com/results.csv"}]
+    assert ds[0]["temporalCoverage"] == "2026-12-01/2026-12-04" and ds[0]["dateModified"] == "2026-12-04"
+    rows = list(csv.reader((site / "results.csv").open(encoding="utf-8")))
+    assert rows[0] == score.COLUMNS and [r[1] for r in rows[1:]] == ["0440-51", "0440-52"]
+    h = (site / "results/index.html").read_text(encoding="utf-8")
+    assert 'href="/results.csv"' in h and "results_ledger.csv" not in h
