@@ -385,6 +385,42 @@ def webpage_ld(url: str, title: str, desc: str, modified: str, about: str = "") 
     return out
 
 
+def _day_order(date: str, data: dict) -> list[dict]:
+    """その日の試合を、開始時刻・リーグ・gid の順に。"""
+    return sorted(data["games"].get(date, {}).values(), key=lambda x: (x["tipoff"], _league_key(x), x["gid"]))
+
+
+def game_nav(g: dict, data: dict) -> str:
+    """試合ページの下：同じ日のほかの試合、前後の試合（予報のある試合の中で）、成績と予報の方法へのリンク。"""
+    day = _day_order(g["date"], data)
+    now, preds = data["now"], data["preds"]
+    items = []
+    for o in day:
+        if o["gid"] == g["gid"]:
+            continue
+        pred = preds.get(o["gid"])
+        passed = sitekit.deadline_passed(o, now)
+        name = f'{esc(o["home"])} vs {esc(o["away"])}'
+        if pred:
+            no = pred["marks"]["◎"]
+            state = (sitekit.result_short(data["ledger"].get(o["gid"]), True) if passed
+                     else f'◎ {bands.label(no, data["options"], o["home"], o["away"])}（{pred["probs"][no - 1]}%）')
+            items.append(f'<li><a href="/game/{o["gid"]}/">{name}</a><span>{esc(o["tipoff"])}・{esc(state)}</span></li>')
+        else:
+            items.append(f'<li><span>{name}</span><span>{esc(o["tipoff"])}・{"予報なし" if passed else "予報待ち"}</span></li>')
+    others = (f'<section class="sec others"><h2>同じ日のほかの試合</h2><ul class="rc">{"".join(items)}</ul></section>' if items else "")
+    seq = [o for o in day if o["gid"] in preds]
+    i = next((k for k, o in enumerate(seq) if o["gid"] == g["gid"]), None)
+    prev = seq[i - 1] if i else None
+    nxt = seq[i + 1] if i is not None and i + 1 < len(seq) else None
+    a = (f'<a rel="prev" href="/game/{prev["gid"]}/">前の試合：{esc(prev["home"])} vs {esc(prev["away"])}</a>' if prev else "<span></span>")
+    b = (f'<a rel="next" href="/game/{nxt["gid"]}/">次の試合：{esc(nxt["home"])} vs {esc(nxt["away"])}</a>' if nxt else "<span></span>")
+    nav = f'<nav class="gamenav" aria-label="前後の試合">{a}{b}</nav>' if (prev or nxt) else ""
+    links = (f'<p class="more"><a href="/day/{g["date"]}/">{esc(sitekit.fmt_md(g["date"]))}の全試合</a><a href="/about/">予報の見方（予報の方法）</a>'
+             '<a href="/results/">予報の答え合わせ</a><a href="/strategy/">買い方別の回収率</a></p>')
+    return others + nav + links
+
+
 def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
@@ -396,7 +432,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     pts = "".join(f"<li>{esc(p)}</li>" for p in pred.get("points", []))
     made = "（定期の予報が間に合わなかったため、予備の仕組みで作った予報）" if pred.get("made_by") == "予備" else ""
     body = f"""<article class="game">
-<p class="crumb"><a href="/day/{g['date']}/">{esc(sitekit.fmt_md(g['date']))}の試合</a>・{esc(league)}</p>
+<p class="crumb"><a href="/">トップ</a> › <a href="/day/{g['date']}/">{esc(sitekit.fmt_md(g['date']))}の試合</a>・{esc(league)}</p>
 <h1 class="match"><span class="t-home">{esc(g['home'])}</span><span class="vs">vs</span><span class="t-away">{esc(g['away'])}</span></h1>
 <p class="fullnames">{esc(g.get('home_full') or g['home'])}（ホーム）対 {esc(g.get('away_full') or g['away'])}（アウェイ）</p>
 <p class="lead">{esc(sitekit.lead_text(g, pred, opts))}</p>
@@ -414,6 +450,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <section class="sec"><h2>チームの調子</h2>{_form_table(g, data)}{recent_html(g, data["bgames"].get(g["league"], []))}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
+{game_nav(g, data)}
 <aside class="buy"><p>くじの購入は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）から。締切は試合開始の10分前（ネット購入）です。</p></aside>
 </article>"""
     title = f"{game_title(g)}｜{config.SITE_NAME}"
@@ -777,7 +814,8 @@ def build_results(data: dict) -> None:
         recent = "".join(_recent_tr(r) for r in _by_time(rows, data)[:50])
         table = ('<section class="sec"><h2>直近50試合</h2><table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th>'
                  f'<th>結果</th><th class="num">購入</th><th class="num">払戻</th></tr></thead><tbody>{recent}</tbody></table>'
-                 '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p></section>')
+                 '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p>'
+                 '<p class="more"><a href="/strategy/">買い方別の回収率</a><a href="/days/">日付の一覧</a></p></section>')
         body = head + overall + leagues + monthly + conf + table
     write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
                             desc="Bリーグ全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・自信度別と、直近の試合の結果。",

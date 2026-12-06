@@ -725,3 +725,42 @@ def test_days_is_linked_from_footer_top_and_sitemap(site):
     main = re.search(r"<main.*?</main>", (site / "index.html").read_text(encoding="utf-8"), re.S).group(0)
     assert 'href="/days/"' in main
     assert "<loc>https://www.scoreyoho.com/days/</loc>" in (site / "sitemap.xml").read_text(encoding="utf-8")
+
+
+# ---- 試合ページのリンク（パンくず・同じ日の試合・前後の試合・関連） ----
+
+def _article(site, gid):
+    return re.search(r"<article.*?</article>", (site / f"game/{gid}/index.html").read_text(encoding="utf-8"), re.S).group(0)
+
+
+def test_game_page_crumb_links_to_top_and_day(site):
+    crumb = re.search(r'<p class="crumb">.*?</p>', _article(site, "0440-51"), re.S).group(0)
+    assert 'href="/"' in crumb and 'href="/day/20261204/"' in crumb and "B.PREMIER" in crumb
+
+
+def test_game_page_lists_other_games_of_the_day(site):
+    sec = re.search(r'<section class="sec others">.*?</section>', _article(site, "0440-51"), re.S).group(0)
+    assert "<h2>同じ日のほかの試合</h2>" in sec
+    assert 'href="/game/0440-52/"' in sec and "三遠 vs 北海道" in sec
+    assert "滋賀 vs A東京" in sec and "/game/0440-53/" not in sec and "予報なし" in sec      # 予報の無い試合は文字だけ
+    assert 'href="/game/0440-51/"' not in sec                                              # 自分自身は出さない
+    alone = _article(site, "0441-51")                                                      # その日に1試合だけなら、節を出さない
+    assert "同じ日のほかの試合" not in alone
+
+
+def test_game_page_has_previous_and_next_game(site):
+    a = _article(site, "0440-51")
+    assert 'rel="next" href="/game/0440-52/"' in a and 'rel="prev"' not in a
+    b = _article(site, "0440-52")
+    assert 'rel="prev" href="/game/0440-51/"' in b and 'rel="next"' not in b
+
+
+def test_game_page_links_to_method_results_and_strategy(site):
+    a = _article(site, "0441-51")
+    for href in ("/about/", "/results/", "/strategy/"):
+        assert f'href="{href}"' in a, href
+
+
+def test_results_page_links_to_strategy(site):
+    main = re.search(r"<main.*?</main>", (site / "results/index.html").read_text(encoding="utf-8"), re.S).group(0)
+    assert 'href="/strategy/"' in main

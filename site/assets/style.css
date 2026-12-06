@@ -258,3 +258,9 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .daynav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin: 22px 0 6px; font-size: .95em; }
 .daynav a[rel="next"] { text-align: right; }
 .daynav > :nth-child(2) { text-align: center; }
+
+/* 試合ページの下：前後の試合 */
+.gamenav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 4px; font-size: .95em; }
+.gamenav a[rel="next"] { text-align: right; }
+.others .rc span { color: var(--muted); }
+.others .rc li > span:first-child { color: var(--ink); }
