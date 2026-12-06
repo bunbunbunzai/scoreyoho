@@ -683,6 +683,33 @@ def top_next(data: dict) -> str:
             f'{note}<ol class="nx-list">{rows}</ol><p class="more"><a href="/day/{d}/">{md}の試合を表で見る</a></p></section>')
 
 
+def top_today(data: dict) -> str:
+    """トップの「今日の試合」：今日の試合がすべて締切を過ぎてから、採点が済むまでのあいだだけ出す（それ以外は空文字）。
+    締切前の試合が残っているあいだは「今日の予報」が、採点が済んだあとは「直近の答え合わせ」が、今日の試合を出している。"""
+    now = data["now"]
+    today = now.strftime("%Y%m%d")
+    gs = _day_order(today, data)
+    if not gs or sitekit.next_day({k: list(v.values()) for k, v in data["games"].items()}, now) == today:
+        return ""
+    if not any(g["gid"] in data["preds"] and g["gid"] not in data["ledger"] for g in gs):
+        return ""
+    items = []
+    for g in gs:
+        pred = data["preds"].get(g["gid"])
+        name = f'{esc(g["home"])} vs {esc(g["away"])}'
+        if pred:
+            no = pred["marks"]["◎"]
+            res = sitekit.result_short(data["ledger"].get(g["gid"]), True)
+            items.append(f'<li><a href="/game/{g["gid"]}/">{name}</a><span>{esc(g["tipoff"])}・◎ '
+                         f'{esc(bands.label(no, data["options"], g["home"], g["away"]))}・{esc(res)}</span></li>')
+        else:
+            items.append(f'<li><span>{name}</span><span>{esc(g["tipoff"])}・予報なし</span></li>')
+    md = esc(sitekit.fmt_md(today))
+    return (f'<section class="sec today"><h2>今日の試合<span class="h-date">{md}・{len(gs)}試合</span></h2>'
+            '<p class="nx-note">締切を過ぎた今日の試合。結果は、取得でき次第ここに出す。</p>'
+            f'<ul class="rc">{"".join(items)}</ul><p class="more"><a href="/day/{today}/">{md}の試合を表で見る</a></p></section>')
+
+
 def _by_time(rows: list[dict], data: dict) -> list[dict]:
     """台帳の行を新しい順に（日付・開始時刻・gid）。"""
     def key(r):
@@ -736,7 +763,7 @@ def top_stats(data: dict) -> str:
 def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
     body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1>{banner("top")}<p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
-            f"{top_next(data)}{top_recent(data)}{top_stats(data)}")
+            f"{top_today(data)}{top_next(data)}{top_recent(data)}{top_stats(data)}")
     write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/", ld_items=site_ld()))
 
 

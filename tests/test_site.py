@@ -764,3 +764,30 @@ def test_game_page_links_to_method_results_and_strategy(site):
 def test_results_page_links_to_strategy(site):
     main = re.search(r"<main.*?</main>", (site / "results/index.html").read_text(encoding="utf-8"), re.S).group(0)
     assert 'href="/strategy/"' in main
+
+
+# ---- トップの「今日の試合」（締切のあと、採点までのあいだ） ----
+
+def _top_main(tmp_path_factory, now):
+    out = _build_site(tmp_path_factory, now)
+    return re.search(r"<main.*?</main>", (out / "index.html").read_text(encoding="utf-8"), re.S).group(0)
+
+
+def test_top_shows_todays_games_after_the_last_deadline(tmp_path_factory):
+    m = _top_main(tmp_path_factory, "2026-12-05T13:00")
+    sec = re.search(r'<section class="sec today">.*?</section>', m, re.S).group(0)
+    assert "今日の試合" in sec and 'href="/game/0441-51/"' in sec and "結果待ち" in sec and 'href="/day/20261205/"' in sec
+    assert m.index('class="sec today"') < m.index("直近の答え合わせ")
+
+
+def test_top_has_no_today_section_before_the_deadline(site):
+    m = re.search(r"<main.*?</main>", (site / "index.html").read_text(encoding="utf-8"), re.S).group(0)
+    assert 'class="sec today"' not in m and "今日の予報" in m
+
+
+def test_top_has_no_today_section_once_all_are_scored(tmp_path_factory):
+    assert 'class="sec today"' not in _top_main(tmp_path_factory, "2026-12-04T23:30")
+
+
+def test_top_has_no_today_section_on_a_day_without_games(tmp_path_factory):
+    assert 'class="sec today"' not in _top_main(tmp_path_factory, "2026-12-06T12:00")
