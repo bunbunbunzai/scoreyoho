@@ -35,11 +35,11 @@ def site_vs(tmp_path_factory):
         config.VS_API = old
 
 
-def _build_site(tmp_path_factory):
+def _build_site(tmp_path_factory, now="2026-12-05T10:00"):
     import imgutil
     out = tmp_path_factory.mktemp("site")
     old, old_from, old_cache = os.environ.get("NOW_JST"), config.STATS_FROM, imgutil.CACHE
-    os.environ["NOW_JST"] = "2026-12-05T10:00"
+    os.environ["NOW_JST"] = now
     config.STATS_FROM = "20261201"
     imgutil.CACHE = tmp_path_factory.mktemp("imgcache")     # 画像の作り置きをリポジトリに置かない
     try:
@@ -229,10 +229,11 @@ def test_smoke_passes(site):
 
 
 def test_smoke_finds_problems(tmp_path):
-    (tmp_path / "index.html").write_text("<html><body><header>WINNER</header></body></html>", encoding="utf-8")
+    (tmp_path / "index.html").write_text('<html><head><script type="application/ld+json">{"a": </script></head>'
+                                         "<body><header>WINNER</header></body></html>", encoding="utf-8")
     r = subprocess.run([sys.executable, SMOKE, str(tmp_path)], capture_output=True, text=True)
     assert r.returncode == 1
-    for word in ("title", "description", "canonical", "商品名", "sitemap.xml", "feed.xml", "build-stats.json"):
+    for word in ("title", "description", "canonical", "商品名", "sitemap.xml", "feed.xml", "build-stats.json", "JSON-LD が読めない"):
         assert word in r.stdout
 
 
@@ -577,3 +578,47 @@ def test_lab_player_page_is_hidden(site):
     assert (site / "3d/three.module.min.js").stat().st_size > 100_000
     assert "/lab/" not in (site / "index.html").read_text(encoding="utf-8")
     assert "/lab-player.js?v=" in h
+
+
+# ---- 構造化データ（JSON-LD）----
+
+def _ld(site, path):
+    """そのページの JSON-LD を全部読む（path は "/results/" のようなサイトのパス）。"""
+    rel = path.strip("/")
+    f = site / rel / "index.html" if (not rel or path.endswith("/")) else site / rel
+    h = f.read_text(encoding="utf-8")
+    return [json.loads(m.replace("<\\/", "</")) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)]
+
+
+def _ld_of(site, path, typ):
+    return [d for d in _ld(site, path) if d.get("@type") == typ]
+
+
+def test_ld_escapes_closing_tags():
+    out = build.ld({"name": '</script><b>"x"'})
+    assert out.startswith('<script type="application/ld+json">') and out.endswith("</script>")
+    assert "</script><b>" not in out
+    inner = out[len('<script type="application/ld+json">'):-len("</script>")]
+    assert json.loads(inner.replace("<\\/", "</")) == {"@context": "https://schema.org", "name": '</script><b>"x"'}
+
+
+def test_top_has_website_and_organization(site):
+    ws = _ld_of(site, "/", "WebSite")
+    assert len(ws) == 1 and ws[0]["url"] == "https://www.scoreyoho.com/" and ws[0]["inLanguage"] == "ja" and ws[0]["name"] == "スコア予報"
+    org = _ld_of(site, "/", "Organization")
+    assert len(org) == 1 and config.X_URL in org[0]["sameAs"] and org[0]["url"] == "https://www.scoreyoho.com/"
+
+
+def test_pages_have_breadcrumbs(site):
+    bc = _ld_of(site, "/results/", "BreadcrumbList")
+    assert len(bc) == 1
+    items = bc[0]["itemListElement"]
+    assert [(i["position"], i["name"], i["item"]) for i in items] == [
+        (1, "トップ", "https://www.scoreyoho.com/"), (2, "予報の答え合わせ", "https://www.scoreyoho.com/results/")]
+    assert not _ld_of(site, "/", "BreadcrumbList") and not _ld_of(site, "/404.html", "BreadcrumbList")
+    for path in ("/strategy/", "/about/", "/operator/", "/privacy/", "/contact/"):
+        assert len(_ld_of(site, path, "BreadcrumbList")) == 1, path
+
+
+def test_vs_page_has_breadcrumb(site_vs):
+    assert _ld_of(site_vs, "/vs/", "BreadcrumbList")[0]["itemListElement"][-1]["name"] == "AI vs あなた"

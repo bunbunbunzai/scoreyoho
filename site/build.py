@@ -102,11 +102,36 @@ MARK_SVG = ('<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focu
             '<rect x="5" y="13" width="5" height="5" rx="1" fill="#fff"/><rect x="13" y="13" width="5" height="5" rx="1" fill="#fff"/></svg>')
 
 
-def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False, og_image: str = "/og/default.png") -> str:
-    """全ページ共通の枠（head・ヘッダー・フッター）。"""
+def ld(obj: dict) -> str:
+    """構造化データ（JSON-LD）の script。文字列の中の「</」は「<\\/」にして、ページを壊さない。"""
+    d = obj if "@context" in obj else {"@context": "https://schema.org", **obj}
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def site_ld() -> list[dict]:
+    """サイトそのものと運営者（トップに入れる）。"""
+    home = f"{config.BASE_URL}/"
+    org = {"@type": "Organization", "@id": f"{home}#org", "name": config.SITE_NAME, "url": home, "sameAs": [config.X_URL, config.IG_URL]}
+    site = {"@type": "WebSite", "@id": f"{home}#site", "name": config.SITE_NAME, "url": home, "inLanguage": "ja",
+            "description": config.DESC, "publisher": {"@id": org["@id"]}}
+    return [site, org]
+
+
+def _crumb_ld(crumbs: list[tuple[str, str]]) -> dict:
+    """パンくず（トップ → … → そのページ）。crumbs はトップの次からの（名前, パス）。"""
+    items = [("トップ", "/")] + list(crumbs)
+    return {"@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": f"{config.BASE_URL}{p}"}
+                                for i, (n, p) in enumerate(items)]}
+
+
+def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False, og_image: str = "/og/default.png",
+         crumbs: list[tuple[str, str]] | None = None, ld_items: list[dict] | None = None) -> str:
+    """全ページ共通の枠（head・ヘッダー・フッター）。crumbs があればパンくずの構造化データを、ld_items があればその構造化データも head に入れる。"""
     d = esc(desc or config.DESC)
     url = f"{config.BASE_URL}{path}"
     robots = '<meta name="robots" content="noindex">' if noindex else ""
+    lds = "".join(ld(x) for x in ([_crumb_ld(crumbs)] if crumbs else []) + list(ld_items or []))
     sister = f'姉妹サイト：<a href="{esc(config.SISTER[1])}">{esc(config.SISTER[0])}</a>'
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -122,7 +147,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
-<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}
+<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
 </head><body>
 <header class="site-head"><div class="wrap head-in">
 <a class="brand" href="/">{MARK_SVG}<span>{esc(config.SITE_NAME)}</span></a>
@@ -577,7 +602,7 @@ def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
     body = (f'<h1 class="top-title">Bリーグ全試合のスコア予報</h1>{banner("top")}<p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
             f"{top_next(data)}{top_recent(data)}{top_stats(data)}")
-    write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/"))
+    write("/", page(f"{config.SITE_NAME}｜Bリーグ全試合の点差をAIが予想", body, "/", ld_items=site_ld()))
 
 
 # ---- 予報の答え合わせ・買い方別 ----
@@ -645,10 +670,12 @@ def build_results(data: dict) -> None:
                  f'<p class="note">全試合の採点の記録は<a href="{esc(config.REPO)}/blob/main/results_ledger.csv">CSV</a>でも見られる。</p></section>')
         body = head + overall + leagues + monthly + conf + table
     write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
-                            desc="Bリーグ全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・自信度別と、直近の試合の結果。"))
+                            desc="Bリーグ全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・自信度別と、直近の試合の結果。",
+                            crumbs=[RESULTS_CRUMB]))
 
 
 STRATEGY_NAMES = {"◎": "◎だけ", "◎〇": "◎と〇", "◎〇▲": "◎〇▲"}
+RESULTS_CRUMB = ("予報の答え合わせ", "/results/")
 
 
 def build_strategy(data: dict) -> None:
@@ -668,7 +695,8 @@ def build_strategy(data: dict) -> None:
             f'<tbody>{trs}</tbody></table></div>'
             '<p class="note">このサイトの成績（<a href="/results/">予報の答え合わせ</a>）は◎〇▲で出している。</p>')
     write("/strategy/", page(f"買い方別の回収率｜{config.SITE_NAME}", body, "/strategy/",
-                             desc="スコア予報の◎だけ・◎と〇・◎〇▲の3つの買い方で比べた、的中率と回収率。"))
+                             desc="スコア予報の◎だけ・◎と〇・◎〇▲の3つの買い方で比べた、的中率と回収率。",
+                             crumbs=[RESULTS_CRUMB, ("買い方別の回収率", "/strategy/")]))
 
 
 # ---- 説明のページ ----
@@ -771,10 +799,14 @@ NOT_FOUND = ('<h1>ページが見つかりません</h1><p>URLが変わったか
 def build_info_pages() -> None:
     name = config.SITE_NAME
     write("/about/", page(f"予報の方法｜{name}", about_body(), "/about/",
-                          desc="スコア予報の作り方。材料、AIが決めること、16通りの確率の出し方、◎〇▲と自信度、予報を出す時刻、採点の決まり。"))
-    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者、SNS、姉妹サイト、免責事項。"))
-    write("/privacy/", page(f"プライバシーポリシー｜{name}", privacy_body(), "/privacy/", desc=f"{name}が扱う情報と、その使い方。"))
-    write("/contact/", page(f"お問い合わせ｜{name}", contact_body(), "/contact/", desc=f"{name}へのお問い合わせの方法。"))
+                          desc="スコア予報の作り方。材料、AIが決めること、16通りの確率の出し方、◎〇▲と自信度、予報を出す時刻、採点の決まり。",
+                          crumbs=[("予報の方法", "/about/")]))
+    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者、SNS、姉妹サイト、免責事項。",
+                             crumbs=[("運営者情報", "/operator/")]))
+    write("/privacy/", page(f"プライバシーポリシー｜{name}", privacy_body(), "/privacy/", desc=f"{name}が扱う情報と、その使い方。",
+                            crumbs=[("プライバシーポリシー", "/privacy/")]))
+    write("/contact/", page(f"お問い合わせ｜{name}", contact_body(), "/contact/", desc=f"{name}へのお問い合わせの方法。",
+                            crumbs=[("お問い合わせ", "/contact/")]))
     write("/404.html", page(f"ページが見つかりません｜{name}", NOT_FOUND, "/404.html", noindex=True))
 
 
@@ -839,7 +871,8 @@ def build_vs() -> None:
             f'<section class="sec"><h2>あなたの成績</h2><div data-vs-me data-api="{api}"><p>まだ参加していない。試合のページの「AI vs あなた」から選ぶと、ここに出る。</p></div></section>'
             f'<section class="sec"><h2>ルール</h2><ul class="vs-rules">{rules}</ul></section>')
     write("/vs/", page(f"AI vs あなた（点差でAIと勝負・月間ランキング）｜{config.SITE_NAME}", body, "/vs/",
-                       desc="Bリーグの試合ごとに点差を1つ選んで、AIの予報と勝負する無料のゲーム。月ごとの回収率でランキングを出す。"))
+                       desc="Bリーグの試合ごとに点差を1つ選んで、AIの予報と勝負する無料のゲーム。月ごとの回収率でランキングを出す。",
+                       crumbs=[("AI vs あなた", "/vs/")]))
 
 
 # ---- AI vs あなた：サーバーが読む試合と結果（/vsgame/） ----

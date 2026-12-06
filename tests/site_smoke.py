@@ -2,6 +2,7 @@
 
 使い方：python tests/site_smoke.py _site
 全HTMLの title・description・canonical、フッターの3つの文と相談先、ヘッダーに商品名が無いこと、公式の深いリンクが無いこと、
+構造化データ（JSON-LD）が読めること、
 sitemap.xml と feed.xml が読めること、build-stats.json があることを確かめる。問題を1行ずつ出し、1つでもあれば終了コード1。
 """
 from __future__ import annotations
@@ -39,6 +40,11 @@ def check_page(rel: str, t: str) -> list[str]:
         out.append(f"{rel}: ヘッダーに商品名がある（{PRODUCT.search(head.group(0)).group(0)}）")
     if DEEP.search(t):
         out.append(f"{rel}: 公式サイトの深いページへのリンクがある")
+    for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+        try:
+            json.loads(m.replace("<\\/", "</"))
+        except ValueError:
+            out.append(f"{rel}: JSON-LD が読めない")
     return out
 
 
