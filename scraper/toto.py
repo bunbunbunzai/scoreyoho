@@ -347,29 +347,148 @@ def prev_week_url(html: str, base_url: str) -> str | None:
     return urljoin(base_url, a["href"]) if a is not None and a.get("href") else None
 
 
-def cmd_results(weeks: int) -> int:
-    """今週から前へ weeks 週たどって data/winner/results.json に足す。読めない文があれば最後に失敗で終える。"""
-    sess = _session()
-    url, html = common.follow(sess, RESULTS)
-    cur = common.load_json("winner/results.json", default={})
-    unknown_all, bad, read = [], False, 0
+HIST = "soccer/hist.json"      # サッカーの90分のスコア（チームの材料のもと）。くじ結果のページから作る
+FIRST_WEEKS = 20               # hist が無いとき（初回）にさかのぼる週の数
+_WEEK = re.compile(r"dateFrom=(\d{4})-(\d{2})-(\d{2}).*?dateTo=(\d{4})-(\d{2})-(\d{2})")
+_MONTH_DAY = re.compile(r"(\d{1,2})月(\d{1,2})日")
+_R = "SPIN067__select__result__list__"
+
+
+def week_range(html: str) -> tuple[date, date] | None:
+    """くじ結果のページが載せている週（前の週・次の週へのリンクの dateFrom・dateTo から読む）。"""
+    m = _WEEK.search(html)
+    if not m:
+        return None
+    y1, m1, d1, y2, m2, d2 = map(int, m.groups())
+    return date(y1, m1, d1), date(y2, m2, d2)
+
+
+def date_in_week(text: str, week: tuple[date, date]) -> str:
+    """「12月6日 (日)」に、その週に入る年を補って「20261206」。週に入らなければ ValueError。"""
+    m = _MONTH_DAY.search(text)
+    if not m:
+        raise ValueError(f"日付が読めない: {text}")
+    for year in {week[0].year, week[1].year}:
+        try:
+            d = date(year, int(m.group(1)), int(m.group(2)))
+        except ValueError:
+            continue
+        if week[0] <= d <= week[1]:
+            return d.strftime("%Y%m%d")
+    raise ValueError(f"日付がその週に入らない: {text}")
+
+
+def _soccer_result(a) -> dict:
+    """くじ結果の1試合（サッカー）。形が分からなければ ValueError。"""
+    names = [han(_text(x)) for x in a.select(f".{_R}team--name")]
+    if len(names) != 2 or not all(names):
+        raise ValueError("チーム名が読めない")
+    home, away = names
+    out = {"home": home, "away": away, "sport": "soccer"}
+    note = han(_text(a.select_one(f".{_R}text")))
+    if a.select_one(f".{_R}text--failure") is not None and "不成立" in _text(a.select_one(f".{_R}text--failure")):
+        return {**out, "status": "不成立", "label": "不成立", "home_score": None, "away_score": None, "win_no": None, "payout_yen": None}
+    if "発表前" in note:
+        return {**out, "status": "発表前"}
+    score = [_text(x) for x in a.select(f".{_R}score--name")]
+    num = _text(a.select_one(f".{_R}num"))
+    yen = re.search(r"当せん金[:：]([\d,]+)円", _text(a.select_one(f".{_R}result")))
+    if len(score) != 2 or not all(s.isdigit() for s in score) or not num.isdigit() or not yen:
+        raise ValueError("スコア・番号・当せん金が読めない")
+    hs, as_, no = int(score[0]), int(score[1]), int(num)
+    if soccer.no_for(hs, as_) != no:
+        raise ValueError(f"スコア {hs}-{as_} と番号 {no} が合わない")
+    if note and note != soccer.official(no, home, away):
+        raise ValueError(f"選択肢の文が、決めてあるものと合わない: {note}")
+    return {**out, "status": "当せん", "label": soccer.label(no, home, away), "home_score": hs, "away_score": as_, "win_no": no,
+            "payout_yen": int(yen.group(1).replace(",", ""))}
+
+
+def parse_soccer_results(html: str) -> tuple[list[dict], list[str]]:
+    """1週間分のサッカーのくじ結果。（gid・日付・リーグ・節を付けた並び, 読めなかった文の並び）。
+    読めなかった試合は status「不明」、まだ発表されていない試合は「発表前」で並びに入れる。"""
+    soup = BeautifulSoup(html, "html.parser")
+    week = week_range(html)
+    out, unknown = [], []
+    day, league, section = "", "", ""
+    for el in soup.select('p.c-gradationLineTitle__ttl, div.cp-game-list__ttl--cntr, a[href*="LnkSoccerMatchDetail"]'):
+        if el.name == "p":
+            if week and _MONTH_DAY.search(_text(el)):
+                day = date_in_week(_text(el), week)
+            continue
+        if el.name == "div":
+            words = _text(el).split(" ")
+            league, section = words[0], " ".join(words[1:])
+            continue
+        href = el.get("href", "")
+        c = re.search(r"commodityId=([0-9A-Z]+)", href)
+        h = re.search(r"holdCntId=(\d+)", href)
+        gid = f"{h.group(1)}-{c.group(1)}" if c and h else None
+        text = han(_text(el))
+        try:
+            r = _soccer_result(el)
+            if not gid or not day:
+                raise ValueError("試合の番号か日付が読めない")
+        except ValueError as e:
+            unknown.append(f"{text}（{e}）")
+            if gid:
+                out.append({"gid": gid, "status": "不明", "text": text, "sport": "soccer"})
+            continue
+        out.append({"gid": gid, "date": day, "league": league, "section": section, **r})
+    return out, unknown
+
+
+def _walk(sess, start: str, weeks: int, parse, what: str):
+    """くじ結果のページを今週から前へ weeks 週たどり、(読めたページの数, 結果の並び, 読めなかった文, 読めないページがあったか) を返す。"""
+    url, html = common.follow(sess, start)
+    res_all, unknown_all, bad, read = [], [], False, 0
     for i in range(weeks):
         if not is_winner_page(html) or "SPIN067__select__week" not in html:
-            print(f"::error::くじ結果のページが読めない（メンテナンスか、ページの形が変わった）: {url}", flush=True)
+            print(f"::error::くじ結果（{what}）のページが読めない（メンテナンスか、ページの形が変わった）: {url}", flush=True)
             bad = True
             break
-        res, unknown = parse_results(html)
+        res, unknown = parse(html)
         read += 1
-        for r in res:
-            if r["status"] == "不明" and cur.get(r["gid"], {}).get("status") not in (None, "不明"):
-                continue   # 前に読めた結果は、読めなくなった文で上書きしない
-            cur[r["gid"]] = r
+        res_all.extend(res)
         unknown_all.extend(unknown)
         nxt = prev_week_url(html, url) if i + 1 < weeks else None
         if not nxt:
             break
         url, html = common.follow(sess, nxt)
-    if not read:
+    return read, res_all, unknown_all, bad
+
+
+_LOTTERY_KEYS = ("gid", "home", "away", "status", "label", "home_score", "away_score", "win_no", "payout_yen", "sport", "text")
+_HIST_KEYS = ("date", "league", "section", "home", "away", "home_score", "away_score", "status")
+
+
+def cmd_results(weeks: int) -> int:
+    """今週から前へ weeks 週たどって data/winner/results.json に足す（バスケ、サッカーの順）。
+    サッカーは、90分のスコアを data/soccer/hist.json にもためる（初回は FIRST_WEEKS 週）。読めない文があれば最後に失敗で終える。"""
+    sess = _session()
+    cur = common.load_json("winner/results.json", default={})
+    hist = common.load_json(HIST, default={})
+    unknown_all, bad, read_any = [], False, False
+    for sport, start, parse, what in (("basket", RESULTS, parse_results, "バスケ"), ("soccer", S_RESULTS, parse_soccer_results, "サッカー")):
+        n = FIRST_WEEKS if sport == "soccer" and not hist else weeks
+        read, res, unknown, failed = _walk(sess, start, n, parse, what)
+        bad = bad or failed
+        unknown_all.extend(unknown)
+        if not read:
+            continue
+        read_any = True
+        for r in res[::-1]:      # 古い週から順に入れる（同じ試合が2回出たら、新しいページの内容を残す）
+            if r["status"] == "発表前":
+                continue
+            if r["status"] == "不明" and cur.get(r["gid"], {}).get("status") not in (None, "不明"):
+                continue   # 前に読めた結果は、読めなくなった文で上書きしない
+            cur[r["gid"]] = {k: r[k] for k in _LOTTERY_KEYS if k in r} if sport == "soccer" else r
+            if sport == "soccer" and r["status"] in ("当せん", "不成立"):
+                hist[r["gid"]] = {k: r[k] for k in _HIST_KEYS}
+        if sport == "soccer":
+            common.save_json(HIST, dict(sorted(hist.items())))
+            print(f"サッカーの試合の記録 {len(hist)} 件（保存済みの合計）", flush=True)
+    if not read_any:
         return 1   # 1ページも読めていないので、何も書かない
     common.save_json("winner/results.json", dict(sorted(cur.items())))
     print(f"くじ結果 {len(cur)} 件（保存済みの合計）", flush=True)

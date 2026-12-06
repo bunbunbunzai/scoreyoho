@@ -124,3 +124,84 @@ def test_odds_stop_when_the_choices_are_not_the_official_18(tmp_data, monkeypatc
     _serve(monkeypatch, {"ClosingGameSuccer": raw("toto_soccer_game.html")})
     assert toto.cmd_odds("20261209") == 1
     assert not (tmp_data / "winner/odds/20261209/0441-20.jsonl").exists()
+
+
+# ---- くじ結果（採点と、チームの材料のもと） ----
+
+def _by(res, home):
+    return next(r for r in res if r["home"] == home)
+
+
+def test_soccer_results_of_this_week():
+    res, unknown = toto.parse_soccer_results(raw("toto_soccer_results.html"))
+    assert not unknown and len(res) == 30
+    kinds = {}
+    for r in res:
+        kinds[r["status"]] = kinds.get(r["status"], 0) + 1
+    assert kinds == {"当せん": 26, "発表前": 3, "不成立": 1}
+    r = res[0]
+    assert (r["gid"], r["date"], r["league"], r["section"], r["home"], r["away"], r["home_score"], r["away_score"], r["win_no"],
+            r["payout_yen"], r["label"], r["sport"]) == \
+        ("0440-28", "20261206", "J1リーグ", "第18節", "柏", "福岡", 1, 0, 1, 1520, "柏勝利 1-0", "soccer")
+    assert _by(res, "G大阪")["away"] == "横浜FM" and _by(res, "G大阪")["win_no"] == 15          # 全角の英字は半角に
+    r = _by(res, "山形")
+    assert (r["home_score"], r["away_score"], r["win_no"], r["label"], r["payout_yen"]) == (3, 3, 18, "引き分け 3-3以上", 4320)
+    r = _by(res, "愛媛")
+    assert (r["status"], r["label"], r["win_no"], r["home_score"], r["league"], r["date"]) == ("不成立", "不成立", None, None, "J3リーグ", "20261206")
+    assert _by(res, "今治")["status"] == "発表前"
+    assert {r["date"] for r in res} == {"20261204", "20261205", "20261206"}
+
+
+def test_soccer_results_of_the_week_before():
+    res, unknown = toto.parse_soccer_results(raw("toto_soccer_results_prev.html"))
+    assert not unknown and len(res) == 57 and {r["status"] for r in res} == {"当せん"}
+    assert {r["date"] for r in res} == {"20261125", "20261128", "20261129"}
+    r = _by(res, "町田")
+    assert (r["away"], r["home_score"], r["away_score"], r["win_no"], r["label"]) == ("東京V", 4, 1, 7, "町田勝利 4得点以上")
+    assert all(soccer.no_for(r["home_score"], r["away_score"]) == r["win_no"] for r in res)
+
+
+def test_a_number_that_does_not_fit_the_score_is_not_guessed():
+    html = raw("toto_soccer_results.html").replace('list__num u-font-number">1<', 'list__num u-font-number">2<', 1)
+    res, unknown = toto.parse_soccer_results(html)
+    assert len(unknown) == 1 and "柏" in unknown[0]
+    assert res[0]["status"] == "不明" and res[0]["gid"] == "0440-28"
+
+
+@pytest.mark.parametrize("text, week, want", [
+    ("12月6日 (日)", (date(2026, 11, 30), date(2026, 12, 6)), "20261206"),
+    ("1月2日 (土)", (date(2026, 12, 28), date(2027, 1, 3)), "20270102"),
+    ("12月30日 (水)", (date(2026, 12, 28), date(2027, 1, 3)), "20261230")])
+def test_result_dates_take_the_year_from_the_week(text, week, want):
+    assert toto.date_in_week(text, week) == want
+
+
+def test_a_date_outside_the_week_is_an_error():
+    with pytest.raises(ValueError):
+        toto.date_in_week("3月3日 (水)", (date(2026, 11, 30), date(2026, 12, 6)))
+
+
+def test_results_command_saves_the_lottery_results_and_the_history(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-06T22:50")
+    _serve(monkeypatch, {"PGSPIN058": raw("toto_results.html"), "ResultSoccer": raw("toto_soccer_results.html"),
+                         "PGSPIN062": raw("toto_soccer_results_prev.html")})
+    assert toto.cmd_results(1) == 0
+    results = json.loads((tmp_data / "winner/results.json").read_text(encoding="utf-8"))
+    r = results["0440-28"]
+    assert (r["status"], r["win_no"], r["payout_yen"], r["label"], r["sport"]) == ("当せん", 1, 1520, "柏勝利 1-0", "soccer")
+    assert any(v.get("sport") != "soccer" for v in results.values())                  # バスケの結果も入っている
+    assert not any(v["status"] == "発表前" for v in results.values())
+    hist = json.loads((tmp_data / "soccer/hist.json").read_text(encoding="utf-8"))
+    assert len(hist) == 26 + 1 + 57                                                   # 初回はさかのぼる（発表前は入れない）
+    h = hist["0440-28"]
+    assert h == {"date": "20261206", "league": "J1リーグ", "section": "第18節", "home": "柏", "away": "福岡",
+                 "home_score": 1, "away_score": 0, "status": "当せん"}
+    assert hist["0440-2T"]["status"] == "不成立"
+
+
+def test_results_command_fails_when_the_soccer_page_is_down_but_keeps_the_basket_results(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-06T22:50")
+    _serve(monkeypatch, {"PGSPIN058": raw("toto_results.html"), "ResultSoccer": MAINT})
+    assert toto.cmd_results(1) == 1
+    results = json.loads((tmp_data / "winner/results.json").read_text(encoding="utf-8"))
+    assert results and not (tmp_data / "soccer/hist.json").exists()
