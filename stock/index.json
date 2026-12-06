@@ -1,0 +1,828 @@
+[
+ {
+  "file": "banners/ban-top-jb.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "トップ（サッカーとバスケの両方を載せるとき）",
+  "sport": "both",
+  "tags": [
+   "トップ",
+   "入口"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーの入口（サッカーのトップ・一覧）",
+  "sport": "soccer",
+  "tags": [
+   "トップ",
+   "入口",
+   "Jリーグ"
+  ],
+  "note": "パソコンではスタジアムの下の端が少し切れる（絵としては問題ない）"
+ },
+ {
+  "file": "banners/ban-forecast.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "予報の入口（どのページにも使える予備）",
+  "sport": "both",
+  "tags": [
+   "予報",
+   "気象台",
+   "予備"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-games-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーの試合一覧・日付ページ",
+  "sport": "soccer",
+  "tags": [
+   "試合一覧",
+   "日付"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-games-jb.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "両方の競技の試合一覧・日付ページ",
+  "sport": "both",
+  "tags": [
+   "試合一覧",
+   "日付"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-games-soccer-wx.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーの試合一覧の別案（枠に天気マーク入り）",
+  "sport": "soccer",
+  "tags": [
+   "試合一覧",
+   "日付",
+   "別案"
+  ],
+  "note": "パソコンでは枠の下の端が少し切れる"
+ },
+ {
+  "file": "banners/ban-games-jb-wx.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "両方の競技の試合一覧の別案（空に天気マーク）",
+  "sport": "both",
+  "tags": [
+   "試合一覧",
+   "日付",
+   "別案"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-days.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "日付の一覧（カレンダー）",
+  "sport": "both",
+  "tags": [
+   "日付の一覧",
+   "カレンダー"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-method-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーの「予報の方法」",
+  "sport": "soccer",
+  "tags": [
+   "予報の方法"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-results-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーの「予報の答え合わせ」",
+  "sport": "soccer",
+  "tags": [
+   "答え合わせ",
+   "成績"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-vs-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "「AI vs あなた」のサッカー版",
+  "sport": "soccer",
+  "tags": [
+   "AI vs あなた",
+   "対戦"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-vs-soccer-wide.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "「AI vs あなた」のサッカー版の別案（2人を大きく）",
+  "sport": "soccer",
+  "tags": [
+   "AI vs あなた",
+   "対戦",
+   "別案"
+  ],
+  "note": "見出しの下に置くと、パソコンでは頭と足元、スマホではロボットが切れる。全体が見える場所向け"
+ },
+ {
+  "file": "banners/ban-strategy.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "買い方を比べるページ",
+  "sport": "both",
+  "tags": [
+   "買い方",
+   "比べる"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-team-basket.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "バスケのチームのページ",
+  "sport": "basket",
+  "tags": [
+   "チーム"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-team-soccer.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーのチームのページ",
+  "sport": "soccer",
+  "tags": [
+   "チーム"
+  ],
+  "note": "パソコンでは足元が少し切れる"
+ },
+ {
+  "file": "banners/ban-team-basket-close.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "バスケのチームのページの別案（選手を大きく）",
+  "sport": "basket",
+  "tags": [
+   "チーム",
+   "別案"
+  ],
+  "note": "選手の腰から下は切れている絵"
+ },
+ {
+  "file": "banners/ban-team-soccer-close.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "サッカーのチームのページの別案（選手を大きく）",
+  "sport": "soccer",
+  "tags": [
+   "チーム",
+   "別案"
+  ],
+  "note": "選手のひざから下は切れている絵"
+ },
+ {
+  "file": "banners/ban-data.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "データのページ（点差・スコアの出方）",
+  "sport": "any",
+  "tags": [
+   "データ",
+   "分布",
+   "グラフ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-verify.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "予報の確かさの検証",
+  "sport": "both",
+  "tags": [
+   "検証",
+   "確かさ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-guide.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "初めての人向けの解説",
+  "sport": "both",
+  "tags": [
+   "解説",
+   "初めて",
+   "ガイド"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-faq.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "よくある質問",
+  "sport": "both",
+  "tags": [
+   "質問",
+   "FAQ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-weekly.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "週のまとめ",
+  "sport": "any",
+  "tags": [
+   "週のまとめ",
+   "振り返り"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-column.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "コラム（読みもの）の一覧",
+  "sport": "any",
+  "tags": [
+   "コラム",
+   "読みもの"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-news.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "速報の一覧",
+  "sport": "both",
+  "tags": [
+   "速報",
+   "ニュース"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-contact.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "お問い合わせ",
+  "sport": "any",
+  "tags": [
+   "お問い合わせ",
+   "連絡"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-absence.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "欠場・けが",
+  "sport": "both",
+  "tags": [
+   "欠場",
+   "けが",
+   "離脱",
+   "ベンチ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-newface.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "新加入・移籍",
+  "sport": "both",
+  "tags": [
+   "新加入",
+   "移籍",
+   "補強",
+   "ロッカー"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-streak-up.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "連勝・好調",
+  "sport": "both",
+  "tags": [
+   "連勝",
+   "好調",
+   "上り調子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-streak-down.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "連敗・不調",
+  "sport": "both",
+  "tags": [
+   "連敗",
+   "不調",
+   "下り調子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-upset.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "番狂わせ・波乱",
+  "sport": "both",
+  "tags": [
+   "番狂わせ",
+   "波乱",
+   "荒れる"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-close.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "接戦",
+  "sport": "both",
+  "tags": [
+   "接戦",
+   "互角",
+   "五分",
+   "引き分け",
+   "延長"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-blowout.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "大差の試合",
+  "sport": "both",
+  "tags": [
+   "大差",
+   "圧勝",
+   "大勝"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-derby.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "ライバル対決",
+  "sport": "any",
+  "tags": [
+   "ライバル",
+   "ダービー",
+   "注目の対戦"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-home.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "ホームの強さ",
+  "sport": "both",
+  "tags": [
+   "ホーム",
+   "本拠地"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-away.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "遠征・移動",
+  "sport": "any",
+  "tags": [
+   "アウェイ",
+   "遠征",
+   "移動"
+  ],
+  "note": "日本地図が入っている"
+ },
+ {
+  "file": "columns/col-schedule.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "日程・連戦",
+  "sport": "both",
+  "tags": [
+   "日程",
+   "連戦",
+   "中◯日",
+   "過密"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-standings.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "順位争い",
+  "sport": "any",
+  "tags": [
+   "順位",
+   "優勝争い",
+   "首位"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-cup.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "カップ戦・トーナメント",
+  "sport": "both",
+  "tags": [
+   "カップ戦",
+   "トーナメント",
+   "天皇杯",
+   "ルヴァン",
+   "決勝"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-opening.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "開幕・再開",
+  "sport": "both",
+  "tags": [
+   "開幕",
+   "再開",
+   "シーズン"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-winter.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "冬の中断・オフシーズン",
+  "sport": "both",
+  "tags": [
+   "中断",
+   "オフ",
+   "冬"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-tactics.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "戦術・采配",
+  "sport": "both",
+  "tags": [
+   "戦術",
+   "采配",
+   "監督"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-data.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "データで読む",
+  "sport": "both",
+  "tags": [
+   "データ",
+   "分析",
+   "数字"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-weekly.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "週のまとめ・振り返り",
+  "sport": "both",
+  "tags": [
+   "週のまとめ",
+   "振り返り",
+   "今週"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-beginner.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "はじめての人向け",
+  "sport": "both",
+  "tags": [
+   "初めて",
+   "入門",
+   "遊び方",
+   "買い方"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-hit.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "予報が当たった",
+  "sport": "both",
+  "tags": [
+   "的中",
+   "当たり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-miss.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "予報が外れた・見直し",
+  "sport": "both",
+  "tags": [
+   "外れ",
+   "見直し",
+   "反省"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-weather.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "実際の天気と試合（雨・風）",
+  "sport": "soccer",
+  "tags": [
+   "天気",
+   "雨",
+   "風",
+   "ピッチ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-goals.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "点の取り合い（サッカー）",
+  "sport": "soccer",
+  "tags": [
+   "得点",
+   "ゴール",
+   "打ち合い"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-threes.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "点の取り合い（バスケ）",
+  "sport": "basket",
+  "tags": [
+   "得点",
+   "3ポイント",
+   "シュート"
+  ],
+  "note": ""
+ },
+ {
+  "file": "sns/og-base-soccer.jpg",
+  "kind": "sns",
+  "width": 1200,
+  "height": 630,
+  "use": "共有画像（1200×630）の下地・サッカー",
+  "sport": "soccer",
+  "tags": [
+   "共有画像",
+   "OGP",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/og-base-jb.jpg",
+  "kind": "sns",
+  "width": 1200,
+  "height": 630,
+  "use": "共有画像（1200×630）の下地・両方の競技",
+  "sport": "both",
+  "tags": [
+   "共有画像",
+   "OGP",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-base-soccer.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "正方形の投稿（1080×1080）の下地・サッカー",
+  "sport": "soccer",
+  "tags": [
+   "正方形",
+   "Instagram",
+   "X",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-base-basket.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "正方形の投稿（1080×1080）の下地・バスケ",
+  "sport": "basket",
+  "tags": [
+   "正方形",
+   "Instagram",
+   "X",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-base-jb.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "正方形の投稿（1080×1080）の下地・両方の競技",
+  "sport": "both",
+  "tags": [
+   "正方形",
+   "Instagram",
+   "X",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-hit.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "「予報が当たった」の報告（1080×1080）の下地",
+  "sport": "both",
+  "tags": [
+   "的中",
+   "報告",
+   "正方形",
+   "下地"
+  ],
+  "note": "真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/x-header.jpg",
+  "kind": "sns",
+  "width": 1500,
+  "height": 500,
+  "use": "X のプロフィールのヘッダー（1500×500）",
+  "sport": "both",
+  "tags": [
+   "X",
+   "ヘッダー",
+   "プロフィール"
+  ],
+  "note": "左下はアイコンが重なるので空けてある"
+ },
+ {
+  "file": "chara/chara-a.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "キャラクターの候補A：丸いロボット（頭に風見鶏）",
+  "sport": "any",
+  "tags": [
+   "キャラクター",
+   "候補"
+  ],
+  "note": "まだ決めていない。使う前にユーザーが選ぶ"
+ },
+ {
+  "file": "chara/chara-b.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "キャラクターの候補B：頭が雲の形",
+  "sport": "any",
+  "tags": [
+   "キャラクター",
+   "候補"
+  ],
+  "note": "まだ決めていない。使う前にユーザーが選ぶ"
+ },
+ {
+  "file": "chara/chara-c.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "キャラクターの候補C：しずく型（頭に風速計）",
+  "sport": "any",
+  "tags": [
+   "キャラクター",
+   "候補"
+  ],
+  "note": "まだ決めていない。使う前にユーザーが選ぶ"
+ },
+ {
+  "file": "chara/chara-d.jpg",
+  "kind": "chara",
+  "width": 1024,
+  "height": 1024,
+  "use": "キャラクターの候補D：傘と長靴",
+  "sport": "any",
+  "tags": [
+   "キャラクター",
+   "候補"
+  ],
+  "note": "まだ決めていない。使う前にユーザーが選ぶ"
+ }
+]

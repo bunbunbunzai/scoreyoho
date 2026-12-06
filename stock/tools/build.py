@@ -1,0 +1,140 @@
+"""stock/ の README.md・index.json・見本の一覧画像（sheet-*.jpg）を作り直す：python stock/tools/build.py [絵のある場所]
+
+一覧（manifest.py）に書いてある絵を stock/<種類>/<名前>.jpg から読む。絵のある場所を渡したときは、そこから stock/ に写してから作る。
+一覧にある絵が1枚でも無いとき、一覧に無い絵が置いてあるときは、何も書かずに止まる。
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import manifest as M  # noqa: E402
+
+STOCK = Path(__file__).resolve().parent.parent
+FINAL = Path(sys.argv[1]) if len(sys.argv) > 1 else STOCK
+FONTS = STOCK.parent / "site" / "fonts"            # サイトと同じ字（Noto Sans JP）
+FONT_B, FONT_R = str(FONTS / "NotoSansJP-Bold.otf"), str(FONTS / "NotoSansJP-Regular.otf")
+PAPER, INK, MUTED, MIST = (246, 248, 251), (20, 32, 46), (91, 107, 124), (217, 226, 236)
+SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "chara": (4, 390)}   # 列の数・1枚の幅
+
+
+def sheet(group: str, title: str, rows: list, out: Path) -> None:
+    cols, cw = SHEET[group]
+    fb, fr, ft = ImageFont.truetype(FONT_B, 17), ImageFont.truetype(FONT_R, 14), ImageFont.truetype(FONT_B, 26)
+    cells = []
+    for name, use, sport, _tags, _note in rows:
+        im = Image.open(STOCK / group / f"{name}.jpg").convert("RGB")
+        th = im.resize((cw, round(im.height * cw / im.width)), Image.LANCZOS)
+        cell = Image.new("RGB", (cw, th.height + 52), PAPER)
+        cell.paste(th, (0, 0))
+        d = ImageDraw.Draw(cell)
+        d.rectangle([0, 0, cw - 1, th.height - 1], outline=MIST)
+        f, size = fb, 17
+        while d.textlength(use, font=f) > cw - 4 and size > 11:      # 長い説明は、枠に収まるまで字を小さくする
+            size -= 1
+            f = ImageFont.truetype(FONT_B, size)
+        d.text((2, th.height + 5), use, fill=INK, font=f)
+        d.text((2, th.height + 29), f"{name}.jpg　{M.SPORT_JA[sport]}", fill=MUTED, font=fr)
+        cells.append(cell)
+    gap, pad, head = 18, 28, 64
+    ch = max(c.height for c in cells)
+    n_rows = (len(cells) + cols - 1) // cols
+    W = pad * 2 + cols * cw + (cols - 1) * gap
+    H = pad + head + n_rows * ch + (n_rows - 1) * gap + pad
+    s = Image.new("RGB", (W, H), PAPER)
+    ImageDraw.Draw(s).text((pad, pad - 4), f"スコア予報　ためてある絵：{title}（{len(cells)}枚）", fill=INK, font=ft)
+    for i, c in enumerate(cells):
+        s.paste(c, (pad + (i % cols) * (cw + gap), pad + head + (i // cols) * (ch + gap)))
+    s.save(out, "JPEG", quality=84, optimize=True)
+    print(out.name, s.size, f"{out.stat().st_size // 1024}KB")
+
+
+def main() -> None:
+    index, missing = [], []
+    for group, _title, _about, rows in M.GROUPS:
+        (STOCK / group).mkdir(parents=True, exist_ok=True)
+        for name, use, sport, tags, note in rows:
+            src = FINAL / group / f"{name}.jpg"
+            if not src.exists():
+                missing.append(str(src))
+                continue
+            if src.resolve() != (STOCK / group / f"{name}.jpg").resolve():
+                shutil.copyfile(src, STOCK / group / f"{name}.jpg")
+            w, h = Image.open(src).size
+            index.append({"file": f"{group}/{name}.jpg", "kind": group, "width": w, "height": h,
+                          "use": use, "sport": sport, "tags": tags, "note": note})
+    if missing:
+        sys.exit("絵が無い：\n" + "\n".join(missing))
+    extra = sorted(str(p.relative_to(STOCK)) for g, *_ in M.GROUPS for p in (STOCK / g).glob("*")
+                   if f"{g}/{p.name}" not in {e["file"] for e in index})
+    if extra:
+        sys.exit("一覧に無い絵が置いてある：\n" + "\n".join(extra))
+    (STOCK / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for group, title, _about, rows in M.GROUPS:
+        sheet(group, title, rows, STOCK / f"sheet-{group}.jpg")
+
+    lines = [README_HEAD.format(n=len(index))]
+    for group, title, about, rows in M.GROUPS:
+        lines.append(f"## {title}（`{group}/`、{len(rows)}枚）\n\n{about}。見本：[sheet-{group}.jpg](sheet-{group}.jpg)\n")
+        lines.append("| ファイル | 使いみち | 競技 | 気をつけること |\n|---|---|---|---|")
+        for name, use, sport, _tags, note in rows:
+            lines.append(f"| `{name}.jpg` | {use} | {M.SPORT_JA[sport]} | {note} |")
+        lines.append("")
+    lines.append(README_TAIL)
+    (STOCK / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    total = sum(p.stat().st_size for p in STOCK.rglob("*") if p.is_file())
+    print(f"{len(index)} 枚、合計 {total / 1e6:.1f}MB")
+
+
+README_HEAD = """# ためてある絵（stock）
+
+<!-- このファイルは stock/tools/build.py が作る。直すときは stock/tools/manifest.py（絵の一覧）か build.py（前後の文）を直して、作り直す -->
+
+Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報の絵です。**まだサイトでは使っていません。**
+サイトを作るプログラム（`site/build.py`）はこのフォルダーを見ないので、ここに置いただけではサイトは変わりません。
+
+- 作った日：2026-12-06（全部で {n} 枚）
+- 何がどれかは、下の表と `index.json`（プログラムから選ぶとき用。競技と、探すときの言葉が入っている）
+- 表の「競技」：「両方」はサッカーとバスケの両方（ボールや会場）が絵に入っている。「問わない」はどちらも入っておらず、どの競技のページにも使える
+- 見本の一覧：`sheet-banners.jpg`・`sheet-columns.jpg`・`sheet-sns.jpg`・`sheet-chara.jpg`
+- 切り出す前の元の画像（PNG）：パソコンの `ドキュメント\\Codex\\2026-12-04\\new-chat\\stock\\original`
+
+## 使い方
+
+- **見出し画像**：`banners/ban-<名前>.jpg` を `site/assets/img/ban-<名前>.jpg` に写す。`site/build.py` の `banner("<名前>")` が、
+  その絵を見出しの下に出す（webp も自動で作る）。パソコンでは上下の端が7%ずつ切れ、スマホでは右側の7割だけが見える。
+- **記事の絵**：`columns/col-<題材>.jpg` を、記事の上の絵と、その記事の共有画像（og:image）に使う。題材は `index.json` の `tags` で探せる。
+- **SNS用の下地**：真ん中に文字や図を重ねて使う（`site/og.py` と同じやり方）。
+- 使った絵は、ここから消さなくてよい（同じ絵を別の記事でも使う）。
+
+## 絵柄の決まり
+
+- 「天気予報 × スポーツ」。天気図の等圧線・前線の記号・晴れや雲のマークと、ボール・コート・スタジアムの組み合わせ
+- 色：空色 #0b5cad、オレンジ #f26b1d、紙の白 #f6f8fb、紺 #14202e、淡い灰青 #d9e2ec。芝の緑は使わない
+- 平面的なイラスト。文字・数字・ロゴ・エンブレム・実在のクラブや選手を思わせるものは入れない。人は後ろ姿か小さなシルエット
+"""
+
+README_TAIL = """## 作り足すとき
+
+パソコンの ChatGPT アプリ（Codex）の、プロジェクト「スコア予報」の会話「イラスト作成依頼」に続けて頼むと、タッチがそろう。
+頼むときに書くこと：
+
+- 上の「絵柄の決まり」
+- 大きさ：見出し画像は 2172×724（主題は右側6割、左4割は余白。上下の端にも余白）。記事の絵は 1730×909（主題は真ん中）。正方形は 1254×1254
+- 「切り出し・縮小は不要。PNG のまま、作業フォルダーの `stock\\original` に、指定のファイル名で保存」
+
+できた PNG は、パソコンの `ドキュメント\\Codex\\<日付>\\<会話の名前>\\stock\\original` に入る。取り込んでから、次の順で足す。
+
+1. 切り出す（どれも JPG・品質85 で保存される）
+   - 見出し画像：`python stock/tools/cut.py <元.png> stock/banners/ban-<名前>.jpg 1600 580 1.0`（最後の数は左右の寄せ。1.0＝右寄せ、0.5＝真ん中）
+   - 記事の絵：`python stock/tools/autoframe.py <元.png> stock/columns/col-<題材>.jpg 1200 630`（主題のまわりに余白を残して切る。numpy が要る）
+   - SNS用：`python stock/tools/cut.py <元.png> stock/sns/<名前>.jpg 1200 630`（正方形は `1080 1080`、X のヘッダーは `1500 500`）
+2. 見出し画像は、サイトでの見え方（パソコンとスマホ）を見る：`python stock/tools/site_view.py <確認用.jpg> stock/banners/ban-<名前>.jpg`
+3. `stock/tools/manifest.py` に1行足して、`python stock/tools/build.py` を動かす（この README・`index.json`・見本の一覧が作り直される）
+"""
+
+if __name__ == "__main__":
+    main()
