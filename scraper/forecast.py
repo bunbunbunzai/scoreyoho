@@ -1,4 +1,8 @@
-"""AI が決めた「ホームから見た点差の見込み（mu）とばらつき（sigma）」から、16通りの確率・◎〇▲・自信度を計算する。
+"""AI が決めた数から、選択肢ごとの確率・◎〇▲・自信度を計算する。
+バスケ：「ホームから見た点差の見込み（mu）とばらつき（sigma）」から16通り。
+サッカー：「ホームの得点の見込み（lh）とアウェイの得点の見込み（la）」から18通り（計算は soccer.py）。
+
+バスケの確率の求め方：
 
 確率の求め方：ホームから見た点差を平均 mu・標準偏差 sigma の正規分布とし、整数の点差 k の確率を
 Φ((k+0.5−mu)/σ) − Φ((k−0.5−mu)/σ) とする。規定時間の同点の確率は、延長が小差で決まるので、
@@ -14,6 +18,7 @@ import sys
 
 import bands
 import common
+import soccer
 
 MARKS = ["◎", "〇", "▲"]
 
@@ -66,13 +71,24 @@ def confidence(probs: list[int], marks: dict) -> str:
     return "A" if s >= CONF_A else "B" if s >= CONF_B else "C"
 
 
-def finalize(pred: dict, options: list[dict]) -> dict:
-    """予報に probs・marks・confidence を入れて返す。"""
-    probs = band_probs(float(pred["mu"]), float(pred["sigma"]), options)
-    marks = marks_from(probs)
+def is_soccer(pred: dict, game: dict | None = None) -> bool:
+    """サッカーの予報か。試合があれば試合の競技で、無ければ予報の sport の欄で決める。"""
+    return (game if game is not None else pred).get("sport") == "soccer"
+
+
+def finalize(pred: dict, options: list[dict], game: dict | None = None) -> dict:
+    """予報に probs・marks・confidence を入れて返す。サッカーの試合の予報には sport も入れる。"""
+    if is_soccer(pred, game):
+        probs = soccer.probs(float(pred["lh"]), float(pred["la"]))
+        marks = marks_from(probs)
+        pred["sport"] = "soccer"
+        pred["confidence"] = soccer.confidence(probs, marks)
+    else:
+        probs = band_probs(float(pred["mu"]), float(pred["sigma"]), options)
+        marks = marks_from(probs)
+        pred["confidence"] = confidence(probs, marks)
     pred["probs"] = probs
     pred["marks"] = marks
-    pred["confidence"] = confidence(probs, marks)
     return pred
 
 
@@ -81,18 +97,28 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
-    options = bands.load_options()
+    games = common.load_json(f"winner/games/{a.date}.json", default={})
+    options = None
     d = common.pred_dir() / a.date
-    n = 0
+    n = bad = 0
     for p in sorted(d.glob("*.json")) if d.exists() else []:
-        pred = finalize(json.loads(p.read_text(encoding="utf-8")), options)
+        pred = json.loads(p.read_text(encoding="utf-8"))
+        game = games.get(p.stem)
+        try:
+            if not is_soccer(pred, game) and options is None:
+                options = bands.load_options()
+            pred = finalize(pred, options or [], game)
+        except (KeyError, TypeError, ValueError):
+            print(f"::error::{p.stem}: 予報の数が読めない（サッカーは lh・la、バスケは mu・sigma を書く）", flush=True)
+            bad += 1
+            continue
         n += 1
         if a.write:
             p.write_text(json.dumps(pred, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         else:
             print(pred["gid"], pred["marks"], pred["confidence"])
-    print(f"{a.date}：{n} 試合", flush=True)
-    return 0
+    print(f"{a.date}：{n} 試合" + (f"（{bad} 件は計算できなかった）" if bad else ""), flush=True)
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

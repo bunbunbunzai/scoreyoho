@@ -34,11 +34,23 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
         e.append(f"phase が不正: {pred.get('phase')}")
     if pred.get("made_by") not in MAKERS:
         e.append(f"made_by が不正: {pred.get('made_by')}")
-    mu, sigma = pred.get("mu"), pred.get("sigma")
-    if not _num(mu) or not -40 <= mu <= 40:
-        e.append(f"mu は −40〜40 の数: {mu}")
-    if not _num(sigma) or not 8 <= sigma <= 18:
-        e.append(f"sigma は 8〜18 の数: {sigma}")
+    soccer_ = game.get("sport") == "soccer"
+    mu, sigma, lh, la = pred.get("mu"), pred.get("sigma"), pred.get("lh"), pred.get("la")
+    if soccer_:
+        for k, v in (("lh", lh), ("la", la)):
+            if not _num(v) or not 0.2 <= v <= 4.5:
+                e.append(f"{k} は 0.2〜4.5 の数: {v}")
+        if "mu" in pred or "sigma" in pred:
+            e.append("サッカーの予報に mu・sigma がある（lh・la を書く）")
+        if pred.get("sport") != "soccer":
+            e.append("sport が「soccer」でない（forecast.py --write をやり直す）")
+    else:
+        if not _num(mu) or not -40 <= mu <= 40:
+            e.append(f"mu は −40〜40 の数: {mu}")
+        if not _num(sigma) or not 8 <= sigma <= 18:
+            e.append(f"sigma は 8〜18 の数: {sigma}")
+        if "lh" in pred or "la" in pred:
+            e.append("バスケの予報に lh・la がある（mu・sigma を書く）")
     summary = pred.get("summary")
     if not isinstance(summary, str) or not 10 <= len(summary) <= 200:
         e.append("summary は10〜200字")
@@ -60,7 +72,12 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
                 e.append("最後の更新が締切の20分前を過ぎている")
         except ValueError:
             e.append("updates の時刻が読めない")
-    if _num(mu) and _num(sigma) and sigma > 0:
+    if soccer_:
+        if _num(lh) and _num(la) and lh > 0 and la > 0:
+            want = forecast.finalize({"lh": lh, "la": la}, options, game)
+            if any(pred.get(k) != want[k] for k in ("probs", "marks", "confidence")):
+                e.append("確率・印・自信度が lh・la と合わない（forecast.py --write をやり直す）")
+    elif _num(mu) and _num(sigma) and sigma > 0:
         want = forecast.finalize({"mu": mu, "sigma": sigma}, options)
         if any(pred.get(k) != want[k] for k in ("probs", "marks", "confidence")):
             e.append("確率・印・自信度が mu・sigma と合わない（forecast.py --write をやり直す）")
@@ -74,9 +91,11 @@ def _games(day: str) -> dict:
 def cmd_date(day: str) -> int:
     d = common.pred_dir() / day
     games = _games(day)
-    options = bands.load_options()
+    files = sorted(d.glob("*.json")) if d.exists() else []
+    need = any((games.get(p.stem) or {}).get("sport") != "soccer" for p in files)     # バスケの予報があるときだけ、バスケの選択肢が要る
+    options = bands.load_options() if need else []
     bad = 0
-    for p in sorted(d.glob("*.json")) if d.exists() else []:
+    for p in files:
         pred = json.loads(p.read_text(encoding="utf-8"))
         game = games.get(p.stem)
         errs = ["試合が一覧に無い"] if game is None else check(pred, game, options)

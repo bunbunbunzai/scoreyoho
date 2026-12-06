@@ -20,7 +20,7 @@ STRATEGIES = {"◎": ["◎"], "◎〇": ["◎", "〇"], "◎〇▲": ["◎", "�
 DEFAULT = "◎〇▲"
 MARK_COL = {"◎": "honmei", "〇": "taikou", "▲": "tanana"}
 COLUMNS = ["date", "gid", "league", "home", "away", "status", "win_no", "label", "home_score", "away_score", "payout_yen",
-           "est", "honmei", "taikou", "tanana", "confidence", "made_by"]
+           "est", "honmei", "taikou", "tanana", "confidence", "made_by", "sport"]
 UNIT = 200
 
 
@@ -60,7 +60,7 @@ def score_game(pred, game, res, bgame, odds_last, options, today: str) -> dict |
     m = pred["marks"]
     row = {"date": game["date"], "gid": game["gid"], "league": game["league"], "home": game["home"], "away": game["away"],
            "honmei": m["◎"], "taikou": m["〇"], "tanana": m["▲"], "confidence": pred.get("confidence", ""),
-           "made_by": pred.get("made_by", "")}
+           "made_by": pred.get("made_by", ""), "sport": game.get("sport") or "basket"}
     if res:
         row.update({"status": res["status"], "win_no": res["win_no"], "label": res["label"], "home_score": res["home_score"],
                     "away_score": res["away_score"], "payout_yen": res["payout_yen"], "est": 0})
@@ -114,7 +114,7 @@ def build_ledger(root: Path, today: str | None = None) -> list[dict]:
                 continue
             res = results.get(game["gid"])
             bgame = odds = None
-            if not res:
+            if not res and game.get("sport") != "soccer":      # 推定の採点はバスケだけ（サッカーは、くじ結果が出るまで待つ）
                 season = bleague.season_of(datetime.strptime(game["date"], "%Y%m%d").date())
                 key = (season, game["league"])
                 if key not in bcache:

@@ -1,4 +1,5 @@
 """予備の予報：締切の3時間前になっても定期タスクの予報が無い試合を、API（Sonnet）で同じ手順書に沿って予報する。
+サッカーの試合は API を使わず、データからの目安（sform.guide）そのままで作る。
 --hours で「締切が何時間先までの試合か」を変えられる（定期タスクの9:50の起動は14で、その日の残りの全試合）。
 
 1日の上限は MAX_PER_DAY 試合（data/ai_usage.jsonl の今日の件数で数える）。
@@ -15,6 +16,8 @@ import bands
 import common
 import digest
 import forecast
+import sform
+import soccer
 import validate
 
 MAX_PER_DAY = 40
@@ -31,11 +34,22 @@ def _section(md: str, num: str) -> str:
     return "\n".join(out)
 
 
+def _without(text: str, heading: str) -> str:
+    """heading（### の見出し）から次の見出しの前までを除く。"""
+    out, skip = [], False
+    for line in text.splitlines():
+        if line.startswith("#"):
+            skip = line.strip() == heading
+        if not skip:
+            out.append(line)
+    return "\n".join(out)
+
+
 def system_prompt() -> str:
-    """PREDICT.md の「決めること」と「文体」に、返してほしい JSON の形を足したもの。"""
+    """PREDICT.md の「決めること」（バスケの分）と「文体」に、返してほしい JSON の形を足したもの。"""
     md = (common.ROOT / "PREDICT.md").read_text(encoding="utf-8")
     return ("あなたはBリーグの試合のスコア予報を書く。ユーザーが渡す材料（digest）に出たものだけを根拠にし、"
-            "表示されていない数値は作らない。\n\n" + _section(md, "3") + "\n\n" + _section(md, "6") +
+            "表示されていない数値は作らない。\n\n" + _without(_section(md, "3"), "### サッカー") + "\n\n" + _section(md, "6") +
             '\n\n返答は次の JSON だけ：{"mu": 数, "sigma": 数, "summary": "10〜200字", "points": ["根拠", "根拠"]}')
 
 
@@ -63,6 +77,26 @@ def make(game: dict, digest_text: str, now: datetime) -> dict | None:
             "made_by": "予備"}
 
 
+def make_soccer(game: dict, hist: dict, now: datetime) -> dict:
+    """サッカーの予備の予報：データからの目安（リーグの平均得点と、両チームの今季の得失点）だけで作る。"""
+    home, away = game["home"], game["away"]
+    gd = sform.guide(hist, game)
+    h, d, a = soccer.wdl(soccer.probs(gd["lh0"], gd["la0"]))
+
+    def line(name: str) -> str:
+        f = sform.team_form(hist, name, game["date"])
+        return (f"{name}は今季のリーグ戦で1試合平均{f['gf']}得点・{f['ga']}失点" if f["n"] else f"{name}は今季のリーグ戦の記録が無い")
+    points = [line(home), line(away), f"得点の見込みは{home} {gd['lh0']:.1f}点・{away} {gd['la0']:.1f}点"]
+    if "リーグが違う" in gd["note"]:
+        points.append("リーグの違うチームどうしで、リーグの差は計算に入っていない")
+    return {"gid": game["gid"], "date": game["date"], "league": game["league"], "home": home, "away": away,
+            "phase": "予備", "lh": gd["lh0"], "la": gd["la0"],
+            "summary": f"{home}の勝ち{h}%・引き分け{d}%・{away}の勝ち{a}%の見込みだ。予備の予報なので、今季の得点と失点だけで計算している。",
+            "points": points,
+            "updates": [{"at": now.isoformat(timespec="seconds"), "text": "予備の予報（定期の予報が間に合わなかったため）"}],
+            "made_by": "予備"}
+
+
 def _hours(text: str) -> float:
     """--hours の値：0より大きく24以下の時間。"""
     try:
@@ -84,19 +118,27 @@ def main(argv: list[str] | None = None) -> int:
     day = now.strftime("%Y%m%d")
     games = list(common.load_json(f"winner/games/{day}.json", default={}).values())
     todo = targets(games, digest.have_preds(day), now, args.hours)
+    basket = [g for g in todo if not digest.is_soccer(g)]
     room = MAX_PER_DAY - ai.count_today("backup")
-    if todo and room <= 0:
-        print(f"::warning::予備の予報は今日の上限（{MAX_PER_DAY}試合）に達した。残り {len(todo)} 試合は予報なし", flush=True)
-    options = bands.load_options() if todo else []
+    if basket and room <= 0:
+        print(f"::warning::予備の予報は今日の上限（{MAX_PER_DAY}試合）に達した。残り {len(basket)} 試合は予報なし", flush=True)
+    options = bands.load_options() if basket else []
+    hist = common.load_json("soccer/hist.json", default={}) if len(basket) < len(todo) else {}
     made = 0
-    for g in todo[:max(room, 0)]:
-        p = make(g, digest.digest(g, digest.load_bgames(g["league"], day), options), now)
-        if p is None:
-            print(f"::warning::{g['gid']} の予備の予報を作れなかった", flush=True)
-            if ai.too_many_failures():
-                break
-            continue
-        p = forecast.finalize(p, options)
+    stop_api = False
+    for g in todo:
+        if digest.is_soccer(g):
+            p = make_soccer(g, hist, now)
+        else:
+            if stop_api or room <= 0:
+                continue
+            room -= 1
+            p = make(g, digest.digest(g, digest.load_bgames(g["league"], day), options), now)
+            if p is None:
+                print(f"::warning::{g['gid']} の予備の予報を作れなかった", flush=True)
+                stop_api = ai.too_many_failures()
+                continue
+        p = forecast.finalize(p, options, g)
         errs = validate.check(p, g, options)
         if errs:
             print(f"::warning::{g['gid']} の予備の予報が点検を通らない: {' / '.join(errs)}", flush=True)
