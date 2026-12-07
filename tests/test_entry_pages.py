@@ -129,3 +129,258 @@ def test_game_pages_and_the_footer_link_to_the_team_pages(ssite):
         assert 'href="/teams/"' in f.read_text(encoding="utf-8"), f
     sm = (ssite / "sitemap.xml").read_text(encoding="utf-8")
     assert "/teams/" in sm and "/team/s003/" in sm and "/team/b340/" in sm
+
+
+# ---- 点差とスコアの出方（/data/） ----
+
+BG = [{"date": "20261121", "home": "横浜BC", "away": "A", "home_score": 80, "away_score": 70, "state": "FINAL"},
+      {"date": "20261122", "home": "B", "away": "横浜BC", "home_score": 70, "away_score": 75, "state": "FINAL"},
+      {"date": "20261129", "home": "横浜BC", "away": "島根", "home_score": 85, "away_score": 80, "state": "FINAL"},
+      {"date": "20261130", "home": "X", "away": "Y", "home_score": None, "away_score": None, "state": ""},
+      {"date": "20261222", "home": "D", "away": "島根", "home_score": 88, "away_score": 70, "state": "FINAL"}]      # 今日より後（数えない）
+
+
+def test_basket_distribution_counts_each_of_the_16_bands():
+    from samples import OPTS
+    d = entry_pages.basket_dist(BG, OPTS, "20261206")
+    assert (d["n"], d["home_wins"], d["avg_total"]) == (3, 2, 153.3)
+    assert d["counts"][4 - 1] == 1 and d["counts"][2 - 1] == 1 and d["counts"][10 - 1] == 1 and sum(d["counts"]) == 3
+    assert d["top"] in (2, 4, 10) and entry_pages.basket_dist([], OPTS, "20261206")["n"] == 0
+    assert entry_pages.basket_dist(BG, [], "20261206")["n"] == 0                   # 選択肢の表が無ければ、数えない（止まらない）
+
+
+def test_soccer_distribution_counts_each_of_the_18_outcomes():
+    from test_site_soccer import _hist
+    d = entry_pages.soccer_dist(_hist(), "J1リーグ", "20261206")
+    assert (d["n"], d["wdl"], d["home_goals"], d["away_goals"]) == (5, (2, 1, 2), 0.8, 0.8)
+    assert [d["counts"][no - 1] for no in (1, 2, 8, 9, 16)] == [1, 1, 1, 1, 1] and sum(d["counts"]) == 5
+    assert entry_pages.soccer_dist(_hist(), "J2リーグ", "20261206")["n"] == 0
+
+
+def test_data_page(ssite):
+    m = _main(ssite, "/data/")
+    assert "<h1>点差とスコアの出方（今季）</h1>" in m
+    assert "<h2>サッカー：スコアの18通り</h2>" in m and "<h2>バスケ：点差の16通り</h2>" in m
+    j1 = re.search(r'<h3 class="sub">J1リーグ</h3>.*?</table>', m, re.S).group(0)
+    assert "5試合" in j1 and "ホーム勝利 1-0" in j1 and "引き分け 1-1" in j1 and "アウェイ勝利 4得点以上" in j1 and j1.count("<tr>") == 19
+    assert "ホームの勝ち40%・引き分け20%・アウェイの勝ち40%" in j1
+    bp = re.search(r'<h3 class="sub">B\.PREMIER</h3>.*?</table>', m, re.S).group(0)
+    assert "10～14点差" in bp and "30点差以上" in bp and bp.count("<tr>") == 9
+    assert "オッズ" in m and "払戻金は載せていない" in m and "円" not in m          # お金の数字は出さない
+    assert "<title>点差とスコアの出方（今季のBリーグ・Jリーグ）｜スコア予報</title>" in _page(ssite, "/data/")
+    assert _ld_of(ssite, "/data/", "Dataset")[0]["creator"]["name"] == "スコア予報"
+
+
+# ---- はじめての方へ（/guide/） ----
+
+def test_guide_page_and_faq(ssite):
+    m = _main(ssite, "/guide/")
+    assert "<h1>はじめての方へ：くじの仕組みと、予報の読み方</h1>" in m
+    for w in ("1口200円", "90分", "延長", "売上の50%", "試合開始の10分前", "19歳未満", "返還", 'href="https://www.toto-dream.com/"',
+              'href="/about/"', 'href="/results/"', 'href="/data/"', 'href="/accuracy/"'):
+        assert w in m, w
+    faq = _ld_of(ssite, "/guide/", "FAQPage")[0]["mainEntity"]
+    assert len(faq) >= 6 and all(q["@type"] == "Question" and q["acceptedAnswer"]["text"] for q in faq)
+    for q in faq:                                   # 構造化データの質問と答えは、ページの本文にもある
+        assert q["name"] in m.replace("&quot;", '"')
+    assert "store.toto-dream.com" not in m
+
+
+# ---- 予報の確かさ（/accuracy/） ----
+
+def test_accuracy_rows_and_bins():
+    rows = [{"gid": "a", "status": "当せん", "win_no": "1", "honmei": "1", "taikou": "2", "tanana": "3", "confidence": "A"},
+            {"gid": "b", "status": "当せん", "win_no": "9", "honmei": "1", "taikou": "2", "tanana": "3", "confidence": "C"},
+            {"gid": "c", "status": "不成立", "win_no": "", "honmei": "1", "taikou": "2", "tanana": "3", "confidence": "B"},
+            {"gid": "d", "status": "当せん", "win_no": "2", "honmei": "1", "taikou": "2", "tanana": "3", "confidence": "A"}]
+    preds = {"a": {"probs": [20, 12, 10] + [0] * 13, "marks": {"◎": 1, "〇": 2, "▲": 3}},
+             "b": {"probs": [12, 10, 9] + [0] * 13, "marks": {"◎": 1, "〇": 2, "▲": 3}},
+             "d": {"probs": [18, 14, 10] + [0] * 13, "marks": {"◎": 1, "〇": 2, "▲": 3}}}
+    s = entry_pages.accuracy_stats(rows, preds)
+    assert (s["n"], s["hit3"], s["hit1"], s["sum3"], s["sum1"]) == (3, 2, 1, 38.3, 16.7)
+    assert [(b["label"], b["n"], b["hits"]) for b in s["bins"]] == [("30〜34%", 1, 0), ("40%以上", 2, 2)]
+    assert entry_pages.accuracy_stats([], {})["n"] == 0
+
+
+def test_accuracy_by_confidence():
+    rows = [{"gid": "a", "status": "当せん", "win_no": "1", "confidence": "A"}, {"gid": "b", "status": "当せん", "win_no": "9", "confidence": "C"},
+            {"gid": "c", "status": "不成立", "win_no": "", "confidence": "B"}, {"gid": "d", "status": "当せん", "win_no": "2", "confidence": "A"}]
+    marks = {"◎": 1, "〇": 2, "▲": 3}
+    preds = {"a": {"probs": [20, 12, 10] + [0] * 13, "marks": marks}, "b": {"probs": [12, 10, 9] + [0] * 13, "marks": marks},
+             "c": {"probs": [12, 10, 9] + [0] * 13, "marks": marks}, "d": {"probs": [18, 14, 10] + [0] * 13, "marks": marks}}
+    assert entry_pages.conf_stats(rows, preds) == [{"label": "A", "n": 2, "hits": 2, "avg": 42.0}, {"label": "C", "n": 1, "hits": 0, "avg": 31.0}]
+    assert entry_pages.conf_stats([], {}) == []
+
+
+def test_fav_items_give_the_probability_of_the_favourite_and_whether_it_happened():
+    import forecast
+    import sitekit
+    import soccer
+    from samples import OPTS, pred as bpred
+    from test_site_soccer import S_DONE, _pred
+    bp = forecast.finalize(bpred(), OPTS)                      # ホームがやや有利
+    h, a = sitekit.win_pct(bp, OPTS)
+    assert h > a
+    row = {"gid": "x", "status": "当せん", "home_score": 80, "away_score": 70}
+    assert sitekit.fav_items([row], {"x": bp}, OPTS) == [(h, True)]
+    assert sitekit.fav_items([dict(row, home_score=60)], {"x": bp}, OPTS) == [(h, False)]
+    sp = _pred(S_DONE, 0.6, 0.6, "2026-12-03T21:20:00+09:00")  # 引き分けがいちばん高い
+    srow = {"gid": "s", "status": "当せん", "home_score": 1, "away_score": 1, "sport": "soccer"}
+    assert sitekit.fav_items([srow], {"s": sp}, []) == [(max(soccer.wdl(sp["probs"])), True)]
+    assert sitekit.fav_items([dict(row, status="不成立")], {"x": bp}, OPTS) == []
+    assert sitekit.fav_stats([row, srow], {"x": bp, "s": sp}, OPTS) == (2, 2)      # これまでの数え方は変えない
+
+
+def _fin(date, hs, as_):
+    return {"state": "FINAL", "date": date, "home_score": hs, "away_score": as_}
+
+
+def test_the_naive_way_buys_the_three_most_common_outcomes_so_far():
+    from samples import OPTS
+    assert entry_pages.naive_top3([5, 9, 9, 1, 7] + [0] * 11) == [2, 3, 5]          # 同じ回数なら番号の小さいほう
+    # それまでの B.ONE：ホーム2点差が12回（1番）、アウェイ5点差が10回（10番）、ホーム12点差が9回（4番）
+    earlier = [_fin("20261101", 82, 80)] * 12 + [_fin("20261102", 75, 80)] * 10 + [_fin("20261103", 92, 80)] * 9
+    same_day_and_later = [_fin("20261205", 85, 80)] * 50                            # その日からあとの試合（2番ばかり）は数えない
+    marks = {"◎": 1, "〇": 2, "▲": 3}
+    rows = [{"gid": "a", "date": "20261205", "league": "B.ONE", "status": "当せん", "win_no": "10"},     # 予報は外れ、チームを見ない買い方は当たり
+            {"gid": "b", "date": "20261205", "league": "B.ONE", "status": "当せん", "win_no": "2"},      # 予報は当たり、チームを見ない買い方は外れ
+            {"gid": "c", "date": "20261205", "league": "B.ONE", "status": "当せん", "win_no": "1"},      # どちらも当たり
+            {"gid": "d", "date": "20261205", "league": "B.PREMIER", "status": "当せん", "win_no": "1"},  # このリーグは試合がたまっていない
+            {"gid": "e", "date": "20261205", "league": "B.ONE", "status": "不成立", "win_no": ""}]
+    data = {"bgames": {"B.ONE": earlier + same_day_and_later, "B.PREMIER": earlier[:29]}, "options": OPTS, "shist": {},
+            "preds": {r["gid"]: {"probs": [20, 12, 10] + [0] * 13, "marks": marks} for r in rows}}
+    assert entry_pages.baseline_stats(rows, data) == {"n": 3, "ai": 2, "base": 2}
+    assert entry_pages.baseline_stats([], data) == {"n": 0, "ai": 0, "base": 0}
+
+
+def _league_hist(rounds=6):
+    """4チームの総当たりをくり返す、小さなリーグ（1日に2試合）。"""
+    pairs = [(("A", "B"), ("C", "D")), (("A", "C"), ("B", "D")), (("A", "D"), ("B", "C"))]
+    hist = {}
+    for r in range(rounds):
+        for i, (h, a) in enumerate(pairs[r % 3]):
+            hist[f"r{r}{i}"] = {"date": f"202611{r + 1:02d}", "league": "J1リーグ", "section": "", "home": h, "away": a,
+                                "home_score": (r + i) % 3, "away_score": (r * 2 + i) % 2, "status": "当せん"}
+    return hist
+
+
+def test_the_soccer_back_test_uses_only_the_games_before_each_game():
+    import soccer
+    hist = _league_hist()
+    rows, preds = entry_pages.soccer_backtest(hist, "20261201", min_games=2)
+    assert [r["gid"] for r in rows] == ["r20", "r21", "r30", "r31", "r40", "r41", "r50", "r51"]    # 両チームとも2試合を終えてから
+    for r in rows:
+        p, g = preds[r["gid"]], hist[r["gid"]]
+        assert len(p["probs"]) == 18 and sum(p["probs"]) == 100 and list(p["marks"]) == ["◎", "〇", "▲"]
+        assert sorted(p["probs"], reverse=True)[:3] == [p["probs"][no - 1] for no in p["marks"].values()]
+        assert (r["status"], r["win_no"], r["sport"]) == ("当せん", soccer.no_for(g["home_score"], g["away_score"]), "soccer")
+        assert r["confidence"] == soccer.confidence(p["probs"], p["marks"])
+    # 3日目の試合のスコアを変えても、その日までの当てはめは変わらない。あとの日の当てはめは変わる
+    changed = dict(hist, r20=dict(hist["r20"], home_score=9))
+    preds2 = entry_pages.soccer_backtest(changed, "20261201", min_games=2)[1]
+    assert preds2["r20"] == preds["r20"] and preds2["r21"] == preds["r21"]
+    assert any(preds2[g] != preds[g] for g in ("r30", "r31", "r40", "r41", "r50", "r51"))
+    # before より前の試合だけ。カップ戦と、結果の無い試合は入れない
+    assert [r["gid"] for r in entry_pages.soccer_backtest(hist, "20261104", min_games=2)[0]] == ["r20", "r21"]
+    more = dict(hist, c1=dict(hist["r50"], league="天皇杯", date="20261107"), x1=dict(hist["r50"], date="20261107", status="不成立"))
+    assert {r["gid"] for r in entry_pages.soccer_backtest(more, "20261201", min_games=2)[0]} == {r["gid"] for r in rows}
+    assert entry_pages.soccer_backtest(_league_hist(5), "20261201") == ([], {})      # ふつうは5試合を終えてから
+
+
+def test_accuracy_page(ssite):
+    m = _main(ssite, "/accuracy/")
+    assert "<h1>予報の確かさ</h1>" in m and "<h2>◎〇▲の確率と、実際に当たった割合</h2>" in m
+    assert "採点した試合は2試合" in m and "まだ数が少ない" in m
+    for h2 in ("自信度ごとの当たり方", "勝敗の予報", "チームを見ない買い方との比べ", "サッカー：過去の試合への当てはめ", "確かめ方"):
+        assert f"<h2>{h2}</h2>" in m, h2
+    assert "比べられる試合がまだ無い" in m and "当てはめられる試合がまだ無い" in m          # 見本は試合が少ない
+    assert 'href="/results/"' in m and 'href="/about/"' in m and 'href="/data/"' in m
+    empty = entry_pages.accuracy_page(_data([]))["body"]                                 # 1試合も採点していないとき
+    assert "<h1>予報の確かさ</h1>" in empty and empty.count("まだ採点した試合が無い") == 3
+    assert "比べられる試合がまだ無い" in empty and "当てはめられる試合がまだ無い" in empty
+
+
+def test_accuracy_page_with_enough_games_shows_every_comparison():
+    from samples import OPTS
+    marks = {"◎": 1, "〇": 2, "▲": 3}
+    probs = [30, 20, 15, 10, 5, 5, 5, 3, 2, 2, 1, 1, 1, 0, 0, 0]              # ホームの勝ち93%
+    ledger, preds = {}, {}
+    for i, (win, hs, as_, conf) in enumerate([(1, 82, 80, "A"), (10, 75, 80, "A"), (2, 85, 80, "B"), (12, 70, 82, "C")]):
+        gid = f"g{i}"
+        ledger[gid] = {"gid": gid, "date": "20261205", "league": "B.ONE", "home": "X", "away": "Y", "status": "当せん", "win_no": str(win),
+                       "home_score": hs, "away_score": as_, "confidence": conf, "sport": "basket"}
+        preds[gid] = {"probs": probs, "marks": marks, "mu": 8.0, "sigma": 12.0}
+    earlier = [_fin("20261101", 82, 80)] * 12 + [_fin("20261102", 75, 80)] * 10 + [_fin("20261103", 92, 80)] * 9
+    data = {"games": {}, "ledger": ledger, "preds": preds, "options": OPTS, "bgames": {"B.ONE": earlier}, "shist": _league_hist(9),
+            "now": datetime(2026, 12, 6, 10, 0, tzinfo=JST)}
+    b = entry_pages.accuracy_page(data)["body"]
+    assert "採点した試合は4試合" in b and "まだ数が少ない" in b
+    assert "◎〇▲の確率の合計は平均65.0%で、実際にどれかが当たったのは50%（2試合）" in b
+    conf = re.search(r"<h2>自信度ごとの当たり方</h2>.*?</section>", b, re.S).group(0)
+    assert "<th>A</th><td class=\"num\">2</td>" in conf and "<th>B</th><td class=\"num\">1</td>" in conf and "<th>C</th><td class=\"num\">1</td>" in conf
+    fav = re.search(r"<h2>勝敗の予報</h2>.*?</section>", b, re.S).group(0)
+    assert "見込みは平均93.0%" in fav and "4試合中2試合（50%）" in fav
+    base = re.search(r"<h2>チームを見ない買い方との比べ</h2>.*?</section>", b, re.S).group(0)
+    assert "比べたのは4試合" in base and "予報の◎〇▲が当たったのは2試合（50%）" in base and "チームを見ない買い方が当たったのは2試合（50%）" in base
+    back = re.search(r"<h2>サッカー：過去の試合への当てはめ</h2>.*?</section>", b, re.S).group(0)
+    assert "当てはめたのは8試合" in back                                          # 9日ぶんのうち、5試合を終えたあとの4日ぶん
+    labels = [c["label"] for c in entry_pages.conf_stats(*entry_pages.soccer_backtest(data["shist"], "20261207"))]
+    assert labels and all(f"<th>{c}</th>" in back for c in labels)
+    assert "円" not in b                                                         # お金の数字は出さない
+
+
+def test_every_page_links_to_the_entry_pages_in_the_footer(ssite):
+    h = _page(ssite, "/")
+    foot = re.search(r"<footer.*?</footer>", h, re.S).group(0)
+    for p in ("/teams/", "/data/", "/guide/", "/accuracy/"):
+        assert f'href="{p}"' in foot, p
+    sm = (ssite / "sitemap.xml").read_text(encoding="utf-8")
+    assert all(f"{p}</loc>" in sm for p in ("/data/", "/guide/", "/accuracy/"))
+    llms = (ssite / "llms.txt").read_text(encoding="utf-8")
+    assert "/data/" in llms and "/guide/" in llms and "/accuracy/" in llms and "/teams/" in llms
+
+
+def test_entry_pages_keep_the_wording_rules(ssite):
+    for path in ("/guide/", "/data/", "/accuracy/", "/teams/", "/team/s003/", "/team/b320/"):
+        m = _main(ssite, path)
+        assert "予想" not in m, path                                   # 本文と見出しは「予報」
+        for w in ("絶対", "必ず", "確実", "儲か", "鉄板", "稼げる", "必勝"):
+            assert w not in m, (path, w)
+        assert "store.toto-dream.com" not in m and not re.search(r'href="https?://www\.toto-dream\.com/[^"]', m), path
+
+
+def test_shares_of_a_whole_add_up_to_100():
+    assert entry_pages.shares([77, 47, 53]) == [43, 27, 30]             # 43.5・26.6・29.9 を、合計が100になるように丸める
+    assert entry_pages.shares([2, 1, 2]) == [40, 20, 40] and entry_pages.shares([0, 0, 0]) == [0, 0, 0]
+    assert entry_pages.shares([1, 1, 1]) == [34, 33, 33]
+
+
+def test_the_method_and_results_pages_link_to_the_entry_pages(ssite):
+    about, results = _main(ssite, "/about/"), _main(ssite, "/results/")
+    for path in ("/guide/", "/accuracy/", "/data/", "/teams/"):
+        assert f'href="{path}"' in about, path
+    assert 'href="/accuracy/"' in results and 'href="/data/"' in results
+
+
+def test_sitemap_dates_of_the_entry_pages(ssite):
+    sm = (ssite / "sitemap.xml").read_text(encoding="utf-8")
+
+    def lastmod(path):
+        m = re.search(rf"<loc>https://www\.scoreyoho\.com{re.escape(path)}</loc>(?:<lastmod>([^<]+)</lastmod>)?", sm)
+        assert m, path
+        return m.group(1)
+    assert lastmod("/data/") == "2026-12-05" and lastmod("/accuracy/") == "2026-12-05"      # 集計のページは「今日」（見本は12月5日）
+    assert lastmod("/guide/") is None and lastmod("/teams/") is None                        # いつ変わったか分からないページ
+    assert lastmod("/team/s012/") == "2026-12-04"                                           # G大阪：12月4日の試合がいちばん新しい
+    assert lastmod("/team/s003/") == "2026-12-05"                                           # 柏：今日の試合
+
+
+def test_team_lastmod_is_the_newest_game_day_or_forecast_day_up_to_today():
+    data = _data([_g("0441-60", "20261205", "B.ONE", "横浜EX", "320", "福岡", "350"), _g("0443-60", "20261212", "B.ONE", "福岡", "350", "横浜EX", "320"),
+                  _g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370")])
+    ts = {t["key"]: t for t in entry_pages.teams(data)}
+    data["now"] = datetime(2026, 12, 8, 10, 0, tzinfo=JST)
+    assert entry_pages.team_lastmod(ts["b320"], data) == "20261205"                 # 先の試合（12日）は、まだページを変えていない
+    assert entry_pages.team_lastmod(ts["b360"], data) is None                       # 試合も予報もまだ無い
+    data["preds"] = {"0443-61": {"updates": [{"at": "2026-12-07T21:15:00+09:00", "text": "前日夜の予報"}, {"at": "こわれた時刻"}]}}
+    assert entry_pages.team_lastmod(ts["b360"], data) == "20261207"                 # 予報を出した日

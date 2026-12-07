@@ -310,3 +310,18 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .daylist .lr { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 .teamlinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; }
 .sub-name { display: block; font-size: .78rem; color: var(--muted); }
+
+/* 点差とスコアの出方の表、よくある質問 */
+.dist td { vertical-align: middle; }
+.dist thead th { white-space: nowrap; }
+.dnum { display: inline-block; min-width: 6.8em; font-variant-numeric: tabular-nums; }
+.dbar { display: inline-block; height: 10px; width: calc(var(--w) * .6px); min-width: 1px; border-radius: 0 2px 2px 0; background: var(--muted); vertical-align: middle; }
+.dbar.h { background: var(--sky); }
+.dbar.a { background: var(--sun); }
+.dist.pair .dbar { margin-left: 6px; }
+@media (max-width: 560px) {
+  .dist.pair .dnum { min-width: 0; }
+  .dist.pair .dbar { display: block; margin: 4px 0 0; }
+}
+.faq dt { font-weight: 700; margin-top: 14px; }
+.faq dd { margin: 4px 0 0; }

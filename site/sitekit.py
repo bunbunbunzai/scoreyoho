@@ -212,11 +212,11 @@ def draw_pct(pred: dict) -> int | None:
     return soccer.wdl(pred["probs"])[1] if is_soccer(pred) else None
 
 
-def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, int]:
-    """勝つチームの的中：（当てた数, 数えた試合数）。数えるのは、結果が決まっていて（当せん）、予報があり、
-    ホームとアウェイの勝つ確率が違う試合。有利と出した側が実際に勝てば当たり。
+def fav_items(rows: list[dict], preds: dict, options: list[dict]) -> list[tuple[int, bool]]:
+    """勝敗の予報を1試合ずつ：（いちばん確率の高かった結果の確率%, それが実際に起きたか）。
+    数えるのは、結果が決まっていて（当せん）、予報があり、ホームとアウェイの勝つ確率が違う試合。有利と出した側が実際に勝てば当たり。
     サッカーは、ホームの勝ち・引き分け・アウェイの勝ちの3つのうち、確率のいちばん高かったもの（同じ値が並ぶ試合は数えない）が当たったか。"""
-    hit = n = 0
+    out = []
     for r in rows:
         pred = preds.get(r.get("gid"))
         hs, as_ = score._int(r.get("home_score")), score._int(r.get("away_score"))
@@ -226,14 +226,18 @@ def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, 
             w = soccer.wdl(pred["probs"])
             if sorted(w)[-1] == sorted(w)[-2]:
                 continue
-            n += 1
-            hit += w.index(max(w)) == (0 if hs > as_ else 1 if hs == as_ else 2)
+            out.append((max(w), w.index(max(w)) == (0 if hs > as_ else 1 if hs == as_ else 2)))
             continue
         if hs == as_:
             continue
         h, a = win_pct(pred, options)
         if h == a:
             continue
-        n += 1
-        hit += (h > a) == (hs > as_)
-    return hit, n
+        out.append((max(h, a), (h > a) == (hs > as_)))
+    return out
+
+
+def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, int]:
+    """勝つチーム（サッカーは勝敗）の的中：（当てた数, 数えた試合数）。数える試合の決まりは fav_items に書いてある。"""
+    items = fav_items(rows, preds, options)
+    return sum(hit for _, hit in items), len(items)

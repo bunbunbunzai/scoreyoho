@@ -6,13 +6,16 @@
 from __future__ import annotations
 
 import html
+import re
 from datetime import timedelta
 
 import config
+import forecast
 import form
 import score
 import sform
 import sitekit
+import soccer
 
 LEAGUE_ORDER = ["J1リーグ", "J2リーグ", "J3リーグ", "B.PREMIER", "B.ONE"]
 
@@ -124,6 +127,21 @@ def _team_games(t: dict, data: dict) -> list[dict]:
     return sorted(out, key=lambda g: (g["date"], g["tipoff"], g["gid"]))
 
 
+def team_lastmod(t: dict, data: dict) -> str | None:
+    """チームのページがいちばん最近に変わった日（YYYYMMDD）：今日までの試合の日と、予報を出した・直した日のうち、いちばん新しい日。
+    試合も予報もまだ無ければ None（サイトマップに日付を書かない）。"""
+    today = data["now"].strftime("%Y%m%d")
+    days = []
+    for g in _team_games(t, data):
+        days.append(g["date"])
+        for u in (data["preds"].get(g["gid"]) or {}).get("updates", []):
+            m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(u.get("at", "")))
+            if m:
+                days.append("".join(m.groups()))
+    days = [d for d in days if d <= today]
+    return max(days) if days else None
+
+
 def _next_games(t: dict, data: dict) -> list[dict]:
     return [g for g in _team_games(t, data) if not sitekit.deadline_passed(g, data["now"])]
 
@@ -207,6 +225,400 @@ def teams_index(data: dict) -> dict:
             "body": body, "crumbs": [("チームの一覧", "/teams/")], "ld": []}
 
 
+# ---- 点差とスコアの出方 ----
+
+def basket_dist(bgames: list[dict], options: list[dict], before: str) -> dict:
+    """before より前に終わった試合で、点差の16通りがそれぞれ何回出たか。"""
+    counts = [0] * len(options)
+    n = home = total = 0
+    for b in bgames if options else []:
+        hs, as_ = b.get("home_score"), b.get("away_score")
+        if b.get("state") != "FINAL" or hs is None or as_ is None or not b.get("date") or b["date"] >= before or hs == as_:
+            continue
+        side, m = ("home" if hs > as_ else "away"), abs(hs - as_)
+        for o in options:
+            if o["side"] == side and o["lo"] <= m and (o["hi"] is None or m <= o["hi"]):
+                counts[o["no"] - 1] += 1
+                break
+        n += 1
+        home += hs > as_
+        total += hs + as_
+    return {"n": n, "counts": counts, "home_wins": home, "avg_total": round(total / n, 1) if n else None,
+            "top": counts.index(max(counts)) + 1 if n else None}
+
+
+def soccer_dist(shist: dict, league: str, before: str) -> dict:
+    """before より前に終わったそのリーグの試合で、スコアの18通りがそれぞれ何回出たか。"""
+    gs = sform.finals(shist, before, league)
+    counts = [0] * 18
+    for g in gs:
+        counts[soccer.no_for(g["home_score"], g["away_score"]) - 1] += 1
+    n = len(gs)
+    return {"n": n, "counts": counts, "wdl": (sum(counts[:7]), sum(counts[14:]), sum(counts[7:14])),
+            "home_goals": round(sum(g["home_score"] for g in gs) / n, 2) if n else None,
+            "away_goals": round(sum(g["away_score"] for g in gs) / n, 2) if n else None,
+            "top": counts.index(max(counts)) + 1 if n else None}
+
+
+def _pct(a: int, n: int) -> str:
+    return f"{a / n * 100:.0f}%" if n else "—"
+
+
+def _pct1(a: int, n: int) -> str:
+    """出方の表の割合（小数1けた。1回だけ出た選択肢が 0% にならないように）。"""
+    return f"{a / n * 100:.1f}%" if n else "—"
+
+
+def shares(parts: list[int]) -> list[int]:
+    """全体を分けた数を、合計がちょうど100になる整数の%にする（端数の大きい順に1ずつ足す）。全部0なら全部0。"""
+    total = sum(parts)
+    if not total:
+        return [0] * len(parts)
+    raw = [x * 100 / total for x in parts]
+    out = [int(x) for x in raw]
+    for i in sorted(range(len(parts)), key=lambda i: (-(raw[i] - out[i]), i))[:100 - sum(out)]:
+        out[i] += 1
+    return out
+
+
+def _bar(a: int, top: int, cls: str) -> str:
+    return f'<span class="dbar {cls}" style="--w:{round(a / top * 100) if top else 0}"></span>'
+
+
+def _band_label(o: dict) -> str:
+    return f"{o['lo']}点差以上" if o["hi"] is None else f"{o['lo']}～{o['hi']}点差"
+
+
+def data_page(data: dict) -> dict:
+    before = _before(data)
+    s_secs = []
+    for league in sform.LEAGUES:
+        d = soccer_dist(data["shist"], league, before)
+        if not d["n"]:
+            continue
+        top = max(d["counts"])
+        h, dr, a = shares(list(d["wdl"]))
+        rows = "".join(
+            f'<tr><td>{esc(soccer.label(no, "ホーム", "アウェイ"))}</td><td class="num">{d["counts"][no - 1]}</td>'
+            f'<td class="num">{_pct1(d["counts"][no - 1], d["n"])}</td>'
+            f'<td>{_bar(d["counts"][no - 1], top, "h" if no <= 7 else "d" if no >= 15 else "a")}</td></tr>' for no in soccer.DISPLAY)
+        s_secs.append(
+            f'<h3 class="sub">{esc(league)}</h3><p>{d["n"]}試合。ホームの勝ち{h}%・引き分け{dr}%・アウェイの勝ち{a}%。'
+            f'1試合の得点は平均{d["home_goals"] + d["away_goals"]:.2f}点（ホーム{d["home_goals"]:.2f}・アウェイ{d["away_goals"]:.2f}）。'
+            f'いちばん多かったのは「{esc(soccer.label(d["top"], "ホーム", "アウェイ"))}」（{_pct1(d["counts"][d["top"] - 1], d["n"])}）。</p>'
+            f'<div class="scroll"><table class="tbl dist"><thead><tr><th>選択肢</th><th class="num">回数</th><th class="num">割合</th><th></th></tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>")
+    b_secs = []
+    opts = data["options"]
+    homes = [o for o in opts if o["side"] == "home"]
+    for league in ("B.PREMIER", "B.ONE"):
+        d = basket_dist(data["bgames"].get(league, []), opts, before) if opts else {"n": 0}
+        if not d["n"]:
+            continue
+        top = max(d["counts"])
+        rows = ""
+        for o in homes:
+            aw = next((x for x in opts if x["side"] == "away" and x["lo"] == o["lo"]), None)
+            if not aw:
+                continue
+            ch, ca = d["counts"][o["no"] - 1], d["counts"][aw["no"] - 1]
+            rows += (f'<tr><td>{esc(_band_label(o))}</td><td><span class="dnum">{ch}回（{_pct1(ch, d["n"])}）</span>{_bar(ch, top, "h")}</td>'
+                     f'<td><span class="dnum">{ca}回（{_pct1(ca, d["n"])}）</span>{_bar(ca, top, "a")}</td></tr>')
+        to = opts[d["top"] - 1]
+        b_secs.append(
+            f'<h3 class="sub">{esc(league)}</h3><p>{d["n"]}試合。ホームの勝ちは{_pct(d["home_wins"], d["n"])}。両チームの得点の合計は平均{d["avg_total"]}点。'
+            f'いちばん多かったのは「{"ホーム" if to["side"] == "home" else "アウェイ"}の勝ち・{esc(_band_label(to))}」（{_pct1(d["counts"][d["top"] - 1], d["n"])}）。</p>'
+            f'<div class="scroll"><table class="tbl dist pair"><thead><tr><th>点差</th><th>ホームの勝ち</th><th>アウェイの勝ち</th></tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>")
+    none = "<p>今季の試合の記録がたまると、ここに出す。</p>"
+    body = ('<h1>点差とスコアの出方（今季）</h1><p class="lead">くじの選択肢が、今季の試合でそれぞれ何回出たかをまとめた。'
+            'もとは公式に発表された試合のスコアで、集計はこのサイトのもの。オッズ・投票率・払戻金は載せていない。</p>'
+            f'<section class="sec"><h2>サッカー：スコアの18通り</h2><p class="note">90分のスコア。スコアはホーム−アウェイの順。'
+            f'「4得点以上」はそのチームが4得点以上で勝った試合、「3-3以上」は3得点以上どうしの引き分け。</p>{"".join(s_secs) or none}</section>'
+            f'<section class="sec"><h2>バスケ：点差の16通り</h2><p class="note">延長を含めた最終スコアの点差。</p>{"".join(b_secs) or none}</section>'
+            '<section class="sec"><h2>この数字の読み方</h2><ul>'
+            '<li>ここにあるのは、今季これまでに出た割合だ。これからの試合がこの割合で決まるわけではない。</li>'
+            '<li>このサイトの予報は、試合ごとに両チームの成績から確率を計算している（<a href="/about/">予報の方法</a>）。'
+            '予報がどのくらい当たっているかは<a href="/accuracy/">予報の確かさ</a>に載せている。</li>'
+            '<li>チームごとの成績は<a href="/teams/">チームの一覧</a>から見られる。</li></ul></section>')
+    return {"path": "/data/", "title": f"点差とスコアの出方（今季のBリーグ・Jリーグ）｜{config.SITE_NAME}",
+            "desc": "Bリーグの点差16通りとJリーグのスコア18通りが、今季の試合でそれぞれ何回出たかの集計。ホームの勝率、引き分けの割合、平均得点も載せている。",
+            "body": body, "crumbs": [("点差とスコアの出方", "/data/")],
+            "ld": [{"@type": "Dataset", "name": "点差とスコアの出方（今季のBリーグ・Jリーグ）",
+                    "description": "Bリーグ（B.PREMIER・B.ONE）の点差16通りと、Jリーグ（J1〜J3）の90分のスコア18通りの、今季の出現回数と割合。",
+                    "url": f"{config.BASE_URL}/data/", "inLanguage": "ja", "isAccessibleForFree": True,
+                    "creator": {"@type": "Organization", "@id": f"{config.BASE_URL}/#org", "name": config.SITE_NAME,
+                                "url": f"{config.BASE_URL}/"}}]}
+
+
+# ---- はじめての方へ ----
+
+FAQ = [
+    ("予報はいつ出るのか", "前日の夜（21時台）と当日の朝（8時前）に出す。締切（試合開始の10分前）の20分前より後は、予報を変えない。"),
+    ("予報のとおりに買えば当たるのか", "当たるとは限らない。いちばん確率の高い選択肢でも、当たる見込みは1〜2割ほどだ。成績は、外れた試合も含めて全部を載せている。"),
+    ("回収率はどのくらいになるのか", "このくじは売上の50%が払戻にあてられるので、買った人全体でならした回収率はおよそ50%になる。このサイトの予報の回収率は、「予報の答え合わせ」に載せている。"),
+    ("サッカーで同点のまま90分が終わったら、どうなるのか", "引き分けの選択肢（0-0・1-1・2-2・3得点以上どうし）が当たりになる。延長とPK戦の結果は入らない。"),
+    ("バスケで延長になったら、どうなるのか", "延長を含めた最終スコアの点差で決まる。"),
+    ("試合が中止になったら、どうなるのか", "そのくじは不成立になり、購入代金は返還される。このサイトの成績では、購入にも払戻にも入れずに、件数だけを数えている。"),
+    ("オッズ（払戻倍率）は載っているのか", "載せていない。オッズは販売が終わるまで変わるので、公式サイトで確かめてほしい。"),
+    ("だれが予報を作っているのか", "AI（Anthropic社のClaude）が、公式に発表された試合の記録だけを材料にして作っている。作り方は「予報の方法」に書いている。"),
+    ("何歳から買えるのか", "19歳以上。19歳未満の人は、法律でスポーツくじを買うことも、ゆずり受けることもできない。"),
+]
+
+
+def guide_page(data: dict) -> dict:
+    faq = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in FAQ)
+    body = (
+        '<h1>はじめての方へ：くじの仕組みと、予報の読み方</h1>'
+        f'<p class="lead">{esc(config.SITE_NAME)}は、くじ（WINNER）の対象になっている試合を、AIが予報するサイトだ。'
+        'くじの仕組みと、このサイトの数字の読み方をまとめた。</p>'
+        '<section class="sec"><h2>どんなくじか</h2><ul>'
+        '<li>1試合の結果を当てるくじで、1口200円。1試合から買える。当たりは1つだけだ。</li>'
+        '<li>サッカーは、90分のスコアを18通りから選ぶ（1-0・2-1・1-1 など。延長とPK戦は入らない）。</li>'
+        '<li>バスケは、勝つチームと点差を16通りから選ぶ（「ホームが1～3点差で勝つ」など。延長を含めた最終スコアで決まる）。</li></ul></section>'
+        '<section class="sec"><h2>払戻の決まり方</h2><ul>'
+        '<li>当たったときにもらえる金額は、オッズ（払戻倍率）×購入金額。オッズは売れ方で変わり、販売が終わるまで動く。</li>'
+        '<li>売上の50%が払戻にあてられる。買った人全体でならすと、回収率はおよそ50%になる。</li>'
+        '<li>当たった人がいない回の分を次に持ち越す仕組み（キャリーオーバー）は無い。</li></ul></section>'
+        '<section class="sec"><h2>買える時刻と、買える人</h2><ul>'
+        '<li>ネットでの購入は、試合開始の10分前まで。</li>'
+        '<li>19歳未満の人は買えない（法律で決まっている）。</li>'
+        '<li>試合が中止になると、そのくじは不成立になり、購入代金は返還される。</li>'
+        f'<li>購入と正式な結果の確認は、公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）から。</li></ul></section>'
+        '<section class="sec"><h2>このサイトの予報の読み方</h2><ul>'
+        '<li><b>確率</b>：選択肢ごとの起きやすさ。全部を足すと100%になる。</li>'
+        '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>自信度</b>は、その3つの確率の合計で決まる（A がいちばん高い）。</li>'
+        '<li><b>1万回くり返したら</b>：予報の確率どおりなら、どちらが何回勝つかを数にしたもの。</li>'
+        '<li><b>シミュレーション</b>：予報の確率から抽選した1試合の例。実際の試合の結果ではない。</li>'
+        '<li><b>答え合わせ</b>：◎〇▲を各200円で買ったものとして、外れた試合も含めて採点している。</li></ul>'
+        '<p class="more"><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a><a href="/accuracy/">予報の確かさ</a>'
+        '<a href="/data/">点差とスコアの出方</a><a href="/teams/">チームの一覧</a></p></section>'
+        f'<section class="sec"><h2>よくある質問</h2><dl class="faq">{faq}</dl></section>')
+    return {"path": "/guide/", "title": f"はじめての方へ：1試合予想くじの仕組みと予報の読み方｜{config.SITE_NAME}",
+            "desc": "1口200円・1試合から買える予想くじの仕組み（選択肢、払戻の決まり方、締切、年齢の決まり）と、スコア予報の確率・◎〇▲・自信度の読み方。",
+            "body": body, "crumbs": [("はじめての方へ", "/guide/")],
+            "ld": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                                       for q, a in FAQ]}]}
+
+
+# ---- 予報の確かさ ----
+
+BINS = [(0, 29, "〜29%"), (30, 34, "30〜34%"), (35, 39, "35〜39%"), (40, 100, "40%以上")]
+FEW = 100       # 採点した試合がこれより少ないうちは「まだ数が少ない」と書く
+MIN_BASE = 30   # チームを見ない買い方：同じリーグの試合がこれだけたまってから比べる
+BACK_MIN = 5    # サッカーの当てはめ：両チームともこれだけ試合を終えてから数える
+CONF_MIN = 30   # 自信度 A と C を比べた一文を書くのに要る試合の数（それぞれ）
+
+
+def accuracy_stats(rows: list[dict], preds: dict) -> dict:
+    """結果の出た試合（当せん）で、予報の確率と実際を比べる。
+    sum3 は◎〇▲の確率の合計の平均、sum1 は◎の確率の平均、hit3・hit1 は実際に当たった試合の数。bins は合計の大きさごと。"""
+    items = []
+    for r in rows:
+        pred, no = preds.get(r["gid"]), score._int(r.get("win_no"))
+        if r.get("status") != "当せん" or not pred or no is None:
+            continue
+        marks = list(pred["marks"].values())
+        items.append((sum(pred["probs"][m - 1] for m in marks), pred["probs"][pred["marks"]["◎"] - 1], no in marks, no == pred["marks"]["◎"]))
+    n = len(items)
+    bins = []
+    for lo, hi, label in BINS:
+        xs = [x for x in items if lo <= x[0] <= hi]
+        if xs:
+            bins.append({"label": label, "n": len(xs), "hits": sum(x[2] for x in xs), "avg": round(sum(x[0] for x in xs) / len(xs), 1)})
+    return {"n": n, "hit3": sum(x[2] for x in items), "hit1": sum(x[3] for x in items),
+            "sum3": round(sum(x[0] for x in items) / n, 1) if n else None, "sum1": round(sum(x[1] for x in items) / n, 1) if n else None,
+            "bins": bins}
+
+
+def conf_stats(rows: list[dict], preds: dict) -> list[dict]:
+    """自信度（A・B・C）ごとの、◎〇▲の確率の合計の平均（avg）と、実際に当たった試合の数（hits）。試合の無い自信度は出さない。"""
+    out = []
+    for c in ("A", "B", "C"):
+        s = accuracy_stats([r for r in rows if r.get("confidence") == c], preds)
+        if s["n"]:
+            out.append({"label": c, "n": s["n"], "hits": s["hit3"], "avg": s["sum3"]})
+    return out
+
+
+def naive_top3(counts: list[int]) -> list[int]:
+    """出た回数の多い順に3つの番号（同じ回数なら番号の小さいほう）。"""
+    return [i + 1 for i in sorted(range(len(counts)), key=lambda i: (-counts[i], i))[:3]]
+
+
+def _prior_counts(row: dict, data: dict, cache: dict) -> list[int] | None:
+    """その試合の日より前の、同じリーグの試合で、選択肢がそれぞれ何回出たか。MIN_BASE 試合に足りなければ None。
+    サッカーのカップ戦は、記録のある全部の試合の出方を使う。"""
+    soc = sitekit.is_soccer(row)
+    key = (soc, row.get("league"), row["date"])
+    if key not in cache:
+        if soc:
+            d = soccer_dist(data["shist"], row["league"] if row.get("league") in sform.LEAGUES else None, row["date"])
+        else:
+            d = basket_dist(data["bgames"].get(row.get("league"), []), data["options"], row["date"])
+        cache[key] = d["counts"] if d["n"] >= MIN_BASE else None
+    return cache[key]
+
+
+def baseline_stats(rows: list[dict], data: dict) -> dict:
+    """チームを見ない買い方（同じリーグでその日までにいちばん多く出ていた3つを買う）との比べ。
+    n は比べた試合、ai は予報の◎〇▲が当たった数、base はチームを見ない買い方が当たった数。"""
+    out, cache = {"n": 0, "ai": 0, "base": 0}, {}
+    for r in rows:
+        pred, no = data["preds"].get(r["gid"]), score._int(r.get("win_no"))
+        if r.get("status") != "当せん" or not pred or no is None:
+            continue
+        counts = _prior_counts(r, data, cache)
+        if counts is None:
+            continue
+        out["n"] += 1
+        out["ai"] += no in pred["marks"].values()
+        out["base"] += no in naive_top3(counts)
+    return out
+
+
+def soccer_backtest(shist: dict, before: str, min_games: int = BACK_MIN) -> tuple[list[dict], dict]:
+    """サッカーの「データからの目安」を、before より前に終わったリーグ戦（J1〜J3）に当てはめる。
+    どの試合も、その試合の日より前の記録だけで計算する。両チームとも min_games 試合以上を終えた試合だけ。
+    採点の行と予報と同じ形（rows, preds）で返すので、accuracy_stats・conf_stats にそのまま渡せる。"""
+    rows, preds = [], {}
+    for gid, g in sorted(shist.items(), key=lambda kv: (kv[1]["date"], kv[0])):
+        if (g.get("status") != "当せん" or g.get("league") not in sform.LEAGUES or g["date"] >= before
+                or g.get("home_score") is None or g.get("away_score") is None):
+            continue
+        if min(sform.team_form(shist, g[side], g["date"])["n"] for side in ("home", "away")) < min_games:
+            continue
+        guide = sform.guide(shist, g)
+        probs = soccer.probs(guide["lh0"], guide["la0"])
+        marks = forecast.marks_from(probs)
+        preds[gid] = {"probs": probs, "marks": marks, "sport": "soccer"}
+        rows.append({"gid": gid, "date": g["date"], "league": g["league"], "status": "当せん", "sport": "soccer",
+                     "win_no": soccer.no_for(g["home_score"], g["away_score"]), "confidence": soccer.confidence(probs, marks)})
+    return rows, preds
+
+
+def _acc_table(head: str, items: list[dict]) -> str:
+    """見込み（◎〇▲の確率の合計の平均）と、実際（◎〇▲のどれかが当たった割合）を並べた表。items は {"label", "n", "hits", "avg"} の並び。"""
+    trs = "".join(f'<tr><th>{esc(b["label"])}</th><td class="num">{b["n"]}</td><td class="num">{b["avg"]}%</td>'
+                  f'<td class="num">{_pct(b["hits"], b["n"])}（{b["hits"]}試合）</td></tr>' for b in items)
+    return (f'<div class="scroll"><table class="tbl stat"><thead><tr><th>{esc(head)}</th><th class="num">試合</th>'
+            f'<th class="num">見込み</th><th class="num">実際</th></tr></thead><tbody>{trs}</tbody></table></div>')
+
+
+def _hit_text(s: dict) -> str:
+    return (f'◎〇▲の確率の合計は平均{s["sum3"]}%で、実際にどれかが当たったのは{_pct(s["hit3"], s["n"])}（{s["hit3"]}試合）。'
+            f'◎の確率は平均{s["sum1"]}%で、実際に◎が当たったのは{_pct(s["hit1"], s["n"])}（{s["hit1"]}試合）。')
+
+
+def _by_sport(rows: list[dict]) -> list[tuple[str, list[dict]]]:
+    groups = (("バスケ", [r for r in rows if not sitekit.is_soccer(r)]), ("サッカー", [r for r in rows if sitekit.is_soccer(r)]))
+    return [(name, rs) for name, rs in groups if rs]
+
+
+def _acc_section(title: str, s: dict) -> str:
+    if not s["n"]:
+        return ""
+    return f'<h3 class="sub">{esc(title)}（{s["n"]}試合）</h3><p>{_hit_text(s)}</p>{_acc_table("◎〇▲の合計", s["bins"])}'
+
+
+def _conf_reading(conf: list[dict]) -> str:
+    """自信度 A と C の当たった割合を比べた一文（どちらも CONF_MIN 試合以上あるときだけ）。"""
+    by = {c["label"]: c for c in conf}
+    a, c = by.get("A"), by.get("C")
+    if not a or not c or min(a["n"], c["n"]) < CONF_MIN:
+        return ""
+    diff = a["hits"] / a["n"] - c["hits"] / c["n"]
+    if diff >= 0.03:
+        return "自信度の高い試合のほうが、よく当たっている。"
+    if diff <= -0.03:
+        return "自信度の高い試合のほうがよく当たる、という結果にはなっていない。"
+    return "自信度による当たりやすさの差は、ほとんど出ていない。"
+
+
+def _conf_section(rows: list[dict], preds: dict) -> str:
+    parts = ""
+    for name, rs in _by_sport(rows):
+        conf = conf_stats(rs, preds)
+        if conf:
+            parts += f'<h3 class="sub">{esc(name)}</h3>{_acc_table("自信度", conf)}'
+    return ('<section class="sec"><h2>自信度ごとの当たり方</h2><p>自信度（A・B・C）は、◎〇▲の確率の合計で決めている。'
+            f'自信度の高い試合ほどよく当たっていれば、自信度は目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}</section>')
+
+
+def _fav_section(rows: list[dict], data: dict) -> str:
+    lis = ""
+    for name, rs in _by_sport(rows):
+        items = sitekit.fav_items(rs, data["preds"], data["options"])
+        if items:
+            hits = sum(hit for _, hit in items)
+            lis += (f'<li>{esc(name)}：見込みは平均{sum(p for p, _ in items) / len(items):.1f}%。'
+                    f'実際に起きたのは{len(items)}試合中{hits}試合（{_pct(hits, len(items))}）。</li>')
+    return ('<section class="sec"><h2>勝敗の予報</h2><p>予報でいちばん確率の高かった結果（バスケは勝つチーム、サッカーは勝ち・引き分け・負けの3つ）が、'
+            '実際に起きたかを数える。同じ確率で並んだ予報は数えない。</p>'
+            f'{f"<ul>{lis}</ul>" if lis else "<p>まだ採点した試合が無い。</p>"}</section>')
+
+
+def _base_section(rows: list[dict], data: dict) -> str:
+    s = baseline_stats(rows, data)
+    if s["n"]:
+        reading = ("いまのところ、予報のほうが多く当たっている。" if s["ai"] > s["base"] else
+                   "いまのところ、予報はチームを見ない買い方より当たっていない。" if s["ai"] < s["base"] else "いまのところ、当たった数は同じだ。")
+        if s["n"] < FEW:
+            reading += "試合が少ないので、はっきりしたことはまだ言えない。"
+        res = (f'<p>比べたのは{s["n"]}試合。予報の◎〇▲が当たったのは{s["ai"]}試合（{_pct(s["ai"], s["n"])}）、'
+               f'チームを見ない買い方が当たったのは{s["base"]}試合（{_pct(s["base"], s["n"])}）。{reading}</p>'
+               '<p class="note">当たった数だけの比べで、払戻の大きさは入っていない。</p>')
+    else:
+        res = "<p>比べられる試合がまだ無い。</p>"
+    return ('<section class="sec"><h2>チームを見ない買い方との比べ</h2><p>予報に意味があるかを確かめるために、チームを見ない買い方と比べる。'
+            f'比べる相手は、同じリーグでその日までにいちばん多く出ていた3つの選択肢を、どの試合でも買うやり方だ'
+            f'（同じリーグの試合が{MIN_BASE}試合たまってから数える。サッカーのカップ戦は、記録のある全部の試合の出方を使う）。</p>{res}'
+            '<p class="note">どの選択肢がよく出ているかは<a href="/data/">点差とスコアの出方</a>に載せている。</p></section>')
+
+
+def _back_section(data: dict) -> str:
+    rows, preds = soccer_backtest(data["shist"], _before(data))
+    s = accuracy_stats(rows, preds)
+    if s["n"]:
+        conf = conf_stats(rows, preds)
+        reading = _conf_reading(conf)
+        res = (f'<p>当てはめたのは{s["n"]}試合。{_hit_text(s)}</p>{_acc_table("自信度", conf)}'
+               + (f"<p>{reading}サッカーは1つのスコアに確率が集まりにくく、試合ごとの差が小さい。</p>" if reading else ""))
+    else:
+        res = "<p>当てはめられる試合がまだ無い。</p>"
+    return ('<section class="sec"><h2>サッカー：過去の試合への当てはめ</h2><p>サッカーの予報は2026年12月に始めた。'
+            '予報のもとになる「データからの目安」（両チームの今季の得点と失点から計算した数字）が当てになるかを、'
+            '今季のリーグ戦（J1〜J3）の終わった試合に当てはめて確かめている。使うのは、その試合より前の記録だけ。'
+            f'両チームとも{BACK_MIN}試合以上を終えた試合を数える。AIの予報そのものではなく、計算の土台の確かめだ。</p>{res}</section>')
+
+
+def accuracy_page(data: dict) -> dict:
+    rows = [r for r in data["ledger"].values() if r["date"] >= config.STATS_FROM]
+    preds = data["preds"]
+    allp = accuracy_stats(rows, preds)
+    if allp["n"]:
+        few = "まだ数が少ないので、数字は大きくぶれる。試合がたまるほど、確かな比べ方になる。" if allp["n"] < FEW else ""
+        main = (f'<p>採点した試合は{allp["n"]}試合。{few}見込みと実際が近いほど、予報の確率は当てになる。'
+                '見込みより実際がずっと低ければ、予報は自信を持ちすぎている。</p>'
+                + "".join(_acc_section(name, accuracy_stats(rs, preds)) for name, rs in _by_sport(rows)))
+    else:
+        main = "<p>まだ採点した試合が無い。最初の試合が終わると、ここに出す。</p>"
+    body = ('<h1>予報の確かさ</h1><p class="lead">予報の確率は、実際の結果と合っているか。'
+            '「30%と言った出来事が、だいたい10回に3回起きているか」を、採点した全部の試合で確かめる。</p>'
+            f'<section class="sec"><h2>◎〇▲の確率と、実際に当たった割合</h2>{main}'
+            '<p class="more"><a href="/results/">予報の答え合わせ（回収率）</a><a href="/strategy/">買い方別の回収率</a></p></section>'
+            f"{_conf_section(rows, preds)}{_fav_section(rows, data)}{_base_section(rows, data)}{_back_section(data)}"
+            '<section class="sec"><h2>確かめ方</h2><ul>'
+            '<li>数えるのは、くじの結果が出た試合だけ（試合中止で不成立になった試合は入れない）。</li>'
+            '<li>予報は、締切の時点の内容で採点する。締切のあとに書き換えた予報は使わない。</li>'
+            '<li>表の「見込み」は◎〇▲の確率の合計の平均、「実際」は◎〇▲のどれかが当たった試合の割合。2つが近いほど、確率は当てになる。</li>'
+            '<li>確率の計算のしかたは<a href="/about/">予報の方法</a>に、選択肢ごとの今季の出方は<a href="/data/">点差とスコアの出方</a>に書いている。</li></ul></section>')
+    return {"path": "/accuracy/", "title": f"予報の確かさ（確率は実際と合っているか）｜{config.SITE_NAME}",
+            "desc": "スコア予報の確率が実際の結果と合っているかの検証。◎〇▲の確率の合計や自信度ごとに、実際に当たった割合を、外れた試合も含めて載せている。",
+            "body": body, "crumbs": [("予報の確かさ", "/accuracy/")], "ld": []}
+
+
 def all_pages(data: dict) -> list[dict]:
     """入口のページを全部（build.py が書き出す）。"""
-    return [teams_index(data)] + [team_page(t, data) for t in teams(data)]
+    return ([teams_index(data), data_page(data), guide_page(data), accuracy_page(data)]
+            + [team_page(t, data) for t in teams(data)])

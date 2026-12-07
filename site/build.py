@@ -168,7 +168,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}<a href="{esc(config.HELP_URL)}" rel="noopener" target="_blank">困ったときの相談先（依存症対策全国センター）</a></p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で確かめてください。</p>
-<p class="foot-links"><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
+<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -900,7 +900,8 @@ def build_results(data: dict) -> None:
         table = ('<section class="sec"><h2>直近50試合</h2><table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th>'
                  f'<th>結果</th><th class="num">購入</th><th class="num">払戻</th></tr></thead><tbody>{recent}</tbody></table>'
                  '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p>'
-                 '<p class="more"><a href="/strategy/">買い方別の回収率</a><a href="/days/">日付の一覧</a></p></section>')
+                 '<p class="more"><a href="/strategy/">買い方別の回収率</a><a href="/accuracy/">予報の確かさ</a>'
+                 '<a href="/data/">点差とスコアの出方</a><a href="/days/">日付の一覧</a></p></section>')
         body = head + overall + leagues + monthly + conf + table
     write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
                             desc="Bリーグ全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・自信度別と、直近の試合の結果。",
@@ -962,7 +963,8 @@ def about_body() -> str:
 <li>◎〇▲を各200円（1試合600円）で買ったものとして、払戻の合計÷購入の合計を回収率とする。◎だけ、◎と〇で買ったときの成績は<a href="/strategy/">買い方別の回収率</a>に出す。</li>
 <li>結果と払戻金は、くじの公式の結果を使う。試合の中止などで不成立になった試合は、購入にも払戻にも入れず、件数だけを数える。特払いになったときは、特払いの払戻金を入れる。</li>
 <li>くじの結果が2日たっても取れない試合は、Bリーグ公式の最終スコアと締切前の最後のオッズから払戻を推定し、「払戻は推定」と書く。</li>
-<li>成績は{since}の試合から数え、外れも含めて全試合を<a href="/results/">予報の答え合わせ</a>に載せる。</li></ul></section>
+<li>成績は{since}の試合から数え、外れも含めて全試合を<a href="/results/">予報の答え合わせ</a>に載せる。</li>
+<li>予報の確率が実際の結果と合っているかは、<a href="/accuracy/">予報の確かさ</a>で確かめている。</li></ul></section>
 <section class="sec" id="soccer"><h2>サッカーの予報</h2>
 <p>サッカーのくじの選択肢は18通りで、90分の結果で決まる（延長とPK戦は入らない）。ホームの勝ちが7つ（1-0・2-0・2-1・3-0・3-1・3-2・4得点以上で勝ち）、アウェイの勝ちが7つ（0-1・0-2・1-2・0-3・1-3・2-3・4得点以上で勝ち）、引き分けが4つ（0-0・1-1・2-2・3得点以上どうし）。スコアはホーム−アウェイの順に書く。</p><ul>
 <li>材料は、くじ公式サイトのくじ結果に載る90分のスコアから作る。今季のリーグ戦の勝ち・引き分け・負け、1試合平均の得点と失点、ホームとアウェイの成績、直近5試合、前の試合からの日数、今季の対戦を使う。</li>
@@ -971,7 +973,8 @@ def about_body() -> str:
 <li>自信度は◎〇▲の確率の合計で決める。Aは{soccer.CONF_A}%以上、Bは{soccer.CONF_B}～{soccer.CONF_A - 1}%、Cは{soccer.CONF_B - 1}%以下。今季の過去の試合でおよそ3分の1ずつになるように区切っている。サッカーは1つのスコアに確率が集まりにくく、今季の443試合（2026年12月6日まで）に目安の数字を当てはめると、◎〇▲のどれかが当たった割合は A・B・C のどれも3割台で、大きな差は出ていない。</li>
 <li>予備の予報は、AIを使わずに、目安の数字だけで作る。リーグの違うチームどうしのカップ戦は、リーグの差が目安に入っていないので、AIが差を考えて決める。</li>
 <li>予報を出す時刻、締切、採点の決まりはバスケと同じだ。ただし、くじの結果が出る前に払戻を推定して採点することは、サッカーではしない。</li></ul></section>
-<section class="sec"><h2>これから</h2><p>サッカーのけが人や出場停止の情報は、まだ材料に入っていない。</p></section>"""
+<section class="sec"><h2>これから</h2><p>サッカーのけが人や出場停止の情報は、まだ材料に入っていない。</p>
+<p class="more"><a href="/guide/">はじめての方へ（くじの仕組みと予報の読み方）</a><a href="/data/">点差とスコアの出方</a><a href="/teams/">チームの一覧</a></p></section>"""
 
 
 def operator_body() -> str:
@@ -1082,7 +1085,11 @@ def lastmod_for(path: str, data: dict) -> str | None:
     m = re.fullmatch(r"/day/(\d{8})/", path)
     if m:
         return min(m.group(1), today)
-    return today if path in ("/", "/results/", "/strategy/", "/days/") else None
+    m = re.fullmatch(r"/team/([^/]+)/", path)
+    if m:
+        t = next((t for t in entry_pages.teams(data) if t["key"] == m.group(1)), None)
+        return entry_pages.team_lastmod(t, data) if t else None
+    return today if path in ("/", "/results/", "/strategy/", "/days/", "/data/", "/accuracy/") else None
 
 
 # ---- AI vs あなた：ランキングとルールのページ（/vs/） ----
@@ -1281,7 +1288,11 @@ def build_llms() -> None:
         f"- [予報の答え合わせ]({b}/results/): 的中率と回収率（リーグ別・月別・自信度別）と、直近50試合の結果",
         f"- [買い方別の回収率]({b}/strategy/): ◎だけ・◎と〇・◎〇▲の買い方で比べた成績",
         f"- [予報の方法]({b}/about/): 材料、確率の出し方、◎〇▲と自信度、予報を出す時刻、採点の決まり",
-        f"- [日付の一覧]({b}/days/): これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける", "",
+        f"- [日付の一覧]({b}/days/): これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける",
+        f"- [チームの一覧]({b}/teams/): チームごとの今季の成績、次の試合の予報、そのチームの試合の予報の成績",
+        f"- [点差とスコアの出方]({b}/data/): くじの選択肢（バスケの点差16通り・サッカーのスコア18通り）が、今季の試合で何回出たか",
+        f"- [予報の確かさ]({b}/accuracy/): 予報の確率が実際の結果と合っているかの検証",
+        f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問", "",
         "## データ", "",
         f"- [成績の記録（CSV）]({b}/results.csv): 1試合1行。予報の◎〇▲、自信度、結果、払戻",
         f"- [サイトマップ]({b}/sitemap.xml)",
