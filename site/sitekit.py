@@ -57,7 +57,7 @@ def result_line(row: dict | None, deadline_passed: bool) -> str:
         return f"特払い{money}{est}"
     m = _win_mark(row)
     verdict = f"{m}的中" if m else "外れ"
-    return f"{row['home_score']}-{row['away_score']}　{row['label']}　{verdict}{money}{est}"
+    return f"{row['home_score']}-{row['away_score']}　{won_text(row)}　{verdict}{money}{est}"
 
 
 def result_short(row: dict | None, deadline_passed: bool) -> str:
@@ -72,6 +72,19 @@ def result_short(row: dict | None, deadline_passed: bool) -> str:
         return "結果待ち"
     m = _win_mark(row)
     return f"{row['home_score']}-{row['away_score']} {m + '的中' if m else '外れ'}"
+
+
+def won_text(row: dict) -> str:
+    """結果の欄で、スコアの後ろに書く「当たった選択肢」。バスケは選択肢の文そのまま（「横浜BC勝利1～3点差」）。
+    サッカーは選択肢の文にスコアが入っているので、勝ったチームだけにする（「柏勝利」「引き分け」「柏勝利（4得点以上）」）。"""
+    no = score._int(row.get("win_no"))
+    if not is_soccer(row) or no is None or not 1 <= no <= 18:
+        return row.get("label", "")
+    o = soccer.OUTCOMES[no - 1]
+    if o["side"] == "draw":
+        return "引き分け" if o["hs"] is not None else "引き分け（3-3以上）"
+    team = row["home"] if o["side"] == "home" else row["away"]
+    return f"{team}勝利" if o["hs"] is not None else f"{team}勝利（4得点以上）"
 
 
 def is_soccer(x: dict | None) -> bool:

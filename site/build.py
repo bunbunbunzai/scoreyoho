@@ -856,7 +856,7 @@ def _recent_tr(r: dict) -> str:
     elif r.get("status") == "特払":
         res = "特払い"
     else:
-        res = f'{r["home_score"]}-{r["away_score"]} {r["label"]}'
+        res = f'{r["home_score"]}-{r["away_score"]} {sitekit.won_text(r)}'
     stake, ret = (sitekit.yen(sr[0]), sitekit.yen(sr[1])) if sr else ("—", "—")
     if sr and str(r.get("est")) == "1":
         ret += "（推定）"

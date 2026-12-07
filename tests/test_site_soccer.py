@@ -160,7 +160,7 @@ def test_results_page_breaks_down_by_sport_and_league(ssite):
     assert "<h2>競技別</h2>" in m and "サッカー" in m and "バスケ" in m
     lg = re.search(r"<h2>リーグ別</h2>.*?</table>", m, re.S).group(0)
     assert "天皇杯" in lg and "B.PREMIER" in lg and lg.index("天皇杯") < lg.index("B.PREMIER")
-    assert "引き分け 1-1" in m and "勝敗の的中" in m
+    assert "1-1 引き分け</td>" in m and "勝敗の的中" in m           # 結果の欄は、スコアを2回書かない
     rows = score.read_ledger(ssite / "results.csv")
     assert {r["sport"] for r in rows} == {"soccer", "basket"}
 
@@ -221,6 +221,19 @@ def test_soccer_game_page_head_and_structured_data(ssite):
 def test_finished_soccer_game_shows_the_result(ssite):
     a = _article(ssite, "0440-2A")
     assert "1-1" in a and "引き分け 1-1" in a and "1,180円" in a
+    res = re.search(r'<section class="sec result[^"]*">.*?</section>', a, re.S).group(0)
+    assert "1-1　引き分け　" in res and "引き分け 1-1" not in res
+
+
+@pytest.mark.parametrize("no, want", [(16, "引き分け"), ("3", "柏勝利"), (7, "柏勝利（4得点以上）"), (12, "福岡勝利"),
+                                      (14, "福岡勝利（4得点以上）"), (18, "引き分け（3-3以上）")])
+def test_won_text_for_soccer_does_not_repeat_the_score(no, want):
+    row = {"sport": "soccer", "home": "柏", "away": "福岡", "win_no": no, "label": soccer.label(int(no), "柏", "福岡")}
+    assert sitekit.won_text(row) == want
+
+
+def test_won_text_for_basket_is_the_label():
+    assert sitekit.won_text({"home": "横浜BC", "away": "島根", "win_no": "1", "label": "横浜BC勝利1～3点差"}) == "横浜BC勝利1～3点差"
 
 
 def test_about_page_explains_the_soccer_method(ssite):
