@@ -154,24 +154,85 @@ def test_later_runs_fetch_day_by_day_and_date_the_games_by_the_day(tmp_data, mon
     def fake_fetch(league, year, mon, day=""):
         calls.append((year, mon, day))
         return [dict(g, date=f"2026{mon}{day}") for g in by_day.get(day, [])]      # fetch は、取った日の日付を入れて返す
+    pages = {"506621": "20261205", "506626": "20261206"}
     monkeypatch.setattr(bleague, "fetch", fake_fetch)
-    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: asked.append(key))
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: asked.append(key) or pages[key])
     monkeypatch.setenv("NOW_JST", "2026-12-06T22:50")
     assert bleague.main(["--league", "premier"]) == 0
     assert calls == [(2026, "12", "05"), (2026, "12", "06")]
     out = json.loads((tmp_data / "bleague" / "2026" / "premier.json").read_text(encoding="utf-8"))
     assert {k: g["date"] for k, g in out.items()} == {"506612": "20261204", "506621": "20261205", "506626": "20261206"}
-    assert asked == []                                # 日を指定して取った試合は、試合ページで日付を確かめない
+    assert asked == ["506621", "506626"]              # 取った日ごとに、試合ページ1つでその日の試合かを確かめる
 
 
 def test_day_fetch_corrects_a_wrongly_saved_date(tmp_data, monkeypatch):
     """日を指定して取った試合の日付は、保存済みの日付より確かなので、違っていれば直す。"""
     _saved(tmp_data, {"506621": _final("506621", "20261204"), "z": _final("z", "20261204")})
     monkeypatch.setattr(bleague, "fetch", lambda league, year, mon, day="": [_final("506621", f"2026{mon}{day}")] if day == "05" else [])
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: "20261205")
     monkeypatch.setenv("NOW_JST", "2026-12-05T22:50")
     assert bleague.main(["--league", "premier"]) == 0
     out = json.loads((tmp_data / "bleague" / "2026" / "premier.json").read_text(encoding="utf-8"))
     assert out["506621"]["date"] == "20261205" and out["z"]["date"] == "20261204"
+
+
+def _same_games_for_any_day(keys):
+    """公式の一覧の実際の動き（2026-12-08 に確認）：試合の無い日を指定すると、前の試合日の試合がそのまま返る。
+    fetch は、返ってきた試合に「指定した日」の日付を入れて返す。"""
+    def fake_fetch(league, year, mon, day=""):
+        return [_final(k, f"2026{mon}{day}") for k in keys]
+    return fake_fetch
+
+
+def _dates(tmp_data):
+    out = json.loads((tmp_data / "bleague" / "2026" / "premier.json").read_text(encoding="utf-8"))
+    return {k: g["date"] for k, g in out.items()}
+
+
+def test_a_day_without_games_does_not_move_the_last_games_to_that_day(tmp_data, monkeypatch, capsys):
+    """2026-12-08：12/8（試合なし）を指定したら 12/7 の試合が返り、その5試合の日付を 12/8 に書き換えてしまった。
+    試合ページで日付を確かめ、指定した日と違えば「その日は試合なし」として何も変えない。"""
+    keys = ["506628", "506629"]
+    _saved(tmp_data, {k: _final(k, "20261207") for k in keys})
+    monkeypatch.setattr(bleague, "fetch", _same_games_for_any_day(keys))
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: "20261207")
+    monkeypatch.setenv("NOW_JST", "2026-12-08T01:50")
+    assert bleague.main(["--league", "premier"]) == 0
+    assert _dates(tmp_data) == {"506628": "20261207", "506629": "20261207"}
+    out = capsys.readouterr().out
+    assert "12/7 2/2" in out and "12/8 試合なし" in out
+
+
+def test_games_that_were_moved_to_the_wrong_day_are_put_back(tmp_data, monkeypatch):
+    """書き換えてしまった日付（12/7 の試合が 12/8 になっている）は、次の回に 12/7 を取り直して元に戻る。"""
+    keys = ["506628", "506629"]
+    _saved(tmp_data, {k: _final(k, "20261208") for k in keys})
+    monkeypatch.setattr(bleague, "fetch", _same_games_for_any_day(keys))
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: "20261207")
+    monkeypatch.setenv("NOW_JST", "2026-12-08T06:50")
+    assert bleague.main(["--league", "premier"]) == 0
+    assert _dates(tmp_data) == {"506628": "20261207", "506629": "20261207"}
+
+
+def test_a_day_that_cannot_be_checked_is_left_as_it_is(tmp_data, monkeypatch, capsys):
+    """試合ページが読めないときは、その日の一覧は保存しない（保存済みの内容は変えない。次の回にまた確かめる）。"""
+    _saved(tmp_data, {"506628": _final("506628", "20261207")})
+    monkeypatch.setattr(bleague, "fetch", _same_games_for_any_day(["506628", "new"]))
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: None)
+    monkeypatch.setenv("NOW_JST", "2026-12-08T06:50")
+    assert bleague.main(["--league", "premier"]) == 0
+    assert _dates(tmp_data) == {"506628": "20261207"}
+    assert "確かめられ" in capsys.readouterr().out
+
+
+def test_confirm_day():
+    games = [_final("a", "20261208"), _final("b", "20261208")]
+    assert bleague.confirm_day(games, "20261208", lambda key: "20261208") == "ok"
+    assert bleague.confirm_day(games, "20261208", lambda key: "20261207") == "other"
+    assert bleague.confirm_day(games, "20261208", lambda key: None) == "unknown"
+    asked = []
+    bleague.confirm_day(games, "20261208", lambda key: asked.append(key) or "20261208")
+    assert asked == ["a"]                             # 確かめるのは1試合だけ（同じ一覧の試合は同じ日）
 
 
 def test_january_days_use_the_season_year_in_the_request(tmp_data, monkeypatch):
@@ -183,6 +244,7 @@ def test_january_days_use_the_season_year_in_the_request(tmp_data, monkeypatch):
         calls.append((year, mon, day))
         return [_final("n", f"2027{mon}{day}")] if (mon, day) == ("01", "02") else []
     monkeypatch.setattr(bleague, "fetch", fake_fetch)
+    monkeypatch.setattr(bleague, "detail_date", lambda sess, key: "20270102")
     monkeypatch.setenv("NOW_JST", "2027-01-02T22:50")
     assert bleague.main(["--league", "premier"]) == 0
     assert calls == [(2026, "01", "01"), (2026, "01", "02")]

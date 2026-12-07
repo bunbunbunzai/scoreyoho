@@ -2,7 +2,10 @@
 
 結果の一覧は JSON（{"topics": [HTMLの断片…], "index": 次の位置}）で返る。間隔は10秒以上。取り方は3つある。
 - 今季すべて（mon=all）：日付が変わる試合の前に、日付の見出しが付く。ページをまたいで引き継ぐ。初めての回と、長くあいたときに使う。
-- 日を指定（mon と day）：その日の試合だけが返る。見出しは付かないので、指定した日の日付で保存する。毎日の取得はこれ。
+- 日を指定（mon と day）：その日の試合だけが返る。見出しは付かない。毎日の取得はこれ。
+  ただし、その日に試合が無いと、別の試合日（その日より前のいちばん近い試合日。無ければその月の最初の試合日）の試合がそのまま返る
+  （2026-12-08 に確認。12/8 を指定して返った 12/7 の試合の日付を、12/8 に書き換えてしまった）。
+  そこで、返ってきた一覧の試合を1つ、公式の試合ページで確かめ、指定した日の試合のときだけ保存する。
 - 月だけ（mon）：その月の最初の試合日の試合しか返らない（2026-12-06 に確認。12/5・12/6 の結果が抜けた原因）。毎日の取得には使わない。
 見出しで日付を決める取り方（今季すべて・月だけ）では、新しく見つけた試合のうち見出しの日付が7日以内のもの・日付の無いものを、
 公式の試合ページの題名で確かめ、保存済みの日付は変えない（2026-12-04 の夜、見出しの無い一覧で日付を取り違えたため）。
@@ -106,7 +109,8 @@ def detail_date(sess, key: str) -> str | None:
 def fetch(league: str, year: int, mon: str, day: str = "") -> list[dict]:
     """結果の一覧を、index を進めながら全部取る。year は今季の年（1〜6月の試合も今季の年のまま）。
     - mon="all"：今季すべて（日付の見出しが付く）。
-    - mon と day：その日の試合だけ（見出しは付かないので、その日の日付を入れて返す）。
+    - mon と day：その日の試合だけ（見出しは付かないので、その日の日付を入れて返す）。その日に試合が無いと別の日の試合が返るので、
+      呼ぶ側が confirm_day で確かめる。
     - mon だけ：公式の一覧は、その月の最初の試合日の試合しか返さない（2026-12-06 に確認）。毎日の取得には使わない。"""
     lg = LEAGUES[league]
     sess = common.PoliteSession(MIN_INTERVAL)
@@ -129,6 +133,17 @@ def fetch(league: str, year: int, mon: str, day: str = "") -> list[dict]:
             break
         index = int(nxt)
     return out
+
+
+def confirm_day(games: list[dict], want: str, detail) -> str:
+    """日を指定して取った一覧が、ほんとうにその日（want：YYYYMMDD）の試合かを、試合ページ1つで確かめる。
+    detail は「試合の番号 → その試合の日付（読めなければ None）」。同じ一覧の試合は同じ日なので、確かめるのは1試合。
+    返すのは "ok"（その日の試合）・"other"（別の日の試合。その日は試合が無い）・"unknown"（確かめられない）。"""
+    key = next((g["key"] for g in games if g.get("key")), None)
+    if key is None:
+        return "unknown"
+    d = detail(key)
+    return "unknown" if not d else "ok" if d == want else "other"
 
 
 def days_to_fetch(cur: dict, today: date) -> list[date] | None:
@@ -162,6 +177,14 @@ def main(argv: list[str] | None = None) -> int:
     per_day = []
     for mon, day in plan:
         games = fetch(a.league, season, mon, day)
+        if day and games:
+            sess = sess or common.PoliteSession(MIN_INTERVAL)
+            how = confirm_day(games, f"{season + 1 if int(mon) < 7 else season}{mon}{day}", lambda k: detail_date(sess, k))
+            if how != "ok":       # その日の試合ではない（試合の無い日）か、確かめられない：保存済みの内容を変えない
+                per_day.append(f"{int(mon)}/{int(day)} " + ("試合なし" if how == "other" else "確かめられず"))
+                if how == "unknown":
+                    print(f"{int(mon)}/{int(day)} の一覧は、その日の試合かを確かめられないので保存しない（次の回にまた確かめる）", flush=True)
+                continue
         if day:
             per_day.append(f"{int(mon)}/{int(day)} {sum(1 for g in games if g.get('state') == 'FINAL')}/{len(games)}")
         for g in games:
@@ -171,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
             old = cur.get(key) or {}
             heading = _ymd(g["date"])
             if day and heading:
-                pass                              # 日を指定して取った試合：その日の日付がいちばん確か（保存済みと違えば直す）
+                pass                              # 日を指定して取り、試合ページで確かめた一覧：その日の日付がいちばん確か（保存済みと違えば直す）
             elif _ymd(old.get("date")):
                 g["date"] = old["date"]          # 保存済みの日付は変えない
             elif not (heading and (today - heading).days > TRUST_HEADING_DAYS):
