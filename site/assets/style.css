@@ -305,3 +305,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .tl-g.h { background: var(--sky); }
 .tl-g.a { background: var(--sun); }
 .play-stats { margin: 4px 0 0; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* チームのページと一覧 */
+.daylist .lr { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.teamlinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; }
+.sub-name { display: block; font-size: .78rem; color: var(--muted); }

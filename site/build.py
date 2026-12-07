@@ -24,6 +24,7 @@ for _p in (str(ROOT / "scraper"), str(SITE)):
 import bands  # noqa: E402
 import common  # noqa: E402
 import config  # noqa: E402
+import entry_pages  # noqa: E402
 import forecast  # noqa: E402
 import form  # noqa: E402
 import imgutil  # noqa: E402
@@ -167,7 +168,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}<a href="{esc(config.HELP_URL)}" rel="noopener" target="_blank">困ったときの相談先（依存症対策全国センター）</a></p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で確かめてください。</p>
-<p class="foot-links"><a href="/days/">日付の一覧</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
+<p class="foot-links"><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -464,7 +465,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 </section>
 {extra_html}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
-<section class="sec"><h2>チームの調子</h2>{form_html}</section>
+<section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
 {game_nav(g, data)}
@@ -1291,6 +1292,12 @@ def build_llms() -> None:
     (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def build_entry(data: dict) -> None:
+    """入口のページ（チーム・一覧など）。中身は entry_pages が作る。"""
+    for p in entry_pages.all_pages(data):
+        write(p["path"], page(p["title"], p["body"], p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None))
+
+
 def build_stats(data: dict) -> None:
     """サイト全体の大きさとファイル数（GitHub Pages の上限は1GB。size.yml が公開中のこれを読む）。必ず最後に書く。"""
     stats = sitekit.dir_stats(OUT)
@@ -1331,6 +1338,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
                 build_game(g, data["preds"][gid], data["ledger"].get(gid), data)
         build_day(date, data)
     build_days(data)
+    build_entry(data)
     build_top(data)
     build_vsgame(data)
     build_vs()

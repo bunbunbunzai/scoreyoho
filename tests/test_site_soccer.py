@@ -26,9 +26,9 @@ def _game(gid, date, tip, league, section, home, away, **kw):
             "home_full": home + "FC", "away_full": away + "FC", "sport": "soccer", **kw}
 
 
-S_DONE = _game("0440-2A", "20261204", "19:00", "天皇杯", "", "G大阪", "浦和")
-S_NEXT = _game("0441-20", "20261205", "14:00", "J1リーグ", "第18節", "柏", "福岡")
-S_NOPRED = _game("0441-21", "20261205", "15:00", "J1リーグ", "第18節", "町田", "東京V")
+S_DONE = _game("0440-2A", "20261204", "19:00", "天皇杯", "", "G大阪", "浦和", home_tid="012", away_tid="022")
+S_NEXT = _game("0441-20", "20261205", "14:00", "J1リーグ", "第18節", "柏", "福岡", home_tid="003", away_tid="035")
+S_NOPRED = _game("0441-21", "20261205", "15:00", "J1リーグ", "第18節", "町田", "東京V", home_tid="045", away_tid="029")
 
 
 def _pred(g, lh, la, at):
