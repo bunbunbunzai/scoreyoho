@@ -159,7 +159,8 @@ def parse_game(html: str, sport: str = "basket") -> dict:
     for sel in (("#hmVoteRate", "#drawVoteRate", "#awVoteRate") if sport == "soccer" else ("#hmWinNm", "#awVoteRate")):
         vm = re.search(r"\d+", _text(soup.select_one(sel)))
         vote.append(int(vm.group(0)) if vm else 0)
-    return {"kai": kai, "home_full": _text(soup.select_one("#hmTeamNm")), "away_full": _text(soup.select_one("#awTeamNm")),
+    full = (lambda el: han(_text(el))) if sport == "soccer" else _text
+    return {"kai": kai, "home_full": full(soup.select_one("#hmTeamNm")), "away_full": full(soup.select_one("#awTeamNm")),
             "odds_at": odds_at, "odds": odds, "vote": vote, "labels": labels}
 
 

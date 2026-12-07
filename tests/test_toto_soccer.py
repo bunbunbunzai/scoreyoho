@@ -51,6 +51,12 @@ def test_soccer_game_page_gives_the_18_choices_in_number_order():
     assert p["odds_at"].startswith("2026-12-06T") and p["odds_at"].endswith("+09:00")
 
 
+def test_soccer_full_names_are_made_halfwidth_too():
+    html = raw("toto_soccer_game.html").replace("ガンバ大阪", "横浜ＦＣ").replace("浦和レッズ", "ＦＣ東京")
+    p = toto.parse_game(html, sport="soccer")
+    assert (p["home_full"], p["away_full"]) == ("横浜FC", "FC東京")
+
+
 def test_soccer_game_page_without_all_18_numbers_is_an_error():
     html = raw("toto_soccer_game.html").replace('id="serialNumImg"', 'id="x"', 1)
     with pytest.raises(ValueError):
