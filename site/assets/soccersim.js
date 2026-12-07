@@ -278,4 +278,308 @@
               clockText: clockText, statsAt: statsAt, makeLegs: makeLegs, ballAt: ballAt, speaker: speaker, PW: PW, PH: PH };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SoccerSim = api;
+  if (typeof document === "undefined") return;      // Node（テスト）はここまで
+
+  // ---- 画面 ----
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  // 4-4-2 の基本の位置（右へ攻める向き）：[x, y, ボールに合わせて動く大きさ]。0番目がキーパー
+  var FORM = [[5, 34, 0.06], [22, 9, 0.5], [19, 25, 0.5], [19, 43, 0.5], [22, 59, 0.5], [42, 8, 0.62], [39, 26, 0.62], [39, 42, 0.62],
+              [42, 60, 0.62], [60, 25, 0.72], [60, 43, 0.72]];
+  var VX0 = -5, VY0 = -4, VW = 115, VH = 76;        // 見せる範囲（ゴールの奥と、ラインの外まで）
+
+  /** 上から見たピッチ。step で選手をボールに合わせて動かし、draw で描く。位置はずっと「ホームが右へ攻める」向きで持ち、
+      後半（second）は描くときに180度回す。 */
+  function Pitch(box, names) {
+    var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, k = 1;
+    cv.setAttribute("role", "img");
+    cv.setAttribute("aria-label", "上から見たピッチ。青が" + names.home + "、橙が" + names.away + "、白がボール");
+    box.append(cv);
+    var P = { home: [], away: [] };
+    function reset() {
+      ["home", "away"].forEach(function (s) {
+        P[s] = FORM.map(function (f) { return { x: s === "home" ? f[0] : PW - f[0], y: f[1] }; });
+      });
+    }
+    reset();
+    function size() {
+      var w = Math.round(box.getBoundingClientRect().width) || 600;
+      dpr = window.devicePixelRatio || 1;
+      W = w; H = Math.round(w * VH / VW); k = W / VW;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.height = H + "px";
+    }
+    function sx(x) { return (x - VX0) * k; }
+    function sy(y) { return (y - VY0) * k; }
+    function step(ball, dt) {
+      ["home", "away"].forEach(function (s) {
+        var has = ball.side === s, bx = s === "home" ? ball.x : PW - ball.x, near = -1, best = 1e9;
+        FORM.forEach(function (f, i) {
+          var gk = i === 0;
+          var x = f[0] + (bx - CX) * f[2] + (gk ? 0 : has ? 5 : -3), y = f[1] + (ball.y - CY) * (gk ? 0.1 : 0.24);
+          x = gk ? clamp(x, 2, 12) : clamp(x, 9, 99);
+          var p = P[s][i];
+          p.tx = s === "home" ? x : PW - x;
+          p.ty = clamp(y, 3, PH - 3);
+          var d = (p.x - ball.x) * (p.x - ball.x) + (p.y - ball.y) * (p.y - ball.y);
+          if (!gk && d < best) { best = d; near = i; }
+        });
+        if (near >= 0 && ball.x > 0 && ball.x < PW && ball.kind !== "shot") {    // ボールにいちばん近い選手が寄る
+          var q = P[s][near];
+          q.tx = clamp(ball.x + (has ? 0 : s === "home" ? -2.5 : 2.5), 1, PW - 1);
+          q.ty = clamp(ball.y + (has ? 0 : 0.8), 1, PH - 1);
+        }
+        var a = Math.min(1, dt * 5);
+        P[s].forEach(function (p) { p.x += (p.tx - p.x) * a; p.y += (p.ty - p.y) * a; });
+      });
+    }
+    function draw(ball, second, flash) {
+      var c = ctx, col = { home: cssVar("--sky", "#0b5cad"), away: cssVar("--sun", "#f26b1d") };
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.fillStyle = "#2a8347";
+      c.fillRect(0, 0, W, H);
+      c.fillStyle = "#2f8f4e";
+      for (var i = 0; i < 10; i += 2) c.fillRect(sx(i * 10.5), sy(0), 10.5 * k, PH * k);
+      c.strokeStyle = "rgba(255,255,255,.85)";
+      c.lineWidth = Math.max(1, k * 0.25);
+      c.strokeRect(sx(0), sy(0), PW * k, PH * k);
+      c.beginPath(); c.moveTo(sx(CX), sy(0)); c.lineTo(sx(CX), sy(PH)); c.stroke();
+      c.beginPath(); c.arc(sx(CX), sy(CY), 9.15 * k, 0, Math.PI * 2); c.stroke();
+      [[0, 1], [PW, -1]].forEach(function (g) {
+        c.strokeRect(sx(g[0]) - (g[1] < 0 ? 16.5 * k : 0), sy(CY - 20.16), 16.5 * k, 40.32 * k);
+        c.strokeRect(sx(g[0]) - (g[1] < 0 ? 5.5 * k : 0), sy(CY - 9.16), 5.5 * k, 18.32 * k);
+        c.strokeRect(sx(g[0]) - (g[1] > 0 ? 2 * k : 0), sy(CY - 3.66), 2 * k, 7.32 * k);
+      });
+      function pt(x, y) { return second ? [sx(PW - x), sy(PH - y)] : [sx(x), sy(y)]; }
+      var r = Math.max(4, 1.5 * k);
+      ["home", "away"].forEach(function (s) {
+        P[s].forEach(function (p, i) {
+          var q = pt(p.x, p.y);
+          c.beginPath(); c.arc(q[0], q[1], r, 0, Math.PI * 2);
+          c.fillStyle = col[s]; c.fill();
+          c.lineWidth = Math.max(1, r * 0.3);
+          c.strokeStyle = i === 0 ? "#14202e" : "#fff";      // キーパーは縁を濃くする
+          c.stroke();
+        });
+      });
+      var b = pt(ball.x, ball.y);
+      c.beginPath(); c.arc(b[0], b[1], Math.max(3, 0.95 * k), 0, Math.PI * 2);
+      c.fillStyle = "#fff"; c.fill();
+      c.lineWidth = 1; c.strokeStyle = "#14202e"; c.stroke();
+      if (flash) {
+        var fs = Math.max(16, Math.round(W / 16));
+        c.fillStyle = "rgba(20,32,46,.72)";
+        c.fillRect(0, H / 2 - fs, W, fs * 2);
+        c.fillStyle = "#fff";
+        c.font = "700 " + fs + "px system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(flash, W / 2, H / 2);
+      }
+    }
+    size();
+    return { size: size, step: step, draw: draw, reset: reset };
+  }
+
+  function mount(sec) {
+    var dataEl = sec.querySelector(".play-data"), rootEl = sec.querySelector(".play-root");
+    if (!dataEl || !rootEl || rootEl.getAttribute("data-ready")) return;
+    rootEl.setAttribute("data-ready", "1");
+    var D = JSON.parse(dataEl.textContent), names = { home: D.home, away: D.away };
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // 得点板
+    var board = el("div", "play-board"), hScore = el("b", "pb-score", "0"), aScore = el("b", "pb-score", "0");
+    var clockEl = el("span", "pb-clock", "前半 1分");
+    var hb = el("div", "pb-team pb-home"), ab = el("div", "pb-team pb-away"), mid = el("div", "pb-mid");
+    hb.append(el("span", "pb-name", D.home), hScore);
+    ab.append(aScore, el("span", "pb-name", D.away));
+    mid.append(clockEl);
+    board.append(hb, mid, ab);
+    // ピッチ、攻める向き、時間の帯（得点の印）、数字の行、実況、操作、終わりの欄
+    var box = el("div", "play-court-box"), dir = el("p", "play-dir"), tl = el("div", "play-tl"), fill = el("span", "tl-fill"), halfMark = el("span", "tl-half");
+    tl.setAttribute("role", "img");
+    tl.append(fill, halfMark);
+    var stats = el("p", "play-stats"), log = el("ol", "play-log"), ctrl = el("div", "play-ctrl"), endSlot = el("div", "play-end-slot");
+    log.setAttribute("aria-live", "polite");
+    endSlot.setAttribute("aria-live", "polite");
+    function btn(act, label) {
+      var b = el("button", "", label);
+      b.type = "button";
+      b.setAttribute("data-act", act);
+      ctrl.append(b);
+      return b;
+    }
+    var bStart = btn("start", "試合開始"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
+    btn("skip", "結果まで飛ばす");
+    btn("again", "もう一度");
+    var bSpeak = btn("speak", "読み上げ");
+    [bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    rootEl.append(board, box, dir, tl, stats, log, ctrl, endSlot);
+    var pitch = Pitch(box, names);
+    var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
+    if (!voice) bSpeak.hidden = true;
+    var S = { g: null, legs: null, t: 0, ei: 0, speed: 1, running: false, raf: 0, last: 0, speak: false, bulk: false, done: false,
+              flash: null, flashUntil: 0 };
+
+    function ball() { return ballAt(S.legs, S.t); }
+    function render(dt) {
+      var b = ball(), second = S.t >= S.g.half && S.t < S.g.total || (S.t >= S.g.total && true);
+      if (dt) pitch.step(b, dt);
+      pitch.draw(b, second, S.flash && performance.now() < S.flashUntil ? S.flash : null);
+      clockEl.textContent = clockText(S.g, S.t);
+      fill.style.width = (S.t / S.g.total * 100).toFixed(2) + "%";
+      dir.textContent = "";
+      var h = el("b", "t-home", second ? "← " + D.home : D.home + " →"), a = el("b", "t-away", second ? D.away + " →" : "← " + D.away);
+      dir.append("攻める向き：", second ? a : h, "　", second ? h : a);
+    }
+    function showStats() {
+      var s = statsAt(S.g, S.t), p = S.g.stats.poss;
+      stats.textContent = "シュート " + s.shots[0] + "-" + s.shots[1] + "　枠内 " + s.onTarget[0] + "-" + s.onTarget[1] +
+        "　コーナー " + s.corners[0] + "-" + s.corners[1] + "　ボール支配率 " + p[0] + "%-" + p[1] + "%";
+    }
+    function line(e) {
+      var plain = { kickoff: 1, ht: 1, second: 1, ft: 1, added: 1 }[e.type];
+      var text = (plain ? "" : minuteLabel(S.g, e.t) + "　") + e.text, li = el("li");
+      if (e.type === "goal") li.append(el("b", "", text)); else li.textContent = text;
+      log.append(li);
+      while (log.children.length > 3) log.removeChild(log.firstChild);
+      if (S.speak && voice && !S.bulk) voice.say(text);
+    }
+    function fire(e) {
+      line(e);
+      if (e.type === "goal") {
+        hScore.textContent = e.score[0];
+        aScore.textContent = e.score[1];
+        var who = e.side === "home" ? hb : ab;
+        who.classList.remove("pb-hit");
+        void who.offsetWidth;
+        who.classList.add("pb-hit");
+        var m = el("i", "tl-g " + (e.side === "home" ? "h" : "a"));
+        m.style.left = (e.t / S.g.total * 100).toFixed(2) + "%";
+        tl.append(m);
+        S.flash = "ゴール！ " + names[e.side] + "　" + e.score[0] + "-" + e.score[1];
+        S.flashUntil = performance.now() + 1800;
+      } else if (e.type === "ht") {
+        S.flash = "前半終了";
+        S.flashUntil = performance.now() + 1500;
+      }
+      showStats();
+    }
+    function advance(to) {
+      S.t = Math.min(to, S.g.total);
+      var ev = S.g.events;
+      while (S.ei < ev.length && ev[S.ei].t <= S.t) fire(ev[S.ei++]);
+    }
+    function endPanel() {
+      var g = S.g, box2 = el("div", "play-end"), no = g.no, mark = "";
+      for (var m in D.marks) if (D.marks[m] === no) mark = m;
+      box2.append(el("p", "pe-score", "試合終了　" + D.home + " " + g.score[0] + "-" + g.score[1] + " " + D.away));
+      var label = D.labels && D.labels[no - 1] ? D.labels[no - 1] : "", pct = D.probs ? D.probs[no - 1] : null;
+      box2.append(el("p", "", "この結果は、くじの選択肢では「" + label + "」。" +
+        (mark ? "予報の" + mark + "（" + pct + "%）にあたる。" : "予報の◎〇▲には入っていない（予報の確率は" + pct + "%）。")));
+      var goals = g.events.filter(function (e) { return e.type === "goal"; })
+        .map(function (e) { return minuteLabel(g, e.t) + " " + names[e.side]; });
+      box2.append(el("p", "", goals.length ? "得点：" + goals.join("、") : "得点：なし"));
+      if (D.result) {
+        box2.append(el("p", "", "実際の試合は " + D.result.home + "-" + D.result.away + " だった（選択肢は「" +
+          (D.labels && D.labels[D.result.no - 1] || "") + "」）。"));
+      }
+      box2.append(el("p", "note", "予報の確率から抽選した1つの例で、実際の試合の結果ではない。「もう一度」を押すと、別の抽選になる。"));
+      endSlot.textContent = "";
+      endSlot.append(box2);
+    }
+    function finish() {
+      S.running = false;
+      S.done = true;
+      cancelAnimationFrame(S.raf);
+      S.flash = "試合終了";
+      S.flashUntil = performance.now() + 60000;
+      render(0);
+      bStart.textContent = "試合開始";
+      endPanel();
+    }
+    function tick(now) {
+      if (!S.running) return;
+      var dt = Math.min(0.1, (now - S.last) / 1000);
+      S.last = now;
+      advance(S.t + dt * 60 * S.speed);
+      render(dt);
+      if (S.t >= S.g.total) { finish(); return; }
+      S.raf = requestAnimationFrame(tick);
+    }
+    function reset() {
+      cancelAnimationFrame(S.raf);
+      var seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+      S.g = makeGame(D, seed);
+      S.legs = makeLegs(S.g, seed);
+      S.t = 0; S.ei = 0; S.running = false; S.done = false; S.flash = null;
+      hScore.textContent = "0";
+      aScore.textContent = "0";
+      log.textContent = "";
+      endSlot.textContent = "";
+      Array.prototype.slice.call(tl.querySelectorAll(".tl-g")).forEach(function (m) { m.remove(); });
+      halfMark.style.left = (S.g.half / S.g.total * 100).toFixed(2) + "%";
+      tl.setAttribute("aria-label", "試合の進み具合と、得点の時刻");
+      bStart.textContent = "試合開始";
+      pitch.reset();
+      showStats();
+      render(0);
+    }
+    function skip() {
+      cancelAnimationFrame(S.raf);
+      S.bulk = true;
+      log.setAttribute("aria-live", "off");
+      advance(S.g.total);
+      S.bulk = false;
+      log.setAttribute("aria-live", "polite");
+      pitch.step(ball(), 1);
+      finish();
+    }
+    function start() {
+      if (S.done) reset();
+      if (S.running) {                      // 一時停止
+        S.running = false;
+        cancelAnimationFrame(S.raf);
+        bStart.textContent = "再開";
+        return;
+      }
+      if (reduce) { skip(); return; }       // 動きを減らす設定：動かさずに結果と実況だけ
+      S.running = true;
+      S.last = performance.now();
+      bStart.textContent = "一時停止";
+      if (S.t === 0 && S.ei === 0) advance(0);
+      S.raf = requestAnimationFrame(tick);
+    }
+    ctrl.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null;
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      if (act === "start") start();
+      else if (act === "x2" || act === "x4") {
+        var v = act === "x2" ? 2 : 4;
+        S.speed = S.speed === v ? 1 : v;
+        bX2.setAttribute("aria-pressed", String(S.speed === 2));
+        bX4.setAttribute("aria-pressed", String(S.speed === 4));
+      } else if (act === "skip") { if (S.done) return; skip(); }
+      else if (act === "again") reset();
+      else if (act === "speak") {
+        S.speak = !S.speak;
+        bSpeak.setAttribute("aria-pressed", String(S.speak));
+        if (!S.speak && voice) voice.stop();
+      }
+    });
+    window.addEventListener("resize", function () { pitch.size(); render(0); });
+    reset();
+  }
+
+  var go = function () { Array.prototype.forEach.call(document.querySelectorAll('section.play[data-sim="soccer"]'), mount); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })(typeof window !== "undefined" ? window : globalThis);

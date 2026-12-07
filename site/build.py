@@ -443,7 +443,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     if soc:
         fc_html = soccer_pages.chart(pred, g["home"], g["away"]) + f'<p class="note">{esc(soccer_pages.CHART_NOTE)}</p>'
         table_html = soccer_pages.prob_table(pred, g)
-        extra_html = soccer_pages.sim_section(g, pred)
+        extra_html = soccer_pages.sim_section(g, pred) + soccer_pages.play_section(g, pred, row, _ver("soccersim.js"))
         form_html = soccer_pages.form_table(g, data["shist"]) + soccer_pages.recent_html(g, data["shist"])
     else:
         fc_html = chart(pred, opts, g["home"], g["away"])
@@ -970,7 +970,7 @@ def about_body() -> str:
 <li>自信度は◎〇▲の確率の合計で決める。Aは{soccer.CONF_A}%以上、Bは{soccer.CONF_B}～{soccer.CONF_A - 1}%、Cは{soccer.CONF_B - 1}%以下。今季の過去の試合でおよそ3分の1ずつになるように区切っている。サッカーは1つのスコアに確率が集まりにくく、今季の443試合（2026年12月6日まで）に目安の数字を当てはめると、◎〇▲のどれかが当たった割合は A・B・C のどれも3割台で、大きな差は出ていない。</li>
 <li>予備の予報は、AIを使わずに、目安の数字だけで作る。リーグの違うチームどうしのカップ戦は、リーグの差が目安に入っていないので、AIが差を考えて決める。</li>
 <li>予報を出す時刻、締切、採点の決まりはバスケと同じだ。ただし、くじの結果が出る前に払戻を推定して採点することは、サッカーではしない。</li></ul></section>
-<section class="sec"><h2>これから</h2><p>サッカーのけが人や出場停止の情報は、まだ材料に入っていない。試合ごとのシミュレーションは、今はバスケだけにある。</p></section>"""
+<section class="sec"><h2>これから</h2><p>サッカーのけが人や出場停止の情報は、まだ材料に入っていない。</p></section>"""
 
 
 def operator_body() -> str:

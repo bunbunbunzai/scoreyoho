@@ -240,3 +240,40 @@ def test_about_page_explains_the_soccer_method(ssite):
     m = _main(ssite, "/about/")
     assert "<h2>サッカーの予報</h2>" in m and "18通り" in m and "ポアソン分布" in m and "90分" in m
     assert "くじ公式サイトのくじ結果" in m
+
+
+# ---- サッカーのシミュレーションの欄 ----
+
+def _play_data(site, gid):
+    a = _article(site, gid)
+    sec = re.search(r'<section class="sec play" id="play" data-sim="soccer">.*?</section>', a, re.S).group(0)
+    return sec, json.loads(re.search(r'<script type="application/json" class="play-data">(.*?)</script>', sec, re.S).group(1).replace("<\\/", "</"))
+
+
+def test_soccer_game_page_has_the_simulation_with_its_data(ssite):
+    sec, d = _play_data(ssite, "0441-20")
+    p = _pred(S_NEXT, 1.6, 0.9, "2026-12-04T21:20:00+09:00")
+    assert (d["home"], d["away"], d["lh"], d["la"], d["result"]) == ("柏", "福岡", 1.6, 0.9, None)
+    assert d["probs"] == p["probs"] and d["marks"] == p["marks"]
+    assert d["labels"] == [soccer.label(no, "柏", "福岡") for no in range(1, 19)]
+    assert "<h2>この試合をシミュレーションで見る</h2>" in sec and "抽選した1つの例で、実際の試合の結果ではない" in sec
+    assert re.search(r'<script src="/soccersim\.js\?v=[0-9a-f]+" defer></script>', sec) and "gamesim.js" not in _article(ssite, "0441-20")
+    assert '<div class="play-root"></div>' in sec and "<noscript>" in sec
+    assert (ssite / "soccersim.js").exists()
+
+
+def test_finished_soccer_game_passes_the_real_result_to_the_simulation(ssite):
+    _, d = _play_data(ssite, "0440-2A")
+    assert d["result"] == {"home": 1, "away": 1, "no": 16}
+
+
+def test_basket_game_page_keeps_its_own_simulation(ssite):
+    a = _article(ssite, "0441-51")
+    assert "gamesim.js" in a and "soccersim.js" not in a and 'data-sim="soccer"' not in a
+
+
+def test_simulation_data_cannot_close_the_script(ssite):
+    import soccer_pages
+    g = dict(S_NEXT, home="</script><b>x", away="福岡")
+    html = soccer_pages.play_section(g, _pred(g, 1.6, 0.9, "2026-12-04T21:20:00+09:00"), None, "abc")
+    assert "</script><b>x" not in html and html.count("</script>") == 2

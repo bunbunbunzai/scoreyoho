@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 
 import sform
 import soccer
@@ -56,6 +57,38 @@ def sim_section(g: dict, pred: dict) -> str:
             f'<span class="sim-w">{away}の勝ち {a * 100:,}回（{a}%）</span></p>'
             f'<p class="sim-more"><span class="sim-w">0-0 の引き分け {nil:,}回</span>　'
             f'<span class="sim-w">どちらかが4得点以上で勝つ {(probs[6] + probs[13]) * 100:,}回</span></p></div></div></section>')
+
+
+def _int(v) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def play_data(g: dict, pred: dict, row: dict | None) -> dict:
+    """試合シミュレーションの材料（ブラウザの soccersim.js が、予報と同じ見込みで1試合を抽選する）。
+    実際の結果が出ていれば（当せん）、スコアと当たりの番号も渡す。"""
+    result = None
+    if row and row.get("status") == "当せん":
+        hs, as_, no = _int(row.get("home_score")), _int(row.get("away_score")), _int(row.get("win_no"))
+        if hs is not None and as_ is not None and no is not None:
+            result = {"home": hs, "away": as_, "no": no}
+    return {"home": g["home"], "away": g["away"], "lh": pred["lh"], "la": pred["la"],
+            "labels": [soccer.label(no, g["home"], g["away"]) for no in range(1, 19)],
+            "probs": pred["probs"], "marks": pred["marks"], "result": result}
+
+
+def play_section(g: dict, pred: dict, row: dict | None, ver: str) -> str:
+    """「この試合をシミュレーションで見る」の欄。材料は JSON で埋め込み（「</」は「<\\/」にして script を閉じさせない）、
+    動かすのは soccersim.js。自動では動かさない。"""
+    d = json.dumps(play_data(g, pred, row), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return ('<section class="sec play" id="play" data-sim="soccer"><h2>この試合をシミュレーションで見る</h2>'
+            '<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。'
+            '90分を1分半ほどに縮めて見せる。丸は選手の位置のめやすで、実在の選手を表すものではない。</p>'
+            f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
+            '<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
+            f'<script src="/soccersim.js?v={ver}" defer></script></section>')
 
 
 def _md(d: str) -> str:
