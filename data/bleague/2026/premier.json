@@ -3161,7 +3161,7 @@
  "506622": {
   "key": "506622",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "15:05",
   "home": "宇都宮",
   "away": "三遠",
@@ -3174,7 +3174,7 @@
  "506623": {
   "key": "506623",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "17:05",
   "home": "東京SR",
   "away": "三河",
@@ -3187,7 +3187,7 @@
  "506624": {
   "key": "506624",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "14:05",
   "home": "富山",
   "away": "川崎",
@@ -3200,7 +3200,7 @@
  "506625": {
   "key": "506625",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "14:05",
   "home": "大阪",
   "away": "名古屋D",
@@ -3213,7 +3213,7 @@
  "506626": {
   "key": "506626",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "13:35",
   "home": "佐賀",
   "away": "島根",
@@ -3226,7 +3226,7 @@
  "506627": {
   "key": "506627",
   "league": "B.PREMIER",
-  "date": "20261207",
+  "date": "20261206",
   "tipoff": "15:05",
   "home": "長崎",
   "away": "北海道",
@@ -3235,5 +3235,70 @@
   "state": "FINAL",
   "pref": "長崎県",
   "arena": "ハピアリ"
+ },
+ "506628": {
+  "key": "506628",
+  "league": "B.PREMIER",
+  "date": "20261207",
+  "tipoff": "19:05",
+  "home": "A東京",
+  "away": "A千葉",
+  "home_score": 90,
+  "away_score": 60,
+  "state": "FINAL",
+  "pref": "東京都",
+  "arena": "トヨタA"
+ },
+ "506629": {
+  "key": "506629",
+  "league": "B.PREMIER",
+  "date": "20261207",
+  "tipoff": "19:05",
+  "home": "横浜BC",
+  "away": "京都",
+  "home_score": 76,
+  "away_score": 93,
+  "state": "FINAL",
+  "pref": "神奈川県",
+  "arena": "横浜BT"
+ },
+ "506630": {
+  "key": "506630",
+  "league": "B.PREMIER",
+  "date": "20261207",
+  "tipoff": "19:05",
+  "home": "信州",
+  "away": "千葉J",
+  "home_score": 84,
+  "away_score": 86,
+  "state": "FINAL",
+  "pref": "長野県",
+  "arena": "ホワイト"
+ },
+ "506631": {
+  "key": "506631",
+  "league": "B.PREMIER",
+  "date": "20261207",
+  "tipoff": "19:05",
+  "home": "神戸",
+  "away": "茨城",
+  "home_score": 76,
+  "away_score": 105,
+  "state": "FINAL",
+  "pref": "兵庫県",
+  "arena": "Gアリ"
+ },
+ "506632": {
+  "key": "506632",
+  "league": "B.PREMIER",
+  "date": "20261207",
+  "tipoff": "19:05",
+  "home": "広島",
+  "away": "秋田",
+  "home_score": 101,
+  "away_score": 85,
+  "state": "FINAL",
+  "pref": "広島県",
+  "arena": "グリアリ"
  }
 }

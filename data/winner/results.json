@@ -713,5 +713,71 @@
   "away_score": 63,
   "win_no": 2,
   "payout_yen": 1580
+ },
+ "0441-50": {
+  "gid": "0441-50",
+  "home": "横浜BC",
+  "away": "京都",
+  "status": "当せん",
+  "label": "京都勝利15～19点差",
+  "home_score": 76,
+  "away_score": 93,
+  "win_no": 13,
+  "payout_yen": 1020
+ },
+ "0441-51": {
+  "gid": "0441-51",
+  "home": "A東京",
+  "away": "A千葉",
+  "status": "当せん",
+  "label": "A東京勝利30点差以上",
+  "home_score": 90,
+  "away_score": 60,
+  "win_no": 8,
+  "payout_yen": 620
+ },
+ "0441-52": {
+  "gid": "0441-52",
+  "home": "広島",
+  "away": "秋田",
+  "status": "当せん",
+  "label": "広島勝利15～19点差",
+  "home_score": 101,
+  "away_score": 85,
+  "win_no": 5,
+  "payout_yen": 820
+ },
+ "0441-53": {
+  "gid": "0441-53",
+  "home": "信州",
+  "away": "千葉J",
+  "status": "当せん",
+  "label": "千葉J勝利1～3点差",
+  "home_score": 84,
+  "away_score": 86,
+  "win_no": 9,
+  "payout_yen": 1300
+ },
+ "0441-54": {
+  "gid": "0441-54",
+  "home": "神戸",
+  "away": "茨城",
+  "status": "当せん",
+  "label": "茨城勝利25～29点差",
+  "home_score": 76,
+  "away_score": 105,
+  "win_no": 15,
+  "payout_yen": 2140
+ },
+ "0441-55": {
+  "gid": "0441-55",
+  "home": "東京U",
+  "away": "八王子",
+  "status": "当せん",
+  "label": "東京U勝利20～24点差",
+  "home_score": 101,
+  "away_score": 81,
+  "win_no": 6,
+  "payout_yen": 1120
  }
 }
