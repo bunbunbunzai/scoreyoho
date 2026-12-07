@@ -1,0 +1,6922 @@
+{
+ "0406-20": {
+  "date": "20260807",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "横浜FM",
+  "away": "鹿島",
+  "home_score": 3,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0406-21": {
+  "date": "20260807",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "G大阪",
+  "away": "浦和",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0406-22": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "柏",
+  "away": "水戸",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-23": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "FC東京",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 5,
+  "status": "当せん"
+ },
+ "0406-24": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "名古屋",
+  "away": "清水",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-25": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "C大阪",
+  "away": "岡山",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-26": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "福岡",
+  "away": "神戸",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-27": {
+  "date": "20260808",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "広島",
+  "away": "千葉",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-28": {
+  "date": "20260809",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "東京V",
+  "away": "川崎F",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-29": {
+  "date": "20260809",
+  "league": "J1リーグ",
+  "section": "第1節",
+  "home": "長崎",
+  "away": "京都",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2A": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "札幌",
+  "away": "徳島",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2B": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "八戸",
+  "away": "富山",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2C": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "藤枝",
+  "away": "仙台",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2D": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "大宮",
+  "away": "新潟",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2E": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "磐田",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2F": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "大分",
+  "away": "湘南",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2G": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "宮崎",
+  "away": "横浜FC",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2H": {
+  "date": "20260808",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "鳥栖",
+  "away": "甲府",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2I": {
+  "date": "20260809",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "いわき",
+  "away": "今治",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2J": {
+  "date": "20260809",
+  "league": "J2リーグ",
+  "section": "第1節",
+  "home": "山形",
+  "away": "栃木C",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2K": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "相模原",
+  "away": "熊本",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2L": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "長野",
+  "away": "山口",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2M": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "琉球",
+  "away": "北九州",
+  "home_score": null,
+  "away_score": null,
+  "status": "不成立"
+ },
+ "0406-2N": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "鳥取",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0406-2O": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "高知",
+  "away": "松本",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2P": {
+  "date": "20260808",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "鹿児島",
+  "away": "群馬",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0406-2Q": {
+  "date": "20260809",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "福島",
+  "away": "讃岐",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0406-2R": {
+  "date": "20260809",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "滋賀",
+  "away": "岐阜",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0406-2S": {
+  "date": "20260809",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "栃木SC",
+  "away": "金沢",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0406-2T": {
+  "date": "20260809",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "愛媛",
+  "away": "奈良",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-20": {
+  "date": "20260814",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "東京V",
+  "away": "柏",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0407-21": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "鹿島",
+  "away": "名古屋",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-22": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "水戸",
+  "away": "G大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-23": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "清水",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-24": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "岡山",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-25": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "浦和",
+  "away": "広島",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0407-26": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "千葉",
+  "away": "町田",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0407-27": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "川崎F",
+  "away": "京都",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0407-28": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "神戸",
+  "away": "FC東京",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0407-29": {
+  "date": "20260815",
+  "league": "J1リーグ",
+  "section": "第2節",
+  "home": "福岡",
+  "away": "C大阪",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2A": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "秋田",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0407-2B": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "栃木C",
+  "away": "八戸",
+  "home_score": 5,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2C": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "藤枝",
+  "away": "いわき",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-2D": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "仙台",
+  "away": "大分",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2E": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "湘南",
+  "away": "山形",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2F": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "甲府",
+  "away": "宮崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-2G": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "新潟",
+  "away": "札幌",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-2H": {
+  "date": "20260815",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "今治",
+  "away": "大宮",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0407-2I": {
+  "date": "20260816",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "横浜FC",
+  "away": "磐田",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0407-2J": {
+  "date": "20260816",
+  "league": "J2リーグ",
+  "section": "第2節",
+  "home": "徳島",
+  "away": "鳥栖",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2K": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "岐阜",
+  "away": "高知",
+  "home_score": 7,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2L": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "北九州",
+  "away": "讃岐",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2M": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "群馬",
+  "away": "相模原",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0407-2N": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "金沢",
+  "away": "福島",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0407-2O": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "山口",
+  "away": "琉球",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2P": {
+  "date": "20260815",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "熊本",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0407-2Q": {
+  "date": "20260816",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "FC大阪",
+  "away": "長野",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0407-2R": {
+  "date": "20260816",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "奈良",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0407-2S": {
+  "date": "20260816",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "松本",
+  "away": "滋賀",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0407-2T": {
+  "date": "20260816",
+  "league": "J3リーグ",
+  "section": "第2節",
+  "home": "愛媛",
+  "away": "鳥取",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0409-20": {
+  "date": "20260819",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鳥取",
+  "away": "熊本",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0409-21": {
+  "date": "20260819",
+  "league": "天皇杯",
+  "section": "",
+  "home": "奈良",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0409-22": {
+  "date": "20260819",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鹿児島",
+  "away": "山口",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-20": {
+  "date": "20260821",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "柏",
+  "away": "長崎",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-21": {
+  "date": "20260821",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "FC東京",
+  "away": "千葉",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-22": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "鹿島",
+  "away": "福岡",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-23": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "岡山",
+  "away": "東京V",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-24": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "名古屋",
+  "away": "G大阪",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-25": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "京都",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0410-26": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "C大阪",
+  "away": "清水",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-27": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "広島",
+  "away": "川崎F",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-28": {
+  "date": "20260822",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "横浜FM",
+  "away": "神戸",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-29": {
+  "date": "20260823",
+  "league": "J1リーグ",
+  "section": "第3節",
+  "home": "町田",
+  "away": "浦和",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2A": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "札幌",
+  "away": "大宮",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0410-2B": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "八戸",
+  "away": "仙台",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-2C": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "秋田",
+  "away": "甲府",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2D": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "富山",
+  "away": "今治",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2E": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "山形",
+  "away": "横浜FC",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2F": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "新潟",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2G": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "磐田",
+  "away": "徳島",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2H": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "鳥栖",
+  "away": "栃木C",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0410-2I": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "大分",
+  "away": "いわき",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2J": {
+  "date": "20260822",
+  "league": "J2リーグ",
+  "section": "第3節",
+  "home": "宮崎",
+  "away": "湘南",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2K": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "FC大阪",
+  "away": "琉球",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-2L": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "松本",
+  "away": "愛媛",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-2M": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "奈良",
+  "away": "山口",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2N": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "栃木SC",
+  "away": "北九州",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0410-2O": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "群馬",
+  "away": "滋賀",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0410-2P": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "鳥取",
+  "away": "福島",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2Q": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "熊本",
+  "away": "長野",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2R": {
+  "date": "20260822",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "鹿児島",
+  "away": "岐阜",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0410-2S": {
+  "date": "20260823",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "相模原",
+  "away": "金沢",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0410-2T": {
+  "date": "20260823",
+  "league": "J3リーグ",
+  "section": "第3節",
+  "home": "高知",
+  "away": "讃岐",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-20": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "水戸",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-21": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "G大阪",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0411-22": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "清水",
+  "away": "柏",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-23": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "長崎",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0411-24": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "浦和",
+  "away": "横浜FM",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-25": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "東京V",
+  "away": "鹿島",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-26": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "川崎F",
+  "away": "千葉",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-27": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "名古屋",
+  "away": "岡山",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-28": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "京都",
+  "away": "福岡",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-29": {
+  "date": "20260829",
+  "league": "J1リーグ",
+  "section": "第4節",
+  "home": "神戸",
+  "away": "C大阪",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0411-2A": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "いわき",
+  "away": "新潟",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0411-2B": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "栃木C",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0411-2C": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "八戸",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0411-2D": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "富山",
+  "away": "藤枝",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0411-2E": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "仙台",
+  "away": "宮崎",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-2F": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "大宮",
+  "away": "湘南",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-2G": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "横浜FC",
+  "away": "鳥栖",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-2H": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "甲府",
+  "away": "札幌",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2I": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "徳島",
+  "away": "大分",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0411-2J": {
+  "date": "20260829",
+  "league": "J2リーグ",
+  "section": "第4節",
+  "home": "今治",
+  "away": "山形",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0411-2K": {
+  "date": "20260829",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "福島",
+  "away": "奈良",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-2L": {
+  "date": "20260829",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "岐阜",
+  "away": "栃木SC",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2M": {
+  "date": "20260829",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "讃岐",
+  "away": "鹿児島",
+  "home_score": 3,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0411-2N": {
+  "date": "20260829",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "琉球",
+  "away": "相模原",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2O": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "長野",
+  "away": "群馬",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0411-2P": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "北九州",
+  "away": "松本",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2Q": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "滋賀",
+  "away": "鳥取",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2R": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "金沢",
+  "away": "愛媛",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0411-2S": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "山口",
+  "away": "FC大阪",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0411-2T": {
+  "date": "20260830",
+  "league": "J3リーグ",
+  "section": "第4節",
+  "home": "高知",
+  "away": "熊本",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0412-20": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "C大阪",
+  "away": "岐阜",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0412-21": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "名古屋",
+  "away": "鳥取",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0412-22": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "東京V",
+  "away": "群馬",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0412-23": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "今治",
+  "away": "秋田",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0412-24": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "山形",
+  "away": "藤枝",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0412-25": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "札幌",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0412-26": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "いわき",
+  "away": "大分",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-27": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鳥栖",
+  "away": "富山",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-28": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "大宮",
+  "away": "八戸",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-29": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "仙台",
+  "away": "栃木C",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0412-2A": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "磐田",
+  "away": "宮崎",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-2B": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "横浜FM",
+  "away": "福島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-2C": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "新潟",
+  "away": "鹿児島",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0412-2D": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "清水",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0412-2E": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "長崎",
+  "away": "愛媛",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0412-2F": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "FC東京",
+  "away": "長野",
+  "home_score": 6,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0412-2G": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "川崎F",
+  "away": "栃木SC",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0412-2H": {
+  "date": "20260826",
+  "league": "天皇杯",
+  "section": "",
+  "home": "G大阪",
+  "away": "滋賀",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-20": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "水戸",
+  "away": "鹿島",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-21": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "千葉",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-22": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "東京V",
+  "away": "神戸",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-23": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "町田",
+  "away": "川崎F",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-24": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "横浜FM",
+  "away": "京都",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-25": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "清水",
+  "away": "FC東京",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-26": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "C大阪",
+  "away": "柏",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-27": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "広島",
+  "away": "名古屋",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-28": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "福岡",
+  "away": "浦和",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0413-29": {
+  "date": "20260902",
+  "league": "J1リーグ",
+  "section": "第5節",
+  "home": "長崎",
+  "away": "G大阪",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2A": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "八戸",
+  "away": "栃木C",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2B": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "相模原",
+  "away": "磐田",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0413-2C": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "群馬",
+  "away": "新潟",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2D": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "金沢",
+  "away": "今治",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-2E": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "岐阜",
+  "away": "徳島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-2F": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "FC大阪",
+  "away": "甲府",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-2G": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "奈良",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2H": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥取",
+  "away": "大宮",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-2I": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "山口",
+  "away": "藤枝",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2J": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "愛媛",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-2K": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "北九州",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-2L": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "熊本",
+  "away": "大分",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0413-2M": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "宮崎",
+  "away": "富山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0413-2N": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鹿児島",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0413-2O": {
+  "date": "20260902",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "琉球",
+  "away": "横浜FC",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-20": {
+  "date": "20260905",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "福岡",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-21": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "鹿島",
+  "away": "浦和",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-22": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "千葉",
+  "away": "G大阪",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-23": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "名古屋",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-24": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "岡山",
+  "away": "広島",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0414-25": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "柏",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0414-26": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "川崎F",
+  "away": "清水",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-27": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "C大阪",
+  "away": "東京V",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-28": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "神戸",
+  "away": "長崎",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-29": {
+  "date": "20260906",
+  "league": "J1リーグ",
+  "section": "第6節",
+  "home": "FC東京",
+  "away": "京都",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2A": {
+  "date": "20260905",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "藤枝",
+  "away": "八戸",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2B": {
+  "date": "20260905",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "山形",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0414-2C": {
+  "date": "20260905",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "湘南",
+  "away": "仙台",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-2D": {
+  "date": "20260905",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "徳島",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2E": {
+  "date": "20260905",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "鳥栖",
+  "away": "宮崎",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2F": {
+  "date": "20260906",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "札幌",
+  "away": "栃木C",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0414-2G": {
+  "date": "20260906",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "秋田",
+  "away": "大宮",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2H": {
+  "date": "20260906",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "横浜FC",
+  "away": "新潟",
+  "home_score": 5,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2I": {
+  "date": "20260906",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "磐田",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-2J": {
+  "date": "20260906",
+  "league": "J2リーグ",
+  "section": "第5節",
+  "home": "大分",
+  "away": "今治",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-2K": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "相模原",
+  "away": "長野",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-2L": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "松本",
+  "away": "FC大阪",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2M": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "岐阜",
+  "away": "金沢",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-2N": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "讃岐",
+  "away": "滋賀",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-2O": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "栃木SC",
+  "away": "高知",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0414-2P": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "群馬",
+  "away": "福島",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-2Q": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "鳥取",
+  "away": "山口",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0414-2R": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "愛媛",
+  "away": "北九州",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0414-2S": {
+  "date": "20260905",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "鹿児島",
+  "away": "琉球",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0414-2T": {
+  "date": "20260906",
+  "league": "J3リーグ",
+  "section": "第5節",
+  "home": "熊本",
+  "away": "奈良",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0415-20": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "滋賀",
+  "away": "東京V",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0415-21": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "福島",
+  "away": "仙台",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0415-22": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "栃木SC",
+  "away": "山形",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0415-23": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "松本",
+  "away": "湘南",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0415-24": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "長野",
+  "away": "水戸",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0415-25": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "讃岐",
+  "away": "千葉",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0415-26": {
+  "date": "20260909",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "高知",
+  "away": "長崎",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0415-27": {
+  "date": "20260909",
+  "league": "J3リーグ",
+  "section": "第1節",
+  "home": "琉球",
+  "away": "北九州",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-20": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "水戸",
+  "away": "川崎F",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-21": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "清水",
+  "away": "福岡",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-22": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "町田",
+  "away": "横浜FM",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-23": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "G大阪",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0416-24": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "広島",
+  "away": "C大阪",
+  "home_score": 6,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-25": {
+  "date": "20260912",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "長崎",
+  "away": "名古屋",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-26": {
+  "date": "20260913",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "東京V",
+  "away": "千葉",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-27": {
+  "date": "20260913",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "浦和",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0416-28": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "秋田",
+  "away": "徳島",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-29": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "いわき",
+  "away": "横浜FC",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2A": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "八戸",
+  "away": "湘南",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2B": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "富山",
+  "away": "栃木C",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2C": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "大宮",
+  "away": "大分",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2D": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "甲府",
+  "away": "磐田",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2E": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "今治",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2F": {
+  "date": "20260912",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "宮崎",
+  "away": "藤枝",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0416-2G": {
+  "date": "20260913",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "仙台",
+  "away": "札幌",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2H": {
+  "date": "20260913",
+  "league": "J2リーグ",
+  "section": "第6節",
+  "home": "新潟",
+  "away": "山形",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2I": {
+  "date": "20260912",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "福島",
+  "away": "熊本",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0416-2J": {
+  "date": "20260912",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "奈良",
+  "away": "岐阜",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2K": {
+  "date": "20260912",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "北九州",
+  "away": "鳥取",
+  "home_score": 2,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0416-2L": {
+  "date": "20260912",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "山口",
+  "away": "群馬",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2M": {
+  "date": "20260913",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "松本",
+  "away": "相模原",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0416-2N": {
+  "date": "20260913",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "琉球",
+  "away": "讃岐",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0416-2O": {
+  "date": "20260913",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "滋賀",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0416-2P": {
+  "date": "20260913",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "長野",
+  "away": "栃木SC",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2Q": {
+  "date": "20260913",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "高知",
+  "away": "金沢",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2R": {
+  "date": "20260914",
+  "league": "J3リーグ",
+  "section": "第6節",
+  "home": "FC大阪",
+  "away": "愛媛",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0416-2S": {
+  "date": "20260911",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "京都",
+  "away": "柏",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0416-2T": {
+  "date": "20260911",
+  "league": "J1リーグ",
+  "section": "第7節",
+  "home": "神戸",
+  "away": "鹿島",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-20": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "川崎F",
+  "away": "鹿島",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0417-21": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "福岡",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-22": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "浦和",
+  "away": "東京V",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-23": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "清水",
+  "away": "千葉",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-24": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "長崎",
+  "away": "C大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-25": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "FC東京",
+  "away": "名古屋",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0417-26": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "岡山",
+  "away": "京都",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0417-27": {
+  "date": "20260919",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "横浜FM",
+  "away": "水戸",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0417-28": {
+  "date": "20260920",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "町田",
+  "away": "柏",
+  "home_score": 2,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0417-29": {
+  "date": "20260920",
+  "league": "J1リーグ",
+  "section": "第8節",
+  "home": "G大阪",
+  "away": "神戸",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2A": {
+  "date": "20260918",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "八戸",
+  "away": "宮崎",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0417-2B": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "札幌",
+  "away": "大分",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2C": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "藤枝",
+  "away": "大宮",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2D": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "山形",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0417-2E": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "横浜FC",
+  "away": "今治",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2F": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "湘南",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2G": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "甲府",
+  "away": "徳島",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2H": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "新潟",
+  "away": "磐田",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2I": {
+  "date": "20260919",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "鳥栖",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0417-2J": {
+  "date": "20260920",
+  "league": "J2リーグ",
+  "section": "第7節",
+  "home": "栃木C",
+  "away": "仙台",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0417-2K": {
+  "date": "20260918",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "FC大阪",
+  "away": "福島",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2L": {
+  "date": "20260918",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "熊本",
+  "away": "松本",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0417-2M": {
+  "date": "20260919",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "愛媛",
+  "away": "讃岐",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2N": {
+  "date": "20260919",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "群馬",
+  "away": "高知",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0417-2O": {
+  "date": "20260919",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "鳥取",
+  "away": "奈良",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0417-2P": {
+  "date": "20260919",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "鹿児島",
+  "away": "栃木SC",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0417-2Q": {
+  "date": "20260920",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "金沢",
+  "away": "山口",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0417-2R": {
+  "date": "20260920",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "相模原",
+  "away": "北九州",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0417-2S": {
+  "date": "20260920",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "長野",
+  "away": "岐阜",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0417-2T": {
+  "date": "20260920",
+  "league": "J3リーグ",
+  "section": "第7節",
+  "home": "滋賀",
+  "away": "琉球",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0419-20": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "京都",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0419-21": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "町田",
+  "away": "栃木C",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0419-22": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鹿島",
+  "away": "甲府",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0419-23": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "G大阪",
+  "away": "徳島",
+  "home_score": 5,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0419-24": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "神戸",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0419-25": {
+  "date": "20260923",
+  "league": "天皇杯",
+  "section": "",
+  "home": "柏",
+  "away": "今治",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0421-20": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "秋田",
+  "away": "新潟",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-21": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "山形",
+  "away": "鳥栖",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0421-22": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "いわき",
+  "away": "仙台",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-23": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "大宮",
+  "away": "甲府",
+  "home_score": 5,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-24": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "富山",
+  "away": "横浜FC",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0421-25": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "磐田",
+  "away": "八戸",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-26": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "徳島",
+  "away": "栃木C",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0421-27": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "今治",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-28": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "大分",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-29": {
+  "date": "20260926",
+  "league": "J2リーグ",
+  "section": "第8節",
+  "home": "宮崎",
+  "away": "札幌",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-2A": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "金沢",
+  "away": "鳥取",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-2B": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "山口",
+  "away": "相模原",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-2C": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "奈良",
+  "away": "滋賀",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-2D": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "福島",
+  "away": "長野",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0421-2E": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "栃木SC",
+  "away": "松本",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0421-2F": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "群馬",
+  "away": "熊本",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-2G": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "讃岐",
+  "away": "岐阜",
+  "home_score": 3,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0421-2H": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "高知",
+  "away": "FC大阪",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0421-2I": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "北九州",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0421-2J": {
+  "date": "20260926",
+  "league": "J3リーグ",
+  "section": "第8節",
+  "home": "琉球",
+  "away": "愛媛",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0422-20": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "FC大阪",
+  "away": "福岡",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0422-21": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "札幌",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-22": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "栃木C",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-23": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "富山",
+  "away": "浦和",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0422-24": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "金沢",
+  "away": "清水",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-25": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "藤枝",
+  "away": "C大阪",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-26": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "岐阜",
+  "away": "横浜FC",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-27": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "愛媛",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-28": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "北九州",
+  "away": "名古屋",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0422-29": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "熊本",
+  "away": "川崎F",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0422-2A": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "山形",
+  "away": "横浜FM",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-2B": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "福島",
+  "away": "水戸",
+  "home_score": 0,
+  "away_score": 7,
+  "status": "当せん"
+ },
+ "0422-2C": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "松本",
+  "away": "新潟",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0422-2D": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "磐田",
+  "away": "千葉",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0422-2E": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥取",
+  "away": "長崎",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0422-2F": {
+  "date": "20260929",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥栖",
+  "away": "東京V",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-20": {
+  "date": "20261003",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "町田",
+  "away": "京都",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-21": {
+  "date": "20261003",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "柏",
+  "away": "G大阪",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0423-22": {
+  "date": "20261003",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "新潟",
+  "away": "徳島",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-23": {
+  "date": "20261003",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "藤枝",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-24": {
+  "date": "20261003",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "甲府",
+  "away": "富山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0423-25": {
+  "date": "20261003",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "栃木C",
+  "away": "今治",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0423-26": {
+  "date": "20261003",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "大分",
+  "away": "山形",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-27": {
+  "date": "20261004",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "札幌",
+  "away": "いわき",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-28": {
+  "date": "20261004",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "八戸",
+  "away": "横浜FC",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0423-29": {
+  "date": "20261004",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "秋田",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-2A": {
+  "date": "20261004",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "仙台",
+  "away": "磐田",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-2B": {
+  "date": "20261004",
+  "league": "J2リーグ",
+  "section": "第9節",
+  "home": "宮崎",
+  "away": "大宮",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-2C": {
+  "date": "20261002",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "滋賀",
+  "away": "熊本",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-2D": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "松本",
+  "away": "鳥取",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-2E": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "長野",
+  "away": "奈良",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-2F": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "岐阜",
+  "away": "山口",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0423-2G": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "愛媛",
+  "away": "群馬",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0423-2H": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "相模原",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-2I": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "北九州",
+  "away": "高知",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-2J": {
+  "date": "20261003",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "琉球",
+  "away": "金沢",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0423-2K": {
+  "date": "20261004",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "讃岐",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0423-2L": {
+  "date": "20261004",
+  "league": "J3リーグ",
+  "section": "第9節",
+  "home": "鹿児島",
+  "away": "福島",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0424-20": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "浦和",
+  "away": "大宮",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0424-21": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "C大阪",
+  "away": "鹿児島",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0424-22": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "広島",
+  "away": "いわき",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0424-23": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "福岡",
+  "away": "横浜FC",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0424-24": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "清水",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0424-25": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "FC東京",
+  "away": "湘南",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0424-26": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鳥取",
+  "away": "東京V",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0424-27": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "川崎F",
+  "away": "宮崎",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0424-28": {
+  "date": "20261007",
+  "league": "天皇杯",
+  "section": "",
+  "home": "岡山",
+  "away": "千葉",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-20": {
+  "date": "20261009",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "柏",
+  "away": "神戸",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-21": {
+  "date": "20261009",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "鹿島",
+  "away": "G大阪",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-22": {
+  "date": "20261010",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "C大阪",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-23": {
+  "date": "20261010",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "FC東京",
+  "away": "浦和",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-24": {
+  "date": "20261010",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "福岡",
+  "away": "岡山",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-25": {
+  "date": "20261010",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "京都",
+  "away": "町田",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-26": {
+  "date": "20261011",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "千葉",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-27": {
+  "date": "20261011",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "水戸",
+  "away": "清水",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-28": {
+  "date": "20261011",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "東京V",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-29": {
+  "date": "20261011",
+  "league": "J1リーグ",
+  "section": "第9節",
+  "home": "川崎F",
+  "away": "名古屋",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2A": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "大宮",
+  "away": "八戸",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2B": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "横浜FC",
+  "away": "大分",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2C": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "徳島",
+  "away": "今治",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2D": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "鳥栖",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-2E": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "甲府",
+  "away": "栃木C",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2F": {
+  "date": "20261010",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "磐田",
+  "away": "札幌",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-2G": {
+  "date": "20261011",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "山形",
+  "away": "仙台",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2H": {
+  "date": "20261011",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "富山",
+  "away": "宮崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2I": {
+  "date": "20261011",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "いわき",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-2J": {
+  "date": "20261011",
+  "league": "J2リーグ",
+  "section": "第10節",
+  "home": "湘南",
+  "away": "新潟",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2K": {
+  "date": "20261009",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "相模原",
+  "away": "讃岐",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2L": {
+  "date": "20261009",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "FC大阪",
+  "away": "金沢",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2M": {
+  "date": "20261010",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "群馬",
+  "away": "琉球",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2N": {
+  "date": "20261010",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "奈良",
+  "away": "北九州",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-2O": {
+  "date": "20261010",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "高知",
+  "away": "長野",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0425-2P": {
+  "date": "20261010",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "福島",
+  "away": "滋賀",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2Q": {
+  "date": "20261011",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "松本",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0425-2R": {
+  "date": "20261011",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "熊本",
+  "away": "愛媛",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0425-2S": {
+  "date": "20261011",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "栃木SC",
+  "away": "山口",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0425-2T": {
+  "date": "20261011",
+  "league": "J3リーグ",
+  "section": "第10節",
+  "home": "鳥取",
+  "away": "岐阜",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0426-20": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "横浜FC",
+  "away": "浦和",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0426-21": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "水戸",
+  "away": "FC東京",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0426-22": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "横浜FM",
+  "away": "清水",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0426-23": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "松本",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0426-24": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "磐田",
+  "away": "川崎F",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0426-25": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "名古屋",
+  "away": "岡山",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0426-26": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥取",
+  "away": "C大阪",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0426-27": {
+  "date": "20261014",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥栖",
+  "away": "福岡",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-20": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "清水",
+  "away": "G大阪",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0427-21": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "千葉",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-22": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "東京V",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0427-23": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "広島",
+  "away": "京都",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-24": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "鹿島",
+  "away": "長崎",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-25": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "C大阪",
+  "away": "川崎F",
+  "home_score": 2,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0427-26": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "水戸",
+  "away": "浦和",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-27": {
+  "date": "20261017",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "柏",
+  "away": "名古屋",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0427-28": {
+  "date": "20261018",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "岡山",
+  "away": "神戸",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0427-29": {
+  "date": "20261018",
+  "league": "J1リーグ",
+  "section": "第10節",
+  "home": "町田",
+  "away": "福岡",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2A": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "札幌",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2B": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "仙台",
+  "away": "徳島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2C": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "栃木C",
+  "away": "横浜FC",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2D": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "藤枝",
+  "away": "山形",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2E": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "今治",
+  "away": "八戸",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0427-2F": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "鳥栖",
+  "away": "大宮",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2G": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "大分",
+  "away": "新潟",
+  "home_score": 5,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2H": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "富山",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2I": {
+  "date": "20261017",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "宮崎",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2J": {
+  "date": "20261018",
+  "league": "J2リーグ",
+  "section": "第11節",
+  "home": "いわき",
+  "away": "甲府",
+  "home_score": 5,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2K": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "岐阜",
+  "away": "福島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2L": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "鳥取",
+  "away": "群馬",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2M": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "北九州",
+  "away": "FC大阪",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2N": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "金沢",
+  "away": "奈良",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0427-2O": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "鹿児島",
+  "away": "愛媛",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0427-2P": {
+  "date": "20261017",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "琉球",
+  "away": "栃木SC",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2Q": {
+  "date": "20261018",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "滋賀",
+  "away": "相模原",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0427-2R": {
+  "date": "20261018",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "山口",
+  "away": "高知",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0427-2S": {
+  "date": "20261018",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "讃岐",
+  "away": "熊本",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0427-2T": {
+  "date": "20261018",
+  "league": "J3リーグ",
+  "section": "第11節",
+  "home": "長野",
+  "away": "松本",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-20": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "FC東京",
+  "away": "柏",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-21": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "川崎F",
+  "away": "神戸",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-22": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "横浜FM",
+  "away": "東京V",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-23": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "清水",
+  "away": "町田",
+  "home_score": 0,
+  "away_score": 5,
+  "status": "当せん"
+ },
+ "0428-24": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "名古屋",
+  "away": "C大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-25": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "京都",
+  "away": "鹿島",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-26": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "岡山",
+  "away": "水戸",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-27": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "福岡",
+  "away": "G大阪",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-28": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "長崎",
+  "away": "広島",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-29": {
+  "date": "20261021",
+  "league": "J1リーグ",
+  "section": "第11節",
+  "home": "浦和",
+  "away": "千葉",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-2A": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "山形",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-2B": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "仙台",
+  "away": "今治",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2C": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "栃木C",
+  "away": "藤枝",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0428-2D": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "大宮",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0428-2E": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "湘南",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2F": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "甲府",
+  "away": "横浜FC",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0428-2G": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "新潟",
+  "away": "鳥栖",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2H": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "磐田",
+  "away": "大分",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-2I": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "徳島",
+  "away": "八戸",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2J": {
+  "date": "20261021",
+  "league": "J2リーグ",
+  "section": "第12節",
+  "home": "宮崎",
+  "away": "秋田",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2K": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "福島",
+  "away": "北九州",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2L": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "栃木SC",
+  "away": "滋賀",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-2M": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "長野",
+  "away": "琉球",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2N": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "松本",
+  "away": "群馬",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-2O": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "岐阜",
+  "away": "相模原",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2P": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "FC大阪",
+  "away": "奈良",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-2Q": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "讃岐",
+  "away": "金沢",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2R": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "愛媛",
+  "away": "山口",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0428-2S": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "熊本",
+  "away": "鳥取",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0428-2T": {
+  "date": "20261021",
+  "league": "J3リーグ",
+  "section": "第12節",
+  "home": "鹿児島",
+  "away": "高知",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-20": {
+  "date": "20261024",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "広島",
+  "away": "清水",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-21": {
+  "date": "20261024",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "神戸",
+  "away": "町田",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-22": {
+  "date": "20261024",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "鹿島",
+  "away": "柏",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0429-23": {
+  "date": "20261024",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "東京V",
+  "away": "福岡",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-24": {
+  "date": "20261024",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "G大阪",
+  "away": "京都",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0429-25": {
+  "date": "20261025",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "名古屋",
+  "away": "横浜FM",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-26": {
+  "date": "20261025",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "浦和",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-27": {
+  "date": "20261025",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "C大阪",
+  "away": "千葉",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0429-28": {
+  "date": "20261025",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "FC東京",
+  "away": "水戸",
+  "home_score": 6,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-29": {
+  "date": "20261025",
+  "league": "J1リーグ",
+  "section": "第12節",
+  "home": "川崎F",
+  "away": "岡山",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2A": {
+  "date": "20261024",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "大宮",
+  "away": "横浜FC",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0429-2B": {
+  "date": "20261024",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "藤枝",
+  "away": "徳島",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2C": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "秋田",
+  "away": "今治",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-2D": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "山形",
+  "away": "宮崎",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0429-2E": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "新潟",
+  "away": "仙台",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2F": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "富山",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2G": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "鳥栖",
+  "away": "八戸",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-2H": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "大分",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2I": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "いわき",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2J": {
+  "date": "20261025",
+  "league": "J2リーグ",
+  "section": "第13節",
+  "home": "湘南",
+  "away": "栃木C",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2K": {
+  "date": "20261024",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "群馬",
+  "away": "讃岐",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-2L": {
+  "date": "20261024",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "相模原",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-2M": {
+  "date": "20261024",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "FC大阪",
+  "away": "鹿児島",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2N": {
+  "date": "20261024",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "奈良",
+  "away": "琉球",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0429-2O": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "鳥取",
+  "away": "高知",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0429-2P": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "熊本",
+  "away": "岐阜",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2Q": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "松本",
+  "away": "山口",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0429-2R": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "滋賀",
+  "away": "金沢",
+  "home_score": 1,
+  "away_score": 5,
+  "status": "当せん"
+ },
+ "0429-2S": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "北九州",
+  "away": "長野",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0429-2T": {
+  "date": "20261025",
+  "league": "J3リーグ",
+  "section": "第13節",
+  "home": "愛媛",
+  "away": "福島",
+  "home_score": 2,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0430-20": {
+  "date": "20261028",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "水戸",
+  "away": "C大阪",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0430-21": {
+  "date": "20261028",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "横浜FM",
+  "away": "広島",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0430-22": {
+  "date": "20261028",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "名古屋",
+  "away": "浦和",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0430-23": {
+  "date": "20261028",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鳥栖",
+  "away": "川崎F",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-20": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "京都",
+  "away": "清水",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-21": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "水戸",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0431-22": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "岡山",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0431-23": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "神戸",
+  "away": "名古屋",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-24": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "鹿島",
+  "away": "C大阪",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-25": {
+  "date": "20261031",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "柏",
+  "away": "浦和",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-26": {
+  "date": "20261101",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "横浜FM",
+  "away": "川崎F",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-27": {
+  "date": "20261101",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "千葉",
+  "away": "福岡",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-28": {
+  "date": "20261101",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "長崎",
+  "away": "東京V",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-29": {
+  "date": "20261101",
+  "league": "J1リーグ",
+  "section": "第13節",
+  "home": "町田",
+  "away": "G大阪",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2A": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "札幌",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2B": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "八戸",
+  "away": "山形",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-2C": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "仙台",
+  "away": "大宮",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-2D": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "秋田",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-2E": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "栃木C",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0431-2F": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "新潟",
+  "away": "富山",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0431-2G": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "磐田",
+  "away": "鳥栖",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2H": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "徳島",
+  "away": "横浜FC",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-2I": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "宮崎",
+  "away": "大分",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2J": {
+  "date": "20261031",
+  "league": "J2リーグ",
+  "section": "第14節",
+  "home": "今治",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-2K": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "福島",
+  "away": "松本",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0431-2L": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "栃木SC",
+  "away": "愛媛",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2M": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "金沢",
+  "away": "群馬",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2N": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "岐阜",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0431-2O": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "讃岐",
+  "away": "奈良",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-2P": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "高知",
+  "away": "相模原",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0431-2Q": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "山口",
+  "away": "北九州",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-2R": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "長野",
+  "away": "滋賀",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0431-2S": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "琉球",
+  "away": "鳥取",
+  "home_score": 5,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0431-2T": {
+  "date": "20261031",
+  "league": "J3リーグ",
+  "section": "第14節",
+  "home": "鹿児島",
+  "away": "熊本",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-20": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "富山",
+  "away": "仙台",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-21": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "山形",
+  "away": "徳島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-22": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "大宮",
+  "away": "いわき",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-23": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "横浜FC",
+  "away": "秋田",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-24": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "湘南",
+  "away": "鳥栖",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-25": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "甲府",
+  "away": "新潟",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-26": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "藤枝",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0432-27": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "大分",
+  "away": "八戸",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-28": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "宮崎",
+  "away": "栃木C",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-29": {
+  "date": "20261103",
+  "league": "J2リーグ",
+  "section": "第15節",
+  "home": "今治",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0432-2A": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "栃木SC",
+  "away": "福島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-2B": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "金沢",
+  "away": "長野",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0432-2C": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "奈良",
+  "away": "群馬",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-2D": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "鳥取",
+  "away": "相模原",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-2E": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "山口",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-2F": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "讃岐",
+  "away": "松本",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-2G": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "高知",
+  "away": "愛媛",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0432-2H": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "北九州",
+  "away": "滋賀",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0432-2I": {
+  "date": "20261103",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "琉球",
+  "away": "岐阜",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0432-2J": {
+  "date": "20261104",
+  "league": "J3リーグ",
+  "section": "第15節",
+  "home": "FC大阪",
+  "away": "熊本",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-20": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "清水",
+  "away": "東京V",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-21": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "横浜FM",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-22": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "名古屋",
+  "away": "京都",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-23": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "FC東京",
+  "away": "鹿島",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-24": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "福岡",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-25": {
+  "date": "20261107",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "柏",
+  "away": "川崎F",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-26": {
+  "date": "20261108",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "町田",
+  "away": "広島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-27": {
+  "date": "20261108",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "神戸",
+  "away": "浦和",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-28": {
+  "date": "20261108",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "G大阪",
+  "away": "C大阪",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0433-29": {
+  "date": "20261108",
+  "league": "J1リーグ",
+  "section": "第14節",
+  "home": "千葉",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2A": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "秋田",
+  "away": "大分",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2B": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "いわき",
+  "away": "山形",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2C": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "横浜FC",
+  "away": "藤枝",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2D": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "新潟",
+  "away": "今治",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2E": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "徳島",
+  "away": "宮崎",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-2F": {
+  "date": "20261107",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "鳥栖",
+  "away": "富山",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-2G": {
+  "date": "20261108",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "八戸",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2H": {
+  "date": "20261108",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "栃木C",
+  "away": "大宮",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0433-2I": {
+  "date": "20261108",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "磐田",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2J": {
+  "date": "20261108",
+  "league": "J2リーグ",
+  "section": "第16節",
+  "home": "仙台",
+  "away": "甲府",
+  "home_score": 5,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2K": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "福島",
+  "away": "琉球",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2L": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "群馬",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-2M": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "岐阜",
+  "away": "北九州",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2N": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "奈良",
+  "away": "高知",
+  "home_score": 5,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2O": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "松本",
+  "away": "金沢",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2P": {
+  "date": "20261107",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "愛媛",
+  "away": "滋賀",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2Q": {
+  "date": "20261108",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "熊本",
+  "away": "山口",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0433-2R": {
+  "date": "20261108",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "相模原",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0433-2S": {
+  "date": "20261108",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "長野",
+  "away": "讃岐",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0433-2T": {
+  "date": "20261108",
+  "league": "J3リーグ",
+  "section": "第16節",
+  "home": "鳥取",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0434-20": {
+  "date": "20261111",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "川崎F",
+  "away": "柏",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0434-21": {
+  "date": "20261111",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "横浜FM",
+  "away": "鹿島",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0434-22": {
+  "date": "20261111",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "神戸",
+  "away": "町田",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0434-23": {
+  "date": "20261111",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "浦和",
+  "away": "C大阪",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-20": {
+  "date": "20261114",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "大宮",
+  "away": "山形",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0435-21": {
+  "date": "20261114",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "湘南",
+  "away": "横浜FC",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-22": {
+  "date": "20261114",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "新潟",
+  "away": "宮崎",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0435-23": {
+  "date": "20261114",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "藤枝",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-24": {
+  "date": "20261114",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "大分",
+  "away": "栃木C",
+  "home_score": 1,
+  "away_score": 6,
+  "status": "当せん"
+ },
+ "0435-25": {
+  "date": "20261115",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "札幌",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0435-26": {
+  "date": "20261115",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "八戸",
+  "away": "いわき",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0435-27": {
+  "date": "20261115",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "仙台",
+  "away": "秋田",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-28": {
+  "date": "20261115",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "富山",
+  "away": "徳島",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0435-29": {
+  "date": "20261115",
+  "league": "J2リーグ",
+  "section": "第17節",
+  "home": "今治",
+  "away": "磐田",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0435-2A": {
+  "date": "20261114",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "福島",
+  "away": "相模原",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-2B": {
+  "date": "20261114",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "岐阜",
+  "away": "松本",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-2C": {
+  "date": "20261114",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "北九州",
+  "away": "群馬",
+  "home_score": 4,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0435-2D": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "鹿児島",
+  "away": "鳥取",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0435-2E": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "栃木SC",
+  "away": "奈良",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-2F": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "長野",
+  "away": "愛媛",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-2G": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "金沢",
+  "away": "熊本",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0435-2H": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "讃岐",
+  "away": "山口",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0435-2I": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "琉球",
+  "away": "高知",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0435-2J": {
+  "date": "20261115",
+  "league": "J3リーグ",
+  "section": "第17節",
+  "home": "滋賀",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0435-2K": {
+  "date": "20261115",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "町田",
+  "away": "神戸",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0435-2L": {
+  "date": "20261115",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "鹿島",
+  "away": "横浜FM",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0435-2M": {
+  "date": "20261115",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "C大阪",
+  "away": "浦和",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0435-2N": {
+  "date": "20261115",
+  "league": "リーグカップ戦",
+  "section": "",
+  "home": "柏",
+  "away": "川崎F",
+  "home_score": 5,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0437-20": {
+  "date": "20261120",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "柏",
+  "away": "千葉",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-21": {
+  "date": "20261120",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "鹿島",
+  "away": "清水",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-22": {
+  "date": "20261120",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "神戸",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-23": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "京都",
+  "away": "浦和",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-24": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "東京V",
+  "away": "名古屋",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-25": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "町田",
+  "away": "長崎",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-26": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "広島",
+  "away": "横浜FM",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-27": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "川崎F",
+  "away": "福岡",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-28": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "C大阪",
+  "away": "FC東京",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0437-29": {
+  "date": "20261121",
+  "league": "J1リーグ",
+  "section": "第15節",
+  "home": "G大阪",
+  "away": "岡山",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2A": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "秋田",
+  "away": "山形",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2B": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "栃木C",
+  "away": "新潟",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0437-2C": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "横浜FC",
+  "away": "札幌",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-2D": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "甲府",
+  "away": "八戸",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-2E": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "富山",
+  "away": "大分",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2F": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "磐田",
+  "away": "大宮",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-2G": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "藤枝",
+  "away": "今治",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2H": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "鳥栖",
+  "away": "仙台",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2I": {
+  "date": "20261121",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "宮崎",
+  "away": "いわき",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0437-2J": {
+  "date": "20261122",
+  "league": "J2リーグ",
+  "section": "第18節",
+  "home": "徳島",
+  "away": "湘南",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-2K": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "群馬",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-2L": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "松本",
+  "away": "琉球",
+  "home_score": 1,
+  "away_score": 5,
+  "status": "当せん"
+ },
+ "0437-2M": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "金沢",
+  "away": "鹿児島",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-2N": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "奈良",
+  "away": "相模原",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0437-2O": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "鳥取",
+  "away": "長野",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0437-2P": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "愛媛",
+  "away": "岐阜",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0437-2Q": {
+  "date": "20261121",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "高知",
+  "away": "福島",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0437-2R": {
+  "date": "20261122",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "熊本",
+  "away": "北九州",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-2S": {
+  "date": "20261122",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "山口",
+  "away": "滋賀",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0437-2T": {
+  "date": "20261122",
+  "league": "J3リーグ",
+  "section": "第18節",
+  "home": "FC大阪",
+  "away": "讃岐",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-20": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "水戸",
+  "away": "東京V",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-21": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "千葉",
+  "away": "名古屋",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-22": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "FC東京",
+  "away": "広島",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-23": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "岡山",
+  "away": "清水",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-24": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "福岡",
+  "away": "横浜FM",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-25": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "長崎",
+  "away": "川崎F",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-26": {
+  "date": "20261125",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "浦和",
+  "away": "C大阪",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-27": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "八戸",
+  "away": "新潟",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-28": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "今治",
+  "away": "宮崎",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-29": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "札幌",
+  "away": "藤枝",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2A": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "山形",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2B": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "いわき",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2C": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "栃木C",
+  "away": "秋田",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2D": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "大宮",
+  "away": "徳島",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-2E": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "横浜FC",
+  "away": "仙台",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2F": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "湘南",
+  "away": "甲府",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2G": {
+  "date": "20261125",
+  "league": "J2リーグ",
+  "section": "第19節",
+  "home": "鳥栖",
+  "away": "大分",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2H": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "琉球",
+  "away": "熊本",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2I": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "北九州",
+  "away": "金沢",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2J": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "滋賀",
+  "away": "高知",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2K": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "相模原",
+  "away": "愛媛",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2L": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "長野",
+  "away": "鹿児島",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-2M": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "岐阜",
+  "away": "群馬",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2N": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "FC大阪",
+  "away": "栃木SC",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0438-2O": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "奈良",
+  "away": "松本",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0438-2P": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "山口",
+  "away": "福島",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0438-2Q": {
+  "date": "20261125",
+  "league": "J3リーグ",
+  "section": "第19節",
+  "home": "讃岐",
+  "away": "鳥取",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-20": {
+  "date": "20261128",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "京都",
+  "away": "C大阪",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-21": {
+  "date": "20261128",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "清水",
+  "away": "浦和",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-22": {
+  "date": "20261128",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "神戸",
+  "away": "千葉",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-23": {
+  "date": "20261128",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "鹿島",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-24": {
+  "date": "20261128",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "柏",
+  "away": "広島",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-25": {
+  "date": "20261129",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "水戸",
+  "away": "長崎",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-26": {
+  "date": "20261129",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "横浜FM",
+  "away": "FC東京",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-27": {
+  "date": "20261129",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "川崎F",
+  "away": "G大阪",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-28": {
+  "date": "20261129",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "名古屋",
+  "away": "福岡",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-29": {
+  "date": "20261129",
+  "league": "J1リーグ",
+  "section": "第17節",
+  "home": "町田",
+  "away": "東京V",
+  "home_score": 4,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2A": {
+  "date": "20261128",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "大宮",
+  "away": "今治",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-2B": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "八戸",
+  "away": "藤枝",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2C": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "仙台",
+  "away": "山形",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2D": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "秋田",
+  "away": "横浜FC",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2E": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "湘南",
+  "away": "富山",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2F": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "新潟",
+  "away": "甲府",
+  "home_score": 5,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0439-2G": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "磐田",
+  "away": "栃木C",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2H": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "大分",
+  "away": "徳島",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-2I": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "宮崎",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-2J": {
+  "date": "20261129",
+  "league": "J2リーグ",
+  "section": "第20節",
+  "home": "いわき",
+  "away": "札幌",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2K": {
+  "date": "20261128",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "高知",
+  "away": "奈良",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2L": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "熊本",
+  "away": "FC大阪",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0439-2M": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "福島",
+  "away": "鳥取",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2N": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "栃木SC",
+  "away": "相模原",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-2O": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "群馬",
+  "away": "松本",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2P": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "長野",
+  "away": "北九州",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0439-2Q": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "金沢",
+  "away": "岐阜",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2R": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "滋賀",
+  "away": "愛媛",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0439-2S": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "鹿児島",
+  "away": "讃岐",
+  "home_score": 4,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0439-2T": {
+  "date": "20261129",
+  "league": "J3リーグ",
+  "section": "第20節",
+  "home": "琉球",
+  "away": "山口",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-20": {
+  "date": "20261204",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "FC東京",
+  "away": "川崎F",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-21": {
+  "date": "20261205",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "千葉",
+  "away": "鹿島",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-22": {
+  "date": "20261205",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "浦和",
+  "away": "名古屋",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-23": {
+  "date": "20261205",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "東京V",
+  "away": "京都",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-24": {
+  "date": "20261205",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "C大阪",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-25": {
+  "date": "20261205",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "長崎",
+  "away": "清水",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-26": {
+  "date": "20261206",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "広島",
+  "away": "神戸",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-27": {
+  "date": "20261206",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "G大阪",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-28": {
+  "date": "20261206",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "柏",
+  "away": "福岡",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-29": {
+  "date": "20261206",
+  "league": "J1リーグ",
+  "section": "第18節",
+  "home": "町田",
+  "away": "岡山",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2A": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "札幌",
+  "away": "新潟",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2B": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "栃木C",
+  "away": "宮崎",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2C": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "横浜FC",
+  "away": "八戸",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2D": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "甲府",
+  "away": "鳥栖",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0440-2E": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "藤枝",
+  "away": "秋田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-2F": {
+  "date": "20261205",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "徳島",
+  "away": "磐田",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2G": {
+  "date": "20261206",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "山形",
+  "away": "いわき",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0440-2H": {
+  "date": "20261206",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "仙台",
+  "away": "湘南",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0440-2I": {
+  "date": "20261206",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "富山",
+  "away": "大宮",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0440-2K": {
+  "date": "20261205",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "相模原",
+  "away": "群馬",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-2L": {
+  "date": "20261205",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "松本",
+  "away": "高知",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-2M": {
+  "date": "20261205",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "岐阜",
+  "away": "滋賀",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-2N": {
+  "date": "20261205",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "北九州",
+  "away": "栃木SC",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-2O": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "長野",
+  "away": "金沢",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-2P": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "奈良",
+  "away": "FC大阪",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0440-2Q": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "鳥取",
+  "away": "鹿児島",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0440-2R": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "山口",
+  "away": "熊本",
+  "home_score": null,
+  "away_score": null,
+  "status": "不成立"
+ },
+ "0440-2T": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "愛媛",
+  "away": "琉球",
+  "home_score": null,
+  "away_score": null,
+  "status": "不成立"
+ }
+}
