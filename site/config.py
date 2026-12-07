@@ -4,7 +4,8 @@ import re
 
 SITE_NAME = "スコア予報"
 HEADER_SUB = "Bリーグの全試合をAIが予報"            # 名前・ロゴのそばに商品名を入れない
-DESC = "WINNER対象のBリーグ（B.PREMIER・B.ONE）全試合をAIが予報し、外れも含めた的中率と回収率を公開しています。Jリーグは2月の再開から予報します。"
+DESC = ("WINNER対象のBリーグ（B.PREMIER・B.ONE）全試合をAIが予報し、外れも含めた的中率と回収率を公開しています。"
+        "サッカー（Jリーグ・天皇杯）は、次の試合から予報します。")      # サッカーの予報が出たら build.main が sitekit.site_texts の文に替える
 DOMAIN = "www.scoreyoho.com"; BASE_URL = f"https://{DOMAIN}"; REPO = "https://github.com/bunbunbunzai/scoreyoho"
 X_URL = "https://x.com/scoreyoho"; IG_URL = "https://www.instagram.com/scoreyoho/"
 SISTER = ("競馬全頭ログ", "https://www.ai-keiba-log.com/")

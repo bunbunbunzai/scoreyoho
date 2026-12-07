@@ -276,3 +276,21 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .gamenav a[rel="next"] { text-align: right; }
 .others .rc span { color: var(--muted); }
 .others .rc li > span:first-child { color: var(--ink); }
+
+/* サッカーの18通りの図：ホームの勝ち・引き分け・アウェイの勝ちの3つのかたまり（広い画面は横に3つ、狭い画面は縦に） */
+.sfc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .sfc { grid-template-columns: 1fr; } }
+.sfc-ttl { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: 2px; font-size: .9rem; font-weight: 700; border-bottom: 2px solid var(--muted); }
+.sfc-home .sfc-ttl { color: var(--sky); border-color: var(--sky); }
+.sfc-away .sfc-ttl { color: var(--sun-ink); border-color: var(--sun); }
+.sfc-row { display: grid; grid-template-columns: 3.3em 1fr 2.6em 1.3em; align-items: center; column-gap: 6px; min-height: 28px; border-bottom: 1px solid var(--mist); }
+.sfc-sc { font-size: .85rem; color: var(--muted); }
+.sfc-row.on .sfc-sc { color: var(--ink); font-weight: 700; }
+.sfc-bar { display: block; height: 12px; width: calc(var(--w) * 1%); min-width: 2px; border-radius: 0 2px 2px 0; background: var(--muted); }
+.sfc-home .sfc-bar { background: var(--sky); }
+.sfc-away .sfc-bar { background: var(--sun); }
+.sfc-pct { font-size: .85rem; text-align: right; }
+.sim-grid i.d { background: var(--muted); }
+.sim-key .kd { background: var(--muted); }
+.spark.s3 { grid-template-columns: repeat(7, 7px) 1px repeat(4, 7px) 1px repeat(7, 7px); }
+.spark i.d { background: var(--muted); }

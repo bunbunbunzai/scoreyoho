@@ -35,7 +35,7 @@ def site_vs(tmp_path_factory):
         config.VS_API = old
 
 
-def _build_site(tmp_path_factory, now="2026-12-05T10:00"):
+def _build_site(tmp_path_factory, now="2026-12-05T10:00", root=None):
     import imgutil
     out = tmp_path_factory.mktemp("site")
     old, old_from, old_cache = os.environ.get("NOW_JST"), config.STATS_FROM, imgutil.CACHE
@@ -43,7 +43,7 @@ def _build_site(tmp_path_factory, now="2026-12-05T10:00"):
     config.STATS_FROM = "20261201"
     imgutil.CACHE = tmp_path_factory.mktemp("imgcache")     # 画像の作り置きをリポジトリに置かない
     try:
-        build.main(root=FIX, out=out)
+        build.main(root=root or FIX, out=out)
     finally:
         config.STATS_FROM, imgutil.CACHE = old_from, old_cache
         if old is None:

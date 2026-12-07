@@ -12,6 +12,7 @@ if _SCRAPER not in sys.path:
 import bands  # noqa: E402
 import common  # noqa: E402
 import forecast  # noqa: E402
+import soccer  # noqa: E402
 import score  # noqa: E402
 
 MARKS = ["◎", "〇", "▲"]
@@ -73,11 +74,43 @@ def result_short(row: dict | None, deadline_passed: bool) -> str:
     return f"{row['home_score']}-{row['away_score']} {m + '的中' if m else '外れ'}"
 
 
+def is_soccer(x: dict | None) -> bool:
+    """サッカーの試合・予報・台帳の行か（sport の欄が "soccer"）。"""
+    return bool(x) and x.get("sport") == "soccer"
+
+
+def olabel(pred: dict, no: int, options: list[dict], home: str, away: str) -> str:
+    """選択肢の文。バスケは「奈良勝利10～14点差」、サッカーは「柏勝利 1-0」「引き分け 1-1」。"""
+    return soccer.label(no, home, away) if is_soccer(pred) else bands.label(no, options, home, away)
+
+
+def site_texts(soccer_live: bool) -> tuple[str, str]:
+    """（ヘッダーの一言, サイトの説明）。サッカーの予報が1つでも出たら、両方の競技を名乗る。"""
+    if soccer_live:
+        return ("Jリーグ・Bリーグの全試合をAIが予報",
+                "WINNER対象のJリーグ（J1〜J3）・天皇杯とBリーグ（B.PREMIER・B.ONE）の全試合をAIが予報し、外れも含めた的中率と回収率を公開しています。")
+    return ("Bリーグの全試合をAIが予報",
+            "WINNER対象のBリーグ（B.PREMIER・B.ONE）全試合をAIが予報し、外れも含めた的中率と回収率を公開しています。"
+            "サッカー（Jリーグ・天皇杯）は、次の試合から予報します。")
+
+
+def sports_word(games: list[dict]) -> str:
+    """その日の試合の競技の言い方（題名用）：「Jリーグ・Bリーグ」「天皇杯・Bリーグ」「Bリーグ」など。"""
+    s_leagues = sorted({g["league"] for g in games if is_soccer(g)})
+    words = []
+    if s_leagues:
+        words.append("Jリーグ" if all(lg.startswith("J") for lg in s_leagues) else s_leagues[0] if len(s_leagues) == 1 else "サッカー")
+    if any(not is_soccer(g) for g in games):
+        words.append("Bリーグ")
+    return "・".join(words)
+
+
 def lead_text(game: dict, pred: dict, options: list[dict]) -> str:
     """試合ページの冒頭の1文。"""
     no = pred["marks"]["◎"]
-    return (f"{fmt_md(game['date'])}{game['tipoff']}ティップオフ（{game.get('venue', '')}）。"
-            f"AIの予報では「{bands.label(no, options, game['home'], game['away'])}」が最も起きやすく、{pred['probs'][no - 1]}%。")
+    start = "キックオフ" if is_soccer(game) else "ティップオフ"
+    return (f"{fmt_md(game['date'])}{game['tipoff']}{start}（{game.get('venue', '')}）。"
+            f"AIの予報では「{olabel(pred, no, options, game['home'], game['away'])}」が最も起きやすく、{pred['probs'][no - 1]}%。")
 
 
 def deadline_passed(game: dict, now: datetime) -> bool:
@@ -153,19 +186,37 @@ def sim_counts(pred: dict, options: list[dict]) -> dict:
 def win_pct(pred: dict, options: list[dict]) -> tuple[int, int]:
     """勝つ確率（ホームの%, アウェイの%）：そのチームが勝つ点差8通りの確率の合計。試合ページの「1万回」の勝ちの回数と同じ割合。"""
     probs = pred["probs"]
+    if is_soccer(pred):                       # サッカーは、残りが引き分け
+        h, _, a = soccer.wdl(probs)
+        return h, a
     home = sum(probs[o["no"] - 1] for o in options if o["side"] == "home")
     away = sum(probs[o["no"] - 1] for o in options if o["side"] == "away")
     return home, away
 
 
+def draw_pct(pred: dict) -> int | None:
+    """引き分けの確率（サッカーだけ。バスケは None）。"""
+    return soccer.wdl(pred["probs"])[1] if is_soccer(pred) else None
+
+
 def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, int]:
     """勝つチームの的中：（当てた数, 数えた試合数）。数えるのは、結果が決まっていて（当せん）、予報があり、
-    ホームとアウェイの勝つ確率が違う試合。有利と出した側が実際に勝てば当たり。"""
+    ホームとアウェイの勝つ確率が違う試合。有利と出した側が実際に勝てば当たり。
+    サッカーは、ホームの勝ち・引き分け・アウェイの勝ちの3つのうち、確率のいちばん高かったもの（同じ値が並ぶ試合は数えない）が当たったか。"""
     hit = n = 0
     for r in rows:
         pred = preds.get(r.get("gid"))
         hs, as_ = score._int(r.get("home_score")), score._int(r.get("away_score"))
-        if r.get("status") != "当せん" or not pred or hs is None or as_ is None or hs == as_:
+        if r.get("status") != "当せん" or not pred or hs is None or as_ is None:
+            continue
+        if is_soccer(pred):
+            w = soccer.wdl(pred["probs"])
+            if sorted(w)[-1] == sorted(w)[-2]:
+                continue
+            n += 1
+            hit += w.index(max(w)) == (0 if hs > as_ else 1 if hs == as_ else 2)
+            continue
+        if hs == as_:
             continue
         h, a = win_pct(pred, options)
         if h == a:
