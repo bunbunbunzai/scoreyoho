@@ -50,7 +50,8 @@ def test_baseline_uses_set_values_while_the_league_has_few_games():
 
 def test_guide_leans_to_the_average_with_few_games():
     g = sform.guide(HIST, GAME)
-    assert g["lh0"] == pytest.approx(1.72, abs=0.011) and g["la0"] == pytest.approx(0.80, abs=0.011)
+    assert sform.SHRINK == 20                                    # 2026-12-08：今季の443試合に当てはめて決めた重み
+    assert g["lh0"] == pytest.approx(1.56, abs=0.011) and g["la0"] == pytest.approx(1.01, abs=0.011)
     assert g["note"] == ""
 
 
@@ -74,7 +75,7 @@ def test_digest_text_for_a_soccer_game():
     assert "直近5試合：9/20 ホーム 対X ○ 3-0（天皇杯）、9/15 ホーム 対C △ 1-1" in text
     assert "【直接対決（今季）】9/1 A 2-0 B" in text
     assert "【リーグの目安】J1リーグ 今季 6試合・ホームの平均 1.45得点・アウェイの平均 1.15得点（試合が少ないので決めた値）" in text
-    assert "【データからの目安】lh0 = 1.72　la0 = 0.80（ホームの勝ち " in text
+    assert "【データからの目安】lh0 = 1.56　la0 = 1.01（ホームの勝ち " in text
     lines = text.splitlines()
     i = lines.index("【選択肢】（スコアはホーム−アウェイの順）")
     assert lines[i + 1] == "1 A勝利 1-0" and lines[i + 18] == "18 引き分け 3-3以上" and len(lines) == i + 19
@@ -90,4 +91,4 @@ def test_digest_main_picks_the_material_by_sport(tmp_data, capsys, monkeypatch):
     assert digest.main(["--date", "20261001", "--pending"]) == 0
     assert capsys.readouterr().out.strip() == "0441-20 J1リーグ 18:00 A vs B サッカー"
     assert digest.main(["--date", "20261001", "--game", "0441-20"]) == 0
-    assert "【データからの目安】lh0 = 1.72" in capsys.readouterr().out
+    assert "【データからの目安】lh0 = 1.56" in capsys.readouterr().out

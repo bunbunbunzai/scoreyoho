@@ -97,7 +97,9 @@ def test_backup_for_a_soccer_game_uses_the_guide_without_the_api(tmp_path, monke
     monkeypatch.setattr(ai, "ask", lambda *a, **k: (_ for _ in ()).throw(AssertionError("サッカーの予備の予報は API を使わない")))
     assert backup.main(["--write"]) == 0
     p = json.loads((tmp_path / "predictions/20261001/0441-20.json").read_text(encoding="utf-8"))
-    assert (p["lh"], p["la"], p["phase"], p["made_by"], p["sport"]) == (1.72, 0.8, "予備", "予備", "soccer")
+    import sform
+    gd = sform.guide(HIST, SGAME)
+    assert (p["lh"], p["la"], p["phase"], p["made_by"], p["sport"]) == (gd["lh0"], gd["la0"], "予備", "予備", "soccer")
     assert validate.check(p, SGAME, OPTS) == [] and "予備の予報" in p["summary"] and 2 <= len(p["points"]) <= 4
 
 

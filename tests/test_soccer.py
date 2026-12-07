@@ -54,6 +54,10 @@ def test_probs_follow_the_expected_goals():
     assert soccer.wdl(away)[2] > 55
 
 
+def test_confidence_thresholds_split_past_games_into_about_thirds():
+    assert (soccer.CONF_A, soccer.CONF_B) == (33, 31)            # 2026-12-08：今季の443試合で A 38%・B 25%・C 36%
+
+
 def test_confidence_by_the_sum_of_the_three_marks():
     p = [0] * 18
     p[0], p[1], p[2] = soccer.CONF_A - 20, 10, 10

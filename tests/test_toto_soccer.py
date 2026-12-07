@@ -34,7 +34,8 @@ def test_basket_list_is_read_as_before_and_has_no_sport_field():
 @pytest.mark.parametrize("sport, league, want", [
     (None, "B.PREMIER", True), (None, "B.ONE", True), (None, "国際強化試合", False),
     ("soccer", "J1リーグ", True), ("soccer", "J2リーグ", True), ("soccer", "J3リーグ", True), ("soccer", "天皇杯", True),
-    ("soccer", "JリーグYBCルヴァンカップ", True), ("soccer", "国際親善試合", False), ("soccer", "B.PREMIER", False)])
+    ("soccer", "JリーグYBCルヴァンカップ", True), ("soccer", "リーグカップ戦", True), ("soccer", "国際親善試合", False),
+    ("soccer", "B.PREMIER", False)])
 def test_is_target(sport, league, want):
     g = {"league": league, **({"sport": sport} if sport else {})}
     assert toto.is_target(g) is want
