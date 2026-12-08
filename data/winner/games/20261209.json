@@ -34,7 +34,7 @@
   "deadline": "2026-12-09T18:20:00+09:00",
   "sport": "soccer",
   "kai": 441,
-  "home_full": "ＦＣ町田ゼルビア",
+  "home_full": "FC町田ゼルビア",
   "away_full": "東京ヴェルディ"
  },
  "0441-22": {
@@ -91,8 +91,8 @@
   "deadline": "2026-12-09T18:50:00+09:00",
   "sport": "soccer",
   "kai": 441,
-  "home_full": "横浜ＦＣ",
-  "away_full": "ＦＣ東京"
+  "home_full": "横浜FC",
+  "away_full": "FC東京"
  },
  "0441-25": {
   "gid": "0441-25",
@@ -111,7 +111,7 @@
   "sport": "soccer",
   "kai": 441,
   "home_full": "川崎フロンターレ",
-  "away_full": "横浜Ｆ・マリノス"
+  "away_full": "横浜F・マリノス"
  },
  "0441-26": {
   "gid": "0441-26",
