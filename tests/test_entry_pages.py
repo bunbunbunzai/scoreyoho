@@ -318,6 +318,7 @@ def test_accuracy_page_with_enough_games_shows_every_comparison():
     assert "◎〇▲の確率の合計は平均65.0%で、実際にどれかが当たったのは50%（2試合）" in b
     conf = re.search(r"<h2>自信度ごとの当たり方</h2>.*?</section>", b, re.S).group(0)
     assert "<th>A</th><td class=\"num\">2</td>" in conf and "<th>B</th><td class=\"num\">1</td>" in conf and "<th>C</th><td class=\"num\">1</td>" in conf
+    assert "試合が少ないうちは、自信度ごとの数字は特に大きくぶれる" in conf
     fav = re.search(r"<h2>勝敗の予報</h2>.*?</section>", b, re.S).group(0)
     assert "見込みは平均93.0%" in fav and "4試合中2試合（50%）" in fav
     base = re.search(r"<h2>チームを見ない買い方との比べ</h2>.*?</section>", b, re.S).group(0)
@@ -384,3 +385,26 @@ def test_team_lastmod_is_the_newest_game_day_or_forecast_day_up_to_today():
     assert entry_pages.team_lastmod(ts["b360"], data) is None                       # 試合も予報もまだ無い
     data["preds"] = {"0443-61": {"updates": [{"at": "2026-12-07T21:15:00+09:00", "text": "前日夜の予報"}, {"at": "こわれた時刻"}]}}
     assert entry_pages.team_lastmod(ts["b360"], data) == "20261207"                 # 予報を出した日
+
+
+def test_teams_with_a_broken_number_have_no_page():
+    data = _data([_g("0441-60", "20261205", "B.ONE", "横浜EX", '32"0/', "福岡", "350")])
+    assert [t["key"] for t in entry_pages.teams(data)] == ["b350"]
+
+
+def test_team_page_without_any_record_or_forecast_still_reads_well():
+    data = _data([_g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370")])
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    b = entry_pages.team_page(t, data)["body"]
+    assert "試合なし" in b and "今季の試合の記録はまだ無い" in b and "まだ採点したものが無い" in b and "予報待ち" in b
+
+
+def test_team_forecast_record_counts_a_hit_only_when_a_mark_won():
+    data = _data([_g("0441-60", "20261205", "B.ONE", "横浜EX", "320", "福岡", "350")])
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b320")
+    base = {"date": "20261205", "league": "B.ONE", "home": "横浜EX", "away": "福岡", "honmei": 1, "taikou": 2, "tanana": 3, "payout_yen": 1000,
+            "home_score": 80, "away_score": 70, "confidence": "B", "sport": "basket", "est": 0}
+    data["ledger"] = {"a": dict(base, gid="a", status="当せん", win_no=2), "b": dict(base, gid="b", status="当せん", win_no=9),
+                      "c": dict(base, gid="c", status="特払", win_no=""), "d": dict(base, gid="d", status="不成立", win_no="")}
+    b = entry_pages.team_page(t, data)["body"]
+    assert "予報した3試合のうち、◎〇▲のどれかが当たったのは1試合" in b          # 特払いは採点するが、当たりには数えない。不成立は数えない

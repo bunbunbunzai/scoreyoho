@@ -50,7 +50,7 @@ def teams(data: dict) -> list[dict]:
             sp = _sport(g)
             for side in ("home", "away"):
                 tid = g.get(f"{side}_tid")
-                if not tid:
+                if not tid or not re.fullmatch(r"[0-9A-Za-z]+", str(tid)):     # 番号が無い・番号として読めないチームは、ページを作らない
                     continue
                 key = ("s" if sp == "soccer" else "b") + str(tid)
                 t = found.setdefault(key, {"key": key, "sport": sp, "name": g[side], "full": "", "league": g["league"], "path": f"/team/{key}/"})
@@ -164,7 +164,7 @@ def _forecast_record(t: dict, data: dict) -> str:
     done = [r for r in rows if r.get("status") in ("当せん", "特払") and score.stake_return(r) is not None]
     if not done:
         return '<p>このチームの試合の予報は、まだ採点したものが無い。</p>'
-    hits = sum(1 for r in done if score.stake_return(r)[1] > 0)
+    hits = sum(1 for r in done if r.get("status") == "当せん" and score._int(r.get("win_no")) in score.picks(r))   # 答え合わせと同じ数え方
     done.sort(key=lambda r: (r["date"], r["gid"]), reverse=True)
     lis = "".join(
         f'<li><a href="/game/{r["gid"]}/">{_md(r["date"])} {esc(r["home"])} vs {esc(r["away"])}</a>'
@@ -535,14 +535,15 @@ def _conf_reading(conf: list[dict]) -> str:
     return "自信度による当たりやすさの差は、ほとんど出ていない。"
 
 
-def _conf_section(rows: list[dict], preds: dict) -> str:
+def _conf_section(rows: list[dict], preds: dict, few: bool) -> str:
     parts = ""
     for name, rs in _by_sport(rows):
         conf = conf_stats(rs, preds)
         if conf:
             parts += f'<h3 class="sub">{esc(name)}</h3>{_acc_table("自信度", conf)}'
     return ('<section class="sec"><h2>自信度ごとの当たり方</h2><p>自信度（A・B・C）は、◎〇▲の確率の合計で決めている。'
-            f'自信度の高い試合ほどよく当たっていれば、自信度は目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}</section>')
+            f'自信度の高い試合ほどよく当たっていれば、自信度は目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}'
+            + ('<p class="note">試合が少ないうちは、自信度ごとの数字は特に大きくぶれる。</p>' if parts and few else "") + "</section>")
 
 
 def _fav_section(rows: list[dict], data: dict) -> str:
@@ -607,7 +608,7 @@ def accuracy_page(data: dict) -> dict:
             '「30%と言った出来事が、だいたい10回に3回起きているか」を、採点した全部の試合で確かめる。</p>'
             f'<section class="sec"><h2>◎〇▲の確率と、実際に当たった割合</h2>{main}'
             '<p class="more"><a href="/results/">予報の答え合わせ（回収率）</a><a href="/strategy/">買い方別の回収率</a></p></section>'
-            f"{_conf_section(rows, preds)}{_fav_section(rows, data)}{_base_section(rows, data)}{_back_section(data)}"
+            f"{_conf_section(rows, preds, allp['n'] < FEW)}{_fav_section(rows, data)}{_base_section(rows, data)}{_back_section(data)}"
             '<section class="sec"><h2>確かめ方</h2><ul>'
             '<li>数えるのは、くじの結果が出た試合だけ（試合中止で不成立になった試合は入れない）。</li>'
             '<li>予報は、締切の時点の内容で採点する。締切のあとに書き換えた予報は使わない。</li>'
