@@ -6918,5 +6918,85 @@
   "home_score": null,
   "away_score": null,
   "status": "不成立"
+ },
+ "0441-20": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "G大阪",
+  "away": "浦和",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0441-21": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "町田",
+  "away": "東京V",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0441-22": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "神戸",
+  "away": "清水",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0441-23": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "鹿島",
+  "away": "C大阪",
+  "home_score": 2,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0441-24": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "横浜FC",
+  "away": "FC東京",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0441-25": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "川崎F",
+  "away": "横浜FM",
+  "home_score": 0,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0441-26": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "柏",
+  "away": "岡山",
+  "home_score": 3,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0441-27": {
+  "date": "20261209",
+  "league": "天皇杯",
+  "section": "",
+  "home": "京都",
+  "away": "広島",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
  }
 }
