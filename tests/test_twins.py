@@ -17,7 +17,8 @@ from test_site_soccer import soccer_root, ssite  # noqa: F401  （見本のサ�
 
 IMG = build.ASSETS / "img"
 # サイトで使う絵（site/assets/img/<名前>.png）
-SITE_PICTURES = ["twins-wave", "twins-pair", "twins-lost", "twin-basket-happy", "twin-basket-sad", "twin-soccer-happy", "twin-soccer-sad"]
+SITE_PICTURES = ["twins-wave", "twins-pair", "twins-lost", "twin-basket-happy", "twin-basket-sad", "twin-soccer-happy", "twin-soccer-sad",
+                 "twin-soccer", "twin-basket", "twins-sleep"]
 
 
 @pytest.fixture
@@ -117,7 +118,8 @@ def test_top_has_the_twins_greeting(ssite):
     """サイトの説明の文を、ふたごの「ふきだし」にする。ふきだしから「はじめての方へ」に行ける。見出し画像のすぐ下。"""
     m = _main(ssite, "index.html")
     g = re.search(r'<div class="greet">.*?</div></div>', m, re.S).group(0)
-    assert re.search(r'<img class="twin" src="/img/twins-wave-180\.webp\?v=\w{8}"', g) and 'alt=""' in g
+    assert re.search(r'<a class="greet-pic" href="/twins/"><img class="twin" src="/img/twins-wave-180\.webp\?v=\w{8}"[^>]*'
+                     r'alt="キックとダンクのプロフィール"', g)                           # 絵はプロフィールへのリンク
     assert f'<div class="bubble"><p class="lead top-lead">{build.esc(config.DESC)}</p>' in g
     assert '<a href="/guide/">はじめての方へ' in g
     assert m.index('class="banner"') < m.index('class="greet"') < m.index("<section")

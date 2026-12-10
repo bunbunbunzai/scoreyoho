@@ -169,7 +169,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}<a href="{esc(config.HELP_URL)}" rel="noopener" target="_blank">困ったときの相談先（依存症対策全国センター）</a></p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で確かめてください。</p>
-<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
+<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -823,7 +823,8 @@ def top_stats(data: dict) -> str:
 
 def greet() -> str:
     """トップのあいさつ：案内役のふたご（手をふる）と、ふきだし（サイトの説明と「はじめての方へ」）。"""
-    return (f'<div class="greet">{twins.img("twins-wave", 180)}<div class="bubble"><p class="lead top-lead">{esc(config.DESC)}</p>'
+    return (f'<div class="greet"><a class="greet-pic" href="/twins/">{twins.img("twins-wave", 180, alt="キックとダンクのプロフィール")}</a>'
+            f'<div class="bubble"><p class="lead top-lead">{esc(config.DESC)}</p>'
             '<p class="bubble-more"><a href="/guide/">はじめての方へ（くじの仕組みと予報の読み方）</a></p></div></div>')
 
 
@@ -1307,7 +1308,8 @@ def build_llms() -> None:
         f"- [チームの一覧]({b}/teams/): チームごとの今季の成績、次の試合の予報、そのチームの試合の予報の成績",
         f"- [点差とスコアの出方]({b}/data/): くじの選択肢（バスケの点差16通り・サッカーのスコア18通り）が、今季の試合で何回出たか",
         f"- [予報の確かさ]({b}/accuracy/): 予報の確率が実際の結果と合っているかの検証",
-        f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問", "",
+        f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問",
+        f"- [キックとダンク]({b}/twins/): 案内役のふたご（サッカーボールの子とバスケットボールの子）のプロフィール", "",
         "## データ", "",
         f"- [成績の記録（CSV）]({b}/results.csv): 1試合1行。予報の◎〇▲、自信度、結果、払戻",
         f"- [サイトマップ]({b}/sitemap.xml)",

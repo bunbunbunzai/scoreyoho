@@ -356,3 +356,37 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 @media (max-width: 560px) { .twins-in { flex-direction: column; align-items: flex-start; gap: 8px; } .twins-in .twin { width: 180px; } }
 /* 見つからないページ：こまった顔のふたご */
 h1 + .twin { margin: 10px 0 4px; }
+/* トップのあいさつ：ふたごの絵は、プロフィール（/twins/）へのリンク */
+.greet-pic { flex: none; display: block; }
+/* キックとダンクのプロフィール（/twins/）。キックは空色、ダンクは橙を目印にする */
+.keep { display: inline-block; }   /* 見出しの名前を、途中で折り返さない */
+.chara-hero { display: flex; align-items: center; gap: 20px; margin: 4px 0 8px; }
+.chara-hero .twin { flex: none; width: 300px; }
+.chara-hero .lead { margin: 0; }
+.profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.profile { background: var(--card); border: 1px solid var(--mist); border-top: 4px solid var(--sky); border-radius: 10px; padding: 12px 14px 14px; }
+.profile.dunk { border-top-color: var(--sun); }
+.profile-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--mist); }
+.profile-head .twin { flex: none; width: 96px; }
+.profile h3 { margin: 0; font-size: 1.35rem; letter-spacing: .08em; }
+.profile.kick h3 { color: var(--sky); }
+.profile.dunk h3 { color: var(--sun-ink); }
+.profile-head p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.profile dl, .facts { display: grid; grid-template-columns: 7em 1fr; gap: 6px 12px; margin: 10px 0 0; font-size: .92rem; line-height: 1.6; }
+.profile dt, .facts dt { color: var(--muted); font-size: .82rem; padding-top: .12em; }
+.profile dd, .facts dd { margin: 0; }
+.talk-scene { margin: 0 0 16px; }
+.talk-scene h3 { margin: 0 0 6px; font-size: 1rem; }
+.talk-scene > .twin { width: 160px; margin: 0 0 6px; }
+.talk .line { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.talk .line .twin { flex: none; width: 48px; }
+.talk .line span { background: var(--card); border: 1px solid var(--mist); border-radius: 12px; padding: 6px 12px; }
+.talk .line b { margin-right: .4em; }
+.talk .line.kick b { color: var(--sky); }
+.talk .line.dunk b { color: var(--sun-ink); }
+.day li { margin: 4px 0; }
+@media (max-width: 640px) {
+  .chara-hero { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .chara-hero .twin { width: 240px; }
+  .profiles { grid-template-columns: 1fr; }
+}

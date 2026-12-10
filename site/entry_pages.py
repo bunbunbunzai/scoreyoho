@@ -16,6 +16,7 @@ import score
 import sform
 import sitekit
 import soccer
+import characters
 import twins
 
 LEAGUE_ORDER = ["J1リーグ", "J2リーグ", "J3リーグ", "B.PREMIER", "B.ONE"]
@@ -374,7 +375,8 @@ def twins_intro() -> str:
     return ('<section class="sec twins-intro" id="twins"><h2>案内役のふたご：キックとダンク</h2>'
             f'<div class="twins-in">{pic}<div><p>このサイトの案内役は、ふたごのキックとダンクだ。'
             'キックはサッカーボールの子で、頭に雨つぶのしるしがある。ダンクはバスケットボールの子で、頭に太陽のしるしがある。</p>'
-            '<p>試合ページの「結果」では、予報が当たるとよろこび、外れるとしょんぼりする。</p></div></div></section>')
+            '<p>試合ページの「結果」では、予報が当たるとよろこび、外れるとしょんぼりする。</p>'
+            f'<p><a href="{characters.PATH}">キックとダンクのプロフィール（性格・口ぐせ・好きなもの）</a></p></div></div></section>')
 
 
 def guide_page(data: dict) -> dict:
@@ -634,5 +636,5 @@ def accuracy_page(data: dict) -> dict:
 
 def all_pages(data: dict) -> list[dict]:
     """入口のページを全部（build.py が書き出す）。"banner" は見出し画像の役目の名前（site/assets/img/ban-<名前>.jpg。build.py が見出しの下に出す）。"""
-    return ([teams_index(data), data_page(data), guide_page(data), accuracy_page(data)]
+    return ([teams_index(data), data_page(data), guide_page(data), accuracy_page(data), characters.page()]
             + [team_page(t, data) for t in teams(data)])
