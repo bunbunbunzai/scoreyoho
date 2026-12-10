@@ -990,7 +990,7 @@
    "驚く",
    "番狂わせ"
   ],
-  "note": "体のオレンジが少し濃く、足が小さい（作り直しの候補）"
+  "note": "2026-12-11 に作り直した（体の色と足を基本の絵にそろえた）"
  },
  {
   "file": "twins/twin-soccer-point.png",
@@ -1022,7 +1022,7 @@
    "指さす",
    "注目"
   ],
-  "note": "体が少し平たく、頭の太陽が大きい（作り直しの候補）"
+  "note": "2026-12-11 に作り直した（体の形と頭の太陽を基本の絵にそろえた）"
  },
  {
   "file": "twins/twins-highfive.png",
@@ -1305,6 +1305,221 @@
    "自信",
    "本気",
    "注目"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-cheer.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・2人で応援する",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "cheer",
+   "応援",
+   "がんばれ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-celebrate.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・大当たり（2人でジャンプして大喜び、紙吹雪）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "celebrate",
+   "的中",
+   "大当たり",
+   "喜ぶ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-console.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・外れ（しょんぼりしたバスケの子をなぐさめる、雨雲）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "console",
+   "外れ",
+   "なぐさめる",
+   "しょんぼり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-umbrella.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・中止・延期（大雨の中、1本の傘に2人）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "umbrella",
+   "中止",
+   "延期",
+   "雨"
+  ],
+  "note": "雨の線は半透明"
+ },
+ {
+  "file": "twins/twins-forecast.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・予報を作る（天気図を2人でのぞきこむ）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "forecast",
+   "予報",
+   "天気図",
+   "準備中"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-telescope.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・先を読む（望遠鏡で空を見る）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "telescope",
+   "先を読む",
+   "見通し",
+   "予報"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-waiting.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・結果待ち（手を合わせて見守る）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "waiting",
+   "結果待ち",
+   "どきどき",
+   "試合中"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-trophy.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・記録・表彰（トロフィーを持ち上げる）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "trophy",
+   "記録",
+   "表彰",
+   "優勝"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-bow.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・2人でおじぎ（ありがとう・おわび）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "bow",
+   "おじぎ",
+   "ありがとう",
+   "おわび"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-fix.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・不具合の直し（スパナと工具箱）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "fix",
+   "不具合",
+   "メンテナンス",
+   "直す"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-data.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・データを調べる（棒グラフと虫めがね）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "data",
+   "データ",
+   "分析",
+   "グラフ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twins-news.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・速報（丸めた紙を持って走る）",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "場面",
+   "news",
+   "速報",
+   "知らせ",
+   "急ぐ"
   ],
   "note": ""
  },
