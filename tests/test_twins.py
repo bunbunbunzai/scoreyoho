@@ -128,10 +128,11 @@ def test_top_has_the_twins_greeting(ssite):
 def test_guide_introduces_the_twins(ssite):
     m = _main(ssite, "guide/index.html")
     s = re.search(r'<section class="sec twins-intro" id="twins">.*?</section>', m, re.S).group(0)
-    assert "<h2>案内役のふたご</h2>" in s
+    assert "<h2>案内役のふたご：キックとダンク</h2>" in s                 # 名前は 2026-12-11 にユーザーが決めた
     img = re.search(r'<img class="twin" src="/img/twins-pair-220\.webp[^>]*>', s).group(0)
-    assert re.search(r'alt="[^"]+"', img)                               # 何の絵かを書く（飾りではない）
-    for w in ("サッカーボールの子", "バスケットボールの子", "雨つぶ", "太陽", "当たる", "外れる"):
+    assert re.search(r'alt="[^"]*キック[^"]*ダンク[^"]*"', img)          # 何の絵かを、名前で書く（飾りではない）
+    assert "キックはサッカーボールの子" in s and "ダンクはバスケットボールの子" in s
+    for w in ("雨つぶ", "太陽", "当たる", "外れる"):
         assert w in s, w
     assert m.index('class="lead"') < m.index('id="twins"') < m.index("<h2>どんなくじか</h2>")
 
