@@ -6829,6 +6829,16 @@
   "away_score": 3,
   "status": "当せん"
  },
+ "0440-2J": {
+  "date": "20261206",
+  "league": "J2リーグ",
+  "section": "第21節",
+  "home": "今治",
+  "away": "大分",
+  "home_score": null,
+  "away_score": null,
+  "status": "不成立"
+ },
  "0440-2K": {
   "date": "20261205",
   "league": "J3リーグ",
@@ -6905,6 +6915,16 @@
   "section": "第21節",
   "home": "山口",
   "away": "熊本",
+  "home_score": null,
+  "away_score": null,
+  "status": "不成立"
+ },
+ "0440-2S": {
+  "date": "20261206",
+  "league": "J3リーグ",
+  "section": "第21節",
+  "home": "讃岐",
+  "away": "福島",
   "home_score": null,
   "away_score": null,
   "status": "不成立"

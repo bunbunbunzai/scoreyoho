@@ -8481,6 +8481,18 @@
   "payout_yen": 4580,
   "sport": "soccer"
  },
+ "0440-2J": {
+  "gid": "0440-2J",
+  "home": "今治",
+  "away": "大分",
+  "status": "不成立",
+  "label": "不成立",
+  "home_score": null,
+  "away_score": null,
+  "win_no": null,
+  "payout_yen": null,
+  "sport": "soccer"
+ },
  "0440-2K": {
   "gid": "0440-2K",
   "home": "相模原",
@@ -8569,6 +8581,18 @@
   "gid": "0440-2R",
   "home": "山口",
   "away": "熊本",
+  "status": "不成立",
+  "label": "不成立",
+  "home_score": null,
+  "away_score": null,
+  "win_no": null,
+  "payout_yen": null,
+  "sport": "soccer"
+ },
+ "0440-2S": {
+  "gid": "0440-2S",
+  "home": "讃岐",
+  "away": "福島",
   "status": "不成立",
   "label": "不成立",
   "home_score": null,
