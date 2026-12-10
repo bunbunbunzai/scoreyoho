@@ -2036,6 +2036,415 @@
   "note": ""
  },
  {
+  "file": "icons/ic-sun.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・晴れ",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "晴れ",
+   "自信"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-sun-cloud.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・晴れときどきくもり",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "晴れ",
+   "くもり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-cloud.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・くもり",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "くもり"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-rain.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・雨",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "雨"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-heavy-rain.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・大雨",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "大雨",
+   "荒れる"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-thunder.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・かみなり",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "雷",
+   "番狂わせ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-snow.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・雪",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "雪",
+   "冬"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-wind.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・強い風",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "風"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-rainbow.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・虹",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "虹",
+   "復活"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-umbrella.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・傘",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "傘",
+   "雨"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-thermometer.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・温度計",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "温度",
+   "調子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-weathervane.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "天気・風見鶏",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "天気",
+   "風向き",
+   "流れ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-soccer.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・サッカーボール",
+  "sport": "soccer",
+  "tags": [
+   "アイコン",
+   "競技",
+   "サッカー"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-basket.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・バスケットボール",
+  "sport": "basket",
+  "tags": [
+   "アイコン",
+   "競技",
+   "バスケ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-whistle.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・ホイッスル",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "試合",
+   "開始",
+   "終了"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-stopwatch.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・ストップウォッチ",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "時間",
+   "締切",
+   "延長"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-calendar.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・カレンダー",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "日程",
+   "日付"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-chart.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・棒グラフ",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "データ",
+   "成績",
+   "グラフ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-trophy.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・トロフィー",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "優勝",
+   "記録",
+   "表彰"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-stadium.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・スタジアム",
+  "sport": "soccer",
+  "tags": [
+   "アイコン",
+   "会場",
+   "スタジアム"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-arena.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・アリーナ（屋根のある体育館）",
+  "sport": "basket",
+  "tags": [
+   "アイコン",
+   "会場",
+   "アリーナ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-home.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・家（ホーム）",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "ホーム"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-bus.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・バス（遠征）",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "アウェイ",
+   "遠征",
+   "移動"
+  ],
+  "note": ""
+ },
+ {
+  "file": "icons/ic-magnifier.png",
+  "kind": "icons",
+  "width": 256,
+  "height": 256,
+  "use": "競技・サイト・虫めがね",
+  "sport": "any",
+  "tags": [
+   "アイコン",
+   "調べる",
+   "検索",
+   "検証"
+  ],
+  "note": ""
+ },
+ {
+  "file": "bg/bg-isobar.png",
+  "kind": "bg",
+  "width": 1254,
+  "height": 1254,
+  "use": "等圧線の地紋（1254×1254。並べて敷きつめられる）",
+  "sport": "any",
+  "tags": [
+   "背景",
+   "地紋",
+   "等圧線",
+   "敷きつめ"
+  ],
+  "note": "上下・左右の端がつながっている（並べても継ぎ目が出ない）"
+ },
+ {
+  "file": "bg/bg-sky-day.jpg",
+  "kind": "bg",
+  "width": 1920,
+  "height": 640,
+  "use": "昼の空（1920×640）",
+  "sport": "any",
+  "tags": [
+   "背景",
+   "空",
+   "昼"
+  ],
+  "note": "上が淡い空色、下は紙の白"
+ },
+ {
+  "file": "bg/bg-sky-night.jpg",
+  "kind": "bg",
+  "width": 1920,
+  "height": 640,
+  "use": "夜の空（1920×640。夜の画面用）",
+  "sport": "any",
+  "tags": [
+   "背景",
+   "空",
+   "夜",
+   "ダークモード"
+  ],
+  "note": "紺の地に小さな星と、ごく淡い等圧線"
+ },
+ {
+  "file": "bg/bg-stadium-band.jpg",
+  "kind": "bg",
+  "width": 1920,
+  "height": 640,
+  "use": "スタジアムとアリーナの影絵（1920×640）",
+  "sport": "both",
+  "tags": [
+   "背景",
+   "スタジアム",
+   "アリーナ",
+   "フッター"
+  ],
+  "note": "下の真ん中に2つの建物。上は空いている"
+ },
+ {
   "file": "chara/chara-q-ears.jpg",
   "kind": "chara",
   "width": 1024,

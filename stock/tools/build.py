@@ -18,7 +18,7 @@ FINAL = Path(sys.argv[1]) if len(sys.argv) > 1 else STOCK
 FONTS = STOCK.parent / "site" / "fonts"            # サイトと同じ字（Noto Sans JP）
 FONT_B, FONT_R = str(FONTS / "NotoSansJP-Bold.otf"), str(FONTS / "NotoSansJP-Regular.otf")
 PAPER, INK, MUTED, MIST = (246, 248, 251), (20, 32, 46), (91, 107, 124), (217, 226, 236)
-SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "twins": (5, 310), "chara": (5, 310)}   # 列の数・1枚の幅
+SHEET = {"banners": (3, 520), "columns": (4, 390), "sns": (4, 390), "twins": (5, 310), "icons": (8, 190), "bg": (2, 790), "chara": (5, 310)}   # 列の数・1枚の幅
 
 
 def fname(name: str) -> str:
@@ -113,11 +113,11 @@ README_HEAD = """# ためてある絵（stock）
 Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報の絵です。サイトで使っているのは、双子の絵の一部だけです（下の「キャラクター（双子）の決まり」）。
 サイトを作るプログラム（`site/build.py`）はこのフォルダーを見ないので、ここに置いただけではサイトは変わりません。
 
-- 作った日：2026-12-06〜07（全部で {n} 枚）
+- 作った日：2026-12-06〜11（全部で {n} 枚）
 - 何がどれかは、下の表と `index.json`（プログラムから選ぶとき用。競技と、探すときの言葉が入っている）
 - 表の「競技」：「両方」はサッカーとバスケの両方（ボールや会場）が絵に入っている。「問わない」はどちらも入っておらず、どの競技のページにも使える
-- 見本の一覧：`sheet-banners.jpg`・`sheet-columns.jpg`・`sheet-sns.jpg`・`sheet-twins.jpg`・`sheet-chara.jpg`
-- 切り出す前の元の画像（PNG）：パソコンの `ドキュメント\\Codex\\2026-12-04\\new-chat\\stock\\original`
+- 見本の一覧：`sheet-banners.jpg`・`sheet-columns.jpg`・`sheet-sns.jpg`・`sheet-twins.jpg`・`sheet-icons.jpg`・`sheet-bg.jpg`・`sheet-chara.jpg`
+- 切り出す前の元の画像（PNG）：パソコンの `ドキュメント\\Codex\\2026-12-04\\new-chat\\stock\\original`（2026-12-11 に作った分は、その中の `1211`）
 
 ## 使い方
 
@@ -129,6 +129,8 @@ Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報
   紺の線が背景に溶けるので、白いふちを付ける。ページでは CSS の
   `filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)`、
   画像に焼き込むなら `stock/tools/cutout.py` の「白いふち」。
+- **アイコン**：`icons/<名前>.png` は 256×256 の背景の透けた PNG（天気と競技・サイトの小さな印）。見出しの横や表の中に、24〜48px くらいで置く。
+- **背景**：`bg/` の絵は、ページの区切りや画面いっぱいの地に敷く（主題は無い）。`bg-isobar` は並べて敷きつめられる。
 - 使った絵は、ここから消さなくてよい（同じ絵を別の記事でも使う）。
 
 ## 絵柄の決まり
@@ -147,6 +149,7 @@ Codex（パソコンの ChatGPT アプリ）で作りためた、スコア予報
   - バスケットボールの子：オレンジ（#f26b1d）の体に紺の線。足は白、手はオレンジ。頭にオレンジの太陽
 - しるしは気持ちに合わせて少し動く（うれしいときはぴんと立ち、かなしいときは少ししおれる）
 - 小道具は持たない（傘・旗・ボールなど）。文字・数字・記号（！・？・ハートなど）・ロゴは入れない。地面の影も描かない
+  - ただし「場面」の絵（2026-12-11 に足した `twins-cheer` 〜 `twins-news` の12枚）は、場面を伝えるための小道具（傘・天気図・望遠鏡・トロフィー・工具・棒グラフなど）を持つ。小道具の色もサイトの色の中で描いた
 - 名前と性格は、まだ決まっていない
 - サイトで使っているところ（2026-12-11 から）：トップのあいさつ（`twins-wave`）、試合ページの結果（的中は `-happy`、外れは `-sad`。
   サッカーの試合はサッカーボールの子）、「はじめての方へ」の紹介（`twins-pair`）、見つからないページ（`twins-lost`）
@@ -162,6 +165,9 @@ README_TAIL = """## 作り足すとき
 - 大きさ：見出し画像は 2172×724（主題は右側6割、左4割は余白。上下の端にも余白）。記事の絵は 1730×909（主題は真ん中）。正方形は 1254×1254
 - 双子の絵：上の「キャラクター（双子）の決まり」と、「基本の絵（twins-pair・twin-soccer・twin-basket）とまったく同じ2人で」と書き、正方形 1254×1254、背景は透明（透過PNG）、影や地面は無し
 - 「切り出し・縮小は不要。PNG のまま、作業フォルダーの `stock\\original` に、指定のファイル名で保存」
+- 「保存したあと、確かめるためにパソコンの画面を操作しないでください」（書かないと、Codex がパソコンの操作の許可を求めて止まることがある）
+- アイコン：「1枚の正方形（透過PNG）に、横4列×縦3段で12個。マスの線は描かず、十分に離す。同じ大きさ・同じ線の太さ」と書き、左上から順に名前を並べる
+- 1回に頼むのは10〜14枚まで（1回あたり10〜20分かかる。Codex が JS の道具を使うときに「一度だけ許可」の確認が出ることがある）
 
 できた PNG は、パソコンの `ドキュメント\\Codex\\<日付>\\<会話の名前>\\stock\\original` に入る。取り込んでから、次の順で足す。
 
@@ -170,6 +176,8 @@ README_TAIL = """## 作り足すとき
    - 記事の絵：`python stock/tools/autoframe.py <元.png> stock/columns/col-<題材>.jpg 1200 630`（主題のまわりに余白を残して切る。numpy が要る）
    - SNS用：`python stock/tools/cut.py <元.png> stock/sns/<名前>.jpg 1200 630`（正方形は `1080 1080`、X のヘッダーは `1500 500`）
    - 双子：`python stock/tools/cutout.py <元.png> stock/twins/<名前>.png`（背景を透明にして 1024×1024 にそろえる。numpy が要る）
+   - アイコン：`python stock/tools/split.py <元.png> stock/icons <名前1> <名前2> ...`（すき間で区切って、左上から順に 256×256 の透過 PNG にする）
+   - 背景：`python stock/tools/cut.py <元.png> stock/bg/<名前>.jpg 1920 640`（地紋の正方形は `1024 1024`）
 2. 見出し画像は、サイトでの見え方（パソコンとスマホ）を見る：`python stock/tools/site_view.py <確認用.jpg> stock/banners/ban-<名前>.jpg`
 3. `stock/tools/manifest.py` に1行足して、`python stock/tools/build.py` を動かす（この README・`index.json`・見本の一覧が作り直される）
 4. 双子の絵をサイトに出すときは、`python stock/tools/sitetwin.py <元.png> site/assets/img/<名前>.png`（絵のある部分だけに切りつめ、長い辺を640pxにする）。ページには `site/twins.py` の `img(名前, 表示の幅)` で出す
