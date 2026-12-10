@@ -813,6 +813,212 @@
   "note": ""
  },
  {
+  "file": "columns/col-comeback.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "けがからの復帰",
+  "sport": "both",
+  "tags": [
+   "復帰",
+   "けが",
+   "戻ってくる"
+  ],
+  "note": "人は後ろ姿"
+ },
+ {
+  "file": "columns/col-defense.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "守り合い・点の入らない試合",
+  "sport": "both",
+  "tags": [
+   "守り合い",
+   "無得点",
+   "ロースコア",
+   "堅守"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-coach.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "監督の交代",
+  "sport": "both",
+  "tags": [
+   "監督",
+   "交代",
+   "就任",
+   "解任",
+   "采配"
+  ],
+  "note": "人は後ろ姿"
+ },
+ {
+  "file": "columns/col-award.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "表彰・記録",
+  "sport": "both",
+  "tags": [
+   "表彰",
+   "記録",
+   "MVP",
+   "受賞"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-overtime.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "延長戦（バスケ）",
+  "sport": "basket",
+  "tags": [
+   "延長",
+   "オーバータイム",
+   "接戦"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-penalty.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "PK戦（サッカー）",
+  "sport": "soccer",
+  "tags": [
+   "PK",
+   "PK戦",
+   "カップ戦",
+   "天皇杯"
+  ],
+  "note": "ゴールキーパーは後ろ姿"
+ },
+ {
+  "file": "columns/col-promotion.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "昇格・降格・残留争い",
+  "sport": "both",
+  "tags": [
+   "昇格",
+   "降格",
+   "残留",
+   "入れ替え"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-national.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "代表活動・リーグの中断",
+  "sport": "both",
+  "tags": [
+   "代表",
+   "中断",
+   "国際試合"
+  ],
+  "note": "国旗・航空会社の印は無し"
+ },
+ {
+  "file": "columns/col-postponed.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "試合の中止・延期",
+  "sport": "both",
+  "tags": [
+   "中止",
+   "延期",
+   "雨",
+   "天候"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-night.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "夜の試合",
+  "sport": "both",
+  "tags": [
+   "ナイター",
+   "夜",
+   "照明"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-rookie.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "若手の台頭",
+  "sport": "both",
+  "tags": [
+   "若手",
+   "新人",
+   "ルーキー",
+   "成長"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-veteran.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "ベテランの存在感",
+  "sport": "both",
+  "tags": [
+   "ベテラン",
+   "経験",
+   "キャプテン"
+  ],
+  "note": "使いこんだくつの汚れまで描いた、ほかより少し細かいタッチ"
+ },
+ {
+  "file": "columns/col-playoff.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "プレーオフ・優勝争い",
+  "sport": "both",
+  "tags": [
+   "プレーオフ",
+   "チャンピオンシップ",
+   "優勝争い",
+   "トーナメント"
+  ],
+  "note": ""
+ },
+ {
+  "file": "columns/col-crowd.jpg",
+  "kind": "columns",
+  "width": 1200,
+  "height": 630,
+  "use": "満員の観客",
+  "sport": "both",
+  "tags": [
+   "観客",
+   "満員",
+   "動員",
+   "応援"
+  ],
+  "note": "人は後ろ姿。旗・タオルは無地"
+ },
+ {
   "file": "sns/og-base-soccer.jpg",
   "kind": "sns",
   "width": 1200,
