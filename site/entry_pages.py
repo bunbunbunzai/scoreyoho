@@ -16,6 +16,7 @@ import score
 import sform
 import sitekit
 import soccer
+import twins
 
 LEAGUE_ORDER = ["J1リーグ", "J2リーグ", "J3リーグ", "B.PREMIER", "B.ONE"]
 
@@ -366,12 +367,22 @@ FAQ = [
 ]
 
 
+def twins_intro() -> str:
+    """「はじめての方へ」の、案内役のふたごの紹介。名前と性格は、まだ決まっていない（決まったらここに書く）。"""
+    pic = twins.img("twins-pair", 220, alt="サッカーボールの子とバスケットボールの子のふたご。頭に雨つぶと太陽のしるしがある")
+    return ('<section class="sec twins-intro" id="twins"><h2>案内役のふたご</h2>'
+            f'<div class="twins-in">{pic}<div><p>このサイトの案内役は、サッカーボールの子とバスケットボールの子のふたごだ。'
+            '頭のしるしで見分けられる。雨つぶがサッカーの子、太陽がバスケの子。</p>'
+            '<p>試合ページの「結果」では、予報が当たるとよろこび、外れるとしょんぼりする。</p></div></div></section>')
+
+
 def guide_page(data: dict) -> dict:
     faq = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in FAQ)
     body = (
         '<h1>はじめての方へ：くじの仕組みと、予報の読み方</h1>'
         f'<p class="lead">{esc(config.SITE_NAME)}は、くじ（WINNER）の対象になっている試合を、AIが予報するサイトだ。'
         'くじの仕組みと、このサイトの数字の読み方をまとめた。</p>'
+        f'{twins_intro()}'
         '<section class="sec"><h2>どんなくじか</h2><ul>'
         '<li>1試合の結果を当てるくじで、1口200円。1試合から買える。当たりは1つだけだ。</li>'
         '<li>サッカーは、90分のスコアを18通りから選ぶ（1-0・2-1・1-1 など。延長とPK戦は入らない）。</li>'

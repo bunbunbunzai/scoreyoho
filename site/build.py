@@ -34,6 +34,7 @@ import sitekit  # noqa: E402
 import soccer  # noqa: E402
 import soccer_pages  # noqa: E402
 import teams  # noqa: E402
+import twins  # noqa: E402
 
 OUT = ROOT / "_site"
 ASSETS = SITE / "assets"
@@ -434,9 +435,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
     league = g["league"] + (f" {g['section']}" if g.get("section") else "")
-    result = sitekit.result_line(row, passed)
-    rclass = "hit" if "的中" in result else "miss" if "外れ" in result else ""
-    result_html = f'<section class="sec result {rclass}"><h2>結果</h2><p>{esc(result)}</p></section>'
+    result_html = result_section(g, row, passed)
     ups = "".join(f"<li><time>{esc(_fmt_at(u.get('at', '')))}</time>{esc(u.get('text', ''))}</li>" for u in pred.get("updates", []))
     pts = "".join(f"<li>{esc(p)}</li>" for p in pred.get("points", []))
     made = "（定期の予報が間に合わなかったため、予備の仕組みで作った予報）" if pred.get("made_by") == "予備" else ""
@@ -484,6 +483,14 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
            event_ld(g, pred, row, sitekit.lead_text(g, pred, opts))]
     crumbs = [(f"{sitekit.fmt_md(g['date'])}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
     write(path, page(title, body, path, desc=desc, og_image=og_path(g, data), crumbs=crumbs, ld_items=lds))
+
+
+def result_section(g: dict, row: dict | None, passed: bool) -> str:
+    """試合ページの「結果」。的中ならよろこぶ顔、外れならしょんぼり顔の、ふたご（その試合の競技の子）を添える。"""
+    result = sitekit.result_line(row, passed)
+    rclass = "hit" if "的中" in result else "miss" if "外れ" in result else ""
+    face = twins.img(twins.face(g, rclass == "hit"), 80) if rclass else ""
+    return f'<section class="sec result {rclass}"><h2>結果</h2><p>{esc(result)}{face}</p></section>'
 
 
 def game_title(g: dict) -> str:
@@ -813,10 +820,16 @@ def top_stats(data: dict) -> str:
             '<p class="more"><a href="/results/">予報の答え合わせ</a><a href="/strategy/">買い方別の回収率</a></p></section>')
 
 
+def greet() -> str:
+    """トップのあいさつ：案内役のふたご（手をふる）と、ふきだし（サイトの説明と「はじめての方へ」）。"""
+    return (f'<div class="greet">{twins.img("twins-wave", 180)}<div class="bubble"><p class="lead top-lead">{esc(config.DESC)}</p>'
+            '<p class="bubble-more"><a href="/guide/">はじめての方へ（くじの仕組みと予報の読み方）</a></p></div></div>')
+
+
 def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
     who = "Jリーグ・Bリーグ" if SOCCER_LIVE else "Bリーグ"
-    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}<p class="lead top-lead">{esc(config.DESC)}</p>{entry}'
+    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet()}{entry}'
             f"{top_today(data)}{top_next(data)}{top_recent(data)}{top_stats(data)}")
     head = "Jリーグ・Bリーグ全試合のスコアをAIが予想" if SOCCER_LIVE else "Bリーグ全試合の点差をAIが予想"
     write("/", page(f"{config.SITE_NAME}｜{head}", body, "/", ld_items=site_ld()))
@@ -1037,8 +1050,9 @@ def contact_body() -> str:
             '<p class="note">いただいた情報の扱いは<a href="/privacy/">プライバシーポリシー</a>のとおり。</p>')
 
 
-NOT_FOUND = ('<h1>ページが見つかりません</h1><p>URLが変わったか、まだ作られていないページだ。</p>'
-             '<ul><li><a href="/">今日の予報</a></li><li><a href="/results/">予報の答え合わせ</a></li><li><a href="/about/">予報の方法</a></li></ul>')
+def not_found_body() -> str:
+    return (f'<h1>ページが見つかりません</h1>{twins.img("twins-lost", 220)}<p>URLが変わったか、まだ作られていないページだ。</p>'
+            '<ul><li><a href="/">今日の予報</a></li><li><a href="/results/">予報の答え合わせ</a></li><li><a href="/about/">予報の方法</a></li></ul>')
 
 
 def build_info_pages() -> None:
@@ -1052,7 +1066,7 @@ def build_info_pages() -> None:
                             crumbs=[("プライバシーポリシー", "/privacy/")]))
     write("/contact/", page(f"お問い合わせ｜{name}", contact_body(), "/contact/", desc=f"{name}へのお問い合わせの方法。",
                             crumbs=[("お問い合わせ", "/contact/")]))
-    write("/404.html", page(f"ページが見つかりません｜{name}", NOT_FOUND, "/404.html", noindex=True))
+    write("/404.html", page(f"ページが見つかりません｜{name}", not_found_body(), "/404.html", noindex=True))
 
 
 # ---- サイトマップ・RSS・robots.txt・大きさの記録 ----
@@ -1338,6 +1352,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     root = Path(root or os.environ.get("SCORE_ROOT") or ROOT)
     OUT = Path(out or os.environ.get("SITE_OUT") or ROOT / "_site")
     OUT.mkdir(parents=True, exist_ok=True)
+    twins.OUT_DIR = OUT / "img"
     global SOCCER_LIVE
     data = load(root)
     SOCCER_LIVE = any(sitekit.is_soccer(p) for p in data["preds"].values())

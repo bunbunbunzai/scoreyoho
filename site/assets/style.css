@@ -325,3 +325,32 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 }
 .faq dt { font-weight: 700; margin-top: 14px; }
 .faq dd { margin: 4px 0 0; }
+
+/* 案内役のふたご（キャラクター）。紺の線は暗い画面では背景に溶けるので、暗い画面のときだけ白いふちを付ける（シールのように見える） */
+.twin { display: block; max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .twin { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); } }
+:root[data-theme="dark"] .twin { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
+/* トップのあいさつ：ふたごの右にふきだし。狭い画面では、ふたごが上で、しっぽは上を向く */
+.greet { display: flex; align-items: center; gap: 16px; margin: 4px 0 18px; }
+.greet .twin { flex: none; width: 180px; }
+.bubble { position: relative; flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--mist); border-radius: 12px; padding: 10px 14px; }
+.bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--card);
+  border-left: 1px solid var(--mist); border-bottom: 1px solid var(--mist); transform: rotate(45deg); }
+.bubble .top-lead { margin: 0; color: var(--ink); font-size: .92rem; }
+.bubble-more { margin: 4px 0 0; font-size: .9rem; }
+@media (max-width: 560px) {
+  .greet { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .greet .twin { width: 150px; margin-left: 8px; }
+  .bubble { width: 100%; }
+  .bubble::before { left: 76px; top: -7px; margin-top: 0; transform: rotate(135deg); }
+}
+/* 試合ページの結果：文の右に、的中ならよろこぶ顔、外れならしょんぼり顔 */
+.result p { display: flex; align-items: center; gap: 12px; }
+.result .twin { flex: none; width: 80px; margin: -6px 0 -6px auto; }   /* 上下は枠の余白に少しはみ出させて、枠を高くしすぎない */
+/* はじめての方へ：ふたごの紹介。狭い画面では絵が上 */
+.twins-in { display: flex; align-items: center; gap: 18px; }
+.twins-in .twin { flex: none; width: 220px; }
+.twins-in p { margin: 0 0 6px; }
+@media (max-width: 560px) { .twins-in { flex-direction: column; align-items: flex-start; gap: 8px; } .twins-in .twin { width: 180px; } }
+/* 見つからないページ：こまった顔のふたご */
+h1 + .twin { margin: 10px 0 4px; }
