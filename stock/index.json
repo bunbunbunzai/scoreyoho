@@ -1075,6 +1075,240 @@
   "note": ""
  },
  {
+  "file": "twins/twin-soccer-cheer.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・応援する（両手を上げる）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "cheer",
+   "応援",
+   "がんばれ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-cheer.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・応援する（両手を上げる）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "cheer",
+   "応援",
+   "がんばれ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-clap.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・拍手する",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "clap",
+   "拍手",
+   "おめでとう"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-clap.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・拍手する",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "clap",
+   "拍手",
+   "おめでとう"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-bow.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・おじぎ（ありがとう・おわび）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "bow",
+   "おじぎ",
+   "ありがとう",
+   "おわび"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-bow.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・おじぎ（ありがとう・おわび）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "bow",
+   "おじぎ",
+   "ありがとう",
+   "おわび"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-run.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・急いで走る（速報）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "run",
+   "走る",
+   "速報",
+   "急ぐ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-run.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・急いで走る（速報）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "run",
+   "走る",
+   "速報",
+   "急ぐ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-sleep.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・ひとりで眠る（試合の無い日）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "sleep",
+   "眠る",
+   "お休み",
+   "試合なし"
+  ],
+  "note": "頭の上の三日月は黄色（サイトの色から少し外れる）"
+ },
+ {
+  "file": "twins/twin-basket-sleep.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・ひとりで眠る（試合の無い日）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "sleep",
+   "眠る",
+   "お休み",
+   "試合なし"
+  ],
+  "note": "頭の上の三日月は黄色（サイトの色から少し外れる）"
+ },
+ {
+  "file": "twins/twin-soccer-wink.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・ウインク（ちょっとしたコツ）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "wink",
+   "ウインク",
+   "コツ",
+   "ひとこと"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-wink.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・ウインク（ちょっとしたコツ）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "wink",
+   "ウインク",
+   "コツ",
+   "ひとこと"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-soccer-serious.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・きりっとした顔（自信のある予報）",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "serious",
+   "自信",
+   "本気",
+   "注目"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-serious.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・きりっとした顔（自信のある予報）",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "serious",
+   "自信",
+   "本気",
+   "注目"
+  ],
+  "note": ""
+ },
+ {
   "file": "chara/chara-q-ears.jpg",
   "kind": "chara",
   "width": 1024,

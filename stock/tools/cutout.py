@@ -82,6 +82,11 @@ if __name__ == "__main__":
     res = square(cutout(Image.open(src_path)), size, margin)
     if rim_px:
         res = rim(res, rim_px)
-    res.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(out_path, "PNG", optimize=True)
+    q = res.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    # 色を減らすと、不透明な所が 253〜254 になる（ほぼ見えないが、暗い背景でわずかに透ける）。245 以上は不透明に戻す
+    pal = q.getpalette(rawmode="RGBA")
+    pal[3::4] = [255 if v >= 245 else v for v in pal[3::4]]
+    q.putpalette(pal, rawmode="RGBA")
+    q.save(out_path, "PNG", optimize=True)
     al = np.asarray(res)[..., 3]
     print(f"{out_path.split('/')[-1]} {res.size} 透明 {round((al == 0).mean() * 100)}% 半透明 {round(((al > 0) & (al < 255)).mean() * 100, 1)}%")
