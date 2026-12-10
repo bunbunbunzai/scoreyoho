@@ -341,6 +341,21 @@ def test_every_page_links_to_the_entry_pages_in_the_footer(ssite):
     assert "/data/" in llms and "/guide/" in llms and "/accuracy/" in llms and "/teams/" in llms
 
 
+ENTRY_BANNERS = {"/teams/": "teams", "/data/": "data", "/guide/": "guide", "/accuracy/": "accuracy",
+                 "/team/b340/": "team-basket", "/team/s003/": "team-soccer"}
+
+
+def test_entry_pages_have_a_banner_under_the_heading(ssite):
+    """入口のページも、見出しのすぐ下に見出し画像。チームのページは、バスケとサッカーで絵を分ける。"""
+    for path, slug in ENTRY_BANNERS.items():
+        m = _main(ssite, path)
+        assert f'/img/ban-{slug}.jpg' in m, path
+        assert m.index("</h1>") < m.index('class="banner"') < m.index('class="lead"'), path
+        assert m.count('class="banner"') == 1, path
+        for w in (400, 800, 1600):
+            assert (ssite / "img" / f"ban-{slug}-{w}.webp").stat().st_size > 1000, (path, w)
+
+
 def test_entry_pages_keep_the_wording_rules(ssite):
     for path in ("/guide/", "/data/", "/accuracy/", "/teams/", "/team/s003/", "/team/b320/"):
         m = _main(ssite, path)

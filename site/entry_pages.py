@@ -200,6 +200,7 @@ def team_page(t: dict, data: dict) -> dict:
     return {"path": t["path"], "title": f"{disp}の試合予想と今季の成績（{t['league']}）｜{config.SITE_NAME}",
             "desc": f"{disp}（{t['league']}）の試合のAI予想と結果。{record}{nxt_text}",
             "body": body, "crumbs": [("チームの一覧", "/teams/"), (disp, t["path"])],
+            "banner": "team-soccer" if t["sport"] == "soccer" else "team-basket",
             "ld": [{"@type": "SportsTeam", "name": disp, "alternateName": name, "sport": "Soccer" if t["sport"] == "soccer" else "Basketball",
                     "memberOf": {"@type": "SportsOrganization", "name": t["league"]}, "url": f"{config.BASE_URL}{t['path']}"}]}
 
@@ -223,7 +224,7 @@ def teams_index(data: dict) -> dict:
             'そのチームの試合の予報がどのくらい当たったかをまとめている。</p>' + "".join(secs))
     return {"path": "/teams/", "title": f"チームの一覧（Jリーグ・Bリーグ）｜{config.SITE_NAME}",
             "desc": "Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）のチームごとに、今季の成績と試合のAI予想・結果をまとめたページの一覧。",
-            "body": body, "crumbs": [("チームの一覧", "/teams/")], "ld": []}
+            "body": body, "crumbs": [("チームの一覧", "/teams/")], "ld": [], "banner": "teams"}
 
 
 # ---- 点差とスコアの出方 ----
@@ -344,7 +345,7 @@ def data_page(data: dict) -> dict:
             '<li>チームごとの成績は<a href="/teams/">チームの一覧</a>から見られる。</li></ul></section>')
     return {"path": "/data/", "title": f"点差とスコアの出方（今季のBリーグ・Jリーグ）｜{config.SITE_NAME}",
             "desc": "Bリーグの点差16通りとJリーグのスコア18通りが、今季の試合でそれぞれ何回出たかの集計。ホームの勝率、引き分けの割合、平均得点も載せている。",
-            "body": body, "crumbs": [("点差とスコアの出方", "/data/")],
+            "body": body, "crumbs": [("点差とスコアの出方", "/data/")], "banner": "data",
             "ld": [{"@type": "Dataset", "name": "点差とスコアの出方（今季のBリーグ・Jリーグ）",
                     "description": "Bリーグ（B.PREMIER・B.ONE）の点差16通りと、Jリーグ（J1〜J3）の90分のスコア18通りの、今季の出現回数と割合。",
                     "url": f"{config.BASE_URL}/data/", "inLanguage": "ja", "isAccessibleForFree": True,
@@ -407,7 +408,7 @@ def guide_page(data: dict) -> dict:
         f'<section class="sec"><h2>よくある質問</h2><dl class="faq">{faq}</dl></section>')
     return {"path": "/guide/", "title": f"はじめての方へ：1試合予想くじの仕組みと予報の読み方｜{config.SITE_NAME}",
             "desc": "1口200円・1試合から買える予想くじの仕組み（選択肢、払戻の決まり方、締切、年齢の決まり）と、スコア予報の確率・◎〇▲・自信度の読み方。",
-            "body": body, "crumbs": [("はじめての方へ", "/guide/")],
+            "body": body, "crumbs": [("はじめての方へ", "/guide/")], "banner": "guide",
             "ld": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                                                        for q, a in FAQ]}]}
 
@@ -627,10 +628,10 @@ def accuracy_page(data: dict) -> dict:
             '<li>確率の計算のしかたは<a href="/about/">予報の方法</a>に、選択肢ごとの今季の出方は<a href="/data/">点差とスコアの出方</a>に書いている。</li></ul></section>')
     return {"path": "/accuracy/", "title": f"予報の確かさ（確率は実際と合っているか）｜{config.SITE_NAME}",
             "desc": "スコア予報の確率が実際の結果と合っているかの検証。◎〇▲の確率の合計や自信度ごとに、実際に当たった割合を、外れた試合も含めて載せている。",
-            "body": body, "crumbs": [("予報の確かさ", "/accuracy/")], "ld": []}
+            "body": body, "crumbs": [("予報の確かさ", "/accuracy/")], "ld": [], "banner": "accuracy"}
 
 
 def all_pages(data: dict) -> list[dict]:
-    """入口のページを全部（build.py が書き出す）。"""
+    """入口のページを全部（build.py が書き出す）。"banner" は見出し画像の役目の名前（site/assets/img/ban-<名前>.jpg。build.py が見出しの下に出す）。"""
     return ([teams_index(data), data_page(data), guide_page(data), accuracy_page(data)]
             + [team_page(t, data) for t in teams(data)])

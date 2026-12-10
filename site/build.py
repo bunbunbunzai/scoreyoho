@@ -652,7 +652,7 @@ def _day_line(d: str, data: dict) -> str:
 
 def days_body(days: list[str], data: dict) -> str:
     """日付の一覧の本文。新しい順に、月ごとの見出しで。"""
-    head = ('<h1>日付の一覧</h1><p class="lead">これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける。</p>')
+    head = ('<h1>日付の一覧</h1>' + banner("days") + '<p class="lead">これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける。</p>')
     if not days:
         return head + "<p>まだ予報を出した日は無い。</p>"
     secs = []
@@ -936,7 +936,7 @@ def build_strategy(data: dict) -> None:
                 f'<td class="num">{s["games"]}</td><td class="num">{sitekit.rate(s["hits"], s["games"])}</td>'
                 f'<td class="num">{sitekit.yen(len(marks) * score.UNIT)}</td><td class="num">{sitekit.yen(s["stake"])}</td>'
                 f'<td class="num">{sitekit.yen(s["ret"])}</td></tr>')
-    body = (f'<h1>買い方別の回収率</h1><p class="lead">同じ予報で、買う印の数を変えたときの成績。どれも各200円で、'
+    body = (f'<h1>買い方別の回収率</h1>{banner("strategy")}<p class="lead">同じ予報で、買う印の数を変えたときの成績。どれも各200円で、'
             f'{esc(sitekit.fmt_ymd(since))}からの試合を数え、不成立の試合は除く。</p>'
             '<div class="scroll"><table class="tbl stat"><thead><tr><th>買い方</th><th class="num">回収率</th><th class="num">試合</th>'
             '<th class="num">的中率</th><th class="num">1試合の購入</th><th class="num">購入</th><th class="num">払戻</th></tr></thead>'
@@ -1045,7 +1045,7 @@ def contact_body() -> str:
         how = f'<p>メール（<a href="mailto:{m}">{m}</a>）か、{x}で受け付けている。</p>'
     else:
         how = f"<p>{x}で受け付けている。</p>"
-    return (f"<h1>お問い合わせ</h1>{how}<ul><li>予報や結果、データの誤りに気づいたときは、試合ページのURLを添えて知らせてほしい。</li>"
+    return (f"<h1>お問い合わせ</h1>{banner('contact')}{how}<ul><li>予報や結果、データの誤りに気づいたときは、試合ページのURLを添えて知らせてほしい。</li>"
             "<li>どの選択肢を買うかといった、個別の相談には答えていない。</li></ul>"
             '<p class="note">いただいた情報の扱いは<a href="/privacy/">プライバシーポリシー</a>のとおり。</p>')
 
@@ -1320,7 +1320,10 @@ def build_llms() -> None:
 def build_entry(data: dict) -> None:
     """入口のページ（チーム・一覧など）。中身は entry_pages が作る。"""
     for p in entry_pages.all_pages(data):
-        write(p["path"], page(p["title"], p["body"], p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None))
+        body = p["body"]
+        if p.get("banner"):                                   # 見出しのすぐ下に見出し画像
+            body = body.replace("</h1>", "</h1>" + banner(p["banner"]), 1)
+        write(p["path"], page(p["title"], body, p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None))
 
 
 def build_stats(data: dict) -> None:

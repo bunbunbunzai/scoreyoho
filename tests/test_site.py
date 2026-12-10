@@ -508,7 +508,25 @@ def test_recent_survives_a_result_without_a_date():
 
 
 BANNERS = {"index.html": "top", "day/20261204/index.html": "games", "results/index.html": "results",
-           "about/index.html": "method", "operator/index.html": "about"}
+           "about/index.html": "method", "operator/index.html": "about", "days/index.html": "days",
+           "strategy/index.html": "strategy", "contact/index.html": "contact"}
+
+# サイトの見出し画像は、stock/banners/ にためた絵をそのまま写したもの（役目の名前 → ためた絵の名前）。
+# 入れ替えたら、ここと stock の一覧（stock/tools/manifest.py の「サイトで使っている」）を直す。
+SITE_BANNERS_FROM_STOCK = {
+    "top": "ban-top-jb", "games": "ban-games-jb", "results": "ban-results-twins", "method": "ban-method-twins",
+    "about": "ban-about-twins", "vs": "ban-vs-basket-twins", "days": "ban-days", "strategy": "ban-strategy",
+    "contact": "ban-contact", "teams": "ban-games-jb-wx", "team-basket": "ban-team-basket", "team-soccer": "ban-team-soccer",
+    "data": "ban-data", "guide": "ban-guide-twins", "accuracy": "ban-accuracy-twins",
+}
+
+
+def test_site_banners_are_the_stocked_pictures():
+    """見出し画像は、サッカーとバスケの両方を扱う絵（ためた絵）。Bリーグだけだったころのバスケだけの絵は使わない。"""
+    stock = build.ROOT / "stock" / "banners"
+    for slug, name in SITE_BANNERS_FROM_STOCK.items():
+        assert (build.IMG / f"ban-{slug}.jpg").read_bytes() == (stock / f"{name}.jpg").read_bytes(), slug
+    assert sorted(p.stem[4:] for p in build.IMG.glob("ban-*.jpg")) == sorted(SITE_BANNERS_FROM_STOCK)   # 使っていない絵は置かない
 
 
 def test_banners_under_the_heading(site):
@@ -525,7 +543,9 @@ def test_banners_under_the_heading(site):
 
 
 def test_banner_on_the_vs_page(site_vs):
+    """「AI vs あなた」の見出し画像は、相手役（AI）がバスケの子の絵（今の勝負はバスケだけ）。"""
     assert "/img/ban-vs.jpg" in (site_vs / "vs/index.html").read_text(encoding="utf-8")
+    assert SITE_BANNERS_FROM_STOCK["vs"] == "ban-vs-basket-twins"
 
 
 def test_no_banner_on_game_pages_or_without_a_picture(site):
