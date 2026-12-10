@@ -785,7 +785,7 @@
    "双子",
    "基本"
   ],
-  "note": ""
+  "note": "サイトの「はじめての方へ」（案内役のふたごの紹介）で使っている"
  },
  {
   "file": "twins/twin-soccer.png",
@@ -816,77 +816,26 @@
   "note": ""
  },
  {
-  "file": "twins/twin-soccer-guide.png",
+  "file": "twins/twins-wave.png",
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "サッカーの子・案内する",
-  "sport": "soccer",
+  "use": "双子・手をふる",
+  "sport": "both",
   "tags": [
    "キャラクター",
    "双子",
-   "guide",
-   "案内",
-   "こちらへ"
+   "wave",
+   "あいさつ"
   ],
-  "note": ""
- },
- {
-  "file": "twins/twin-basket-guide.png",
-  "kind": "twins",
-  "width": 1024,
-  "height": 1024,
-  "use": "バスケの子・案内する",
-  "sport": "basket",
-  "tags": [
-   "キャラクター",
-   "双子",
-   "guide",
-   "案内",
-   "こちらへ"
-  ],
-  "note": ""
- },
- {
-  "file": "twins/twin-soccer-point.png",
-  "kind": "twins",
-  "width": 1024,
-  "height": 1024,
-  "use": "サッカーの子・予報を説明する",
-  "sport": "soccer",
-  "tags": [
-   "キャラクター",
-   "双子",
-   "point",
-   "説明",
-   "指し棒",
-   "予報"
-  ],
-  "note": ""
- },
- {
-  "file": "twins/twin-basket-point.png",
-  "kind": "twins",
-  "width": 1024,
-  "height": 1024,
-  "use": "バスケの子・予報を説明する",
-  "sport": "basket",
-  "tags": [
-   "キャラクター",
-   "双子",
-   "point",
-   "説明",
-   "指し棒",
-   "予報"
-  ],
-  "note": ""
+  "note": "サイトのトップ（あいさつのふきだし）で使っている"
  },
  {
   "file": "twins/twin-soccer-happy.png",
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "サッカーの子・当たって喜ぶ",
+  "use": "サッカーの子・当たってよろこぶ",
   "sport": "soccer",
   "tags": [
    "キャラクター",
@@ -896,14 +845,14 @@
    "喜ぶ",
    "当たり"
   ],
-  "note": ""
+  "note": "サイトの試合ページの結果（サッカーの的中）で使っている"
  },
  {
   "file": "twins/twin-basket-happy.png",
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "バスケの子・当たって喜ぶ",
+  "use": "バスケの子・当たってよろこぶ",
   "sport": "basket",
   "tags": [
    "キャラクター",
@@ -913,7 +862,7 @@
    "喜ぶ",
    "当たり"
   ],
-  "note": ""
+  "note": "サイトの試合ページの結果（バスケの的中）で使っている"
  },
  {
   "file": "twins/twin-soccer-sad.png",
@@ -929,7 +878,7 @@
    "外れ",
    "しょんぼり"
   ],
-  "note": ""
+  "note": "サイトの試合ページの結果（サッカーの外れ）で使っている"
  },
  {
   "file": "twins/twin-basket-sad.png",
@@ -945,6 +894,38 @@
    "外れ",
    "しょんぼり"
   ],
+  "note": "サイトの試合ページの結果（バスケの外れ）で使っている"
+ },
+ {
+  "file": "twins/twin-soccer-guide.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・「こちらです」と案内する",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "guide",
+   "案内",
+   "こちらへ"
+  ],
+  "note": ""
+ },
+ {
+  "file": "twins/twin-basket-guide.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・「こちらです」と案内する",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "guide",
+   "案内",
+   "こちらへ"
+  ],
   "note": ""
  },
  {
@@ -952,14 +933,14 @@
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "サッカーの子・考え中",
+  "use": "サッカーの子・考える",
   "sport": "soccer",
   "tags": [
    "キャラクター",
    "双子",
    "think",
    "考える",
-   "予想中"
+   "予報中"
   ],
   "note": ""
  },
@@ -968,14 +949,14 @@
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "バスケの子・考え中",
+  "use": "バスケの子・考える",
   "sport": "basket",
   "tags": [
    "キャラクター",
    "双子",
    "think",
    "考える",
-   "予想中"
+   "予報中"
   ],
   "note": ""
  },
@@ -1009,7 +990,39 @@
    "驚く",
    "番狂わせ"
   ],
+  "note": "体のオレンジが少し濃く、足が小さい（作り直しの候補）"
+ },
+ {
+  "file": "twins/twin-soccer-point.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "サッカーの子・上を指さす",
+  "sport": "soccer",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "point",
+   "指さす",
+   "注目"
+  ],
   "note": ""
+ },
+ {
+  "file": "twins/twin-basket-point.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "バスケの子・上を指さす",
+  "sport": "basket",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "point",
+   "指さす",
+   "注目"
+  ],
+  "note": "体が少し平たく、頭の太陽が大きい（作り直しの候補）"
  },
  {
   "file": "twins/twins-highfive.png",
@@ -1028,17 +1041,36 @@
   "note": ""
  },
  {
-  "file": "twins/twins-wave.png",
+  "file": "twins/twins-lost.png",
   "kind": "twins",
   "width": 1024,
   "height": 1024,
-  "use": "双子・手を振る",
+  "use": "双子・首をかしげてこまる",
   "sport": "both",
   "tags": [
    "キャラクター",
    "双子",
-   "wave",
-   "あいさつ"
+   "lost",
+   "迷う",
+   "こまる",
+   "見つからない"
+  ],
+  "note": "サイトの「ページが見つかりません」で使っている"
+ },
+ {
+  "file": "twins/twins-sleep.png",
+  "kind": "twins",
+  "width": 1024,
+  "height": 1024,
+  "use": "双子・よりそって眠る",
+  "sport": "both",
+  "tags": [
+   "キャラクター",
+   "双子",
+   "sleep",
+   "眠る",
+   "お休み",
+   "試合なし"
   ],
   "note": ""
  },
@@ -1056,7 +1088,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（Q をもとにした別案）。選ばれなかった（ユーザーは「天気」を選んだ）"
  },
  {
   "file": "chara/chara-q-tenki.jpg",
@@ -1070,9 +1102,10 @@
    "候補",
    "5回目",
    "双子",
-   "Q"
+   "Q",
+   "決定"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "ユーザーが決めた（2026-12-07 02:57）。今の双子（twins/）のデザイン"
  },
  {
   "file": "chara/chara-q-cape.jpg",
@@ -1088,7 +1121,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（Q をもとにした別案）。選ばれなかった（ユーザーは「天気」を選んだ）"
  },
  {
   "file": "chara/chara-q-cloud.jpg",
@@ -1104,7 +1137,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（Q をもとにした別案）。選ばれなかった（ユーザーは「天気」を選んだ）"
  },
  {
   "file": "chara/chara-q-simple.jpg",
@@ -1120,7 +1153,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（Q をもとにした別案）。選ばれなかった（ユーザーは「天気」を選んだ）"
  },
  {
   "file": "chara/chara-q-hat.jpg",
@@ -1136,7 +1169,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（Q をもとにした別案）。選ばれなかった（ユーザーは「天気」を選んだ）"
  },
  {
   "file": "chara/chara-q-faces.jpg",
@@ -1152,7 +1185,7 @@
    "双子",
    "Q"
   ],
-  "note": "5回目の案（Q をもとにした別案）。ユーザーが検討中"
+  "note": "5回目の案（顔の違いの見本）。今の双子は ① の顔"
  },
  {
   "file": "chara/chara-q.jpg",
