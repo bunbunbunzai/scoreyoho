@@ -329,6 +329,147 @@
   "note": ""
  },
  {
+  "file": "banners/ban-top-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "トップ（双子入り。スタジアムとアリーナの前で手を振る）",
+  "sport": "both",
+  "tags": [
+   "トップ",
+   "入口",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-vs-basket-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "「AI vs あなた」のバスケ版（相手役はバスケの子）",
+  "sport": "basket",
+  "tags": [
+   "AI vs あなた",
+   "対戦",
+   "双子"
+  ],
+  "note": "今サイトに出ている ban-vs.jpg（相手役がロボット）の置きかえ候補"
+ },
+ {
+  "file": "banners/ban-vs-soccer-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "「AI vs あなた」のサッカー版（相手役はサッカーの子）",
+  "sport": "soccer",
+  "tags": [
+   "AI vs あなた",
+   "対戦",
+   "双子"
+  ],
+  "note": "ban-vs-soccer.jpg（相手役がロボット）の置きかえ候補"
+ },
+ {
+  "file": "banners/ban-guide-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "はじめての方へ（双子が案内する）",
+  "sport": "both",
+  "tags": [
+   "解説",
+   "初めて",
+   "ガイド",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-method-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "予報の方法（双子が天気図で説明する）",
+  "sport": "both",
+  "tags": [
+   "予報の方法",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-results-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "予報の答え合わせ（双子がノートを見比べる）",
+  "sport": "both",
+  "tags": [
+   "答え合わせ",
+   "成績",
+   "双子"
+  ],
+  "note": "パソコンではノートの下の端が少し切れる"
+ },
+ {
+  "file": "banners/ban-accuracy-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "予報の確かさ（天秤を見上げる双子）",
+  "sport": "both",
+  "tags": [
+   "確かさ",
+   "検証",
+   "双子"
+  ],
+  "note": "パソコンでは天秤の上の端が少し切れる"
+ },
+ {
+  "file": "banners/ban-404-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "ページが見つからない（分かれ道で首をかしげる）",
+  "sport": "both",
+  "tags": [
+   "404",
+   "迷子",
+   "見つからない",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-news-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "速報の一覧（アンテナの横を走る双子）",
+  "sport": "both",
+  "tags": [
+   "速報",
+   "ニュース",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
+  "file": "banners/ban-about-twins.jpg",
+  "kind": "banners",
+  "width": 1600,
+  "height": 580,
+  "use": "運営者情報・このサイトについて（気象台の前の双子）",
+  "sport": "both",
+  "tags": [
+   "運営者情報",
+   "サイトについて",
+   "双子"
+  ],
+  "note": ""
+ },
+ {
   "file": "columns/col-absence.jpg",
   "kind": "columns",
   "width": 1200,
