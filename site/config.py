@@ -10,6 +10,9 @@ DOMAIN = "www.scoreyoho.com"; BASE_URL = f"https://{DOMAIN}"; REPO = "https://gi
 X_URL = "https://x.com/scoreyoho"; IG_URL = "https://www.instagram.com/scoreyoho/"
 SISTER = ("競馬全頭ログ", "https://www.ai-keiba-log.com/")
 OFFICIAL_URL = "https://www.toto-dream.com/"
+# 広告（アフィリエイト）のリンク。置くところには必ず「PR」と書く（sitekit.pr_link）。「AI vs あなた」の画面には置かない。
+AD_ASP = "TGアフィリエイト（リンクシェア・ジャパン株式会社）"
+TOTO_AFF_URL = "https://ad2.trafficgate.net/t/r/10/4564/319633_400204"   # 楽天toto（無料の利用登録）。TGのスコア予報（サイト400204）用のテキストリンク
 HELP_URL = "https://www.ncasa-japan.jp/you-do/treatment/treatment-map/"
 GA_ID = os.environ.get("GA_ID", ""); CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
 

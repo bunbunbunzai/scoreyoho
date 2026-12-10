@@ -116,6 +116,8 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .updates { list-style: none; padding: 0; margin: 0; }
 .updates time { display: inline-block; min-width: 6.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .buy { font-size: .85rem; color: var(--muted); border-top: 1px dashed var(--mist); padding-top: 10px; }
+/* 広告（アフィリエイト）のリンクの前に付ける「PR」 */
+.pr { display: inline-block; margin-right: 4px; padding: 0 4px; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); font-size: .7rem; line-height: 1.4; vertical-align: 1px; }
 
 /* トップ：次の試合日の予報（1試合1行。小さな図は16通りの確率を、左＝ホームの大差勝ち → 右＝アウェイの大差勝ちに並べたもの） */
 .top-title { font-size: 1.35rem; margin-bottom: 0; }

@@ -468,7 +468,8 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
 {game_nav(g, data)}
-<aside class="buy"><p>くじの購入は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）から。締切は試合開始の10分前（ネット購入）です。</p></aside>
+<aside class="buy"><p>くじは公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で買えます。締切は試合開始の10分前（ネット購入）です。</p>
+<p>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto")}でも、ネットで買えます（利用登録は無料。19歳未満の方は買えません）。</p></aside>
 </article>"""
     title = f"{game_title(g)}｜{config.SITE_NAME}"
     h, a = sitekit.win_pct(pred, opts)
@@ -1034,7 +1035,7 @@ def privacy_body() -> str:
 <section class="sec"><h2>個人情報</h2><p>{personal}お問い合わせでいただいた情報は返事のためだけに使い、法令に基づく場合を除いて第三者に渡さない。</p></section>
 <section class="sec"><h2>アクセス解析</h2>{ga}</section>
 {vs_privacy()}<section class="sec"><h2>画面の明るさの設定</h2><p>「画面の明るさを切り替える」で選んだ設定は、次に開いたときのために、その端末のブラウザの中（ローカルストレージ）に保存する。サーバーには送らない。</p></section>
-<section class="sec"><h2>広告</h2><p>今は広告やアフィリエイトのリンクを載せていない。載せるときは「PR」と書き、このページにも書き足す。</p></section>
+<section class="sec"><h2>広告</h2><p>このサイトは、{esc(config.AD_ASP)}のアフィリエイトプログラムを使い、くじを買えるサービス（楽天toto）へのリンクを載せている。広告のリンクには「PR」と書いている。リンクから利用登録などがあると、このサイトに報酬が支払われることがある。予報と成績の中身は、広告があってもなくても変えない。リンクを押したときに、広告の会社がCookieを使って、どのサイトから来たかを記録することがある。</p></section>
 <p class="note">2026年12月に制定。必要に応じて変えることがある。</p>"""
 
 

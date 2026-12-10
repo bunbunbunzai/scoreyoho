@@ -905,3 +905,48 @@ def test_llms_txt_describes_the_site(site):
         assert s in t, s
     for w in ("絶対", "必ず", "確実", "儲か", "鉄板", "稼げる", "必勝"):
         assert w not in t
+
+
+# ---- 広告（アフィリエイト）のリンク：「PR」と書き、rel に sponsored を付ける。「AI vs あなた」には置かない ----
+
+def _pr(url: str) -> str:
+    return f'<span class="pr">PR</span><a href="{url}" rel="sponsored nofollow noopener" target="_blank">'
+
+
+def test_game_page_has_pr_link_to_rakuten_toto(site):
+    t = (site / "game/0440-51/index.html").read_text()
+    buy = re.search(r'<aside class="buy">.*?</aside>', t, re.S).group(0)
+    assert _pr(config.TOTO_AFF_URL) + "楽天toto</a>" in buy
+    assert f'href="{config.OFFICIAL_URL}"' in buy            # 公式サイトへの通常のリンクは残す
+    assert "19歳未満" in buy
+
+
+def test_guide_has_pr_link_to_rakuten_toto(site):
+    assert _pr(config.TOTO_AFF_URL) + "楽天toto</a>" in (site / "guide/index.html").read_text()
+
+
+def test_no_ad_links_on_vs_page(site_vs):
+    assert config.TOTO_AFF_URL not in (site_vs / "vs/index.html").read_text()
+
+
+def test_privacy_states_ads(site):
+    sec = re.search(r"<h2>広告</h2>.*?</section>", (site / "privacy/index.html").read_text(), re.S).group(0)
+    assert "TGアフィリエイト" in sec and "「PR」" in sec and "今は広告" not in sec
+
+
+def test_every_ad_link_is_marked_pr(site):
+    for f in site.rglob("*.html"):
+        t = f.read_text()
+        for m in re.finditer(r'<a href="https://ad2\.trafficgate\.net/', t):
+            assert t[:m.start()].endswith('<span class="pr">PR</span>'), f
+
+
+def test_smoke_finds_unmarked_ad_links(tmp_path):
+    (tmp_path / "vs").mkdir()
+    (tmp_path / "index.html").write_text('<a href="https://ad2.trafficgate.net/t/r/1/2/3_4">x</a>', encoding="utf-8")
+    (tmp_path / "vs" / "index.html").write_text(
+        '<span class="pr">PR</span><a href="https://ad2.trafficgate.net/t/r/1/2/3_4" rel="sponsored">x</a>', encoding="utf-8")
+    out = subprocess.run([sys.executable, SMOKE, str(tmp_path)], capture_output=True, text=True).stdout
+    assert "index.html: 広告のリンクに「PR」の表示が無い" in out
+    assert 'index.html: 広告のリンクに rel="sponsored" が無い' in out
+    assert "vs/index.html: 「AI vs あなた」に広告のリンクがある" in out

@@ -1,6 +1,7 @@
 """ページの文を作る小さな関数（単体で確かめられる）。"""
 from __future__ import annotations
 
+import html
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +17,12 @@ import soccer  # noqa: E402
 import score  # noqa: E402
 
 MARKS = ["◎", "〇", "▲"]
+
+
+def pr_link(url: str, text: str) -> str:
+    """広告（アフィリエイト）のリンク。前に「PR」を付け、rel に sponsored を入れる（site_smoke.py が見る）。"""
+    return (f'<span class="pr">PR</span><a href="{html.escape(url, quote=True)}" rel="sponsored nofollow noopener" '
+            f'target="_blank">{html.escape(text)}</a>')
 
 
 def fmt_md(d: str) -> str:

@@ -2,6 +2,7 @@
 
 使い方：python tests/site_smoke.py _site
 全HTMLの title・description・canonical、フッターの3つの文と相談先、ヘッダーに商品名が無いこと、公式の深いリンクが無いこと、
+広告のリンクに「PR」と rel="sponsored" があり、「AI vs あなた」に広告が無いこと、
 構造化データ（JSON-LD）が読めること、
 sitemap.xml と feed.xml が読めること、build-stats.json があることを確かめる。問題を1行ずつ出し、1つでもあれば終了コード1。
 """
@@ -19,6 +20,9 @@ import config  # noqa: E402  （サイトの設定。標準ライブラリだけ
 
 PRODUCT = re.compile("WINNER|toto|BIG|DUNK|スポーツくじ")
 DEEP = re.compile(r'store\.toto-dream\.com|href="https?://www\.toto-dream\.com/[^"]')
+# 広告（アフィリエイト）のリンク：前に「PR」、rel に sponsored。「AI vs あなた」の画面には置かない
+AD = re.compile(r'(<span class="pr">PR</span>)?<a href="https://(?:ad2\.trafficgate\.net|px\.a8\.net|h\.accesstrade\.net)/[^"]*"'
+                r'(?: rel="([^"]*)")?')
 FOOT = {"免責の文": config.FOOT_DISCLAIMER, "19歳未満の文": config.FOOT_AGE, "商標の文": config.FOOT_TM}
 
 
@@ -40,6 +44,13 @@ def check_page(rel: str, t: str) -> list[str]:
         out.append(f"{rel}: ヘッダーに商品名がある（{PRODUCT.search(head.group(0)).group(0)}）")
     if DEEP.search(t):
         out.append(f"{rel}: 公式サイトの深いページへのリンクがある")
+    for m in AD.finditer(t):
+        if not m.group(1):
+            out.append(f"{rel}: 広告のリンクに「PR」の表示が無い")
+        if "sponsored" not in (m.group(2) or ""):
+            out.append(f'{rel}: 広告のリンクに rel="sponsored" が無い')
+    if rel.startswith("vs/") and AD.search(t):
+        out.append(f"{rel}: 「AI vs あなた」に広告のリンクがある")
     for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
         try:
             json.loads(m.replace("<\\/", "</"))
