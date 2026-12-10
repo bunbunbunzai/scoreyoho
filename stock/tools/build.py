@@ -56,14 +56,14 @@ def sheet(group: str, title: str, rows: list, out: Path) -> None:
         d.text((2, th.height + 29), f"{fname(name)}　{M.SPORT_JA[sport]}", fill=MUTED, font=fr)
         cells.append(cell)
     gap, pad, head = 18, 28, 64
-    ch = max(c.height for c in cells)
-    n_rows = (len(cells) + cols - 1) // cols
+    rows_h = [max(c.height for c in cells[r:r + cols]) for r in range(0, len(cells), cols)]   # 段ごとの高さ（縦長の絵がある段だけ高くする）
     W = pad * 2 + cols * cw + (cols - 1) * gap
-    H = pad + head + n_rows * ch + (n_rows - 1) * gap + pad
+    H = pad + head + sum(rows_h) + (len(rows_h) - 1) * gap + pad
     s = Image.new("RGB", (W, H), PAPER)
     ImageDraw.Draw(s).text((pad, pad - 4), f"スコア予報　ためてある絵：{title}（{len(cells)}枚）", fill=INK, font=ft)
     for i, c in enumerate(cells):
-        s.paste(c, (pad + (i % cols) * (cw + gap), pad + head + (i // cols) * (ch + gap)))
+        r = i // cols
+        s.paste(c, (pad + (i % cols) * (cw + gap), pad + head + sum(rows_h[:r]) + r * gap))
     s.save(out, "JPEG", quality=84, optimize=True)
     print(out.name, s.size, f"{out.stat().st_size // 1024}KB")
 

@@ -915,6 +915,171 @@
   "note": "左下はアイコンが重なるので空けてある"
  },
  {
+  "file": "sns/x-header-twins.jpg",
+  "kind": "sns",
+  "width": 1500,
+  "height": 500,
+  "use": "X のプロフィールのヘッダー（1500×500）・双子入り",
+  "sport": "both",
+  "tags": [
+   "X",
+   "ヘッダー",
+   "プロフィール",
+   "双子"
+  ],
+  "note": "左下はアイコンが重なるので空けてある"
+ },
+ {
+  "file": "sns/icon-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "SNS のアイコン（1080×1080）・双子",
+  "sport": "both",
+  "tags": [
+   "アイコン",
+   "プロフィール",
+   "双子"
+  ],
+  "note": "丸く切っても収まる（Codex の絵を、双子が大きく見えるように切りつめた）"
+ },
+ {
+  "file": "sns/icon-soccer.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "SNS のアイコン（1080×1080）・サッカーの子",
+  "sport": "soccer",
+  "tags": [
+   "アイコン",
+   "プロフィール",
+   "双子"
+  ],
+  "note": "丸く切っても収まる"
+ },
+ {
+  "file": "sns/icon-basket.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "SNS のアイコン（1080×1080）・バスケの子",
+  "sport": "basket",
+  "tags": [
+   "アイコン",
+   "プロフィール",
+   "双子"
+  ],
+  "note": "丸く切っても収まる"
+ },
+ {
+  "file": "sns/og-base-twins.jpg",
+  "kind": "sns",
+  "width": 1200,
+  "height": 630,
+  "use": "共有画像（1200×630）の下地・双子入り",
+  "sport": "both",
+  "tags": [
+   "共有画像",
+   "OGP",
+   "下地",
+   "双子"
+  ],
+  "note": "真ん中に文字や図を重ねて使う。双子は右下に小さく"
+ },
+ {
+  "file": "sns/sq-today-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "「今日の予報」の投稿（1080×1080）の下地・双子入り",
+  "sport": "both",
+  "tags": [
+   "今日の予報",
+   "正方形",
+   "下地",
+   "双子"
+  ],
+  "note": "上と真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-hit-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "「予報が当たった」の報告（1080×1080）の下地・双子入り",
+  "sport": "both",
+  "tags": [
+   "的中",
+   "報告",
+   "正方形",
+   "下地",
+   "双子"
+  ],
+  "note": "上と真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-miss-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "「予報が外れた」の振り返り（1080×1080）の下地・双子入り",
+  "sport": "both",
+  "tags": [
+   "外れ",
+   "振り返り",
+   "正方形",
+   "下地",
+   "双子"
+  ],
+  "note": "上と真ん中に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/story-base-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1920,
+  "use": "縦長の投稿（1080×1920。ストーリーズ・リール）の下地・双子入り",
+  "sport": "both",
+  "tags": [
+   "縦長",
+   "ストーリーズ",
+   "下地",
+   "双子"
+  ],
+  "note": "上の3分の2に文字や図を重ねて使う"
+ },
+ {
+  "file": "sns/sq-yearend-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "年末のあいさつ（1080×1080）",
+  "sport": "both",
+  "tags": [
+   "年末",
+   "あいさつ",
+   "季節",
+   "双子"
+  ],
+  "note": "上の真ん中に文字を重ねて使う。地は夜空の紺"
+ },
+ {
+  "file": "sns/sq-newyear-twins.jpg",
+  "kind": "sns",
+  "width": 1080,
+  "height": 1080,
+  "use": "新年のあいさつ（1080×1080）",
+  "sport": "both",
+  "tags": [
+   "新年",
+   "正月",
+   "あいさつ",
+   "季節",
+   "双子"
+  ],
+  "note": "上の真ん中に文字を重ねて使う。干支の動物は入れていない"
+ },
+ {
   "file": "twins/twins-pair.png",
   "kind": "twins",
   "width": 1024,
