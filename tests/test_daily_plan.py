@@ -93,6 +93,12 @@ def test_daily_night_steps(tmp_path):
         "scraper/validate.py --freeze --strict", "scraper/score.py"])
 
 
+def test_daily_res_steps(tmp_path):
+    """試合のあとの結果の取得（watch_results.py が呼ぶ）：くじの結果（今週の分）→ 締切の時点にそろえる → 採点。Bリーグ公式は夜と朝に任せる。"""
+    rc, calls = run_daily(tmp_path, "res", "20261212")
+    assert rc == 0 and calls == ["scraper/toto.py results --weeks 1", "scraper/validate.py --freeze --strict", "scraper/score.py"]
+
+
 def test_daily_keeps_going_after_a_failure(tmp_path):
     rc, calls = run_daily(tmp_path, "eve", "20261204", fail="odds --date 20261205")
     assert rc == 1 and calls == ["scraper/toto.py list", "scraper/toto.py odds --date 20261205", "scraper/toto.py odds --date 20261204"]

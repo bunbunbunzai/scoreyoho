@@ -2,12 +2,13 @@ name: pages (サイトの生成と公開)
 
 # 予報・データ・サイトの変更が main に入ったら、サイトを作り直して公開する（keiba-ai の pages.yml をもとにした）。
 # daily と予備の予報の保存は GITHUB_TOKEN での push なので push の起動が起きない。そのため、終わったときにも動く（workflow_run）。
+# 試合のあとの結果の取得（results）は何時間も動くので、保存のたびに自分で pages を起動する（終わったときにも動く）。
 on:
   push:
     branches: [main]
     paths: ["predictions/**", "data/winner/**", "data/bleague/**", "results_ledger.csv", "site/**"]
   workflow_run:
-    workflows: ["daily (毎日の取得と採点)", "予備の予報"]
+    workflows: ["daily (毎日の取得と採点)", "予備の予報", "results (試合のあとの結果の取得)"]
     types: [completed]
   schedule:
     - cron: "3 15 * * *"   # JST 0:03：日付が変わったら「今日」を切り替える

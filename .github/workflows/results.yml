@@ -1,0 +1,42 @@
+name: results (試合のあとの結果の取得)
+
+# その日の試合が終わる見込みの時刻（バスケは開始の2時間後、サッカーは1時間55分後）を過ぎたら、くじの結果を10分おきに
+# 取りに行き、新しい結果を保存するたびにサイトの公開（pages）を起動する（scripts/watch_results.py）。
+# 起動は Claude の定期タスク「スコア予報：取得の起動」の 14:50 と 17:50（日本時間）。1回の受け持ちは5時間半まで。
+# 全部の結果がそろうか、受け持ちの時間のうちに終わる試合が無くなったら、すぐ終わる。
+# 夜（22:50）と朝（6:50）の daily も、これまでどおり結果を取る（こちらで取りきれなかった分の受け皿）。
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "対象日 YYYYMMDD（空なら日本時間の今日）"
+        required: false
+
+permissions:
+  contents: write
+  actions: write   # 保存のたびに pages を起動する（GITHUB_TOKEN の push では pages の push の起動が起きないため）
+
+concurrency:
+  group: results
+  cancel-in-progress: false   # あとから起動されたものは、前のものが終わってから動く
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 予報を締切の時点の内容にそろえるのに、予報ファイルの履歴を使う
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 試合が終わるのを待って、結果を取る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE_IN: ${{ inputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/watch_results.py --date "$DATE_IN"
