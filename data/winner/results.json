@@ -9338,32 +9338,68 @@
  },
  "0442-50": {
   "gid": "0442-50",
-  "status": "不明",
-  "text": "島根 vs 琉球 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "島根",
+  "away": "琉球",
+  "status": "当せん",
+  "label": "琉球勝利4～6点差",
+  "home_score": 101,
+  "away_score": 106,
+  "win_no": 10,
+  "payout_yen": 1240
  },
  "0442-51": {
   "gid": "0442-51",
-  "status": "不明",
-  "text": "信州 vs 大阪 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "信州",
+  "away": "大阪",
+  "status": "当せん",
+  "label": "信州勝利4～6点差",
+  "home_score": 76,
+  "away_score": 72,
+  "win_no": 2,
+  "payout_yen": 1340
  },
  "0442-52": {
   "gid": "0442-52",
-  "status": "不明",
-  "text": "三遠 vs 群馬 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "三遠",
+  "away": "群馬",
+  "status": "当せん",
+  "label": "群馬勝利20～24点差",
+  "home_score": 70,
+  "away_score": 90,
+  "win_no": 14,
+  "payout_yen": 2180
  },
  "0442-53": {
   "gid": "0442-53",
-  "status": "不明",
-  "text": "A千葉 vs 仙台 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "A千葉",
+  "away": "仙台",
+  "status": "当せん",
+  "label": "仙台勝利10～14点差",
+  "home_score": 70,
+  "away_score": 83,
+  "win_no": 12,
+  "payout_yen": 920
  },
  "0442-54": {
   "gid": "0442-54",
-  "status": "不明",
-  "text": "京都 vs 神戸 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "京都",
+  "away": "神戸",
+  "status": "当せん",
+  "label": "京都勝利10～14点差",
+  "home_score": 92,
+  "away_score": 82,
+  "win_no": 4,
+  "payout_yen": 740
  },
  "0442-5Q": {
   "gid": "0442-5Q",
-  "status": "不明",
-  "text": "八王子 vs 立川 くじ結果発表前 結果発表日：2026年12月11日（金）"
+  "home": "八王子",
+  "away": "立川",
+  "status": "当せん",
+  "label": "八王子勝利1～3点差",
+  "home_score": 74,
+  "away_score": 73,
+  "win_no": 1,
+  "payout_yen": 2020
  }
 }
