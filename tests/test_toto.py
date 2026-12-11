@@ -62,6 +62,30 @@ def test_parse_result_text(text, want):
     assert toto.parse_result_text(text) == want
 
 
+def test_parse_result_text_reads_the_text_shown_before_the_announcement():
+    """試合のあと、くじの結果が発表されるまでの文（2026-12-11 の夜に、試合の終わった直後の取得で初めて見た形）。"""
+    assert toto.parse_result_text("島根 vs 琉球 くじ結果発表前 結果発表日：2026年12月11日（金）") == \
+        {"home": "島根", "away": "琉球", "status": "発表前"}
+
+
+def test_results_before_the_announcement_are_not_errors_and_clear_an_earlier_unknown(tmp_data, monkeypatch):
+    """発表前の試合は保存せず、失敗にもしない。前の取得で「不明」として残した同じ試合は消す（発表されたら、そのとき入る）。"""
+    (tmp_data / "winner").mkdir(parents=True)
+    known = {"gid": "0439-5P", "home": "A", "away": "B", "status": "当せん", "label": "A勝利1～3点差", "home_score": 80,
+             "away_score": 78, "win_no": 1, "payout_yen": 500}
+    stale = {"gid": "0439-5Q", "status": "不明", "text": "C vs D くじ結果発表前 結果発表日：2026年12月11日（金）"}
+    (tmp_data / "winner/results.json").write_text(json.dumps({"0439-5P": known, "0439-5Q": stale}, ensure_ascii=False), encoding="utf-8")
+    before = "{h} vs {a} くじ結果発表前 結果発表日：2026年12月11日（金）"
+    _serve(monkeypatch, "<html><head><title>スポーツくじ「WINNER」</title></head><body>" + WEEK
+           + LINK.format(c="5P", t="A vs B A勝利1～3点差 80 - 78 1 当せん金：500円")
+           + LINK.format(c="5Q", t=before.format(h="C", a="D")) + LINK.format(c="5R", t=before.format(h="E", a="F")) + "</body></html>")
+    res, unknown = toto.parse_results(LINK.format(c="5Q", t=before.format(h="C", a="D")))
+    assert [(r["gid"], r["status"]) for r in res] == [("0439-5Q", "発表前")] and unknown == []
+    assert toto.cmd_results(1) == 0
+    saved = json.loads((tmp_data / "winner/results.json").read_text(encoding="utf-8"))
+    assert saved == {"0439-5P": known}
+
+
 def test_parse_result_text_rejects_unknown():
     with pytest.raises(ValueError):
         toto.parse_result_text("A vs B 特払 ー")

@@ -301,6 +301,8 @@ def main(argv: list[str] | None = None) -> int:
 _RESULT = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) (?P<label>\S+勝利\S+点差\S*) (?P<hs>\d+) - (?P<as>\d+) "
                      r"(?P<no>\d+) 当せん金[:：](?P<yen>[\d,]+)円$")
 _CANCEL = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) 不成立(?: \S+)?$")
+# 試合のあと、くじの結果が発表されるまでの文（例「島根 vs 琉球 くじ結果発表前 結果発表日：2026年12月11日（金）」）
+_BEFORE = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) くじ結果発表前(?: .*)?$")
 
 
 def parse_result_text(text: str) -> dict:
@@ -315,6 +317,9 @@ def parse_result_text(text: str) -> dict:
     if m:
         return {"home": m["home"], "away": m["away"], "status": "不成立", "label": "不成立",
                 "home_score": None, "away_score": None, "win_no": None, "payout_yen": None}
+    m = _BEFORE.match(t)
+    if m:
+        return {"home": m["home"], "away": m["away"], "status": "発表前"}
     raise ValueError(f"くじ結果の形が分からない: {t}")
 
 
@@ -481,6 +486,8 @@ def cmd_results(weeks: int) -> int:
         read_any = True
         for r in res[::-1]:      # 古い週から順に入れる（同じ試合が2回出たら、新しいページの内容を残す）
             if r["status"] == "発表前":
+                if cur.get(r["gid"], {}).get("status") == "不明":
+                    del cur[r["gid"]]     # 前の取得で読めずに残した同じ試合：まだ発表前だと分かったので消す（発表されたら、そのとき入る）
                 continue
             if r["status"] == "不明" and cur.get(r["gid"], {}).get("status") not in (None, "不明"):
                 continue   # 前に読めた結果は、読めなくなった文で上書きしない
