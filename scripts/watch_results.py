@@ -81,18 +81,18 @@ def loop(date: str, *, clock, sleep, load, fetch, save, budget_min: int = BUDGET
         now = clock()
         games, results = load(date)
         act, secs, msg = decide(now, games, results, deadline)
-        print(f"{now:%H:%M} {msg}", flush=True)
-        if act == "stop":
-            break
-        if act == "sleep":
-            sleep(secs)
-            continue
-        if last is not None and (now - last).total_seconds() < poll:      # 前の取得から poll 秒あける
+        if act == "fetch" and last is not None and (now - last).total_seconds() < poll:      # 前の取得から poll 秒あける
             wait = poll - (now - last).total_seconds()
             if now + timedelta(seconds=wait) >= deadline:
                 print(f"{now:%H:%M} この回の受け持ちの時間（{deadline:%H:%M}まで）が終わるのでやめる", flush=True)
                 break
             sleep(wait)
+            continue
+        print(f"{now:%H:%M} {msg}", flush=True)
+        if act == "stop":
+            break
+        if act == "sleep":
+            sleep(secs)
             continue
         if now >= deadline:
             break
