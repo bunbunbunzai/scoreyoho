@@ -3807,5 +3807,18 @@
   "state": "FINAL",
   "pref": "熊本県",
   "arena": "熊本県総"
+ },
+ "507461": {
+  "key": "507461",
+  "league": "B.ONE",
+  "date": "20261211",
+  "tipoff": "19:05",
+  "home": "八王子",
+  "away": "立川",
+  "home_score": 74,
+  "away_score": 73,
+  "state": "FINAL",
+  "pref": "東京都",
+  "arena": "エスアリ"
  }
 }

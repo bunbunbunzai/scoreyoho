@@ -3300,5 +3300,70 @@
   "state": "FINAL",
   "pref": "広島県",
   "arena": "グリアリ"
+ },
+ "506633": {
+  "key": "506633",
+  "league": "B.PREMIER",
+  "date": "20261211",
+  "tipoff": "19:05",
+  "home": "A千葉",
+  "away": "仙台",
+  "home_score": 70,
+  "away_score": 83,
+  "state": "FINAL",
+  "pref": "千葉県",
+  "arena": "ちばアリ"
+ },
+ "506634": {
+  "key": "506634",
+  "league": "B.PREMIER",
+  "date": "20261211",
+  "tipoff": "19:05",
+  "home": "信州",
+  "away": "大阪",
+  "home_score": 76,
+  "away_score": 72,
+  "state": "FINAL",
+  "pref": "長野県",
+  "arena": "ホワイト"
+ },
+ "506635": {
+  "key": "506635",
+  "league": "B.PREMIER",
+  "date": "20261211",
+  "tipoff": "19:05",
+  "home": "三遠",
+  "away": "群馬",
+  "home_score": 70,
+  "away_score": 90,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "豊橋"
+ },
+ "506636": {
+  "key": "506636",
+  "league": "B.PREMIER",
+  "date": "20261211",
+  "tipoff": "19:15",
+  "home": "京都",
+  "away": "神戸",
+  "home_score": 92,
+  "away_score": 82,
+  "state": "FINAL",
+  "pref": "京都府",
+  "arena": "日新電機"
+ },
+ "506637": {
+  "key": "506637",
+  "league": "B.PREMIER",
+  "date": "20261211",
+  "tipoff": "19:05",
+  "home": "島根",
+  "away": "琉球",
+  "home_score": 101,
+  "away_score": 106,
+  "state": "FINAL",
+  "pref": "島根県",
+  "arena": "BNアリ"
  }
 }
