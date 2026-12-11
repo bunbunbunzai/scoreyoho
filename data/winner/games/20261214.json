@@ -1,0 +1,32 @@
+{
+ "0443-5C": {
+  "gid": "0443-5C",
+  "hold": "0443",
+  "commodity": "5C",
+  "league": "B.ONE",
+  "section": "第15節",
+  "date": "20261214",
+  "tipoff": "19:05",
+  "venue": "代々木２",
+  "home": "東京U",
+  "away": "福井",
+  "home_tid": "710",
+  "away_tid": "496",
+  "deadline": "2026-12-14T18:55:00+09:00"
+ },
+ "0443-5D": {
+  "gid": "0443-5D",
+  "hold": "0443",
+  "commodity": "5D",
+  "league": "B.ONE",
+  "section": "第15節",
+  "date": "20261214",
+  "tipoff": "19:05",
+  "venue": "熊本県総",
+  "home": "熊本",
+  "away": "鹿児島",
+  "home_tid": "347",
+  "away_tid": "497",
+  "deadline": "2026-12-14T18:55:00+09:00"
+ }
+}
