@@ -7018,5 +7018,65 @@
   "home_score": 1,
   "away_score": 2,
   "status": "当せん"
+ },
+ "0442-20": {
+  "date": "20261212",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "清水",
+  "away": "神戸",
+  "home_score": 3,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0442-21": {
+  "date": "20261212",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "C大阪",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0442-2A": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "甲府",
+  "away": "秋田",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0442-2B": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "札幌",
+  "away": "富山",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0442-2K": {
+  "date": "20261212",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "群馬",
+  "away": "鳥取",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0442-2L": {
+  "date": "20261212",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "滋賀",
+  "away": "長野",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
  }
 }

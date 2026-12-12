@@ -9336,6 +9336,78 @@
   "win_no": 11,
   "payout_yen": 1840
  },
+ "0442-20": {
+  "gid": "0442-20",
+  "home": "清水",
+  "away": "神戸",
+  "status": "当せん",
+  "label": "清水勝利 3-2",
+  "home_score": 3,
+  "away_score": 2,
+  "win_no": 6,
+  "payout_yen": 3680,
+  "sport": "soccer"
+ },
+ "0442-21": {
+  "gid": "0442-21",
+  "home": "C大阪",
+  "away": "町田",
+  "status": "当せん",
+  "label": "町田勝利 1-2",
+  "home_score": 1,
+  "away_score": 2,
+  "win_no": 10,
+  "payout_yen": 1100,
+  "sport": "soccer"
+ },
+ "0442-2A": {
+  "gid": "0442-2A",
+  "home": "甲府",
+  "away": "秋田",
+  "status": "当せん",
+  "label": "引き分け 3-3以上",
+  "home_score": 3,
+  "away_score": 3,
+  "win_no": 18,
+  "payout_yen": 5920,
+  "sport": "soccer"
+ },
+ "0442-2B": {
+  "gid": "0442-2B",
+  "home": "札幌",
+  "away": "富山",
+  "status": "当せん",
+  "label": "札幌勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1020,
+  "sport": "soccer"
+ },
+ "0442-2K": {
+  "gid": "0442-2K",
+  "home": "群馬",
+  "away": "鳥取",
+  "status": "当せん",
+  "label": "群馬勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1320,
+  "sport": "soccer"
+ },
+ "0442-2L": {
+  "gid": "0442-2L",
+  "home": "滋賀",
+  "away": "長野",
+  "status": "当せん",
+  "label": "長野勝利 0-1",
+  "home_score": 0,
+  "away_score": 1,
+  "win_no": 8,
+  "payout_yen": 1040,
+  "sport": "soccer"
+ },
  "0442-50": {
   "gid": "0442-50",
   "home": "島根",
