@@ -9360,6 +9360,18 @@
   "payout_yen": 1100,
   "sport": "soccer"
  },
+ "0442-22": {
+  "gid": "0442-22",
+  "home": "G大阪",
+  "away": "東京V",
+  "status": "当せん",
+  "label": "G大阪勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1080,
+  "sport": "soccer"
+ },
  "0442-2A": {
   "gid": "0442-2A",
   "home": "甲府",
@@ -9613,6 +9625,17 @@
   "away_score": 101,
   "win_no": 14,
   "payout_yen": 1560
+ },
+ "0442-5A": {
+  "gid": "0442-5A",
+  "home": "長崎",
+  "away": "滋賀",
+  "status": "当せん",
+  "label": "長崎勝利4～6点差",
+  "home_score": 92,
+  "away_score": 88,
+  "win_no": 2,
+  "payout_yen": 860
  },
  "0442-5Q": {
   "gid": "0442-5Q",
