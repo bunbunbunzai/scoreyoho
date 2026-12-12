@@ -9391,6 +9391,17 @@
   "win_no": 4,
   "payout_yen": 740
  },
+ "0442-55": {
+  "gid": "0442-55",
+  "home": "名古屋D",
+  "away": "佐賀",
+  "status": "当せん",
+  "label": "名古屋D勝利15～19点差",
+  "home_score": 93,
+  "away_score": 75,
+  "win_no": 5,
+  "payout_yen": 760
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
