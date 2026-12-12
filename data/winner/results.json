@@ -9432,6 +9432,18 @@
   "payout_yen": 1160,
   "sport": "soccer"
  },
+ "0442-2G": {
+  "gid": "0442-2G",
+  "home": "いわき",
+  "away": "徳島",
+  "status": "当せん",
+  "label": "引き分け 0-0",
+  "home_score": 0,
+  "away_score": 0,
+  "win_no": 15,
+  "payout_yen": 1180,
+  "sport": "soccer"
+ },
  "0442-2K": {
   "gid": "0442-2K",
   "home": "群馬",
@@ -9466,6 +9478,30 @@
   "away_score": 2,
   "win_no": 17,
   "payout_yen": 1580,
+  "sport": "soccer"
+ },
+ "0442-2N": {
+  "gid": "0442-2N",
+  "home": "FC大阪",
+  "away": "相模原",
+  "status": "当せん",
+  "label": "引き分け 1-1",
+  "home_score": 1,
+  "away_score": 1,
+  "win_no": 16,
+  "payout_yen": 980,
+  "sport": "soccer"
+ },
+ "0442-2O": {
+  "gid": "0442-2O",
+  "home": "琉球",
+  "away": "奈良",
+  "status": "当せん",
+  "label": "琉球勝利 3-2",
+  "home_score": 3,
+  "away_score": 2,
+  "win_no": 6,
+  "payout_yen": 2440,
   "sport": "soccer"
  },
  "0442-50": {
@@ -9556,6 +9592,28 @@
   "win_no": 6,
   "payout_yen": 1240
  },
+ "0442-58": {
+  "gid": "0442-58",
+  "home": "茨城",
+  "away": "川崎",
+  "status": "当せん",
+  "label": "川崎勝利15～19点差",
+  "home_score": 63,
+  "away_score": 80,
+  "win_no": 13,
+  "payout_yen": 3420
+ },
+ "0442-59": {
+  "gid": "0442-59",
+  "home": "宇都宮",
+  "away": "東京SR",
+  "status": "当せん",
+  "label": "東京SR勝利20～24点差",
+  "home_score": 79,
+  "away_score": 101,
+  "win_no": 14,
+  "payout_yen": 1560
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
@@ -9643,5 +9701,38 @@
   "away_score": 84,
   "win_no": 12,
   "payout_yen": 980
+ },
+ "0442-5Y": {
+  "gid": "0442-5Y",
+  "home": "越谷",
+  "away": "埼玉",
+  "status": "当せん",
+  "label": "越谷勝利7～9点差",
+  "home_score": 82,
+  "away_score": 74,
+  "win_no": 3,
+  "payout_yen": 920
+ },
+ "0442-5Z": {
+  "gid": "0442-5Z",
+  "home": "福島",
+  "away": "青森",
+  "status": "当せん",
+  "label": "福島勝利4～6点差",
+  "home_score": 86,
+  "away_score": 81,
+  "win_no": 2,
+  "payout_yen": 1200
+ },
+ "0442-60": {
+  "gid": "0442-60",
+  "home": "岩手",
+  "away": "金沢",
+  "status": "当せん",
+  "label": "岩手勝利4～6点差",
+  "home_score": 78,
+  "away_score": 72,
+  "win_no": 2,
+  "payout_yen": 1400
  }
 }
