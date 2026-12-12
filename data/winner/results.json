@@ -9637,6 +9637,17 @@
   "win_no": 2,
   "payout_yen": 860
  },
+ "0442-5B": {
+  "gid": "0442-5B",
+  "home": "A東京",
+  "away": "北海道",
+  "status": "当せん",
+  "label": "北海道勝利7～9点差",
+  "home_score": 78,
+  "away_score": 87,
+  "win_no": 11,
+  "payout_yen": 1680
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
