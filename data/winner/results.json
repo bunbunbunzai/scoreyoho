@@ -9648,6 +9648,17 @@
   "win_no": 11,
   "payout_yen": 1680
  },
+ "0442-5C": {
+  "gid": "0442-5C",
+  "home": "広島",
+  "away": "三河",
+  "status": "当せん",
+  "label": "広島勝利4～6点差",
+  "home_score": 82,
+  "away_score": 77,
+  "win_no": 2,
+  "payout_yen": 1020
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
