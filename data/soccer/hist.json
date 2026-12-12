@@ -7059,6 +7059,46 @@
   "away_score": 0,
   "status": "当せん"
  },
+ "0442-2C": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "大宮",
+  "away": "仙台",
+  "home_score": 2,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0442-2D": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "藤枝",
+  "away": "栃木C",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-2E": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "鳥栖",
+  "away": "横浜FC",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-2F": {
+  "date": "20261212",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "大分",
+  "away": "宮崎",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
  "0442-2K": {
   "date": "20261212",
   "league": "J3リーグ",
@@ -7077,6 +7117,16 @@
   "away": "長野",
   "home_score": 0,
   "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-2M": {
+  "date": "20261212",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "北九州",
+  "away": "福島",
+  "home_score": 2,
+  "away_score": 2,
   "status": "当せん"
  }
 }
