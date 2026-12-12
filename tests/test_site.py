@@ -149,7 +149,7 @@ def test_top_waits_for_forecast():
     late = dict(GAME, gid="0440-52", tipoff="19:35", deadline="2026-12-04T19:25:00+09:00")
     data = {"games": {"20261204": {"0440-51": GAME, "0440-52": late}}, "preds": {}, "ledger": {}, "options": OPTS}
     before = build.top_next(dict(data, now=datetime(2026, 12, 3, 19, 0, tzinfo=JST)))   # 前の日の夜：まだ予報が無い
-    assert "予報は前日の夜（21時台）に出します。" in before and "/game/" not in before
+    assert "予報は前日の夜（21時台）に出します。" in before and 'href="/game/0440-51/"' in before and "data-confpick" not in before
     same_day = build.top_next(dict(data, now=datetime(2026, 12, 4, 19, 0, tzinfo=JST)))  # 当日：締切を過ぎた試合は「予報なし」
     assert "予報なし" in same_day and "予報待ち" in same_day and "前日の夜" not in same_day
 
@@ -364,12 +364,12 @@ def test_top_without_forecast_has_no_win_pct():
 
 def test_titles_use_yosou(site):
     game = (site / "game/0440-51/index.html").read_text()
-    assert "<title>横浜BC vs 島根の予想（12月4日・B.PREMIER）点差の確率｜スコア予報</title>" in game
+    assert "<title>横浜BC 対 島根の予想（12月4日・B.PREMIER）点差の確率｜スコア予報</title>" in game
     assert "<h2>スコア予報</h2>" in game                      # 見出しは「予報」のまま
     day = (site / "day/20261204/index.html").read_text()
     assert "<title>12月4日のBリーグ予想（全3試合）｜スコア予報</title>" in day and "全3試合のAI予想と結果。" in day
     assert "<title>スコア予報｜Bリーグ全試合の点差をAIが予想</title>" in (site / "index.html").read_text()
-    assert "<title>横浜BC vs 島根の予想（12月4日・B.PREMIER）点差の確率</title>" in (site / "feed.xml").read_text()
+    assert "<title>横浜BC 対 島根の予想（12月4日・B.PREMIER）点差の確率</title>" in (site / "feed.xml").read_text()
 
 
 def test_game_description_has_win_pct(site):
@@ -961,3 +961,25 @@ def test_smoke_finds_unmarked_ad_links(tmp_path):
     assert "index.html: 広告のリンクに「PR」の表示が無い" in out
     assert 'index.html: 広告のリンクに rel="sponsored" が無い' in out
     assert "vs/index.html: 「AI vs あなた」に広告のリンクがある" in out
+
+
+# ---- 検索データからの更新（2026-12-13）：予報の出る前の試合ページ、自信度での並べ替え ----
+
+def test_a_game_page_exists_before_the_forecast():
+    """対戦が決まったら、予報の出る前でも試合ページを出す（検索に早く載るように）。締切を過ぎて予報の無い試合には作らない。"""
+    wait = dict(GAME, gid="0440-59", date="20261206", tipoff="18:05", deadline="2026-12-06T17:55:00+09:00")
+    data = {"games": {"20261206": {"0440-59": wait}}, "preds": {}, "ledger": {}, "options": OPTS, "bgames": {}, "shist": {},
+            "now": datetime(2026, 12, 4, 9, 0, tzinfo=JST)}
+    cells = build.game_cells(wait, data)
+    assert 'href="/game/0440-59/"' in cells and "予報待ち" in cells
+    late = build.game_cells(wait, dict(data, now=datetime(2026, 12, 6, 20, 0, tzinfo=JST)))
+    assert "/game/" not in late and "予報なし" in late
+    assert build.game_title(wait) == "横浜BC 対 島根の予想（12月6日・B.PREMIER）点差の確率"
+    assert build.lastmod_for("/game/0440-59/", data) == "20261204"
+
+
+def test_day_page_can_be_sorted_by_confidence(site):
+    """日付のページの行に自信度を持たせ、並べ替えの切り替えを置く（動かすのは app.js）。"""
+    day = (site / "day/20261205/index.html").read_text()
+    assert "data-confpick" in day and 'data-conf-mode="a"' in day and re.search(r'<tr data-conf="[ABC]">', day)
+    assert "data-confpick" in (site / "app.js").read_text()

@@ -423,3 +423,16 @@ def test_team_forecast_record_counts_a_hit_only_when_a_mark_won():
                       "c": dict(base, gid="c", status="特払", win_no=""), "d": dict(base, gid="d", status="不成立", win_no="")}
     b = entry_pages.team_page(t, data)["body"]
     assert "予報した3試合のうち、◎〇▲のどれかが当たったのは1試合" in b          # 特払いは採点するが、当たりには数えない。不成立は数えない
+
+
+def test_back_returns_by_confidence_use_the_real_payouts():
+    """過去の当てはめの回収率：◎〇▲を各200円（1試合600円）。払戻の分からない試合は数えない。"""
+    marks = {"◎": 1, "〇": 2, "▲": 3}
+    rows = [{"gid": "a", "win_no": 1, "confidence": "A"}, {"gid": "b", "win_no": 9, "confidence": "A"},
+            {"gid": "c", "win_no": 2, "confidence": "C"}, {"gid": "d", "win_no": 3, "confidence": "C"}]
+    preds = {k: {"marks": marks} for k in "abcd"}
+    out = entry_pages.back_returns(rows, preds, {"a": 900, "b": 5000, "c": 600})
+    assert out == [{"label": "A", "n": 2, "hits": 1, "stake": 1200, "ret": 900}, {"label": "C", "n": 1, "hits": 1, "stake": 600, "ret": 600}]
+    html = entry_pages._ret_table(out)
+    assert "75.0%" in html and "100.0%" in html
+    assert entry_pages.back_returns(rows, preds, {}) == []

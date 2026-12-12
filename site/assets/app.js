@@ -23,3 +23,40 @@
     }
   });
 })();
+
+// 自信度での並べ替え・絞り込み（日付のページの表と、トップの「今日の予報」）。無くてもページは読める。
+(function () {
+  var rank = { A: 0, B: 1, C: 2 };
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-confpick]"), function (box) {
+      var scope = box.parentNode;
+      var lists = Array.prototype.map.call(scope.querySelectorAll("tbody, ol.nx-list"), function (el) {
+        return { el: el, rows: Array.prototype.slice.call(el.children) };
+      });
+      if (!lists.length) return;
+      box.hidden = false;
+      var buttons = box.querySelectorAll("[data-conf-mode]");
+      var apply = function (mode) {
+        lists.forEach(function (l) {
+          var rows = l.rows.slice();
+          if (mode !== "time") {
+            rows.sort(function (a, b) {
+              var x = rank[a.getAttribute("data-conf")], y = rank[b.getAttribute("data-conf")];
+              return (x === undefined ? 9 : x) - (y === undefined ? 9 : y) || l.rows.indexOf(a) - l.rows.indexOf(b);
+            });
+          }
+          rows.forEach(function (r) {
+            r.hidden = mode === "a" && r.getAttribute("data-conf") !== "A";
+            l.el.appendChild(r);
+          });
+        });
+        Array.prototype.forEach.call(buttons, function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-conf-mode") === mode ? "true" : "false");
+        });
+      };
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.addEventListener("click", function () { apply(b.getAttribute("data-conf-mode")); });
+      });
+    });
+  });
+})();

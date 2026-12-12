@@ -512,6 +512,25 @@ def soccer_backtest(shist: dict, before: str, min_games: int = BACK_MIN) -> tupl
     return rows, preds
 
 
+def back_returns(rows: list[dict], preds: dict, payouts: dict) -> list[dict]:
+    """過去の当てはめの、自信度ごとの回収率（◎〇▲を各200円。払戻はくじの実際の額）。払戻の分かる試合だけを数える。
+    {"label", "n", "hits", "stake", "ret"} の並び。試合の無い自信度は出さない。"""
+    out = []
+    for c in ("A", "B", "C"):
+        rs = [r for r in rows if r.get("confidence") == c and payouts.get(r["gid"])]
+        if rs:
+            hit = [r for r in rs if r["win_no"] in preds[r["gid"]]["marks"].values()]
+            out.append({"label": c, "n": len(rs), "hits": len(hit), "stake": 600 * len(rs), "ret": sum(payouts[r["gid"]] for r in hit)})
+    return out
+
+
+def _ret_table(items: list[dict]) -> str:
+    trs = "".join(f'<tr><th>{esc(b["label"])}</th><td class="num">{b["n"]}</td><td class="num">{_pct(b["hits"], b["n"])}</td>'
+                  f'<td class="num">{b["ret"] / b["stake"] * 100:.1f}%</td></tr>' for b in items)
+    return ('<div class="scroll"><table class="tbl stat"><thead><tr><th>自信度</th><th class="num">試合</th>'
+            f'<th class="num">的中率</th><th class="num">回収率</th></tr></thead><tbody>{trs}</tbody></table></div>')
+
+
 def _acc_table(head: str, items: list[dict]) -> str:
     """見込み（◎〇▲の確率の合計の平均）と、実際（◎〇▲のどれかが当たった割合）を並べた表。items は {"label", "n", "hits", "avg"} の並び。"""
     trs = "".join(f'<tr><th>{esc(b["label"])}</th><td class="num">{b["n"]}</td><td class="num">{b["avg"]}%</td>'
@@ -602,6 +621,12 @@ def _back_section(data: dict) -> str:
         reading = _conf_reading(conf)
         res = (f'<p>当てはめたのは{s["n"]}試合。{_hit_text(s)}</p>{_acc_table("自信度", conf)}'
                + (f"<p>{reading}自信度は両チームの得点の見込みの差で決めていて、見込み（◎〇▲の確率の合計）は自信度によらずほぼ同じになる。</p>" if reading else ""))
+        rets = back_returns(rows, preds, data.get("payouts") or {})
+        if rets:
+            res += ('<h3 class="sub">自信度ごとの回収率（過去の当てはめ）</h3><p>同じ試合で、◎〇▲を各200円で買っていたらどうなったか。'
+                    f'払戻は、くじの実際の払戻金で計算した。</p>{_ret_table(rets)}'
+                    '<p class="note">どの自信度でも回収率は100%を下回っている。自信度は「当たりやすさの目安」で、買えば得をするという意味ではない。'
+                    '自信度の決め方は、この当てはめの結果を見て決めたので、これからの試合では差が小さくなることがある。</p>')
     else:
         res = "<p>当てはめられる試合がまだ無い。</p>"
     return ('<section class="sec"><h2>サッカー：過去の試合への当てはめ</h2><p>サッカーの予報は2026年12月に始めた。'

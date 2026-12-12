@@ -117,7 +117,7 @@ def test_site_texts_name_both_sports_once_soccer_is_forecast(ssite, tmp_path_fac
 
 def test_top_lists_soccer_games_with_their_marks(ssite):
     m = _main(ssite, "/")
-    row = re.search(r'<li class="nx">(?:(?!</li>).)*?柏.*?</li>', m, re.S).group(0)
+    row = re.search(r'<li class="nx"[^>]*>(?:(?!</li>).)*?柏.*?</li>', m, re.S).group(0)
     assert 'href="/game/0441-20/"' in row and "J1リーグ" in row and "◎" in row
     assert row.count("<i ") == 18                                      # 小さな図は18本
     assert re.search(r"柏勝利 \d-\d|引き分け \d-\d", row)
@@ -167,7 +167,7 @@ def test_results_page_breaks_down_by_sport_and_league(ssite):
 
 def test_feed_and_sitemap_include_the_soccer_game(ssite):
     feed = (ssite / "feed.xml").read_text(encoding="utf-8")
-    assert "/game/0441-20/" in feed and "柏 vs 福岡" in feed
+    assert "/game/0441-20/" in feed and "柏 対 福岡" in feed
     assert "/game/0441-20/" in (ssite / "sitemap.xml").read_text(encoding="utf-8")
 
 
@@ -210,7 +210,7 @@ def test_soccer_game_page_shows_form_from_the_history(ssite):
 
 def test_soccer_game_page_head_and_structured_data(ssite):
     h = _page(ssite, "/game/0441-20/")
-    assert "<title>柏 vs 福岡の予想（12月5日・J1リーグ）スコアの確率｜スコア予報</title>" in h
+    assert "<title>柏 対 福岡の予想（12月5日・J1リーグ）スコアの確率｜スコア予報</title>" in h
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
     assert "勝つ確率は柏" in desc and "引き分け" in desc and "いちばん起きやすいスコアは「" in desc
     ev = _ld_of(ssite, "/game/0441-20/", "SportsEvent")[0]
