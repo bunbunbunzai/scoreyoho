@@ -99,6 +99,28 @@ def is_soccer(x: dict | None) -> bool:
     return bool(x) and x.get("sport") == "soccer"
 
 
+MODEL2_DAY = "2026年12月13日"     # いまの式（予報ファイルの model が 2）の予報を出し始めた日
+
+
+def is_model2(pred: dict | None) -> bool:
+    """いまの式（2026-12-13 から）で作った予報か。"""
+    return bool(pred) and (pred.get("model") or 1) >= 2
+
+
+def conf_note(pred: dict | None) -> str:
+    """試合ページの自信度の横に書く、決め方の一言。"""
+    if is_soccer(pred) and is_model2(pred):
+        return "両チームの得点の見込みの差で決まる。差が小さいほど高く、A がいちばん高い"
+    return "◎〇▲の確率の合計で決まる。A がいちばん高い"
+
+
+def split_by_model(rows: list[dict], preds: dict) -> list[tuple[str, list[dict]]]:
+    """採点の行を、いまの式の予報と、前の式の予報に分ける（行の無いほうは出さない）。"""
+    new = [r for r in rows if is_model2(preds.get(r["gid"]))]
+    old = [r for r in rows if not is_model2(preds.get(r["gid"]))]
+    return [(k, v) for k, v in ((f"いまの式（{MODEL2_DAY}から）", new), (f"前の式（{MODEL2_DAY}まで）", old)) if v]
+
+
 def olabel(pred: dict, no: int, options: list[dict], home: str, away: str) -> str:
     """選択肢の文。バスケは「奈良勝利10～14点差」、サッカーは「柏勝利 1-0」「引き分け 1-1」。"""
     return soccer.label(no, home, away) if is_soccer(pred) else bands.label(no, options, home, away)

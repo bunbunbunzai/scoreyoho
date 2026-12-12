@@ -263,6 +263,17 @@ def test_about_page_states_confidence_rule(site):
     import forecast
     t = (site / "about/index.html").read_text()
     assert f"Aは{forecast.CONF_A}%以上、Bは{forecast.CONF_B}～{forecast.CONF_A - 1}%、Cは{forecast.CONF_B - 1}%以下" in t
+    assert "差が0.20未満ならA、0.40未満ならB" in t and "点差の帯ごとに確率を補正する" in t          # サッカーの決め方と、帯の補正
+
+
+def test_confidence_note_and_split_by_formula():
+    """試合ページの自信度の一言は、競技と式の版で変える。成績は、いまの式の予報と前の式の予報に分ける。"""
+    assert "得点の見込みの差" in sitekit.conf_note({"sport": "soccer", "model": 2})
+    assert "確率の合計" in sitekit.conf_note({"sport": "soccer"}) and "確率の合計" in sitekit.conf_note({"model": 2})
+    rows = [{"gid": "a"}, {"gid": "b"}, {"gid": "c"}]
+    parts = sitekit.split_by_model(rows, {"a": {"model": 2}, "b": {}})
+    assert [(k[:4], [r["gid"] for r in v]) for k, v in parts] == [("いまの式", ["a"]), ("前の式（", ["b", "c"])]
+    assert [k[:3] for k, _ in sitekit.split_by_model(rows[1:], {})] == ["前の式"]
 
 
 # ---- 「この試合を1万回くり返したら」（2026-12-04 の計画） ----

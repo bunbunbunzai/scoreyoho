@@ -402,7 +402,7 @@ def guide_page(data: dict) -> dict:
         f'<li>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto")}でも、ネットで買える（利用登録は無料）。</li></ul></section>'
         '<section class="sec"><h2>このサイトの予報の読み方</h2><ul>'
         '<li><b>確率</b>：選択肢ごとの起きやすさ。全部を足すと100%になる。</li>'
-        '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>自信度</b>は、その3つの確率の合計で決まる（A がいちばん高い）。</li>'
+        '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>自信度</b>は、その3つがどのくらい当たりやすそうかの目安（A がいちばん高い）。バスケは3つの確率の合計、サッカーは両チームの得点の見込みの差で決まる。</li>'
         '<li><b>1万回くり返したら</b>：予報の確率どおりなら、どちらが何回勝つかを数にしたもの。</li>'
         '<li><b>シミュレーション</b>：予報の確率から抽選した1試合の例。実際の試合の結果ではない。</li>'
         '<li><b>答え合わせ</b>：◎〇▲を各200円で買ったものとして、外れた試合も含めて採点している。</li></ul>'
@@ -508,7 +508,7 @@ def soccer_backtest(shist: dict, before: str, min_games: int = BACK_MIN) -> tupl
         marks = forecast.marks_from(probs)
         preds[gid] = {"probs": probs, "marks": marks, "sport": "soccer"}
         rows.append({"gid": gid, "date": g["date"], "league": g["league"], "status": "当せん", "sport": "soccer",
-                     "win_no": soccer.no_for(g["home_score"], g["away_score"]), "confidence": soccer.confidence(probs, marks)})
+                     "win_no": soccer.no_for(g["home_score"], g["away_score"]), "confidence": soccer.confidence(guide["lh0"], guide["la0"])})
     return rows, preds
 
 
@@ -553,10 +553,12 @@ def _conf_reading(conf: list[dict]) -> str:
 def _conf_section(rows: list[dict], preds: dict, few: bool) -> str:
     parts = ""
     for name, rs in _by_sport(rows):
-        conf = conf_stats(rs, preds)
-        if conf:
-            parts += f'<h3 class="sub">{esc(name)}</h3>{_acc_table("自信度", conf)}'
-    return ('<section class="sec"><h2>自信度ごとの当たり方</h2><p>自信度（A・B・C）は、◎〇▲の確率の合計で決めている。'
+        for ver, vs in sitekit.split_by_model(rs, preds):
+            conf = conf_stats(vs, preds)
+            if conf:
+                parts += f'<h3 class="sub">{esc(name)}・{esc(ver)}</h3>{_acc_table("自信度", conf)}'
+    return ('<section class="sec"><h2>自信度ごとの当たり方</h2><p>自信度（A・B・C）は、バスケは◎〇▲の確率の合計、'
+            f'サッカーは両チームの得点の見込みの差で決めている（{sitekit.MODEL2_DAY}に決め方を変えたので、前の式の予報と分けて載せる）。'
             f'自信度の高い試合ほどよく当たっていれば、自信度は目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}'
             + ('<p class="note">試合が少ないうちは、自信度ごとの数字は特に大きくぶれる。</p>' if parts and few else "") + "</section>")
 
@@ -599,7 +601,7 @@ def _back_section(data: dict) -> str:
         conf = conf_stats(rows, preds)
         reading = _conf_reading(conf)
         res = (f'<p>当てはめたのは{s["n"]}試合。{_hit_text(s)}</p>{_acc_table("自信度", conf)}'
-               + (f"<p>{reading}サッカーは1つのスコアに確率が集まりにくく、試合ごとの差が小さい。</p>" if reading else ""))
+               + (f"<p>{reading}自信度は両チームの得点の見込みの差で決めていて、見込み（◎〇▲の確率の合計）は自信度によらずほぼ同じになる。</p>" if reading else ""))
     else:
         res = "<p>当てはめられる試合がまだ無い。</p>"
     return ('<section class="sec"><h2>サッカー：過去の試合への当てはめ</h2><p>サッカーの予報は2026年12月に始めた。'

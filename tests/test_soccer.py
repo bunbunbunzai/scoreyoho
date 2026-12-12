@@ -54,15 +54,20 @@ def test_probs_follow_the_expected_goals():
     assert soccer.wdl(away)[2] > 55
 
 
-def test_confidence_thresholds_split_past_games_into_about_thirds():
-    assert (soccer.CONF_A, soccer.CONF_B) == (33, 31)            # 2026-12-08：今季の443試合で A 38%・B 25%・C 36%
+def test_confidence_by_the_gap_between_the_two_goal_expectations():
+    """自信度は得点の見込みの差で決める（2026-12-13 から）：0.20 未満 A・0.40 未満 B・それ以上 C。どちらが上でも同じ。"""
+    assert (soccer.GAP_A, soccer.GAP_B) == (20, 40)
+    assert [soccer.confidence(*x) for x in ((1.4, 1.4), (1.5, 1.31), (1.31, 1.5), (1.5, 1.3), (1.3, 1.69), (1.7, 1.3), (2.4, 0.8))] \
+        == ["A", "A", "A", "B", "B", "C", "C"]
+    assert soccer.gap(1.5, 1.3) == 20 and soccer.gap(1.3, 1.5) == 20        # 小数の誤差で区切りがずれない
 
 
-def test_confidence_by_the_sum_of_the_three_marks():
+def test_old_confidence_by_the_sum_of_the_three_marks():
+    """前の決め方（model 1 の予報の点検に使う）：◎〇▲の確率の合計が 33 以上 A・31 以上 B。"""
     p = [0] * 18
     p[0], p[1], p[2] = soccer.CONF_A - 20, 10, 10
-    assert soccer.confidence(p, {"◎": 1, "〇": 2, "▲": 3}) == "A"
+    assert soccer.confidence_v1(p, {"◎": 1, "〇": 2, "▲": 3}) == "A"
     p[0] = soccer.CONF_B - 20
-    assert soccer.confidence(p, {"◎": 1, "〇": 2, "▲": 3}) == "B"
+    assert soccer.confidence_v1(p, {"◎": 1, "〇": 2, "▲": 3}) == "B"
     p[0] = soccer.CONF_B - 21
-    assert soccer.confidence(p, {"◎": 1, "〇": 2, "▲": 3}) == "C"
+    assert soccer.confidence_v1(p, {"◎": 1, "〇": 2, "▲": 3}) == "C"

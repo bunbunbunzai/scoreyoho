@@ -22,8 +22,11 @@ DISPLAY = list(range(1, 8)) + list(range(15, 19)) + list(range(8, 15))   # ペ�
 MARKS = ["◎", "〇", "▲"]
 MAX_GOALS = 15
 
-# 自信度の区切り（◎〇▲の確率の合計）。今季の過去の試合を「データからの目安」で予報したとき、A・B・C がおよそ3分の1ずつになる値
-# （2026-12-08：443試合で A 38%・B 25%・C 36%。◎〇▲のどれかが当たった割合は A 33%・B 34%・C 35% で、差は誤差の範囲）。
+# 自信度（2026-12-13 から）：両チームの得点の見込みの差（|lh − la| を100倍して四捨五入した整数）で決める。
+# 差が GAP_A 未満なら A、GAP_B 未満なら B、それ以上は C。力の近い試合はスコアが 1-1・1-0・0-1 にまとまりやすく、◎〇▲が当たりやすい。
+# 今季の前半の試合を3等分する区切りで決め、後半の試合で確かめた（scripts/fit_forecast.py）。
+GAP_A, GAP_B = 20, 40
+# 前の決め方（model 1）の区切り（◎〇▲の確率の合計）。443試合で A 33%・B 34%・C 35% と、当たりやすさの差が出なかった。
 CONF_A, CONF_B = 33, 31
 
 
@@ -92,7 +95,18 @@ def wdl(p: list[int]) -> tuple[int, int, int]:
     return sum(p[:7]), sum(p[14:]), sum(p[7:14])
 
 
-def confidence(p: list[int], marks: dict) -> str:
-    """◎〇▲の確率の合計で A・B・C。"""
+def gap(lh: float, la: float) -> int:
+    """得点の見込みの差（100倍した整数）。"""
+    return round(abs(float(lh) - float(la)) * 100)
+
+
+def confidence(lh: float, la: float) -> str:
+    """得点の見込みの差で A・B・C（差が小さいほど高い）。"""
+    g = gap(lh, la)
+    return "A" if g < GAP_A else "B" if g < GAP_B else "C"
+
+
+def confidence_v1(p: list[int], marks: dict) -> str:
+    """前の決め方（2026-12-13 まで）：◎〇▲の確率の合計で A・B・C。"""
     s = sum(p[marks[m] - 1] for m in MARKS)
     return "A" if s >= CONF_A else "B" if s >= CONF_B else "C"

@@ -91,24 +91,105 @@ def expected_total(hf: dict, af: dict, league: float) -> float:
 
 
 def mu0(hf: dict, af: dict, base: dict) -> float:
-    """データからの点差の目安（ホームから見た点差）。両チームとも3試合以上あるときだけ調子を入れる。"""
+    """2026-12-13 までの点差の目安（平均得失点差の差の半分）。いまの目安は rating_guide。比べるために残している。"""
     if hf["n"] >= 3 and af["n"] >= 3:
         return round(base["hca"] + 0.5 * (hf["margin"] - af["margin"]), 1)
     return base["hca"]
 
 
+# 強さの指標（2026-12-13 から。点差の目安のもと）。今季のそれまでの全試合の点差を、「ホームの有利さ＋ホームの強さ−アウェイの強さ」で
+# 説明するように、チームごとの強さを決める（対戦相手の強さが入る）。新しい試合ほど重く見て（RATING_HALF_LIFE 日で重みが半分）、
+# 試合が少ないチームの強さは 0（平均）に寄せる（RATING_LAMBDA）。値は、今季の前半の試合で決めて後半の試合で確かめた
+# （外れの大きさ：平均得失点差の式 14.30 → 13.85。docs/superpowers/specs/2026-12-13-confidence-rebuild-design.md）。
+RATING_LAMBDA = 4.0
+RATING_HALF_LIFE = 25.0
+RATING_MIN = 30        # リーグの試合がこれより少ないうちは、強さの指標を使わない
+
+
+def _solve(a: list[list[float]], b: list[float]) -> list[float]:
+    """連立一次方程式 a x = b を解く（部分ピボットつきの消去法）。"""
+    n = len(b)
+    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(m[r][c]))
+        m[c], m[piv] = m[piv], m[c]
+        for r in range(c + 1, n):
+            f = m[r][c] / m[c][c]
+            if f:
+                for k in range(c, n + 1):
+                    m[r][k] -= f * m[c][k]
+    x = [0.0] * n
+    for c in range(n - 1, -1, -1):
+        x[c] = (m[c][n] - sum(m[c][k] * x[k] for k in range(c + 1, n))) / m[c][c]
+    return x
+
+
+def ratings(bgames: list[dict], before: str) -> dict | None:
+    """before より前の試合から決めた強さの指標 {"hca": ホームの有利さ, "teams": {チーム（norm 済み）: 強さ}}。
+    試合が RATING_MIN に満たないときは None。"""
+    fin = _finals(bgames, before)
+    if len(fin) < RATING_MIN:
+        return None
+    names = sorted({norm(b["home"]) for b in fin} | {norm(b["away"]) for b in fin})
+    ix = {t: i for i, t in enumerate(names)}
+    n = len(names)
+    a = [[0.0] * (n + 1) for _ in range(n + 1)]
+    y = [0.0] * (n + 1)
+    day = _d(before)
+    for b in fin:
+        w = 0.5 ** ((day - _d(b["date"])).days / RATING_HALF_LIFE)
+        m = b["home_score"] - b["away_score"]
+        terms = ((ix[norm(b["home"])], 1.0), (ix[norm(b["away"])], -1.0), (n, 1.0))
+        for i, xi in terms:
+            y[i] += w * xi * m
+            for j, xj in terms:
+                a[i][j] += w * xi * xj
+    for i in range(n):
+        a[i][i] += RATING_LAMBDA
+    beta = _solve(a, y)
+    return {"hca": beta[n], "teams": dict(zip(names, beta[:n]))}
+
+
+def rating_guide(bgames: list[dict], home: str, away: str, before: str) -> float:
+    """データからの点差の目安（ホームから見た点差。2026-12-13 から）。両チームとも3試合以上あり、リーグの試合が
+    RATING_MIN 以上あるときは、強さの指標から「ホームの有利さ＋ホームの強さ−アウェイの強さ」。それ以外はリーグのホームの平均点差。"""
+    r = ratings(bgames, before)
+    h, a = norm(home), norm(away)
+    if r is None or min(len(team_games(bgames, home, before)), len(team_games(bgames, away, before))) < 3 \
+            or h not in r["teams"] or a not in r["teams"]:
+        return league_baseline(bgames, before)["hca"]
+    return round(r["hca"] + r["teams"][h] - r["teams"][a], 1)
+
+
+def guide_errors(bgames: list[dict], before: str) -> list[tuple[dict, float]]:
+    """before より前の試合に、その試合の日より前の記録だけで点差の目安を当てはめた結果 [(試合, 目安)]。
+    両チームとも3試合以上たち、強さの指標を出せた試合だけ。"""
+    out = []
+    count: dict[str, int] = {}
+    cache: dict[str, dict | None] = {}
+    for b in sorted(_finals(bgames, before), key=lambda b: (b["date"], b.get("tipoff", ""))):
+        h, a = norm(b["home"]), norm(b["away"])
+        day = b["date"]
+        if day not in cache:
+            cache[day] = ratings(bgames, day)
+            seen = {}
+            for x in _finals(bgames, day):
+                for t in (norm(x["home"]), norm(x["away"])):
+                    seen[t] = seen.get(t, 0) + 1
+            count = seen
+        r = cache[day]
+        if r is not None and count.get(h, 0) >= 3 and count.get(a, 0) >= 3:
+            out.append((b, round(r["hca"] + r["teams"][h] - r["teams"][a], 1)))
+    return out
+
+
 def sigma_guide(bgames: list[dict], before: str, min_games: int = 30) -> float:
-    """sigma の目安：before までの試合で、「データからの目安」（mu0）が実際の点差からどれだけ外れたか（標準偏差）。
-    両チームとも3試合以上たってからの試合が min_games に満たないときは DEFAULT_SIGMA_GUIDE。予報の範囲（8〜18）に収める。"""
-    errs = []
-    for b in _finals(bgames, before):
-        hf, af = team_form(bgames, b["home"], b["date"]), team_form(bgames, b["away"], b["date"])
-        if hf["n"] < 3 or af["n"] < 3:
-            continue
-        errs.append(b["home_score"] - b["away_score"] - mu0(hf, af, league_baseline(bgames, b["date"])))
+    """sigma の目安：before までの試合で、点差の目安（rating_guide）が実際の点差からどれだけ外れたか（2乗の平均の平方根）。
+    当てはめられた試合が min_games に満たないときは DEFAULT_SIGMA_GUIDE。予報の範囲（8〜18）に収める。"""
+    errs = [b["home_score"] - b["away_score"] - mu for b, mu in guide_errors(bgames, before)]
     if len(errs) < min_games:
         return DEFAULT_SIGMA_GUIDE
-    return round(min(18.0, max(8.0, statistics.pstdev(errs))), 1)
+    return round(min(18.0, max(8.0, (sum(e * e for e in errs) / len(errs)) ** 0.5)), 1)
 
 
 def h2h(bgames: list[dict], home: str, away: str, before: str) -> list[dict]:

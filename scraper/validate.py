@@ -51,6 +51,8 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
             e.append(f"sigma は 8〜18 の数: {sigma}")
         if "lh" in pred or "la" in pred:
             e.append("バスケの予報に lh・la がある（mu・sigma を書く）")
+    if pred.get("model") not in (None, forecast.MODEL):
+        e.append(f"model が不正: {pred.get('model')}（自分では書かない。forecast.py --write が書く）")
     summary = pred.get("summary")
     if not isinstance(summary, str) or not 10 <= len(summary) <= 200:
         e.append("summary は10〜200字")
@@ -74,11 +76,11 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
             e.append("updates の時刻が読めない")
     if soccer_:
         if _num(lh) and _num(la) and lh > 0 and la > 0:
-            want = forecast.finalize({"lh": lh, "la": la}, options, game)
+            want = forecast.finalize({"lh": lh, "la": la, "model": forecast.model_of(pred)}, options, game)
             if any(pred.get(k) != want[k] for k in ("probs", "marks", "confidence")):
                 e.append("確率・印・自信度が lh・la と合わない（forecast.py --write をやり直す）")
     elif _num(mu) and _num(sigma) and sigma > 0:
-        want = forecast.finalize({"mu": mu, "sigma": sigma}, options)
+        want = forecast.finalize({"mu": mu, "sigma": sigma, "model": forecast.model_of(pred)}, options)
         if any(pred.get(k) != want[k] for k in ("probs", "marks", "confidence")):
             e.append("確率・印・自信度が mu・sigma と合わない（forecast.py --write をやり直す）")
     return e

@@ -42,7 +42,7 @@ def digest(game: dict, bgames: list[dict], options: list[dict]) -> str:
     hf = form.team_form(same, game["home"], day)
     af = form.team_form(same, game["away"], day)
     base = form.league_baseline(same, day)
-    mu0 = form.mu0(hf, af, base)
+    mu0 = form.rating_guide(same, game["home"], game["away"], day)
     league = game["league"] + (f" {game['section']}" if game.get("section") else "")
     dl = datetime.fromisoformat(game["deadline"]).strftime("%H:%M")
     lines = [f"■ {game['gid']}　{league}　{common.md_jp(day)}{game['tipoff']}　{game.get('venue', '')}（締切 {dl}）",
