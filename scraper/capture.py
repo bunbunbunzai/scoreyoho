@@ -141,7 +141,7 @@ def bleague_players(sess) -> None:
                 print("::warning::js が取れなかった", full, e, flush=True)
     classes = [e["data-class"] for e in soup.select("[data-class]")]
     print("data-class:", classes, flush=True)
-    for dc in classes[:6]:
+    for dc in classes[:6] + ["boxscore", "box-score", "playbyplay"]:
         try:
             r = sess.get(f"https://{BL_HOST}/game_detail/?data_format=json&data={dc}&ScheduleKey={key}")
             save(f"bleague_box_data_{dc}.txt", r.text[:200000])
