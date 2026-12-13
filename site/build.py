@@ -96,6 +96,10 @@ def _ga() -> str:
     if not config.GA_ID:
         return ""
     g = esc(config.GA_ID)
+    if g.startswith("GTM-"):    # Googleタグマネージャー。何を測るか（Googleアナリティクスなど）は、タグマネージャーの画面で決める
+        return ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+                "dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});gtag('js',new Date());</script>"
+                f'<script async src="https://www.googletagmanager.com/gtm.js?id={g}"></script>')
     return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={g}"></script>'
             f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}"
             f"gtag('js',new Date());gtag('config','{g}');</script>")
@@ -1076,7 +1080,7 @@ def vs_privacy() -> str:
 
 def privacy_body() -> str:
     if config.GA_ID:
-        ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている。Googleアナリティクスはデータを集めるためにCookieを使い、'
+        ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている（タグの管理には「Googleタグマネージャー」を使う）。Googleアナリティクスはデータを集めるためにCookieを使い、'
               "見たページ、滞在時間、おおよその地域、使っている端末などの情報を集める。情報は匿名で集められ、個人を特定するものではない。"
               'データの扱いは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用</a>にある。'
               '集められたくない場合は、ブラウザの設定でCookieを無効にするか、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Googleアナリティクス オプトアウト アドオン</a>を使える。</p>')

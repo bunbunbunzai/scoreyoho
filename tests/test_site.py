@@ -1007,3 +1007,19 @@ def test_pages_show_weather_instead_of_the_letter_grade(site):
     assert re.search(r'<p class="conf">読みやすさ <b><span class="wx">', game) and "自信度" not in game
     for path in ("index.html", "results/index.html", "accuracy/index.html", "guide/index.html"):
         assert "自信度" not in (site / path).read_text(), path
+
+
+def test_analytics_tag(site):
+    """アクセス解析のタグ：Googleタグマネージャーの番号なら gtm.js を読み、プライバシーのページに使っていることを書く。空なら入れない。"""
+    top = (site / "index.html").read_text()
+    assert f"https://www.googletagmanager.com/gtm.js?id={config.GA_ID}" in top and "'gtm.start'" in top and config.GA_ID.startswith("GTM-")
+    priv = (site / "privacy/index.html").read_text()
+    assert "Googleアナリティクス" in priv and "Googleタグマネージャー" in priv and "今はアクセス解析を使っていない" not in priv
+    old = config.GA_ID
+    try:
+        config.GA_ID = ""
+        assert build._ga() == "" and "今はアクセス解析を使っていない" in build.privacy_body()
+        config.GA_ID = "G-TEST123"
+        assert "gtag/js?id=G-TEST123" in build._ga() and "gtag('config','G-TEST123')" in build._ga()
+    finally:
+        config.GA_ID = old

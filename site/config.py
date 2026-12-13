@@ -14,7 +14,10 @@ OFFICIAL_URL = "https://www.toto-dream.com/"
 AD_ASP = "TGアフィリエイト（リンクシェア・ジャパン株式会社）"
 TOTO_AFF_URL = "https://ad2.trafficgate.net/t/r/10/4564/319633_400204"   # 楽天toto（無料の利用登録）。TGのスコア予報（サイト400204）用のテキストリンク
 HELP_URL = "https://www.ncasa-japan.jp/you-do/treatment/treatment-map/"
-GA_ID = os.environ.get("GA_ID", ""); CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
+# アクセス解析のタグの番号。"GTM-…" は Googleタグマネージャー、"G-…" は Googleアナリティクスを直接。空ならタグを入れない。
+# 環境変数 GA_ID があればそれを使う（"off" で止める）。番号はページに出るもので、秘密ではない。
+GA_ID = os.environ.get("GA_ID") or "GTM-NXS48XS9"
+GA_ID = "" if GA_ID == "off" else GA_ID; CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
 
 
 def clean_vs_api(raw: str) -> str:
