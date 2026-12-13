@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "players を入れると出場記録の見本だけ取る（空ならすべて）"
+        description: "players で出場記録の見本だけ、jleague で J2・J3 の一覧と試合ページの見本だけ取る（空ならすべて）"
         required: false
         default: ""
 

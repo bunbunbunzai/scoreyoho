@@ -243,15 +243,52 @@ def jleague_players(sess) -> None:
             print("::warning::取れなかった", h, e, flush=True)
 
 
+JL_SUB_LISTS = (("j2", "https://www.jleague.jp/j2/match/"), ("j3", "https://www.jleague.jp/j3/match/"))
+
+
+def jleague_j23(sess) -> None:
+    """J2・J3 の一覧（/j2/match/・/j3/match/）と、それぞれの終了した試合ページを1つずつ保存する（4回の GET まで）。"""
+    for comp, list_url in JL_SUB_LISTS:
+        try:
+            r = sess.get(list_url, attempts=1)
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::取れなかった", list_url, repr(e), flush=True)
+            continue
+        print(list_url, "→", r.status_code, flush=True)
+        if r.status_code != 200:
+            continue
+        html = r.text
+        save(f"jleague_{comp}_list.html", common.strip_page(html))
+        soup = BeautifulSoup(html, "html.parser")
+        hrefs = sorted({a["href"] for a in soup.select("a[href]") if re.search(r"/match/[^/]+/\d{4}/\d+/$", a["href"])})
+        print(f"{comp} の試合ページへのリンク {len(hrefs)} 件（区分：{sorted({h.split('/match/')[1].split('/')[0] for h in hrefs})}）", flush=True)
+        over = [m.select_one("a.m-schedule__link[href]") for m in soup.select("div.m-schedule.m-schedule--game-over")]
+        over = [a["href"] for a in over if a is not None]
+        print(f"{comp} の終了した試合 {len(over)} 件", flush=True)
+        if not over:
+            continue
+        murl = urljoin(list_url, over[0])
+        try:
+            save(f"jleague_{comp}_match.html", "<!-- URL: " + murl + " -->\n" + common.strip_page(sess.get(murl, attempts=1).text))
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::取れなかった", murl, repr(e), flush=True)
+
+
 def players() -> None:
     """出場記録（選手名・先発・出場時間・ポジション）の取得先を探すための見本。"""
     OUT.mkdir(parents=True, exist_ok=True)
     sess = CappedSession(10.0)
-    for fn in (bleague_players, jleague_players):
+    for fn in (bleague_players, jleague_players, jleague_j23):
         try:
             fn(sess)
         except Exception as e:                               # noqa: BLE001
             print("::warning::", fn.__name__, "で失敗:", repr(e), flush=True)
+
+
+def jleague_only() -> None:
+    """J2・J3 の見本だけ取る（Bリーグ・J1 の見本は触らない）。"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    jleague_j23(CappedSession(10.0))
 
 
 def main() -> None:
@@ -291,6 +328,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=["players"], help="players: 出場記録の見本だけ取る（既存の見本は触らない）")
+    ap.add_argument("--only", choices=["players", "jleague"],
+                    help="players: 出場記録の見本だけ取る（既存の見本は触らない）。jleague: J2・J3 の一覧と試合ページの見本だけ取る")
     a = ap.parse_args()
-    players() if a.only == "players" else main()
+    {"players": players, "jleague": jleague_only}.get(a.only, main)()
