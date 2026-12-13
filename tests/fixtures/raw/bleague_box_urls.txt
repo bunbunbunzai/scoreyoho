@@ -1,0 +1,32 @@
+https://www.bleague.jp/game_detail/?ScheduleKey=506645&tab=4
+LINE: "ScheduleKey": "506654",
+LINE: "ScheduleKey": "506656",
+LINE: "ScheduleKey": "506646",
+LINE: "ScheduleKey": "506649",
+LINE: "ScheduleKey": "506651",
+LINE: "ScheduleKey": "506652",
+LINE: "ScheduleKey": "506655",
+LINE: "ScheduleKey": "506647",
+LINE: "ScheduleKey": "506648",
+LINE: "ScheduleKey": "506650",
+LINE: "ScheduleKey": "506653",
+LINE: "ScheduleKey": "506657",
+LINE: "ScheduleKey": "506658",
+LINE: "ScheduleKey": "507456",
+LINE: "ScheduleKey": "507454",
+LINE: "ScheduleKey": "507458",
+LINE: "ScheduleKey": "507464",
+LINE: "ScheduleKey": "507466",
+LINE: "ScheduleKey": "507468",
+LINE: "ScheduleKey": "507470",
+LINE: "ScheduleKey": "507472",
+LINE: "ScheduleKey": "507474",
+https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js
+LINE: _contexts_s3id.data = {"topics_id":668799,"season":2026,"ymd":"2026-12-12","contents_type":75,"contents":null,"subject":"Contexts","topics_flg":1,"link_flg":1,"secure_level":"0","link_url":null,"open_flg":1,"regular_flg":0,"inst_ymdhi":"2026-12-12 18:55:32.285119+09","update_ymdhi":"2026-12-12 18:55
+LINE: _contexts.boxscoreSort = 0;
+LINE: </svg>`;_playbyplay_title = `<div class="title-wrap"><div class="team-wrap home"><span>長崎</span>`;_playbyplay_title += `<img src="https://bleague.bl.kuroco-img.app/v=1772176011/files/user/common/img/logo/2026/s/nv.png" alt="長崎">`;_playbyplay_title += `</div><div class="team-wrap away"> `;_playbyplay
+/api/v1/club/
+LINE: var key = new URLSearchParams(location.search).get('ScheduleKey');
+LINE: var $target = $board.find('a.scoreboard__match[href*="ScheduleKey=' + key + '"]')
+LINE: $(document).on('touchstart touchmove', '#boxscore', function(e) {
+LINE: data: 'data_format=json&data=' + data + '&ScheduleKey=' + _contexts.scheduleKey,
