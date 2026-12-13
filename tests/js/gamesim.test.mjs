@@ -224,3 +224,59 @@ test("nextSpeed：押したものだけが効き、同じものをもう一度�
   assert.equal(GS.nextSpeed(0.5, 2), 2);
   assert.equal(GS.nextSpeed(4, 0.5), 0.5);
 });
+
+// ---- 選手名（Task 6） ----
+const mkP = (t) => ({ home: [0, 1, 2, 3, 4].map((i) => ({ n: `${t}H${i}姓 名`, s: `${t}H${i}`, pos: "" })),
+                      away: [0, 1, 2, 3, 4].map((i) => ({ n: `${t}A${i}姓 名`, s: `${t}A${i}`, pos: "" })) });
+const PPN = { home: "神戸", away: "島根" };
+
+test("assignPlayers：抽選した試合を変えない", () => {
+  const a = GS.draw(P, 7), b = GS.assignPlayers(GS.draw(P, 7), 7);
+  assert.deepEqual(b.final, a.final);
+  assert.deepEqual(b.events.map((e) => [e.t, e.team, e.pts, e.kind]), a.events.map((e) => [e.t, e.team, e.pts, e.kind]));
+  assert.ok(b.events.filter((e) => e.pts > 0).every((e) => Number.isInteger(e.who) && e.who >= 0 && e.who < 5));
+});
+
+test("assignPlayers：who はコートが描くシュート役の丸と同じ（同じ攻撃の番号で数える）", () => {
+  for (const seed of [1, 7, 99]) {
+    const g = GS.assignPlayers(GS.draw(P, seed), seed);
+    g.events.forEach((e, i) => {
+      if (!(e.pts > 0)) return;
+      const L = GS.court.layout(e.kind, i, e.who), seq = L.seq;
+      assert.equal(seq[seq.length - 1], e.who, `seed ${seed} 攻撃${i} ${e.kind}`);
+      if (e.kind !== "ft1" && e.kind !== "ft2") assert.equal(GS.court.shooterSlot(e.kind, i), e.who);
+    });
+  }
+});
+
+test("assignPlayers：同じ種なら同じ割り当て", () => {
+  assert.deepEqual(GS.assignPlayers(GS.draw(P, 5), 5), GS.assignPlayers(GS.draw(P, 5), 5));
+});
+
+test("commentary：players があると得点の文に「チーム名・表示名が」が入り、無ければ今までと同じ", () => {
+  const g = GS.assignPlayers(GS.draw(P, 11), 11), pl = mkP("x");
+  const plain = GS.commentary(g, PPN), named = GS.commentary(g, PPN, pl);
+  assert.deepEqual(plain, GS.commentary(GS.draw(P, 11), PPN), "who の有無で無しの実況は変わらない");
+  assert.equal(named.length, plain.length);
+  const scoring = (l) => /で先制。|の同点。|で勝ち越し。|で逆転。/.test(l.text);
+  assert.ok(named.filter(scoring).length > 0);
+  named.filter(scoring).forEach((l) => assert.match(l.text, /^(神戸|島根)・x[HA][0-4]/));
+  assert.ok(plain.filter(scoring).every((l) => !/・x/.test(l.text)));
+});
+
+test("commentary：連続得点・リード・試合終了の文には選手名が入らない", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const g = GS.assignPlayers(GS.draw(P, seed), seed);
+    const re = /点連続|に広がる|試合終了。/;
+    const named = GS.commentary(g, PPN, mkP("x")).filter((l) => re.test(l.text));
+    assert.ok(named.length > 0);
+    named.forEach((l) => assert.doesNotMatch(l.text, /・x[HA]/));
+    assert.deepEqual(named, GS.commentary(g, PPN).filter((l) => re.test(l.text)));
+  }
+});
+
+test("200試合で、得点した who が3種類以上", () => {
+  const seen = new Set();
+  for (let s = 0; s < 200; s++) GS.assignPlayers(GS.draw(P, s), s).events.forEach((e) => { if (e.pts > 0) seen.add(e.who); });
+  assert.ok(seen.size >= 3, `who の種類 ${seen.size}`);
+});

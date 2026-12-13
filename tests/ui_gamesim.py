@@ -7,11 +7,17 @@ tests/fixtures/site でサイトを作って 127.0.0.1:8768 で配り、試合�
 最終レビューの指摘から：(h) 読み上げ中に「結果まで飛ばす」を押しても、読むのは終わりの1文だけ (i) スマホでもグラフの文字が読める大きさ
 (j) 試合中にボタンの位置が動かない (k) 動きを減らす設定では実況の全文が開いている (l) 終わりの表示が読み上げソフトに伝わる
 
+(n) 選手名：players つきの見本ページで、ゆっくりなら丸の下に10人分、ふつうならボール役の1人分の名前が描かれ（window.__simLabels）、
+    動きを減らす設定では「実況をすべて見る」に名前が入る。players の無いページ（見本のまま）では名前が出ない。
+    写真は task-6-mobile.png（375px）・task-6-desktop.png（ゆっくり）。
+
 使い方：python3 tests/ui_gamesim.py（リポジトリの直下から）
+環境変数 UI_CHROME にブラウザの実行ファイル（例 /usr/bin/google-chrome）を入れると、それで起動する。
 """
 from __future__ import annotations
 
 import functools
+import os
 import http.server
 import sys
 import tempfile
@@ -26,12 +32,19 @@ import build  # noqa: E402
 
 PORT = 8768
 SHOTS = Path("/home/claude/shots")
+SDD = REPO / ".superpowers/sdd/2026-12-13-sim-slow-and-player-names"
+PLAYERS_GAME = "/game/0440-51/"
 GAME = "/game/0440-51/"
 # 読み上げを数える（本物の音声合成の代わり）
 SPEECH_STUB = """window.__spoken = [];
 window.SpeechSynthesisUtterance = function (t) { this.text = t; };
 Object.defineProperty(window, "speechSynthesis", { configurable: true,
   value: { speaking: false, speak: function (u) { window.__spoken.push(u.text); }, cancel: function () {} } });"""
+
+
+def _players():
+    mk = lambda t: [{"n": f"{t}選手{i}・フルネーム", "s": f"{t}{i}", "pos": ""} for i in range(5)]
+    return {"home": mk("甲"), "away": mk("乙")}
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -78,18 +91,80 @@ def check_slow(b, url: str, fails: list[str]) -> None:
     pg.close()
 
 
+def check_names(b, url: str, plain_url: str, fails: list[str]) -> None:
+    """(n) 選手名。players つきのページ（url）と、無いページ（plain_url）。"""
+    labels = lambda pg: pg.evaluate("window.__simLabels")
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(plain_url, wait_until="load")
+    check(pg.locator(".play-data").count() == 1 and '"players"' not in pg.locator(".play-data").inner_text(),
+          "(n) players の無いページには players が入っていない", fails)
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(800)
+    check(not (labels(pg) or 0), f"(n) players が無ければ名前を描かない（{labels(pg)}）", fails)
+    pg.close()
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(1500)
+    n_normal = labels(pg)
+    check(n_normal == 1, f"(n) ふつうの速さではボールを持つ丸の1人分だけ名前が描かれる（{n_normal}）", fails)
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.wait_for_timeout(500)
+    n_slow = labels(pg)
+    check(n_slow == 10, f"(n) ゆっくりでは10人分の名前が描かれる（{n_slow}）", fails)
+    pg.locator("section.play").scroll_into_view_if_needed()
+    pg.locator("section.play").screenshot(path=str(SDD / "task-6-desktop.png"))
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.wait_for_timeout(300)
+    check(labels(pg) == 1, f"(n) ゆっくりを解くと1人分に戻る（{labels(pg)}）", fails)
+    pg.close()
+    ctx = b.new_context(viewport={"width": 375, "height": 800}, device_scale_factor=2)
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(1500)
+    check(labels(pg) == 10, f"(n) 幅375pxでもゆっくりは10人分（{labels(pg)}）", fails)
+    pg.locator(".play-court").scroll_into_view_if_needed()
+    pg.locator(".play-court").screenshot(path=str(SDD / "task-6-mobile.png"))
+    pg.click(".play-ctrl [data-act=skip]")
+    txt = pg.evaluate("[...document.querySelectorAll('details.pe-log li')].map(l => l.textContent)")
+    check(any(("・甲" in t or "・乙" in t) for t in txt), "(n) 実況に「チーム名・表示名」が入る", fails)
+    ctx.close()
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=start]")
+    lines = pg.locator("details.pe-log li").all_inner_texts()
+    check(pg.evaluate("document.querySelector('details.pe-log').open") is True
+          and any(("・甲" in t or "・乙" in t) for t in lines), "(n) 動きを減らす設定では「実況をすべて見る」に名前が入る", fails)
+    ctx.close()
+
+
 def main() -> int:
     SHOTS.mkdir(parents=True, exist_ok=True)
     fails: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "site"
         build.main(root=REPO / "tests/fixtures/site", out=out)
+        out_pl = Path(tmp) / "site_players"
+        orig = build.players.for_game
+        build.players.for_game = lambda store, h, a, sport: _players() if sport == "basket" else orig(store, h, a, sport)
+        try:
+            build.main(root=REPO / "tests/fixtures/site", out=out_pl)
+        finally:
+            build.players.for_game = orig
+        srv2 = http.server.ThreadingHTTPServer(("127.0.0.1", PORT + 1), functools.partial(_Quiet, directory=str(out_pl)))
+        threading.Thread(target=srv2.serve_forever, daemon=True).start()
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(_Quiet, directory=str(out)))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{PORT}{GAME}"
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get("UI_CHROME") or None)
             check_slow(b, url, fails)
+            SDD.mkdir(parents=True, exist_ok=True)
+            check_names(b, f"http://127.0.0.1:{PORT + 1}{PLAYERS_GAME}", url, fails)
             for label, vw, vh, dpr in (("pc", 1280, 900, 1), ("sp", 390, 844, 2)):
                 ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr)
                 pg = ctx.new_page()
@@ -156,6 +231,7 @@ def main() -> int:
             ctx.close()
             b.close()
         srv.shutdown()
+        srv2.shutdown()
     print("全部OK" if not fails else f"NG {len(fails)}件", flush=True)
     return 1 if fails else 0
 

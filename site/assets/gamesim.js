@@ -138,7 +138,7 @@
   var KIND = { "3pt": "3点シュート", "2pt": "シュート", "ft2": "フリースロー", "ft1": "フリースロー", "and1": "バスケットカウント" };
 
   /** 実況の文（古い順）。出来事から、先制・逆転・同点・勝ち越し・連続得点・リードの広がり・残り1分・期の終わり・試合終了を作る。 */
-  function commentary(game, names) {
+  function commentary(game, names, players) {
     var out = [{ t: 0, text: "試合開始。" }], h = 0, a = 0, run = { team: null, pts: 0, told: false };
     var told = { home: {}, away: {} }, start = 0, k = 0, evs = game.events;
     function sc() { return h + "-" + a; }
@@ -155,10 +155,13 @@
         var before = leader();
         if (e.team === "home") h += e.pts; else a += e.pts;
         var now = leader(), name = names[e.team], how = KIND[e.kind] || "シュート";
-        if (h + a === e.pts) out.push({ t: e.t, text: name + "が" + how + "で先制。" + sc() });
-        else if (now === null) out.push({ t: e.t, text: name + "が追いつき、" + sc() + "の同点。" });
-        else if (before === null) out.push({ t: e.t, text: name + "が" + how + "で勝ち越し。" + sc() });
-        else if (before !== now) out.push({ t: e.t, text: name + "が" + how + "で逆転。" + sc() });
+        // 選手がそろっているときだけ、得点の文のチーム名を「チーム名・表示名」にする（連続得点・リード・試合終了はチーム名のまま）
+        var who = name;
+        if (players && players[e.team] && Number.isInteger(e.who) && players[e.team][e.who]) who = name + "・" + players[e.team][e.who].s;
+        if (h + a === e.pts) out.push({ t: e.t, text: who + "が" + how + "で先制。" + sc() });
+        else if (now === null) out.push({ t: e.t, text: who + "が追いつき、" + sc() + "の同点。" });
+        else if (before === null) out.push({ t: e.t, text: who + "が" + how + "で勝ち越し。" + sc() });
+        else if (before !== now) out.push({ t: e.t, text: who + "が" + how + "で逆転。" + sc() });
         if (run.team === e.team) run.pts += e.pts; else run = { team: e.team, pts: e.pts, told: false };
         if (run.pts >= 8 && !run.told) { run.told = true; out.push({ t: e.t, text: name + "が" + run.pts + "点連続。" }); }
         var crossed = 0;
@@ -266,8 +269,44 @@
   }
 
   /** 1回の攻撃の10人の位置（ゴールから見た形）と、ボールを持つ人の順番（最後がシュートを打つ人）。 */
-  function layout(kind, i) {
-    if (kind === "ft1" || kind === "ft2") { var f = ftSpots(); return { off: f.off, def: f.def, seq: [0] }; }
+  function isFt(kind) { return kind === "ft1" || kind === "ft2"; }
+
+  /** 1試合の攻撃の一覧（出来事1つにつき1回。番号 i は game.events の並び）。コートも who の割り当ても、この番号で数える。 */
+  function possessions(game) {
+    var starts = [], s = 0, prevEnd = {}, out = [];
+    game.periods.forEach(function (pd) { starts.push(s); s += pd.len; });
+    game.events.forEach(function (e) {
+      var st = prevEnd[e.q] != null ? prevEnd[e.q] : starts[e.q - 1];
+      out.push({ start: st, end: e.t, q: e.q, team: e.team, pts: e.pts, kind: e.kind });
+      prevEnd[e.q] = e.t;
+    });
+    return out;
+  }
+
+  /** i 番目の攻撃でシュートを打つ丸の番号（0〜4）。フリースロー以外は layout が位置で決める。フリースローは who で決まる（無ければ0）。 */
+  function shooterSlot(kind, i, who) {
+    if (isFt(kind)) return Number.isInteger(who) ? who : 0;
+    var seq = layout(kind, i).seq;
+    return seq[seq.length - 1];
+  }
+
+  /** 得点のある出来事に who（0〜4）を付ける。名前の乱数は抽選とは別の流れ（最終スコアは変わらない）。
+   *  who は、コートが i 番目の攻撃で描くシュート役と同じ。決まらないフリースローだけ乱数で選ぶ。 */
+  function assignPlayers(game, seed) {
+    var r = rng((seed ^ 0x5eed1e) >>> 0);
+    possessions(game).forEach(function (p, i) {
+      if (!(p.pts > 0)) return;
+      game.events[i].who = isFt(p.kind) ? Math.floor(r() * 5) : shooterSlot(p.kind, i);
+    });
+    return game;
+  }
+
+  function layout(kind, i, who) {
+    if (isFt(kind)) {
+      var f = ftSpots(), sw = Number.isInteger(who) && who > 0 && who < 5 ? who : 0, o = f.off.slice();
+      if (sw) { var tmp = o[0]; o[0] = o[sw]; o[sw] = tmp; }       // 打つ人（who）の丸が線の上に立つ
+      return { off: o, def: f.def, seq: [sw] };
+    }
     var r = rng(i * 97 + 11), spot = shotSpot(kind, i), sh = 0, best = Infinity;
     // シュートを打つのは、ふだんの並びでその位置にいちばん近い人（ほかの人の場所に重ならない）
     FORM.forEach(function (s, k) { var d = Math.hypot(s[0] - spot[0], s[1] - spot[1]); if (d < best) { best = d; sh = k; } });
@@ -289,8 +328,8 @@
   //      ボールは2〜3回パスされてからシュートを打ち、入れば「+3」などを出す。外れはリングで弾む。フリースローは線から。----
   var CW = 28, CH = 15, HOOP = 1.575;
 
-  function courtFactory(box, names) {
-    var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), dpr = 1, Wp = 0, Hp = 0, G = null, poss = [], starts = [];
+  function courtFactory(box, names, players) {
+    var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), dpr = 1, Wp = 0, Hp = 0, G = null, poss = [], slow = false;
     cv.setAttribute("role", "img");
     cv.setAttribute("aria-label", "上から見たコート：" + names.home + "（青）と" + names.away + "（橙）");
     box.append(cv);
@@ -333,7 +372,7 @@
     function attacksRight(team, q) { return (team === "home") === (q <= 2); }     // 前半はホームが右へ、後半は左へ
     function toCourt(p, right) { return [right ? CW - (HOOP + p[0]) : HOOP + p[0], 7.5 + p[1]]; }
     function spots(pi) {
-      var p = poss[pi], right = attacksRight(p.team, p.q), L = layout(p.kind, pi);
+      var p = poss[pi], right = attacksRight(p.team, p.q), L = layout(p.kind, pi, p.who);
       var conv = function (a) { return toCourt(a, right); };
       return { off: L.off.map(conv), def: L.def.map(conv), hoop: toCourt([0, 0], right), rel: L, right: right };
     }
@@ -343,8 +382,24 @@
       ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(4, X(r)), 0, 2 * Math.PI);
       ctx.fillStyle = fill; ctx.fill();
     }
+    // 丸の下の名前（players があるとき）。ゆっくりなら10人全員、ふつう以上はボールを持つ丸だけ。下の端にかかる丸は上に出す
+    function labels(offPos, defPos, shooter, team, other) {
+      var fs = Wp < 420 ? 9 : 10, n = 0;
+      ctx.font = fs + "px sans-serif"; ctx.fillStyle = color("--ink", "#16202c"); ctx.textAlign = "center";
+      function one(a, pl) {
+        if (!pl) return;
+        var r = Math.max(4, X(.42)), y = a[1] > 0 && Y(a[1]) + r + fs + 2 > Hp ? Y(a[1]) - r - 3 : Y(a[1]) + r + fs;
+        ctx.fillText(pl.s, X(a[0]), y); n++;
+      }
+      if (slow) {
+        offPos.forEach(function (a, i) { one(a, players[team][i]); });
+        defPos.forEach(function (a, i) { one(a, players[other][i]); });
+      } else one(offPos[shooter], players[team][shooter]);
+      window.__simLabels = n;
+    }
     function frame(t) {
       lines();
+      window.__simLabels = 0;
       if (!G || !poss.length) return;
       var pi = 0;
       while (pi < poss.length - 1 && poss[pi].end <= t) pi++;
@@ -360,6 +415,7 @@
       defPos.forEach(function (a) { dot(a, .42, defC); });
       offPos.forEach(function (a) { dot(a, .42, offC); });
       ctx.globalAlpha = 1;
+      if (players) labels(offPos, defPos, cur.rel.seq[cur.rel.seq.length - 1], p.team, other);
       // ボール：2〜3回パスしてからシュート。外れはリングの縁で弾んで離れる
       var seq = cur.rel.seq, ft = p.kind === "ft1" || p.kind === "ft2", ball, h = 0;
       var shootAt = ft ? 0.55 : 0.78;
@@ -392,15 +448,9 @@
       }
     }
     function reset(game) {
-      G = game; poss = []; starts = [];
-      var s = 0;
-      game.periods.forEach(function (pd) { starts.push(s); s += pd.len; });
-      var prevEnd = {};
-      game.events.forEach(function (e) {
-        var st = prevEnd[e.q] != null ? prevEnd[e.q] : starts[e.q - 1];
-        poss.push({ start: st, end: e.t, q: e.q, team: e.team, pts: e.pts, kind: e.kind });
-        prevEnd[e.q] = e.t;
-      });
+      G = game;
+      poss = possessions(game);
+      poss.forEach(function (p, i) { p.who = game.events[i].who; });
       size();
       frame(0);
     }
@@ -410,6 +460,7 @@
     return {
       reset: reset,
       onEvent: function () {},
+      setSlow: function (on) { slow = !!on; if (G) frame(G._t || 0); },
       frame: function (t) { if (G) G._t = t; frame(t); }
     };
   }
@@ -473,7 +524,8 @@
 
     var S = { game: null, lines: [], t: 0, speed: 1, raf: 0, last: 0, ei: 0, li: 0, running: false, speak: false,
               total: 2400, xmax: 2400, pts: [[0, 0]], court: null, bulk: false };
-    if (root.GameSimCourt) S.court = root.GameSimCourt(courtBox, names);
+    var roster = D.players && D.players.home && D.players.away ? D.players : null;
+    if (root.GameSimCourt) S.court = root.GameSimCourt(courtBox, names, roster);
     var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
 
     // グラフは実際の幅のまま描く（縮めて描くと、スマホで文字が小さくなる）
@@ -597,8 +649,10 @@
     }
     function start() {
       stop();
-      S.game = draw({ mu: D.mu, sigma: D.sigma, total: D.total, bands: bands }, (Math.random() * 4294967296) >>> 0);
-      S.lines = commentary(S.game, names);
+      var seed = (Math.random() * 4294967296) >>> 0;
+      S.game = draw({ mu: D.mu, sigma: D.sigma, total: D.total, bands: bands }, seed);
+      if (roster) assignPlayers(S.game, seed);
+      S.lines = commentary(S.game, names, roster);
       S.total = S.game.periods.reduce(function (a, p) { return a + p.len; }, 0);
       S.xmax = 2400;
       fitChart();
@@ -619,6 +673,7 @@
       bSlow.setAttribute("aria-pressed", String(S.speed === 0.5));
       bX2.setAttribute("aria-pressed", String(S.speed === 2));
       bX4.setAttribute("aria-pressed", String(S.speed === 4));
+      if (S.court) S.court.setSlow(S.speed < 1);
     }
     ctrl.addEventListener("click", function (ev) {
       var b = ev.target.closest ? ev.target.closest("button") : null;
@@ -638,8 +693,8 @@
     });
   }
 
-  var api = { nextSpeed: nextSpeed, rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
-              speaker: speaker, court: { shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
+  var api = { nextSpeed: nextSpeed, rng: rng, normal: normal, bandOf: bandOf, draw: draw, assignPlayers: assignPlayers, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
+              speaker: speaker, court: { possessions: possessions, shooterSlot: shooterSlot, shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;
   if (typeof document !== "undefined") {
