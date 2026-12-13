@@ -5,6 +5,8 @@ script と style を除いて保存する（生のHTMLをそのまま入れな�
 """
 from __future__ import annotations
 
+import argparse
+import json
 import re
 import time
 from urllib.parse import urljoin
@@ -54,6 +56,128 @@ def soccer(toto) -> None:
         _, page = common.follow(toto, nxt)
         save("toto_soccer_results_prev.html", common.strip_page(page))
 
+BL_DETAIL = "https://www.bleague.jp/game_detail/?ScheduleKey={key}&tab=4"
+BL_HOST = "www.bleague.jp"
+JL_HOST = "www.jleague.jp"
+BOX_WORDS = ("ScheduleKey", "boxscore", "box_score", "api", ".json")
+URL_RE = re.compile(r"""(?:https?:)?//[^\s"'<>)\\]+|/[A-Za-z0-9_\-./]*(?:api|boxscore|box_score|\.json)[A-Za-z0-9_\-./?=&%]*""")
+JL_LINK_WORDS = ("メンバー", "スタメン", "出場", "ライブ", "速報", "試合データ")
+
+
+def box_candidates(html: str) -> list[str]:
+    """script タグ（src と中身）の中から、ボックススコアの取得先らしい URL・断片を集める。"""
+    soup = BeautifulSoup(html, "html.parser")
+    found: list[str] = []
+    for t in soup.find_all("script"):
+        if t.get("src"):
+            found.append(t["src"])
+        for m in URL_RE.finditer(t.string or t.get_text() or ""):
+            found.append(m.group(0))
+        for line in (t.get_text() or "").splitlines():
+            if any(w in line for w in ("ScheduleKey", "boxscore", "box_score")):
+                found.append("LINE: " + line.strip()[:300])
+    out, seen = [], set()
+    for u in found:
+        if u not in seen and (u.startswith("LINE:") or any(w in u for w in BOX_WORDS)):
+            seen.add(u)
+            out.append(u)
+    return out
+
+
+def latest_final_key() -> str:
+    best = None
+    for f in sorted((common.ROOT / "data" / "bleague").glob("*/premier.json")):
+        for v in json.loads(f.read_text(encoding="utf-8")).values():
+            if v.get("state") == "FINAL":
+                k = (v["date"], v["key"])
+                if best is None or k > best:
+                    best = k
+    if best is None:
+        raise RuntimeError("終了済みのBリーグの試合が data/bleague に無い")
+    return best[1]
+
+
+def bleague_players(sess) -> None:
+    key = latest_final_key()
+    print("Bリーグ ScheduleKey:", key, flush=True)
+    url = BL_DETAIL.format(key=key)
+    html = sess.get(url).text
+    cands = box_candidates(html)
+    print("script から見つけた候補 %d 件:" % len(cands), flush=True)
+    for c in cands:
+        print("  ", c, flush=True)
+    save("bleague_box_urls.txt", "\n".join([url] + cands) + "\n")
+    save("bleague_box.html", common.strip_page(html))
+    try:
+        r = sess.get(url + "&data_format=json")
+        save("bleague_box_json.txt", r.text[:200000])
+    except Exception as e:                                   # noqa: BLE001
+        print("::warning::data_format=json を取れなかった:", e, flush=True)
+    n = 0
+    for c in cands:
+        if c.startswith("LINE:") or n >= 8:
+            continue
+        full = urljoin(url, "https:" + c if c.startswith("//") else c)
+        if re.match(r"https?://" + re.escape(BL_HOST) + r"/", full) is None or full.endswith((".js", ".css")):
+            print("  (取らない)", full, flush=True)
+            continue
+        n += 1
+        try:
+            save(f"bleague_box_{n}.txt", "URL: " + full + "\n" + sess.get(full).text[:200000])
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::取れなかった", full, e, flush=True)
+
+
+def jleague_players(sess) -> None:
+    list_url = "https://www.jleague.jp/match/"
+    html = sess.get(list_url).text
+    save("jleague_list.html", common.strip_page(html))
+    soup = BeautifulSoup(html, "html.parser")
+    links = []
+    for a in soup.find_all("a", href=True):
+        h = urljoin(list_url, a["href"])
+        if re.match(r"https?://" + re.escape(JL_HOST) + r"/match/", h) and re.search(r"/match/[^?#]*/201\d", h) is None and h != list_url:
+            links.append((h, a.get_text(" ", strip=True)[:40]))
+    print("試合ページ候補 %d 件:" % len(links), flush=True)
+    for h, t in links[:60]:
+        print("  ", h, t, flush=True)
+    # 2026年の試合ページらしいもの（/match/<大会>/2026/<日>/<試合>/ の形）を優先
+    pick = [h for h, _ in links if "/2026/" in h] or [h for h, _ in links]
+    if not pick:
+        print("::warning::試合ページへのリンクが見つからなかった", flush=True)
+        return
+    murl = pick[0]
+    print("選んだ試合ページ:", murl, flush=True)
+    mhtml = sess.get(murl).text
+    save("jleague_match.html", common.strip_page(mhtml))
+    msoup = BeautifulSoup(mhtml, "html.parser")
+    subs, seen = [], {murl}
+    for a in msoup.find_all("a", href=True):
+        h = urljoin(murl, a["href"]).split("#")[0]
+        txt = a.get_text(" ", strip=True)
+        if re.match(r"https?://" + re.escape(JL_HOST) + r"/", h) and "/match/" in h and (
+                any(w in txt for w in JL_LINK_WORDS) or "/live" in h or "member" in h or "player" in h):
+            print("  サブページ候補:", h, txt[:30], flush=True)
+            if h not in seen:
+                seen.add(h)
+                subs.append(h)
+    for n, h in enumerate(subs[:4], 1):
+        try:
+            save(f"jleague_match_{n}.html", "<!-- URL: " + h + " -->\n" + common.strip_page(sess.get(h).text))
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::取れなかった", h, e, flush=True)
+
+
+def players() -> None:
+    """出場記録（選手名・先発・出場時間・ポジション）の取得先を探すための見本。"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    sess = common.PoliteSession(10.0)
+    for fn in (bleague_players, jleague_players):
+        try:
+            fn(sess)
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::", fn.__name__, "で失敗:", repr(e), flush=True)
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
@@ -91,4 +215,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", choices=["players"], help="players: 出場記録の見本だけ取る（既存の見本は触らない）")
+    a = ap.parse_args()
+    players() if a.only == "players" else main()

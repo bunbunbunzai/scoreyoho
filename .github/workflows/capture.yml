@@ -3,6 +3,11 @@ name: 解析の見本を取る
 # 公式サイトの実物のページを tests/fixtures/raw に保存する（解析器づくりとテスト用）。手で動かすだけ。
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "players を入れると出場記録の見本だけ取る（空ならすべて）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -17,11 +22,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python scraper/capture.py
+      - run: python scraper/capture.py ${{ inputs.only != '' && format('--only {0}', inputs.only) || '' }}
       - name: 保存する
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests/fixtures/raw
           git commit -m "fixtures: 解析の見本を保存" || exit 0
+          # 動かしたブランチ（main とは限らない）へ保存する
+          git branch --set-upstream-to="origin/${GITHUB_REF_NAME}" || true
           bash scripts/push_retry.sh
