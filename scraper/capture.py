@@ -76,6 +76,10 @@ def box_candidates(html: str) -> list[str]:
         for line in (t.get_text() or "").splitlines():
             if any(w in line for w in ("ScheduleKey", "boxscore", "box_score")):
                 found.append("LINE: " + line.strip()[:300])
+    for t in soup.find_all("script"):                        # ajax で取っている所の前後（取得先の手がかり）
+        body = t.get_text() or ""
+        for m in re.finditer(r"data_format=json|\$\.ajax|\.getJSON|fetch\(|XMLHttpRequest", body):
+            found.append("LINE: CTX " + re.sub(r"\s+", " ", body[max(0, m.start() - 600):m.start() + 900]))
     out, seen = [], set()
     for u in found:
         if u not in seen and (u.startswith("LINE:") or any(w in u for w in BOX_WORDS)):
@@ -155,7 +159,7 @@ def jleague_players(sess) -> None:
     for a in msoup.find_all("a", href=True):
         h = urljoin(murl, a["href"]).split("#")[0]
         txt = a.get_text(" ", strip=True)
-        if re.match(r"https?://" + re.escape(JL_HOST) + r"/", h) and "/match/" in h and (
+        if re.match(r"https?://" + re.escape(JL_HOST) + r"/", h) and "/match/" in h and "/stats/" not in h and (
                 any(w in txt for w in JL_LINK_WORDS) or "/live" in h or "member" in h or "player" in h):
             print("  サブページ候補:", h, txt[:30], flush=True)
             if h not in seen:
