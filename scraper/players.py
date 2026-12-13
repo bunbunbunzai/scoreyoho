@@ -111,6 +111,8 @@ JLEAGUE_LIST = "https://www.jleague.jp/match/"
 JLEAGUE_HOST = "https://www.jleague.jp"
 # サイトが扱う大会（J1・J2・J3・ルヴァン杯・天皇杯）の試合ページの URL の区分。U-21 や国際ユースは入れない。
 JLEAGUE_COMPS = {"j1", "j2", "j3", "leaguecup", "levain", "jleaguecup", "emperorscup", "emperor", "tennohai"}
+IGNORED_COMPS = {"u-21", "international_youth"}   # 対象外と分かっている区分。ここにも JLEAGUE_COMPS にも無い区分は警告する
+MAX_FAILS = 3       # 取れなかった回数がこれに達した試合は、以後飛ばす
 RECENT = 12         # この数の新しい終了試合の失敗は、終了コードを1にする
 
 
@@ -119,10 +121,10 @@ def make_session():
     return common.PoliteSession(MIN_INTERVAL)
 
 
-def _get(sess, url: str) -> str | None:
-    """本文。200 以外・通信の失敗は None。"""
+def _get(sess, url: str, once: bool = False) -> str | None:
+    """本文。200 以外・通信の失敗は None。once なら、失敗してもやり直さない（1回だけ取る）。"""
     try:
-        r = sess.get(url)
+        r = sess.get(url, attempts=1) if once else sess.get(url)
     except requests.RequestException:
         return None
     return r.text if getattr(r, "status_code", 200) == 200 else None
@@ -154,17 +156,23 @@ def parse_bleague_box(text: str) -> dict[str, list[dict]]:
     return out
 
 
-def parse_jleague_list(html: str) -> list[dict]:
-    """一覧から、終了した対象の大会の試合 {"key","date","home","away","url"}。チーム名は短い表記（teams.norm 済み）。"""
-    out = []
-    for m in BeautifulSoup(html or "", "html.parser").select("div.m-schedule"):
+def scan_jleague_list(html: str) -> dict:
+    """一覧の読み取り。{"shape_ok": 一覧のページの見出し（h1.p-basic-page-header__title）があるか,
+    "games": 終了した対象の大会の試合, "unknown": 終了した試合で、対象でも対象外でもない URL の区分}。"""
+    soup = BeautifulSoup(html or "", "html.parser")
+    games, unknown = [], set()
+    for m in soup.select("div.m-schedule"):
         a = m.select_one("a.m-schedule__link[href]")
         if a is None or "m-schedule--game-over" not in (m.get("class") or []):
             continue
         mm = re.fullmatch(r"/match/([^/]+)/(\d{4})/(\d+)/", a["href"])
-        if not mm or mm.group(1) not in JLEAGUE_COMPS:
+        if not mm:
             continue
         comp, year, num = mm.groups()
+        if comp not in JLEAGUE_COMPS:
+            if comp not in IGNORED_COMPS:
+                unknown.add(comp)
+            continue
         names = [x.get_text(strip=True) for x in m.select(".m-schedule__team-name[data-media=sp]")]
         if len(names) != 2 or not all(names):
             continue
@@ -172,9 +180,14 @@ def parse_jleague_list(html: str) -> list[dict]:
             date(int(year), int(num[:2]), int(num[2:4]))
         except ValueError:
             continue
-        out.append({"key": f"{comp}/{year}/{num}", "date": year + num[:4], "home": teams.norm(names[0]),
-                    "away": teams.norm(names[1]), "url": urljoin(JLEAGUE_HOST, a["href"])})
-    return out
+        games.append({"key": f"{comp}/{year}/{num}", "date": year + num[:4], "home": teams.norm(names[0]),
+                      "away": teams.norm(names[1]), "url": urljoin(JLEAGUE_HOST, a["href"])})
+    return {"shape_ok": soup.select_one("h1.p-basic-page-header__title") is not None, "games": games, "unknown": sorted(unknown)}
+
+
+def parse_jleague_list(html: str) -> list[dict]:
+    """一覧から、終了した対象の大会の試合 {"key","date","home","away","url"}。チーム名は短い表記（teams.norm 済み）。"""
+    return scan_jleague_list(html)["games"]
 
 
 def parse_jleague_match(html: str) -> dict[str, list[dict]]:
@@ -194,7 +207,7 @@ def parse_jleague_match(html: str) -> dict[str, list[dict]]:
 
 def fetch_bleague_box(sess, key: str) -> str | None:
     """試合の JSON の本文（2回の GET）。latestid が整数で取れなければ None。"""
-    lid = _get(sess, f"{S3_BASE}{key}/latestid")
+    lid = _get(sess, f"{S3_BASE}{key}/latestid", once=True)
     if lid is None or not lid.strip().isdigit():
         return None
     return _get(sess, f"{S3_BASE}{key}/{int(lid.strip())}.json")
@@ -220,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
     store = common.load_json(rel, default={}) or {}
     store.setdefault("teams", {})
     store.setdefault("seen", [])
+    fails = store.setdefault("fail", {})
+    rc = 0
     sess = make_session()
     if a.sport == "basket":
         games = _basket_games()
@@ -229,17 +244,38 @@ def main(argv: list[str] | None = None) -> int:
         if html is None:
             print("::warning::Jリーグの一覧を取れなかった", flush=True)
             return 1
-        games = sorted(parse_jleague_list(html), key=lambda g: (g["date"], g["key"]), reverse=True)
+        scan = scan_jleague_list(html)
+        if not scan["shape_ok"]:
+            print("::warning::Jリーグの一覧の形が変わった（見出しが無い）ので読めない", flush=True)
+            return 1
+        if scan["unknown"]:
+            print(f"::warning::知らない大会の区分の終了した試合がある（JLEAGUE_COMPS か IGNORED_COMPS に足す）：{'、'.join(scan['unknown'])}",
+                  flush=True)
+            rc = 1
+        games = sorted(scan["games"], key=lambda g: (g["date"], g["key"]), reverse=True)
         recent = {g["key"] for g in games}
-    todo = [g for g in games if g["key"] not in store["seen"]][:max(a.max, 0)]
-    rc = ok = 0
+        if not games:
+            print("終了した対象の試合は一覧に無い（シーズンの合間）", flush=True)
+    unseen = [g for g in games if g["key"] not in store["seen"]]
+    skipped = [g for g in unseen if fails.get(g["key"], 0) >= MAX_FAILS]
+    if skipped:
+        print(f"::warning::{MAX_FAILS}回取れなかったので飛ばしている試合：{len(skipped)} 試合", flush=True)
+    todo = [g for g in unseen if fails.get(g["key"], 0) < MAX_FAILS]
+    want = max(a.max, 0)
+    ok = tried = 0
     for g in todo:
+        if ok >= want or tried >= 2 * want:
+            break
+        tried += 1
         label = f"{g['key']} {g['home']} vs {g['away']}"
+        sides = None
         if a.sport == "basket":
             body = fetch_bleague_box(sess, g["key"])
             if body is None:
                 print(f"::warning::出場記録の JSON を取れないので飛ばす：{label}", flush=True)
-                rc |= g["key"] in recent
+                if g["key"] in recent:
+                    rc = 1
+                fails[g["key"]] = fails.get(g["key"], 0) + 1
                 continue
             sides = parse_bleague_box(body)
         else:
@@ -248,11 +284,15 @@ def main(argv: list[str] | None = None) -> int:
         if not sides["home"] or not sides["away"]:
             print(f"::warning::出場記録を読めない（0人）のでためない：{label}", flush=True)
             rc = 1
+            fails[g["key"]] = fails.get(g["key"], 0) + 1
             continue
         add_game(store, g["key"], g["date"], {g["home"]: sides["home"], g["away"]: sides["away"]})
+        fails.pop(g["key"], None)
         ok += 1
+    if not fails:
+        store.pop("fail", None)
     common.save_json(rel, store)
-    print(f"{a.sport}：{ok}/{len(todo)} 試合をためた（未取得 {max(len(games) - len(store['seen']), 0)}）", flush=True)
+    print(f"{a.sport}：{ok}/{tried} 試合をためた（未取得 {max(len(games) - len(store['seen']), 0)}）", flush=True)
     return rc
 
 

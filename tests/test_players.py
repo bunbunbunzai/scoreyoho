@@ -287,3 +287,153 @@ def test_main_soccer(tmp_data, monkeypatch, capsys):
     assert st["teams"]["清水"][0]["date"] == "20261212"
     assert len(st["seen"]) == 2 and "::warning::" in capsys.readouterr().out
     assert net.calls[0] == JL and len(net.calls) == 1 + 10
+
+
+# ---- 一覧の形の見張りと、失敗の繰り返し ----
+def _soccer_net(lst, monkeypatch):
+    match = raw("jleague_match.html")
+    net = Net({JL: lst, **{g["url"]: match for g in players.parse_jleague_list(raw("jleague_list.html"))}})
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    return net
+
+
+def test_main_soccer_一覧に試合が無い_見出しはある_は合間として0(tmp_data, monkeypatch, capsys):
+    _soccer_net('<html><body><h1 class="p-basic-page-header__title">日程・結果</h1></body></html>', monkeypatch)
+    assert players.main(["--sport", "soccer"]) == 0
+    assert common.load_json("players/soccer.json")["teams"] == {}
+    assert "::warning::" not in capsys.readouterr().out
+
+
+def test_main_soccer_見出しが無ければ形が変わったとして1(tmp_data, monkeypatch, capsys):
+    _soccer_net(raw("jleague_list.html").replace("p-basic-page-header__title", "x"), monkeypatch)
+    assert players.main(["--sport", "soccer"]) == 1
+    assert "::warning::" in capsys.readouterr().out
+    assert common.load_json("players/soccer.json") is None
+    _soccer_net("", monkeypatch)
+    assert players.main(["--sport", "soccer"]) == 1
+
+
+def test_main_soccer_知らない区分の終了した試合は警告して1_対象外の区分は黙る(tmp_data, monkeypatch, capsys):
+    lst = raw("jleague_list.html")
+    _soccer_net(lst, monkeypatch)
+    players.main(["--sport", "soccer"])
+    out = capsys.readouterr().out
+    assert "u-21" not in out and "知らない大会" not in out                    # 見本には終了した u-21 の試合がある
+    (tmp_data / "players" / "soccer.json").unlink()
+    odd = lst.replace("/match/j1/2026/121201/", "/match/weird/2026/121201/")
+    _soccer_net(odd, monkeypatch)
+    assert players.main(["--sport", "soccer"]) == 1
+    out = capsys.readouterr().out
+    assert "::warning::" in out and "weird" in out
+    assert len(common.load_json("players/soccer.json")["seen"]) >= 1          # 知っている試合は進める
+
+
+def test_scan_jleague_list_の形():
+    r = players.scan_jleague_list(raw("jleague_list.html"))
+    assert r["shape_ok"] and r["unknown"] == [] and len(r["games"]) == 10
+    assert players.scan_jleague_list("") == {"shape_ok": False, "games": [], "unknown": []}
+
+
+def _basket_many(tmp_data, n, bad):
+    _bleague_data(tmp_data, {str(i): _fin(str(i), f"202612{i:02d}") for i in range(1, n + 1)})
+    box = raw("bleague_box_data.json")
+    pages = {}
+    for i in range(1, n + 1):
+        if str(i) not in bad:
+            pages[f"{S3}{i}/latestid"] = "1"
+            pages[f"{S3}{i}/1.json"] = box
+    return pages
+
+
+def test_main_basket_失敗が続く新しい試合が古い試合を止めない_試行は2Nまで(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    bad = {str(i) for i in range(20, 32)}                                     # 新しい12試合が取れない。古い19試合は取れる
+    net = Net(_basket_many(tmp_data, 31, bad))
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    assert players.main(["--sport", "basket", "--max", "6"]) == 1             # 新しい12試合の失敗
+    st = common.load_json("players/basket.json")
+    attempts = [u for u in net.calls if u.endswith("/latestid")]
+    assert len(attempts) <= 12                                                # 2N
+    assert len(st["seen"]) == 0                                               # 12回の試行は全部失敗（新しい順に12試合）
+    assert set(st["fail"].values()) == {1} and len(st["fail"]) == 12
+
+
+def test_main_basket_古い試合まで届いて成功を満たす(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    bad = {"31", "30", "29"}
+    net = Net(_basket_many(tmp_data, 31, bad))
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    players.main(["--sport", "basket", "--max", "4"])
+    st = common.load_json("players/basket.json")
+    assert st["seen"] == ["28", "27", "26", "25"]                             # 失敗3試合を飛ばして4成功
+    assert len([u for u in net.calls if u.endswith("/latestid")]) == 7
+
+
+def test_main_basket_3回失敗した試合は飛ばし_成功で数が消える(tmp_data, monkeypatch, capsys):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    pages = _basket_many(tmp_data, 3, {"3"})
+    net = Net(pages)
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    for n in (1, 2, 3):
+        players.main(["--sport", "basket", "--max", "1"])
+        assert common.load_json("players/basket.json")["fail"]["3"] == n
+    net.calls.clear()
+    capsys.readouterr()
+    players.main(["--sport", "basket", "--max", "5"])
+    out = capsys.readouterr().out
+    assert S3 + "3/latestid" not in net.calls                                  # 3回失敗した試合は取りに行かない
+    assert out.count("取れなかったので飛ばしている") == 1 and "1 試合" in out
+    st = common.load_json("players/basket.json")
+    assert st["fail"] == {"3": 3}
+    # 成功したら数が消える：数を2に戻し、取れる状態にして確かめる
+    st["fail"]["3"] = 2
+    common.save_json("players/basket.json", st)
+    pages[f"{S3}3/latestid"] = "1"
+    pages[f"{S3}3/1.json"] = raw("bleague_box_data.json")
+    players.main(["--sport", "basket", "--max", "5"])
+    st = common.load_json("players/basket.json")
+    assert "3" in st["seen"] and "fail" not in st
+
+
+def test_main_basket_latestidが404なら1試合1回だけ取る(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    _bleague_data(tmp_data, {"1": _fin("1", "20261210")})
+
+    class Sess:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, url, **kw):
+            self.calls.append((url, kw.get("attempts")))
+            raise __import__("requests").HTTPError("404")
+
+    s = Sess()
+    monkeypatch.setattr(players, "make_session", lambda: s)
+    players.main(["--sport", "basket"])
+    assert s.calls == [(S3 + "1/latestid", 1)]
+
+
+def test_PoliteSession_attempts_1はやり直さない(monkeypatch):
+    import requests
+    sess = common.PoliteSession(0.0)
+    n = []
+
+    def req(method, url, **kw):
+        n.append(kw)
+        raise requests.ConnectionError("x")
+
+    monkeypatch.setattr(sess.s, "request", req)
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    with __import__("pytest").raises(requests.ConnectionError):
+        sess.get("http://x/", attempts=1)
+    assert len(n) == 1 and "attempts" not in n[0]
+    n.clear()
+    with __import__("pytest").raises(requests.ConnectionError):
+        sess.get("http://x/")
+    assert len(n) == 3
+
+
+def test_既存の保存にfailが無くても_あっても動く():
+    store = {"teams": {}, "seen": [], "fail": {"x": 2}}
+    players.add_game(store, "k", "20261201", {"三遠": [p("A 一")]})
+    assert players.for_game(store, "三遠", "A東京", "basket") is None

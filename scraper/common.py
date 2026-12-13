@@ -46,8 +46,9 @@ class PoliteSession:
 
     def _send(self, method: str, url: str, **kw) -> requests.Response:
         kw.setdefault("timeout", 30)
+        attempts = kw.pop("attempts", 3)      # 1 なら、失敗してもやり直さず待たずにすぐ例外にする
         err = None
-        for attempt in range(3):
+        for attempt in range(attempts):
             self._wait()
             try:
                 r = self.s.request(method, url, **kw)
@@ -61,7 +62,8 @@ class PoliteSession:
             except requests.RequestException as e:
                 self._last = time.monotonic()
                 err = e
-                time.sleep(5 * (attempt + 1))
+                if attempts > 1:
+                    time.sleep(5 * (attempt + 1))
         raise err
 
     def get(self, url: str, **kw) -> requests.Response:
