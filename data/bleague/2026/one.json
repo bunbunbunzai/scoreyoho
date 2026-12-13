@@ -3821,6 +3821,19 @@
   "pref": "岩手県",
   "arena": "盛岡"
  },
+ "507454": {
+  "key": "507454",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "岩手",
+  "away": "金沢",
+  "home_score": 75,
+  "away_score": 73,
+  "state": "FINAL",
+  "pref": "岩手県",
+  "arena": "盛岡"
+ },
  "507455": {
   "key": "507455",
   "league": "B.ONE",
@@ -3834,6 +3847,19 @@
   "pref": "福島県",
   "arena": "ボンズA"
  },
+ "507456": {
+  "key": "507456",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "13:35",
+  "home": "福島",
+  "away": "青森",
+  "home_score": 89,
+  "away_score": 87,
+  "state": "FINAL",
+  "pref": "福島県",
+  "arena": "ボンズA"
+ },
  "507457": {
   "key": "507457",
   "league": "B.ONE",
@@ -3843,6 +3869,19 @@
   "away": "埼玉",
   "home_score": 82,
   "away_score": 74,
+  "state": "FINAL",
+  "pref": "埼玉県",
+  "arena": "越谷"
+ },
+ "507458": {
+  "key": "507458",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "越谷",
+  "away": "埼玉",
+  "home_score": 85,
+  "away_score": 79,
   "state": "FINAL",
   "pref": "埼玉県",
   "arena": "越谷"
@@ -3886,6 +3925,19 @@
   "pref": "新潟県",
   "arena": "アオーレ"
  },
+ "507464": {
+  "key": "507464",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "新潟",
+  "away": "山形",
+  "home_score": 102,
+  "away_score": 74,
+  "state": "FINAL",
+  "pref": "新潟県",
+  "arena": "アオーレ"
+ },
  "507465": {
   "key": "507465",
   "league": "B.ONE",
@@ -3895,6 +3947,19 @@
   "away": "香川",
   "home_score": 82,
   "away_score": 78,
+  "state": "FINAL",
+  "pref": "岐阜県",
+  "arena": "OKB"
+ },
+ "507466": {
+  "key": "507466",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "岐阜",
+  "away": "香川",
+  "home_score": 67,
+  "away_score": 72,
   "state": "FINAL",
   "pref": "岐阜県",
   "arena": "OKB"
@@ -3912,6 +3977,19 @@
   "pref": "静岡県",
   "arena": "浜松"
  },
+ "507468": {
+  "key": "507468",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "静岡",
+  "away": "東京Z",
+  "home_score": 77,
+  "away_score": 70,
+  "state": "FINAL",
+  "pref": "静岡県",
+  "arena": "浜松"
+ },
  "507469": {
   "key": "507469",
   "league": "B.ONE",
@@ -3921,6 +3999,19 @@
   "away": "奈良",
   "home_score": 90,
   "away_score": 62,
+  "state": "FINAL",
+  "pref": "岡山県",
+  "arena": "津山"
+ },
+ "507470": {
+  "key": "507470",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "岡山",
+  "away": "奈良",
+  "home_score": 83,
+  "away_score": 87,
   "state": "FINAL",
   "pref": "岡山県",
   "arena": "津山"
@@ -3938,6 +4029,19 @@
   "pref": "徳島県",
   "arena": "アスティ"
  },
+ "507472": {
+  "key": "507472",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "徳島",
+  "away": "FE名古屋",
+  "home_score": 83,
+  "away_score": 81,
+  "state": "FINAL",
+  "pref": "徳島県",
+  "arena": "アスティ"
+ },
  "507473": {
   "key": "507473",
   "league": "B.ONE",
@@ -3947,6 +4051,19 @@
   "away": "横浜EX",
   "home_score": 73,
   "away_score": 84,
+  "state": "FINAL",
+  "pref": "愛媛県",
+  "arena": "コミセン"
+ },
+ "507474": {
+  "key": "507474",
+  "league": "B.ONE",
+  "date": "20261213",
+  "tipoff": "14:05",
+  "home": "愛媛",
+  "away": "横浜EX",
+  "home_score": 77,
+  "away_score": 96,
   "state": "FINAL",
   "pref": "愛媛県",
   "arena": "コミセン"
