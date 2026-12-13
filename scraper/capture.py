@@ -118,7 +118,27 @@ def bleague_players(sess) -> None:
         body = t.get_text() or ""
         for m in re.finditer(r"boxscore|BoxScore|_contexts\.[A-Za-z]+\s*=", body):
             ctx.append(re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.start() + 700]))
-    save("bleague_box_script.txt", "\n\n".join(ctx[:60])[:200000])
+    for t in soup.find_all("script"):                        # 更新（ポーリング）まわりの前後
+        body = t.get_text() or ""
+        for m in re.finditer(r"errorCount|maxId|\.transfer|getBoxscore|get_boxscore|boxscore_|_boxscore", body):
+            ctx.append("POLL " + re.sub(r"\s+", " ", body[max(0, m.start() - 400):m.start() + 1200]))
+    srcs = [t["src"] for t in soup.find_all("script", src=True)]
+    print("script src 一覧:", flush=True)
+    for x in srcs:
+        print("  ", x, flush=True)
+    save("bleague_box_script.txt", "SRC\n" + "\n".join(srcs) + "\n\n" + "\n\n".join(ctx[:80])[:190000])
+    nj = 0
+    for x in srcs:
+        full = urljoin(url, "https:" + x if x.startswith("//") else x)
+        if re.match(r"https?://" + re.escape(BL_HOST) + r"/", full) and ".js" in full and nj < 6:
+            nj += 1
+            try:
+                body = sess.get(full).text
+                hits = [re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.start() + 700])
+                        for m in re.finditer(r"boxscore|BoxScore|\.json|s3|ajax|ScheduleKey", body)]
+                save(f"bleague_box_js_{nj}.txt", "URL: " + full + "\n" + "\n\n".join(hits[:40])[:150000])
+            except Exception as e:                           # noqa: BLE001
+                print("::warning::js が取れなかった", full, e, flush=True)
     classes = [e["data-class"] for e in soup.select("[data-class]")]
     print("data-class:", classes, flush=True)
     for dc in classes[:6]:
