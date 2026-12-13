@@ -359,7 +359,8 @@ def play_section(g: dict, pred: dict, options: list[dict], data: dict) -> str:
     動かすのは gamesim.js。自動では動かさない。"""
     d = json.dumps(play_data(g, pred, options, data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return (f'<section class="sec play" id="play"><h2>この試合をシミュレーションで見る</h2>'
-            f'<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。</p>'
+            f'<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。'
+            f'40分を約1分10秒に縮めて見せる（「ゆっくり」で約2分20秒）。</p>'
             f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
             f'<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
             f'<script src="/gamesim.js?v={_ver("gamesim.js")}" defer></script></section>')

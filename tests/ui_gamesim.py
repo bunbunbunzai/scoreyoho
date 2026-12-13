@@ -45,6 +45,39 @@ def check(cond: bool, label: str, fails: list[str]) -> None:
         fails.append(label)
 
 
+def pressed(pg, act: str) -> str | None:
+    return pg.locator(f".play-ctrl [data-act={act}]").get_attribute("aria-pressed")
+
+
+def played_seconds(pg, url: str, act: str | None) -> int:
+    """ページを開き直して、act（なければふつう）の速さで3秒動かしたときの、試合時計の進み（秒）。"""
+    pg.goto(url, wait_until="load")
+    if act:
+        pg.click(f".play-ctrl [data-act={act}]")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(3000)
+    m, s = pg.locator(".pb-clock").inner_text().split(":")
+    return 600 - (int(m) * 60 + int(s))
+
+
+def check_slow(b, url: str, fails: list[str]) -> None:
+    """「ゆっくり」のボタン：押したものだけが効き（aria-pressed は高々1つ）、同じものをもう一度押すとふつうに戻る。進みはふつうの半分。"""
+    pg = b.new_page()
+    pg.goto(url, wait_until="load")
+    state = lambda: tuple(pressed(pg, a) for a in ("slow", "x2", "x4"))
+    check(state() == ("false", "false", "false"), "(m) 速さのボタンは最初どれも押されていない", fails)
+    pg.click(".play-ctrl [data-act=slow]")
+    check(state() == ("true", "false", "false"), "(m) ゆっくりを押す → ゆっくりだけ true", fails)
+    pg.click(".play-ctrl [data-act=x2]")
+    check(state() == ("false", "true", "false"), "(m) ×2 を押す → ゆっくりは false", fails)
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.click(".play-ctrl [data-act=slow]")
+    check(state() == ("false", "false", "false"), "(m) ゆっくりを2回押す → ふつうに戻る", fails)
+    normal, slow = played_seconds(pg, url, None), played_seconds(pg, url, "slow")
+    check(normal > 0 and 0.4 <= slow / normal <= 0.6, f"(m) ゆっくりの進みはふつうの半分±20%（ふつう {normal}秒・ゆっくり {slow}秒）", fails)
+    pg.close()
+
+
 def main() -> int:
     SHOTS.mkdir(parents=True, exist_ok=True)
     fails: list[str] = []
@@ -56,6 +89,7 @@ def main() -> int:
         url = f"http://127.0.0.1:{PORT}{GAME}"
         with sync_playwright() as p:
             b = p.chromium.launch()
+            check_slow(b, url, fails)
             for label, vw, vh, dpr in (("pc", 1280, 900, 1), ("sp", 390, 844, 2)):
                 ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr)
                 pg = ctx.new_page()

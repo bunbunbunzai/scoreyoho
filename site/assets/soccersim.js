@@ -274,7 +274,10 @@
     };
   }
 
-  var api = { rng: rng, poisson: poisson, outcomeNo: outcomeNo, drawScore: drawScore, makeGame: makeGame, minuteLabel: minuteLabel,
+  /* 速さのボタン：押したものだけが効き、同じものをもう一度押すとふつう（1）に戻る。 */
+  function nextSpeed(cur, pressed) { return cur === pressed ? 1 : pressed; }
+
+  var api = { nextSpeed: nextSpeed, rng: rng, poisson: poisson, outcomeNo: outcomeNo, drawScore: drawScore, makeGame: makeGame, minuteLabel: minuteLabel,
               clockText: clockText, statsAt: statsAt, makeLegs: makeLegs, ballAt: ballAt, speaker: speaker, PW: PW, PH: PH };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SoccerSim = api;
@@ -417,11 +420,11 @@
       ctrl.append(b);
       return b;
     }
-    var bStart = btn("start", "試合開始"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
+    var bStart = btn("start", "試合開始"), bSlow = btn("slow", "ゆっくり"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
     btn("skip", "結果まで飛ばす");
     btn("again", "もう一度");
     var bSpeak = btn("speak", "読み上げ");
-    [bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    [bSlow, bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     rootEl.append(board, box, dir, tl, stats, log, ctrl, endSlot);
     var pitch = Pitch(box, names);
     var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
@@ -563,9 +566,9 @@
       if (!b) return;
       var act = b.getAttribute("data-act");
       if (act === "start") start();
-      else if (act === "x2" || act === "x4") {
-        var v = act === "x2" ? 2 : 4;
-        S.speed = S.speed === v ? 1 : v;
+      else if (act === "slow" || act === "x2" || act === "x4") {
+        S.speed = nextSpeed(S.speed, act === "slow" ? 0.5 : act === "x2" ? 2 : 4);
+        bSlow.setAttribute("aria-pressed", String(S.speed === 0.5));
         bX2.setAttribute("aria-pressed", String(S.speed === 2));
         bX4.setAttribute("aria-pressed", String(S.speed === 4));
       } else if (act === "skip") { if (S.done) return; skip(); }

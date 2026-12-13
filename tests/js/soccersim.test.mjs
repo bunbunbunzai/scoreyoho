@@ -176,3 +176,10 @@ test("speaker reads the newest waiting line and never cuts a line", () => {
   sp.stop();
   assert.ok(speaking);
 });
+
+test("nextSpeed：押したものだけが効き、同じものをもう一度でふつうに戻る", () => {
+  assert.equal(SS.nextSpeed(1, 0.5), 0.5);
+  assert.equal(SS.nextSpeed(0.5, 0.5), 1);
+  assert.equal(SS.nextSpeed(0.5, 2), 2);
+  assert.equal(SS.nextSpeed(4, 0.5), 0.5);
+});

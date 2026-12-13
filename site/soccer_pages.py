@@ -85,7 +85,7 @@ def play_section(g: dict, pred: dict, row: dict | None, ver: str) -> str:
     d = json.dumps(play_data(g, pred, row), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return ('<section class="sec play" id="play" data-sim="soccer"><h2>この試合をシミュレーションで見る</h2>'
             '<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。'
-            '90分を1分半ほどに縮めて見せる。丸は選手の位置のめやすで、実在の選手を表すものではない。</p>'
+            '90分を1分半ほどに縮めて見せる（「ゆっくり」で約3分）。丸は選手の位置のめやすで、実在の選手を表すものではない。</p>'
             f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
             '<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
             f'<script src="/soccersim.js?v={ver}" defer></script></section>')

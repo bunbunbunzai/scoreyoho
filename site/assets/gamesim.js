@@ -202,6 +202,8 @@
   }
 
   // ---- 画面（ブラウザのときだけ）：得点板・点差の推移・実況・操作・終わりの表示 ----
+  /* 速さのボタン：押したものだけが効き、同じものをもう一度押すとふつう（1）に戻る。 */
+  function nextSpeed(cur, pressed) { return cur === pressed ? 1 : pressed; }
   var RATE = 2400 / 70;                     // 試合の秒 / 実際の秒（40分を約70秒で見せる）
   var SVGNS = "http://www.w3.org/2000/svg", uid = 0;
 
@@ -460,11 +462,11 @@
       ctrl.append(b);
       return b;
     }
-    var bStart = btn("start", "試合開始"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
+    var bStart = btn("start", "試合開始"), bSlow = btn("slow", "ゆっくり"), bX2 = btn("x2", "×2"), bX4 = btn("x4", "×4");
     btn("skip", "結果まで飛ばす");
     btn("again", "もう一度");
     var bSpeak = btn("speak", "読み上げ");
-    [bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    [bSlow, bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     var endSlot = el("div", "play-end-slot");
     endSlot.setAttribute("aria-live", "polite");
     rootEl.append(board, courtBox, chart, log, ctrl, endSlot);
@@ -612,8 +614,9 @@
       applyUntil(0);
       S.raf = requestAnimationFrame(tick);
     }
-    function setSpeed(v, b) {
-      S.speed = S.speed === v ? 1 : v;
+    function setSpeed(v) {
+      S.speed = nextSpeed(S.speed, v);
+      bSlow.setAttribute("aria-pressed", String(S.speed === 0.5));
       bX2.setAttribute("aria-pressed", String(S.speed === 2));
       bX4.setAttribute("aria-pressed", String(S.speed === 4));
     }
@@ -622,6 +625,7 @@
       if (!b) return;
       var act = b.getAttribute("data-act");
       if (act === "start") { if (!S.running) start(); }
+      else if (act === "slow") setSpeed(0.5);
       else if (act === "x2") setSpeed(2);
       else if (act === "x4") setSpeed(4);
       else if (act === "skip") { if (S.running) finish(); }
@@ -634,7 +638,7 @@
     });
   }
 
-  var api = { rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
+  var api = { nextSpeed: nextSpeed, rng: rng, normal: normal, bandOf: bandOf, draw: draw, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
               speaker: speaker, court: { shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;

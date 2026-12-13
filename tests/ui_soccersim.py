@@ -14,6 +14,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -75,6 +76,38 @@ PIXELS = """() => { const cv = document.querySelector('canvas.play-court'); cons
   let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) >>> 0; return h; }"""
 
 
+def pressed(sec, act: str) -> str | None:
+    return sec.locator(f"button[data-act={act}]").get_attribute("aria-pressed")
+
+
+def played_minutes(pg, url: str, act: str | None) -> int:
+    """ページを開き直して、act（なければふつう）の速さで8秒動かしたときの、試合時計の進み（分）。"""
+    pg.goto(url, wait_until="load")
+    sec = pg.locator("section.play")
+    if act:
+        sec.locator(f"button[data-act={act}]").click()
+    sec.locator("button[data-act=start]").click()
+    pg.wait_for_timeout(8000)
+    return int(re.search(r"(\d+)分", sec.locator(".pb-clock").inner_text()).group(1)) - 1
+
+
+def check_slow(pg, url: str, fails: list[str]) -> None:
+    """「ゆっくり」のボタン：押したものだけが効き（aria-pressed は高々1つ）、同じものをもう一度押すとふつうに戻る。進みはふつうの半分。"""
+    pg.goto(url, wait_until="load")
+    sec = pg.locator("section.play")
+    state = lambda: tuple(pressed(sec, a) for a in ("slow", "x2", "x4"))
+    check(state() == ("false", "false", "false"), "(m) 速さのボタンは最初どれも押されていない", fails)
+    sec.locator("button[data-act=slow]").click()
+    check(state() == ("true", "false", "false"), "(m) ゆっくりを押す → ゆっくりだけ true", fails)
+    sec.locator("button[data-act=x4]").click()
+    check(state() == ("false", "false", "true"), "(m) ×4 を押す → ゆっくりは false", fails)
+    sec.locator("button[data-act=slow]").click()
+    sec.locator("button[data-act=slow]").click()
+    check(state() == ("false", "false", "false"), "(m) ゆっくりを2回押す → ふつうに戻る", fails)
+    normal, slow = played_minutes(pg, url, None), played_minutes(pg, url, "slow")
+    check(normal > 0 and 0.4 <= slow / normal <= 0.6, f"(m) ゆっくりの進みはふつうの半分±20%（ふつう {normal}分・ゆっくり {slow}分）", fails)
+
+
 def main() -> int:
     SHOTS.mkdir(parents=True, exist_ok=True)
     fails: list[str] = []
@@ -107,6 +140,9 @@ def main() -> int:
                 check(pg.evaluate(PIXELS) == h0, f"{label} (a) 押すまで絵が動かない", fails)
                 check(st["over"] <= 0, f"{label} (g) 横にはみ出さない（{st['over']}px）", fails)
                 sec.screenshot(path=str(SHOTS / f"ssim-{label}-0.png"))
+                if label == "pc":
+                    check_slow(pg, base + "/game/0441-20/", fails)
+                    pg.goto(base + "/game/0441-20/", wait_until="load")
 
                 sec.locator("button[data-act=start]").click()
                 pg.wait_for_timeout(2500)

@@ -217,3 +217,10 @@ test("speech never cuts a line off and reads the newest waiting line next", () =
   sp.say("e");
   assert.deepEqual(said(), ["a", "c", "d", "e"]);
 });
+
+test("nextSpeed：押したものだけが効き、同じものをもう一度でふつうに戻る", () => {
+  assert.equal(GS.nextSpeed(1, 0.5), 0.5);
+  assert.equal(GS.nextSpeed(0.5, 0.5), 1);
+  assert.equal(GS.nextSpeed(0.5, 2), 2);
+  assert.equal(GS.nextSpeed(4, 0.5), 0.5);
+});
