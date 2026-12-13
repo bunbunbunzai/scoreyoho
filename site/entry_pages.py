@@ -402,7 +402,7 @@ def guide_page(data: dict) -> dict:
         f'<li>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto")}でも、ネットで買える（利用登録は無料）。</li></ul></section>'
         '<section class="sec"><h2>このサイトの予報の読み方</h2><ul>'
         '<li><b>確率</b>：選択肢ごとの起きやすさ。全部を足すと100%になる。</li>'
-        '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>自信度</b>は、その3つがどのくらい当たりやすそうかの目安（A がいちばん高い）。バスケは3つの確率の合計、サッカーは両チームの得点の見込みの差で決まる。</li>'
+        '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>読みやすさ</b>は、その3つがどのくらい当たりやすそうかの目安で、晴れ・晴れときどきくもり・くもりの天気で表す（晴れがいちばん読みやすい）。バスケは3つの確率の合計、サッカーは両チームの得点の見込みの差で決まる。</li>'
         '<li><b>1万回くり返したら</b>：予報の確率どおりなら、どちらが何回勝つかを数にしたもの。</li>'
         '<li><b>シミュレーション</b>：予報の確率から抽選した1試合の例。実際の試合の結果ではない。</li>'
         '<li><b>答え合わせ</b>：◎〇▲を各200円で買ったものとして、外れた試合も含めて採点している。</li></ul>'
@@ -410,7 +410,7 @@ def guide_page(data: dict) -> dict:
         '<a href="/data/">点差とスコアの出方</a><a href="/teams/">チームの一覧</a></p></section>'
         f'<section class="sec"><h2>よくある質問</h2><dl class="faq">{faq}</dl></section>')
     return {"path": "/guide/", "title": f"はじめての方へ：1試合予想くじの仕組みと予報の読み方｜{config.SITE_NAME}",
-            "desc": "1口200円・1試合から買える予想くじの仕組み（選択肢、払戻の決まり方、締切、年齢の決まり）と、スコア予報の確率・◎〇▲・自信度の読み方。",
+            "desc": "1口200円・1試合から買える予想くじの仕組み（選択肢、払戻の決まり方、締切、年齢の決まり）と、スコア予報の確率・◎〇▲・読みやすさの読み方。",
             "body": body, "crumbs": [("はじめての方へ", "/guide/")], "banner": "guide",
             "ld": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                                                        for q, a in FAQ]}]}
@@ -422,7 +422,7 @@ BINS = [(0, 29, "〜29%"), (30, 34, "30〜34%"), (35, 39, "35〜39%"), (40, 100,
 FEW = 100       # 採点した試合がこれより少ないうちは「まだ数が少ない」と書く
 MIN_BASE = 30   # チームを見ない買い方：同じリーグの試合がこれだけたまってから比べる
 BACK_MIN = 5    # サッカーの当てはめ：両チームともこれだけ試合を終えてから数える
-CONF_MIN = 30   # 自信度 A と C を比べた一文を書くのに要る試合の数（それぞれ）
+CONF_MIN = 30   # 読みやすさの晴れ（自信度 A）とくもり（C）を比べた一文を書くのに要る試合の数（それぞれ）
 
 
 def accuracy_stats(rows: list[dict], preds: dict) -> dict:
@@ -447,12 +447,13 @@ def accuracy_stats(rows: list[dict], preds: dict) -> dict:
 
 
 def conf_stats(rows: list[dict], preds: dict) -> list[dict]:
-    """自信度（A・B・C）ごとの、◎〇▲の確率の合計の平均（avg）と、実際に当たった試合の数（hits）。試合の無い自信度は出さない。"""
+    """自信度（A・B・C）ごとの、◎〇▲の確率の合計の平均（avg）と、実際に当たった試合の数（hits）。試合の無い自信度は出さない。
+    key は自信度（A・B・C）、label は見せることば（読みやすさ：晴れ・晴れときどきくもり・くもり）。"""
     out = []
     for c in ("A", "B", "C"):
         s = accuracy_stats([r for r in rows if r.get("confidence") == c], preds)
         if s["n"]:
-            out.append({"label": c, "n": s["n"], "hits": s["hit3"], "avg": s["sum3"]})
+            out.append({"key": c, "label": sitekit.wx_label(c), "n": s["n"], "hits": s["hit3"], "avg": s["sum3"]})
     return out
 
 
@@ -514,20 +515,20 @@ def soccer_backtest(shist: dict, before: str, min_games: int = BACK_MIN) -> tupl
 
 def back_returns(rows: list[dict], preds: dict, payouts: dict) -> list[dict]:
     """過去の当てはめの、自信度ごとの回収率（◎〇▲を各200円。払戻はくじの実際の額）。払戻の分かる試合だけを数える。
-    {"label", "n", "hits", "stake", "ret"} の並び。試合の無い自信度は出さない。"""
+    {"key", "label", "n", "hits", "stake", "ret"} の並び（key は自信度、label は読みやすさのことば）。試合の無い自信度は出さない。"""
     out = []
     for c in ("A", "B", "C"):
         rs = [r for r in rows if r.get("confidence") == c and payouts.get(r["gid"])]
         if rs:
             hit = [r for r in rs if r["win_no"] in preds[r["gid"]]["marks"].values()]
-            out.append({"label": c, "n": len(rs), "hits": len(hit), "stake": 600 * len(rs), "ret": sum(payouts[r["gid"]] for r in hit)})
+            out.append({"key": c, "label": sitekit.wx_label(c), "n": len(rs), "hits": len(hit), "stake": 600 * len(rs), "ret": sum(payouts[r["gid"]] for r in hit)})
     return out
 
 
 def _ret_table(items: list[dict]) -> str:
     trs = "".join(f'<tr><th>{esc(b["label"])}</th><td class="num">{b["n"]}</td><td class="num">{_pct(b["hits"], b["n"])}</td>'
                   f'<td class="num">{b["ret"] / b["stake"] * 100:.1f}%</td></tr>' for b in items)
-    return ('<div class="scroll"><table class="tbl stat"><thead><tr><th>自信度</th><th class="num">試合</th>'
+    return ('<div class="scroll"><table class="tbl stat"><thead><tr><th>読みやすさ</th><th class="num">試合</th>'
             f'<th class="num">的中率</th><th class="num">回収率</th></tr></thead><tbody>{trs}</tbody></table></div>')
 
 
@@ -556,17 +557,17 @@ def _acc_section(title: str, s: dict) -> str:
 
 
 def _conf_reading(conf: list[dict]) -> str:
-    """自信度 A と C の当たった割合を比べた一文（どちらも CONF_MIN 試合以上あるときだけ）。"""
-    by = {c["label"]: c for c in conf}
+    """読みやすさの晴れ（自信度 A）とくもり（C）の当たった割合を比べた一文（どちらも CONF_MIN 試合以上あるときだけ）。"""
+    by = {c["key"]: c for c in conf}
     a, c = by.get("A"), by.get("C")
     if not a or not c or min(a["n"], c["n"]) < CONF_MIN:
         return ""
     diff = a["hits"] / a["n"] - c["hits"] / c["n"]
     if diff >= 0.03:
-        return "自信度の高い試合のほうが、よく当たっている。"
+        return "晴れの試合のほうが、くもりの試合よりよく当たっている。"
     if diff <= -0.03:
-        return "自信度の高い試合のほうがよく当たる、という結果にはなっていない。"
-    return "自信度による当たりやすさの差は、ほとんど出ていない。"
+        return "晴れの試合のほうがよく当たる、という結果にはなっていない。"
+    return "読みやすさによる当たりやすさの差は、ほとんど出ていない。"
 
 
 def _conf_section(rows: list[dict], preds: dict, few: bool) -> str:
@@ -575,11 +576,11 @@ def _conf_section(rows: list[dict], preds: dict, few: bool) -> str:
         for ver, vs in sitekit.split_by_model(rs, preds):
             conf = conf_stats(vs, preds)
             if conf:
-                parts += f'<h3 class="sub">{esc(name)}・{esc(ver)}</h3>{_acc_table("自信度", conf)}'
-    return ('<section class="sec"><h2>自信度ごとの当たり方</h2><p>自信度（A・B・C）は、バスケは◎〇▲の確率の合計、'
+                parts += f'<h3 class="sub">{esc(name)}・{esc(ver)}</h3>{_acc_table("読みやすさ", conf)}'
+    return (f'<section class="sec"><h2>読みやすさごとの当たり方</h2><p>読みやすさ（{sitekit.WX_ORDER}）は、バスケは◎〇▲の確率の合計、'
             f'サッカーは両チームの得点の見込みの差で決めている（{sitekit.MODEL2_DAY}に決め方を変えたので、前の式の予報と分けて載せる）。'
-            f'自信度の高い試合ほどよく当たっていれば、自信度は目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}'
-            + ('<p class="note">試合が少ないうちは、自信度ごとの数字は特に大きくぶれる。</p>' if parts and few else "") + "</section>")
+            f'晴れの試合ほどよく当たっていれば、読みやすさは目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}'
+            + ('<p class="note">試合が少ないうちは、読みやすさごとの数字は特に大きくぶれる。</p>' if parts and few else "") + "</section>")
 
 
 def _fav_section(rows: list[dict], data: dict) -> str:
@@ -619,14 +620,14 @@ def _back_section(data: dict) -> str:
     if s["n"]:
         conf = conf_stats(rows, preds)
         reading = _conf_reading(conf)
-        res = (f'<p>当てはめたのは{s["n"]}試合。{_hit_text(s)}</p>{_acc_table("自信度", conf)}'
-               + (f"<p>{reading}自信度は両チームの得点の見込みの差で決めていて、見込み（◎〇▲の確率の合計）は自信度によらずほぼ同じになる。</p>" if reading else ""))
+        res = (f'<p>当てはめたのは{s["n"]}試合。{_hit_text(s)}</p>{_acc_table("読みやすさ", conf)}'
+               + (f"<p>{reading}読みやすさは両チームの得点の見込みの差で決めていて、見込み（◎〇▲の確率の合計）は読みやすさによらずほぼ同じになる。</p>" if reading else ""))
         rets = back_returns(rows, preds, data.get("payouts") or {})
         if rets:
-            res += ('<h3 class="sub">自信度ごとの回収率（過去の当てはめ）</h3><p>同じ試合で、◎〇▲を各200円で買っていたらどうなったか。'
+            res += ('<h3 class="sub">読みやすさごとの回収率（過去の当てはめ）</h3><p>同じ試合で、◎〇▲を各200円で買っていたらどうなったか。'
                     f'払戻は、くじの実際の払戻金で計算した。</p>{_ret_table(rets)}'
-                    '<p class="note">どの自信度でも回収率は100%を下回っている。自信度は「当たりやすさの目安」で、買えば得をするという意味ではない。'
-                    '自信度の決め方は、この当てはめの結果を見て決めたので、これからの試合では差が小さくなることがある。</p>')
+                    '<p class="note">どの読みやすさでも回収率は100%を下回っている。読みやすさは「当たりやすさの目安」で、晴れでも買えば得をするという意味ではない。'
+                    '読みやすさの決め方は、この当てはめの結果を見て決めたので、これからの試合では差が小さくなることがある。</p>')
     else:
         res = "<p>当てはめられる試合がまだ無い。</p>"
     return ('<section class="sec"><h2>サッカー：過去の試合への当てはめ</h2><p>サッカーの予報は2026年12月に始めた。'
@@ -657,7 +658,7 @@ def accuracy_page(data: dict) -> dict:
             '<li>表の「見込み」は◎〇▲の確率の合計の平均、「実際」は◎〇▲のどれかが当たった試合の割合。2つが近いほど、確率は当てになる。</li>'
             '<li>確率の計算のしかたは<a href="/about/">予報の方法</a>に、選択肢ごとの今季の出方は<a href="/data/">点差とスコアの出方</a>に書いている。</li></ul></section>')
     return {"path": "/accuracy/", "title": f"予報の確かさ（確率は実際と合っているか）｜{config.SITE_NAME}",
-            "desc": "スコア予報の確率が実際の結果と合っているかの検証。◎〇▲の確率の合計や自信度ごとに、実際に当たった割合を、外れた試合も含めて載せている。",
+            "desc": "スコア予報の確率が実際の結果と合っているかの検証。◎〇▲の確率の合計や読みやすさごとに、実際に当たった割合を、外れた試合も含めて載せている。",
             "body": body, "crumbs": [("予報の確かさ", "/accuracy/")], "ld": [], "banner": "accuracy"}
 
 

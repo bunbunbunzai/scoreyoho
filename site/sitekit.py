@@ -107,11 +107,24 @@ def is_model2(pred: dict | None) -> bool:
     return bool(pred) and (pred.get("model") or 1) >= 2
 
 
+# 読みやすさ：◎〇▲がどのくらい当たりやすそうかの目安を、天気で見せる（2026-12-13 から。それまでは「自信度 A・B・C」と書いていた）。
+# 中身は自信度のまま（予報ファイルの confidence と、成績の記録の自信度の欄は A・B・C）。見せるときだけ天気に置き換える。
+# 値は (絵の名前, ことば)。絵は site/assets/img/wx-<名前>.png（stock/icons/ic-<名前>.png の写し）。
+WX = {"A": ("sun", "晴れ"), "B": ("sun-cloud", "晴れときどきくもり"), "C": ("cloud", "くもり")}
+WX_DAY = "2026年12月13日"     # 自信度 A・B・C を読みやすさ（天気）の表示に置き換えた日
+WX_ORDER = "晴れ・晴れときどきくもり・くもり"
+
+
+def wx_label(conf: str | None) -> str:
+    """自信度（A・B・C）を読みやすさのことば（晴れ・晴れときどきくもり・くもり）に。分からないものは空文字。"""
+    return WX.get(conf or "", ("", ""))[1]
+
+
 def conf_note(pred: dict | None) -> str:
-    """試合ページの自信度の横に書く、決め方の一言。"""
+    """試合ページの読みやすさの横に書く、決め方の一言。"""
     if is_soccer(pred) and is_model2(pred):
-        return "両チームの得点の見込みの差で決まる。差が小さいほど高く、A がいちばん高い"
-    return "◎〇▲の確率の合計で決まる。A がいちばん高い"
+        return "両チームの得点の見込みの差で決まる。差が小さいほどスコアが読みやすく、晴れがいちばん読みやすい"
+    return "◎〇▲の確率の合計で決まる。晴れがいちばん読みやすい"
 
 
 def split_by_model(rows: list[dict], preds: dict) -> list[tuple[str, list[dict]]]:

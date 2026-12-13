@@ -259,16 +259,18 @@ def test_day_row_waiting_vs_no_forecast():
 
 
 def test_about_page_states_confidence_rule(site):
-    """予報の方法のページの自信度の区切りは、forecast.py の値から書く（コードと説明がずれないように）。"""
+    """予報の方法のページの読みやすさ（もとの自信度）の区切りは、forecast.py の値から書く（コードと説明がずれないように）。"""
     import forecast
     t = (site / "about/index.html").read_text()
-    assert f"Aは{forecast.CONF_A}%以上、Bは{forecast.CONF_B}～{forecast.CONF_A - 1}%、Cは{forecast.CONF_B - 1}%以下" in t
-    assert "差が0.20未満ならA、0.40未満ならB" in t and "点差の帯ごとに確率を補正する" in t          # サッカーの決め方と、帯の補正
+    assert (f"晴れは{forecast.CONF_A}%以上、晴れときどきくもりは{forecast.CONF_B}～{forecast.CONF_A - 1}%、"
+            f"くもりは{forecast.CONF_B - 1}%以下") in t
+    assert "差が0.20未満なら晴れ、0.40未満なら晴れときどきくもり" in t and "点差の帯ごとに確率を補正する" in t   # サッカーの決め方と、帯の補正
+    assert "晴れがA、晴れときどきくもりがB、くもりがCにあたる" in t                                 # CSV は A・B・C のままなので対応を書く
 
 
 def test_confidence_note_and_split_by_formula():
     """試合ページの自信度の一言は、競技と式の版で変える。成績は、いまの式の予報と前の式の予報に分ける。"""
-    assert "得点の見込みの差" in sitekit.conf_note({"sport": "soccer", "model": 2})
+    assert "得点の見込みの差" in sitekit.conf_note({"sport": "soccer", "model": 2}) and "晴れがいちばん" in sitekit.conf_note({})
     assert "確率の合計" in sitekit.conf_note({"sport": "soccer"}) and "確率の合計" in sitekit.conf_note({"model": 2})
     rows = [{"gid": "a"}, {"gid": "b"}, {"gid": "c"}]
     parts = sitekit.split_by_model(rows, {"a": {"model": 2}, "b": {}})
@@ -983,3 +985,25 @@ def test_day_page_can_be_sorted_by_confidence(site):
     day = (site / "day/20261205/index.html").read_text()
     assert "data-confpick" in day and 'data-conf-mode="a"' in day and re.search(r'<tr data-conf="[ABC]">', day)
     assert "data-confpick" in (site / "app.js").read_text()
+
+
+# ---- 読みやすさ（2026-12-13）：自信度 A・B・C を天気（晴れ・晴れときどきくもり・くもり）で見せる ----
+
+def test_wx_label_maps_the_confidence_to_weather():
+    assert [sitekit.wx_label(c) for c in ("A", "B", "C", "", None, "X")] == ["晴れ", "晴れときどきくもり", "くもり", "", "", ""]
+
+
+def test_pages_show_weather_instead_of_the_letter_grade(site):
+    """一覧（日付のページ・トップ）と試合ページは、自信度の文字（A・B・C）の代わりに天気の絵とことばを出す。"""
+    day = (site / "day/20261205/index.html").read_text()
+    assert "<th>読みやすさ</th>" in day and "<th>自信度</th>" not in day and "自信度" not in day
+    assert re.search(r'<td><span class="wx"><img class="wx-ic" src="/img/wx-(sun|sun-cloud|cloud)-18\.webp\?v=\w+"[^>]*alt=""[^>]*>'
+                     r'(晴れ|晴れときどきくもり|くもり)</span></td>', day)
+    assert "晴れだけ" in day and "読みやすい順" in day
+    assert all((site / f"img/wx-{n}-{px}.webp").exists() for n in ("sun", "sun-cloud", "cloud") for px in (18, 36)
+               if f"wx-{n}-18" in day)
+    gid = re.search(r'href="/game/([\w-]+)/"', day).group(1)
+    game = (site / f"game/{gid}/index.html").read_text()
+    assert re.search(r'<p class="conf">読みやすさ <b><span class="wx">', game) and "自信度" not in game
+    for path in ("index.html", "results/index.html", "accuracy/index.html", "guide/index.html"):
+        assert "自信度" not in (site / path).read_text(), path

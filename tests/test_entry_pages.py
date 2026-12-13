@@ -208,7 +208,8 @@ def test_accuracy_by_confidence():
     marks = {"◎": 1, "〇": 2, "▲": 3}
     preds = {"a": {"probs": [20, 12, 10] + [0] * 13, "marks": marks}, "b": {"probs": [12, 10, 9] + [0] * 13, "marks": marks},
              "c": {"probs": [12, 10, 9] + [0] * 13, "marks": marks}, "d": {"probs": [18, 14, 10] + [0] * 13, "marks": marks}}
-    assert entry_pages.conf_stats(rows, preds) == [{"label": "A", "n": 2, "hits": 2, "avg": 42.0}, {"label": "C", "n": 1, "hits": 0, "avg": 31.0}]
+    assert entry_pages.conf_stats(rows, preds) == [{"key": "A", "label": "晴れ", "n": 2, "hits": 2, "avg": 42.0},
+                                                   {"key": "C", "label": "くもり", "n": 1, "hits": 0, "avg": 31.0}]
     assert entry_pages.conf_stats([], {}) == []
 
 
@@ -291,7 +292,7 @@ def test_accuracy_page(ssite):
     m = _main(ssite, "/accuracy/")
     assert "<h1>予報の確かさ</h1>" in m and "<h2>◎〇▲の確率と、実際に当たった割合</h2>" in m
     assert "採点した試合は2試合" in m and "まだ数が少ない" in m
-    for h2 in ("自信度ごとの当たり方", "勝敗の予報", "チームを見ない買い方との比べ", "サッカー：過去の試合への当てはめ", "確かめ方"):
+    for h2 in ("読みやすさごとの当たり方", "勝敗の予報", "チームを見ない買い方との比べ", "サッカー：過去の試合への当てはめ", "確かめ方"):
         assert f"<h2>{h2}</h2>" in m, h2
     assert "比べられる試合がまだ無い" in m and "当てはめられる試合がまだ無い" in m          # 見本は試合が少ない
     assert 'href="/results/"' in m and 'href="/about/"' in m and 'href="/data/"' in m
@@ -316,9 +317,10 @@ def test_accuracy_page_with_enough_games_shows_every_comparison():
     b = entry_pages.accuracy_page(data)["body"]
     assert "採点した試合は4試合" in b and "まだ数が少ない" in b
     assert "◎〇▲の確率の合計は平均65.0%で、実際にどれかが当たったのは50%（2試合）" in b
-    conf = re.search(r"<h2>自信度ごとの当たり方</h2>.*?</section>", b, re.S).group(0)
-    assert "<th>A</th><td class=\"num\">2</td>" in conf and "<th>B</th><td class=\"num\">1</td>" in conf and "<th>C</th><td class=\"num\">1</td>" in conf
-    assert "試合が少ないうちは、自信度ごとの数字は特に大きくぶれる" in conf
+    conf = re.search(r"<h2>読みやすさごとの当たり方</h2>.*?</section>", b, re.S).group(0)    # 自信度 A・B・C は天気のことばで見せる
+    assert "<th>晴れ</th><td class=\"num\">2</td>" in conf and "<th>晴れときどきくもり</th><td class=\"num\">1</td>" in conf
+    assert "<th>くもり</th><td class=\"num\">1</td>" in conf and "<th>A</th>" not in conf and "<th>読みやすさ</th>" in conf
+    assert "試合が少ないうちは、読みやすさごとの数字は特に大きくぶれる" in conf and "自信度" not in conf
     fav = re.search(r"<h2>勝敗の予報</h2>.*?</section>", b, re.S).group(0)
     assert "見込みは平均93.0%" in fav and "4試合中2試合（50%）" in fav
     base = re.search(r"<h2>チームを見ない買い方との比べ</h2>.*?</section>", b, re.S).group(0)
@@ -432,7 +434,8 @@ def test_back_returns_by_confidence_use_the_real_payouts():
             {"gid": "c", "win_no": 2, "confidence": "C"}, {"gid": "d", "win_no": 3, "confidence": "C"}]
     preds = {k: {"marks": marks} for k in "abcd"}
     out = entry_pages.back_returns(rows, preds, {"a": 900, "b": 5000, "c": 600})
-    assert out == [{"label": "A", "n": 2, "hits": 1, "stake": 1200, "ret": 900}, {"label": "C", "n": 1, "hits": 1, "stake": 600, "ret": 600}]
+    assert out == [{"key": "A", "label": "晴れ", "n": 2, "hits": 1, "stake": 1200, "ret": 900},
+                   {"key": "C", "label": "くもり", "n": 1, "hits": 1, "stake": 600, "ret": 600}]
     html = entry_pages._ret_table(out)
     assert "75.0%" in html and "100.0%" in html
     assert entry_pages.back_returns(rows, preds, {}) == []

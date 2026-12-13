@@ -24,7 +24,7 @@
   });
 })();
 
-// 自信度での並べ替え・絞り込み（日付のページの表と、トップの「今日の予報」）。無くてもページは読める。
+// 読みやすさでの並べ替え・絞り込み（日付のページの表と、トップの「今日の予報」）。行の data-conf は自信度（A＝晴れ・B・C）。無くてもページは読める。
 (function () {
   var rank = { A: 0, B: 1, C: 2 };
   document.addEventListener("DOMContentLoaded", function () {
