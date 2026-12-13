@@ -9372,6 +9372,18 @@
   "payout_yen": 1080,
   "sport": "soccer"
  },
+ "0442-23": {
+  "gid": "0442-23",
+  "home": "横浜FM",
+  "away": "長崎",
+  "status": "当せん",
+  "label": "横浜FM勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1200,
+  "sport": "soccer"
+ },
  "0442-2A": {
   "gid": "0442-2A",
   "home": "甲府",
@@ -9456,6 +9468,18 @@
   "payout_yen": 1180,
   "sport": "soccer"
  },
+ "0442-2H": {
+  "gid": "0442-2H",
+  "home": "山形",
+  "away": "八戸",
+  "status": "当せん",
+  "label": "八戸勝利 0-1",
+  "home_score": 0,
+  "away_score": 1,
+  "win_no": 8,
+  "payout_yen": 1280,
+  "sport": "soccer"
+ },
  "0442-2K": {
   "gid": "0442-2K",
   "home": "群馬",
@@ -9514,6 +9538,18 @@
   "away_score": 2,
   "win_no": 6,
   "payout_yen": 2440,
+  "sport": "soccer"
+ },
+ "0442-2P": {
+  "gid": "0442-2P",
+  "home": "熊本",
+  "away": "金沢",
+  "status": "当せん",
+  "label": "熊本勝利 2-0",
+  "home_score": 2,
+  "away_score": 0,
+  "win_no": 2,
+  "payout_yen": 1680,
   "sport": "soccer"
  },
  "0442-50": {
@@ -9658,6 +9694,17 @@
   "away_score": 77,
   "win_no": 2,
   "payout_yen": 1020
+ },
+ "0442-5D": {
+  "gid": "0442-5D",
+  "home": "名古屋D",
+  "away": "佐賀",
+  "status": "当せん",
+  "label": "名古屋D勝利15～19点差",
+  "home_score": 79,
+  "away_score": 62,
+  "win_no": 5,
+  "payout_yen": 740
  },
  "0442-5Q": {
   "gid": "0442-5Q",
