@@ -43,8 +43,11 @@ Object.defineProperty(window, "speechSynthesis", { configurable: true,
 
 
 def _players():
-    mk = lambda t: [{"n": f"{t}選手{i}・フルネーム", "s": f"{t}{i}", "pos": ""} for i in range(5)]
-    return {"home": mk("甲"), "away": mk("乙")}
+    # 実際の登録名に近い長さ（漢字の名字・長いカタカナ）。表示名は名字
+    home = ["山田 太郎", "ジョシュ・ホーキンソン", "佐藤 健", "ブラントリー", "鈴木 一郎"]
+    away = ["渡辺 大地", "ニック・メイヨ", "高橋 蓮", "ジャスティン・マーフィー", "伊藤 翔"]
+    return {"home": [{"n": n, "s": s, "pos": ""} for n, s in zip(home, ["山田", "ホーキンソン", "佐藤", "ブラントリー", "鈴木"])],
+            "away": [{"n": n, "s": s, "pos": ""} for n, s in zip(away, ["渡辺", "メイヨ", "高橋", "マーフィー", "伊藤"])]}
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -130,7 +133,7 @@ def check_names(b, url: str, plain_url: str, fails: list[str]) -> None:
     pg.locator(".play-court").screenshot(path=str(SDD / "task-6-mobile.png"))
     pg.click(".play-ctrl [data-act=skip]")
     txt = pg.evaluate("[...document.querySelectorAll('details.pe-log li')].map(l => l.textContent)")
-    check(any(("・甲" in t or "・乙" in t) for t in txt), "(n) 実況に「チーム名・表示名」が入る", fails)
+    check(any((("・山田" in t or "・ホーキンソン" in t or "・佐藤" in t or "・ブラントリー" in t or "・鈴木" in t or "・渡辺" in t or "・メイヨ" in t or "・高橋" in t or "・マーフィー" in t or "・伊藤" in t)) for t in txt), "(n) 実況に「チーム名・表示名」が入る", fails)
     ctx.close()
     ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     pg = ctx.new_page()
@@ -138,7 +141,7 @@ def check_names(b, url: str, plain_url: str, fails: list[str]) -> None:
     pg.click(".play-ctrl [data-act=start]")
     lines = pg.locator("details.pe-log li").all_inner_texts()
     check(pg.evaluate("document.querySelector('details.pe-log').open") is True
-          and any(("・甲" in t or "・乙" in t) for t in lines), "(n) 動きを減らす設定では「実況をすべて見る」に名前が入る", fails)
+          and any((("・山田" in t or "・ホーキンソン" in t or "・佐藤" in t or "・ブラントリー" in t or "・鈴木" in t or "・渡辺" in t or "・メイヨ" in t or "・高橋" in t or "・マーフィー" in t or "・伊藤" in t)) for t in lines), "(n) 動きを減らす設定では「実況をすべて見る」に名前が入る", fails)
     ctx.close()
 
 

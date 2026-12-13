@@ -269,6 +269,18 @@
   }
 
   /** 1回の攻撃の10人の位置（ゴールから見た形）と、ボールを持つ人の順番（最後がシュートを打つ人）。 */
+  /** D.players が両チームとも5人（n・s が文字列で s は空でない）そろっているときだけ、その一覧を返す。そうでなければ null（これまでと同じ表示）。 */
+  function rosterOf(D) {
+    var p = D && D.players;
+    if (!p || typeof p !== "object") return null;
+    var ok = function (xs) {
+      return Array.isArray(xs) && xs.length === 5 && xs.every(function (x) {
+        return x && typeof x === "object" && typeof x.n === "string" && typeof x.s === "string" && x.s !== "";
+      });
+    };
+    return ok(p.home) && ok(p.away) ? p : null;
+  }
+
   function isFt(kind) { return kind === "ft1" || kind === "ft2"; }
 
   /** 1試合の攻撃の一覧（出来事1つにつき1回。番号 i は game.events の並び）。コートも who の割り当ても、この番号で数える。 */
@@ -382,19 +394,25 @@
       ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(4, X(r)), 0, 2 * Math.PI);
       ctx.fillStyle = fill; ctx.fill();
     }
-    // 丸の下の名前（players があるとき）。ゆっくりなら10人全員、ふつう以上はボールを持つ丸だけ。下の端にかかる丸は上に出す
+    // 丸のそばの名前（players があるとき）。ゆっくりなら10人全員、ふつう以上はボールを持つ丸だけ。
+    // ホームは丸の下、アウェイは丸の上に出す（同じ位置の2人が重ならない）。はみ出すときだけ反対側へ。左右は枠の内に収め、背景色のふちを付ける
     function labels(offPos, defPos, shooter, team, other) {
-      var fs = Wp < 420 ? 9 : 10, n = 0;
-      ctx.font = fs + "px sans-serif"; ctx.fillStyle = color("--ink", "#16202c"); ctx.textAlign = "center";
-      function one(a, pl) {
+      var fs = Wp < 420 ? 9 : 10, n = 0, r = Math.max(4, X(.42));
+      ctx.font = fs + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+      var ink = color("--ink", "#14202e"), halo = color("--card", "#fff");
+      function one(a, pl, side) {
         if (!pl) return;
-        var r = Math.max(4, X(.42)), y = a[1] > 0 && Y(a[1]) + r + fs + 2 > Hp ? Y(a[1]) - r - 3 : Y(a[1]) + r + fs;
-        ctx.fillText(pl.s, X(a[0]), y); n++;
+        var below = side === "home", yb = Y(a[1]) + r + fs, ya = Y(a[1]) - r - 3, y = below ? yb : ya;
+        if (below && y > Hp - 2) y = ya; else if (!below && y - fs < 2) y = yb;
+        var hw = ctx.measureText(pl.s).width / 2 + 2, x = Math.max(hw, Math.min(Wp - hw, X(a[0])));
+        ctx.lineWidth = 3; ctx.strokeStyle = halo; ctx.strokeText(pl.s, x, y);
+        ctx.fillStyle = ink; ctx.fillText(pl.s, x, y); n++;
       }
+      var oSide = team, dSide = other;
       if (slow) {
-        offPos.forEach(function (a, i) { one(a, players[team][i]); });
-        defPos.forEach(function (a, i) { one(a, players[other][i]); });
-      } else one(offPos[shooter], players[team][shooter]);
+        offPos.forEach(function (a, i) { one(a, players[team][i], oSide); });
+        defPos.forEach(function (a, i) { one(a, players[other][i], dSide); });
+      } else one(offPos[shooter], players[team][shooter], oSide);
       window.__simLabels = n;
     }
     function frame(t) {
@@ -524,7 +542,7 @@
 
     var S = { game: null, lines: [], t: 0, speed: 1, raf: 0, last: 0, ei: 0, li: 0, running: false, speak: false,
               total: 2400, xmax: 2400, pts: [[0, 0]], court: null, bulk: false };
-    var roster = D.players && D.players.home && D.players.away ? D.players : null;
+    var roster = rosterOf(D);
     if (root.GameSimCourt) S.court = root.GameSimCourt(courtBox, names, roster);
     var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
 
@@ -694,7 +712,7 @@
   }
 
   var api = { nextSpeed: nextSpeed, rng: rng, normal: normal, bandOf: bandOf, draw: draw, assignPlayers: assignPlayers, commentary: commentary, DEFAULT_BANDS: DEFAULT_BANDS, mount: mount,
-              speaker: speaker, court: { possessions: possessions, shooterSlot: shooterSlot, shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
+              speaker: speaker, rosterOf: rosterOf, court: { possessions: possessions, shooterSlot: shooterSlot, shotSpot: shotSpot, ballOnShot: ballOnShot, ftSpots: ftSpots, layout: layout } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GameSim = api;
   if (typeof document !== "undefined") {

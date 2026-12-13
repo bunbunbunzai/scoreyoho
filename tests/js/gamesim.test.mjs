@@ -280,3 +280,32 @@ test("200試合で、得点した who が3種類以上", () => {
   for (let s = 0; s < 200; s++) GS.assignPlayers(GS.draw(P, s), s).events.forEach((e) => { if (e.pts > 0) seen.add(e.who); });
   assert.ok(seen.size >= 3, `who の種類 ${seen.size}`);
 });
+
+test("rosterOf：5人ずつそろった形だけ通し、崩れていれば null（名前は出さない）", () => {
+  const ok = mkP("x");
+  assert.equal(GS.rosterOf({ players: ok }), ok);
+  const cut = (f) => { const q = JSON.parse(JSON.stringify(ok)); f(q); return { players: q }; };
+  assert.equal(GS.rosterOf(cut((q) => q.away.pop())), null, "片方が4人");
+  assert.equal(GS.rosterOf(cut((q) => q.home.push(q.home[0]))), null, "6人");
+  assert.equal(GS.rosterOf(cut((q) => { delete q.home[2].s; })), null, "s が無い");
+  assert.equal(GS.rosterOf(cut((q) => { q.away[1].s = ""; })), null, "s が空");
+  assert.equal(GS.rosterOf(cut((q) => { q.away[1].n = 5; })), null, "n が文字列でない");
+  assert.equal(GS.rosterOf(cut((q) => { q.home[0] = null; })), null, "要素が null");
+  assert.equal(GS.rosterOf({ players: "x" }), null);
+  assert.equal(GS.rosterOf({ players: { home: ok.home } }), null);
+  assert.equal(GS.rosterOf({}), null);
+  assert.equal(GS.rosterOf(null), null);
+});
+
+test("攻撃の一覧：i 番目は i 番目の出来事（種類・チーム）で、コートが名前を出す丸は who と同じ", () => {
+  for (const seed of [2, 13, 77, 150]) {
+    const g = GS.assignPlayers(GS.draw(P, seed), seed), ps = GS.court.possessions(g);
+    assert.equal(ps.length, g.events.length);
+    g.events.forEach((e, i) => {
+      assert.equal(ps[i].kind, e.kind); assert.equal(ps[i].team, e.team); assert.equal(ps[i].q, e.q); assert.equal(ps[i].pts, e.pts);
+      if (!(e.pts > 0)) return;
+      const seq = GS.court.layout(ps[i].kind, i, e.who).seq;
+      assert.equal(seq[seq.length - 1], e.who, `seed ${seed} 攻撃${i}`);
+    });
+  }
+});
