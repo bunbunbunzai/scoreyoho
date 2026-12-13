@@ -7059,6 +7059,46 @@
   "away_score": 0,
   "status": "当せん"
  },
+ "0442-24": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "京都",
+  "away": "千葉",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0442-25": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "岡山",
+  "away": "柏",
+  "home_score": 0,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0442-26": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "広島",
+  "away": "鹿島",
+  "home_score": 3,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-27": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "浦和",
+  "away": "川崎F",
+  "home_score": 0,
+  "away_score": 3,
+  "status": "当せん"
+ },
  "0442-2A": {
   "date": "20261212",
   "league": "J2リーグ",
@@ -7139,6 +7179,26 @@
   "away_score": 1,
   "status": "当せん"
  },
+ "0442-2I": {
+  "date": "20261213",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "湘南",
+  "away": "今治",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-2J": {
+  "date": "20261213",
+  "league": "J2リーグ",
+  "section": "第22節",
+  "home": "磐田",
+  "away": "新潟",
+  "home_score": 0,
+  "away_score": 6,
+  "status": "当せん"
+ },
  "0442-2K": {
   "date": "20261212",
   "league": "J3リーグ",
@@ -7197,6 +7257,46 @@
   "away": "金沢",
   "home_score": 2,
   "away_score": 0,
+  "status": "当せん"
+ },
+ "0442-2Q": {
+  "date": "20261213",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "栃木SC",
+  "away": "岐阜",
+  "home_score": 3,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0442-2R": {
+  "date": "20261213",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "讃岐",
+  "away": "愛媛",
+  "home_score": 1,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0442-2S": {
+  "date": "20261213",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "高知",
+  "away": "山口",
+  "home_score": 2,
+  "away_score": 3,
+  "status": "当せん"
+ },
+ "0442-2T": {
+  "date": "20261213",
+  "league": "J3リーグ",
+  "section": "第22節",
+  "home": "鹿児島",
+  "away": "松本",
+  "home_score": 2,
+  "away_score": 2,
   "status": "当せん"
  }
 }

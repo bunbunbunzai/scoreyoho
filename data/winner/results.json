@@ -9384,6 +9384,54 @@
   "payout_yen": 1200,
   "sport": "soccer"
  },
+ "0442-24": {
+  "gid": "0442-24",
+  "home": "京都",
+  "away": "千葉",
+  "status": "当せん",
+  "label": "千葉勝利 1-3",
+  "home_score": 1,
+  "away_score": 3,
+  "win_no": 12,
+  "payout_yen": 2180,
+  "sport": "soccer"
+ },
+ "0442-25": {
+  "gid": "0442-25",
+  "home": "岡山",
+  "away": "柏",
+  "status": "当せん",
+  "label": "引き分け 0-0",
+  "home_score": 0,
+  "away_score": 0,
+  "win_no": 15,
+  "payout_yen": 2360,
+  "sport": "soccer"
+ },
+ "0442-26": {
+  "gid": "0442-26",
+  "home": "広島",
+  "away": "鹿島",
+  "status": "当せん",
+  "label": "広島勝利 3-1",
+  "home_score": 3,
+  "away_score": 1,
+  "win_no": 5,
+  "payout_yen": 1600,
+  "sport": "soccer"
+ },
+ "0442-27": {
+  "gid": "0442-27",
+  "home": "浦和",
+  "away": "川崎F",
+  "status": "当せん",
+  "label": "川崎F勝利 0-3",
+  "home_score": 0,
+  "away_score": 3,
+  "win_no": 11,
+  "payout_yen": 3560,
+  "sport": "soccer"
+ },
  "0442-2A": {
   "gid": "0442-2A",
   "home": "甲府",
@@ -9480,6 +9528,30 @@
   "payout_yen": 1280,
   "sport": "soccer"
  },
+ "0442-2I": {
+  "gid": "0442-2I",
+  "home": "湘南",
+  "away": "今治",
+  "status": "当せん",
+  "label": "湘南勝利 2-1",
+  "home_score": 2,
+  "away_score": 1,
+  "win_no": 3,
+  "payout_yen": 1000,
+  "sport": "soccer"
+ },
+ "0442-2J": {
+  "gid": "0442-2J",
+  "home": "磐田",
+  "away": "新潟",
+  "status": "当せん",
+  "label": "新潟勝利 4得点以上",
+  "home_score": 0,
+  "away_score": 6,
+  "win_no": 14,
+  "payout_yen": 2220,
+  "sport": "soccer"
+ },
  "0442-2K": {
   "gid": "0442-2K",
   "home": "群馬",
@@ -9550,6 +9622,54 @@
   "away_score": 0,
   "win_no": 2,
   "payout_yen": 1680,
+  "sport": "soccer"
+ },
+ "0442-2Q": {
+  "gid": "0442-2Q",
+  "home": "栃木SC",
+  "away": "岐阜",
+  "status": "当せん",
+  "label": "引き分け 3-3以上",
+  "home_score": 3,
+  "away_score": 3,
+  "win_no": 18,
+  "payout_yen": 4100,
+  "sport": "soccer"
+ },
+ "0442-2R": {
+  "gid": "0442-2R",
+  "home": "讃岐",
+  "away": "愛媛",
+  "status": "当せん",
+  "label": "愛媛勝利 1-2",
+  "home_score": 1,
+  "away_score": 2,
+  "win_no": 10,
+  "payout_yen": 1180,
+  "sport": "soccer"
+ },
+ "0442-2S": {
+  "gid": "0442-2S",
+  "home": "高知",
+  "away": "山口",
+  "status": "当せん",
+  "label": "山口勝利 2-3",
+  "home_score": 2,
+  "away_score": 3,
+  "win_no": 13,
+  "payout_yen": 4200,
+  "sport": "soccer"
+ },
+ "0442-2T": {
+  "gid": "0442-2T",
+  "home": "鹿児島",
+  "away": "松本",
+  "status": "当せん",
+  "label": "引き分け 2-2",
+  "home_score": 2,
+  "away_score": 2,
+  "win_no": 17,
+  "payout_yen": 2660,
   "sport": "soccer"
  },
  "0442-50": {
@@ -9706,6 +9826,61 @@
   "win_no": 5,
   "payout_yen": 740
  },
+ "0442-5E": {
+  "gid": "0442-5E",
+  "home": "島根",
+  "away": "琉球",
+  "status": "当せん",
+  "label": "島根勝利10～14点差",
+  "home_score": 90,
+  "away_score": 80,
+  "win_no": 4,
+  "payout_yen": 1460
+ },
+ "0442-5F": {
+  "gid": "0442-5F",
+  "home": "A千葉",
+  "away": "仙台",
+  "status": "当せん",
+  "label": "仙台勝利30点差以上",
+  "home_score": 74,
+  "away_score": 105,
+  "win_no": 16,
+  "payout_yen": 1140
+ },
+ "0442-5G": {
+  "gid": "0442-5G",
+  "home": "信州",
+  "away": "大阪",
+  "status": "当せん",
+  "label": "大阪勝利4～6点差",
+  "home_score": 66,
+  "away_score": 72,
+  "win_no": 10,
+  "payout_yen": 1140
+ },
+ "0442-5H": {
+  "gid": "0442-5H",
+  "home": "富山",
+  "away": "横浜BC",
+  "status": "当せん",
+  "label": "富山勝利25～29点差",
+  "home_score": 101,
+  "away_score": 75,
+  "win_no": 7,
+  "payout_yen": 720
+ },
+ "0442-5I": {
+  "gid": "0442-5I",
+  "home": "秋田",
+  "away": "千葉J",
+  "status": "当せん",
+  "label": "千葉J勝利20～24点差",
+  "home_score": 90,
+  "away_score": 114,
+  "win_no": 14,
+  "payout_yen": 1140
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
@@ -9826,5 +10001,104 @@
   "away_score": 72,
   "win_no": 2,
   "payout_yen": 1400
+ },
+ "0442-61": {
+  "gid": "0442-61",
+  "home": "福島",
+  "away": "青森",
+  "status": "当せん",
+  "label": "福島勝利1～3点差",
+  "home_score": 89,
+  "away_score": 87,
+  "win_no": 1,
+  "payout_yen": 2140
+ },
+ "0442-62": {
+  "gid": "0442-62",
+  "home": "静岡",
+  "away": "東京Z",
+  "status": "当せん",
+  "label": "静岡勝利7～9点差",
+  "home_score": 77,
+  "away_score": 70,
+  "win_no": 3,
+  "payout_yen": 880
+ },
+ "0442-63": {
+  "gid": "0442-63",
+  "home": "岐阜",
+  "away": "香川",
+  "status": "当せん",
+  "label": "香川勝利4～6点差",
+  "home_score": 67,
+  "away_score": 72,
+  "win_no": 10,
+  "payout_yen": 1100
+ },
+ "0442-64": {
+  "gid": "0442-64",
+  "home": "新潟",
+  "away": "山形",
+  "status": "当せん",
+  "label": "新潟勝利25～29点差",
+  "home_score": 102,
+  "away_score": 74,
+  "win_no": 7,
+  "payout_yen": 760
+ },
+ "0442-65": {
+  "gid": "0442-65",
+  "home": "越谷",
+  "away": "埼玉",
+  "status": "当せん",
+  "label": "越谷勝利4～6点差",
+  "home_score": 85,
+  "away_score": 79,
+  "win_no": 2,
+  "payout_yen": 1280
+ },
+ "0442-66": {
+  "gid": "0442-66",
+  "home": "岩手",
+  "away": "金沢",
+  "status": "当せん",
+  "label": "岩手勝利1～3点差",
+  "home_score": 75,
+  "away_score": 73,
+  "win_no": 1,
+  "payout_yen": 1900
+ },
+ "0442-67": {
+  "gid": "0442-67",
+  "home": "愛媛",
+  "away": "横浜EX",
+  "status": "当せん",
+  "label": "横浜EX勝利15～19点差",
+  "home_score": 77,
+  "away_score": 96,
+  "win_no": 13,
+  "payout_yen": 640
+ },
+ "0442-68": {
+  "gid": "0442-68",
+  "home": "徳島",
+  "away": "FE名古屋",
+  "status": "当せん",
+  "label": "徳島勝利1～3点差",
+  "home_score": 83,
+  "away_score": 81,
+  "win_no": 1,
+  "payout_yen": 1340
+ },
+ "0442-69": {
+  "gid": "0442-69",
+  "home": "岡山",
+  "away": "奈良",
+  "status": "当せん",
+  "label": "奈良勝利4～6点差",
+  "home_score": 83,
+  "away_score": 87,
+  "win_no": 10,
+  "payout_yen": 3740
  }
 }
