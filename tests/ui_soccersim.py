@@ -5,6 +5,10 @@
 (d) ×4 で最後まで動かすと、終わりの欄が1つ出て、得点板・得点の一覧・時間の帯の印がそろう (e) 結果まで飛ばす／もう一度
 (f) 動きを減らす設定では、試合開始の直後に終わりの欄 (g) 幅390pxで横にはみ出さない (h) コンソールのエラーが0
 (i) 結果のある試合は、終わりの欄に実際の結果が出る。写真は /home/claude/shots/ssim-*.png。
+(n) 選手名：players つきのページでは、ゆっくりなら丸の下・上に22人分、ふつうならボールを持つ側の1人分の名前が描かれ（window.__simLabels）、
+    実況・得点の一覧にも「チーム名・表示名」が入る。players の無いページでは名前が出ない。
+    写真は .superpowers/sdd/.../task-7-mobile.png（375px・ゆっくり）・task-7-desktop.png（ゆっくり）・task-7-normal.png（ふつう）。
+環境変数 UI_CHROME にブラウザの実行ファイル（例 /usr/bin/google-chrome）を入れると、それで起動する。
 
 使い方：python3 tests/ui_soccersim.py（リポジトリの直下から）
 """
@@ -31,6 +35,16 @@ import test_site_soccer as ts  # noqa: E402
 
 PORT = 8769
 SHOTS = Path("/home/claude/shots")
+SDD = REPO / ".superpowers/sdd/2026-12-13-sim-slow-and-player-names"
+NAMES = [("ゴールキーパー", "GK"), ("山田太郎", "DF"), ("鈴木一朗", "DF"), ("佐々木健", "DF"), ("マテウス サヴィオ", "DF"), ("田中碧", "MF"),
+         ("久保建英", "MF"), ("遠藤航", "MF"), ("小林祐希", "MF"), ("レオ セアラ", "FW"), ("上田綺世", "FW")]
+
+
+def _players():
+    mk = lambda t: [{"n": n, "s": n, "pos": pos} for n, pos in NAMES]
+    out = {"home": mk("h"), "away": mk("a")}
+    out["away"][4]["s"], out["away"][9]["s"] = "ジョシュ・ホーキンソン", "アンデルソン ロペス"
+    return out
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -108,6 +122,57 @@ def check_slow(pg, url: str, fails: list[str]) -> None:
     check(normal > 0 and 0.4 <= slow / normal <= 0.6, f"(m) ゆっくりの進みはふつうの半分±20%（ふつう {normal}分・ゆっくり {slow}分）", fails)
 
 
+def check_names(b, url: str, plain_url: str, fails: list[str]) -> None:
+    """(n) 選手名。players つきのページ（url）と、無いページ（plain_url）。"""
+    labels = lambda pg: pg.evaluate("window.__simLabels")
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(plain_url, wait_until="load")
+    check('"players"' not in pg.locator(".play-data").inner_text(), "(n) players の無いページには players が入っていない", fails)
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(800)
+    check(not (labels(pg) or 0), f"(n) players が無ければ名前を描かない（{labels(pg)}）", fails)
+    pg.close()
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(1500)
+    n_normal = labels(pg)
+    check(n_normal == 1, f"(n) ふつうの速さではボールを持つ側の1人分だけ名前が描かれる（{n_normal}）", fails)
+    pg.locator("section.play").scroll_into_view_if_needed()
+    pg.locator("section.play").screenshot(path=str(SDD / "task-7-normal.png"))
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.wait_for_timeout(500)
+    n_slow = labels(pg)
+    check(n_slow == 22, f"(n) ゆっくりでは22人分の名前が描かれる（{n_slow}）", fails)
+    pg.locator("section.play").screenshot(path=str(SDD / "task-7-desktop.png"))
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.wait_for_timeout(300)
+    check(labels(pg) == 1, f"(n) ゆっくりを解くと1人分に戻る（{labels(pg)}）", fails)
+    pg.close()
+    ctx = b.new_context(viewport={"width": 375, "height": 800}, device_scale_factor=2)
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=slow]")
+    pg.click(".play-ctrl [data-act=start]")
+    pg.wait_for_timeout(1500)
+    check(labels(pg) == 22, f"(n) 幅375pxでもゆっくりは22人分（{labels(pg)}）", fails)
+    pg.locator("section.play").scroll_into_view_if_needed()
+    pg.locator("section.play").screenshot(path=str(SDD / "task-7-mobile.png"))
+    pg.click(".play-ctrl [data-act=skip]")
+    txt = pg.evaluate("[...document.querySelectorAll('.play-end p')].map(l => l.textContent)")
+    goals = [t for t in txt if t.startswith("得点：") and t != "得点：なし"]
+    check(not goals or any(n in goals[0] for n, _ in NAMES[1:] + [("ジョシュ・ホーキンソン", ""), ("アンデルソン ロペス", "")]),
+          f"(n) 得点の一覧に表示名が入る（{goals}）", fails)
+    ctx.close()
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="load")
+    pg.click(".play-ctrl [data-act=start]")
+    check(pg.evaluate("document.querySelectorAll('.play-end').length") == 1, "(n) 動きを減らす設定でも終わりまで通る", fails)
+    ctx.close()
+
+
 def main() -> int:
     SHOTS.mkdir(parents=True, exist_ok=True)
     fails: list[str] = []
@@ -117,11 +182,22 @@ def main() -> int:
         root, out = Path(tmp) / "root", Path(tmp) / "site"
         make_root(root)
         build.main(root=root, out=out)
+        out_pl = Path(tmp) / "site_players"
+        orig = build.players.for_game
+        build.players.for_game = lambda store, h, a, sport: _players() if sport == "soccer" else orig(store, h, a, sport)
+        try:
+            build.main(root=root, out=out_pl)
+        finally:
+            build.players.for_game = orig
+        srv2 = http.server.ThreadingHTTPServer(("127.0.0.1", PORT + 1), functools.partial(_Quiet, directory=str(out_pl)))
+        threading.Thread(target=srv2.serve_forever, daemon=True).start()
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(_Quiet, directory=str(out)))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{PORT}"
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get("UI_CHROME") or None)
+            SDD.mkdir(parents=True, exist_ok=True)
+            check_names(b, f"http://127.0.0.1:{PORT + 1}/game/0441-20/", f"{base}/game/0441-20/", fails)
             for label, vw, vh, dpr, scheme in (("pc", 1280, 900, 1, "light"), ("sp", 390, 844, 2, "dark")):
                 ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr, color_scheme=scheme, locale="ja-JP")
                 pg = ctx.new_page()
@@ -203,6 +279,7 @@ def main() -> int:
             ctx.close()
             b.close()
         srv.shutdown()
+        srv2.shutdown()
     print("全部OK" if not fails else f"NG {len(fails)} 件：" + " / ".join(fails), flush=True)
     return 1 if fails else 0
 

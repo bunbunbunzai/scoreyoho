@@ -183,3 +183,89 @@ test("nextSpeed：押したものだけが効き、同じものをもう一度�
   assert.equal(SS.nextSpeed(0.5, 2), 2);
   assert.equal(SS.nextSpeed(4, 0.5), 0.5);
 });
+
+// ---- 選手名（D.players があるとき）----
+const POS = ["GK", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "FW", "FW"];
+const mkSide = (t) => POS.map((pos, i) => ({ n: `${t}選手${i}フルネーム`, s: `${t}${i}`, pos }));
+const DP = { ...D, players: { home: mkSide("甲"), away: mkSide("乙") } };
+const allShort = [...DP.players.home, ...DP.players.away].map((p) => p.s);
+
+test("players do not change the draw (score, times, types, sides)", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const a = SS.makeGame(D, seed), b = SS.makeGame(DP, seed);
+    assert.deepEqual(b.score, a.score);
+    assert.equal(b.no, a.no);
+    assert.deepEqual(b.stats, a.stats);
+    assert.deepEqual(b.events.map((e) => [e.t, e.type, e.side]), a.events.map((e) => [e.t, e.type, e.side]));
+    assert.deepEqual(SS.makeLegs(b, seed), SS.makeLegs(a, seed));
+  }
+});
+
+test("without players (or with a short roster) the text is unchanged and has no who", () => {
+  const short = { ...D, players: { home: mkSide("甲"), away: mkSide("乙").slice(0, 10) } };
+  for (let seed = 1; seed <= 20; seed++) {
+    const a = SS.makeGame(D, seed), b = SS.makeGame(short, seed);
+    assert.deepEqual(b, a);
+    assert.ok(a.events.every((e) => !("who" in e)));
+  }
+});
+
+test("shots and goals carry who and the display name; the others stay team-only", () => {
+  let shots = 0, goals = 0;
+  const seen = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = SS.makeGame(DP, seed), plain = SS.makeGame(D, seed);
+    g.events.forEach((e, i) => {
+      if (SHOTS.includes(e.type)) {
+        shots++;
+        assert.ok(Number.isInteger(e.who) && e.who >= 1 && e.who <= 10, `who=${e.who}`);   // GK（0）にならない
+        seen.add(e.who);
+        const nm = (e.side === "home" ? "柏" : "福岡") + "・" + DP.players[e.side][e.who].s;
+        assert.ok(e.text.startsWith(e.type === "goal" ? "ゴール！" + nm + "が" : nm + "、"), e.text);
+        if (e.type === "goal") goals++;
+        assert.equal(e.text.replace(nm, e.side === "home" ? "柏" : "福岡"), plain.events[i].text);   // 名前を除けば同じ文
+      } else {
+        assert.ok(!("who" in e));
+        assert.equal(e.text, plain.events[i].text);
+        assert.ok(!allShort.some((s) => e.text.includes(s)), e.text);
+      }
+    });
+  }
+  assert.ok(shots > 500 && goals > 100);
+  assert.ok(seen.size === 10);
+});
+
+test("shooter weights favour forwards over defenders", () => {
+  const c = { FW: 0, MF: 0, DF: 0 };
+  for (let seed = 1; seed <= 400; seed++) SS.makeGame(DP, seed).events.forEach((e) => { if (e.who != null) c[POS[e.who]]++; });
+  // 重みは FW 5・MF 3・DF 1、人数は 2・4・4 → 1人あたりで FW > MF > DF
+  assert.ok(c.FW / 2 > c.MF / 4 && c.MF / 4 > c.DF / 4, JSON.stringify(c));
+});
+
+test("same seed, same names", () => {
+  assert.deepEqual(SS.makeGame(DP, 5), SS.makeGame(DP, 5));
+});
+
+test("malformed rosters are treated as no players at all", () => {
+  const good = { home: mkSide("甲"), away: mkSide("乙") };
+  const noS = mkSide("乙"); delete noS[3].s;
+  const emptyS = mkSide("乙"); emptyS[2].s = "";
+  const noN = mkSide("乙"); delete noN[1].n;
+  const bad = [
+    { home: good.home, away: good.away.slice(0, 10) },
+    { home: good.home, away: noS },
+    { home: good.home, away: emptyS },
+    { home: good.home, away: noN },
+    { home: good.home },
+    { home: good.home, away: [...good.away, good.away[0]] },
+    "x", 5, null, [],
+  ];
+  for (const players of bad) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const a = SS.makeGame(D, seed), b = SS.makeGame({ ...D, players }, seed);
+      assert.deepEqual(b, a);
+      assert.equal(SS.rosterOf({ ...D, players }), null);
+    }
+  }
+  assert.ok(SS.rosterOf(DP));
+});

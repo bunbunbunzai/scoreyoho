@@ -1,5 +1,6 @@
 /* サッカーの試合シミュレーション：予報と同じ見込み（ホームとアウェイの得点の見込み lh・la。独立なポアソン分布）で1試合を抽選し、
-   得点板・上から見たピッチ・実況で見せる。選手の名前・背番号・顔・ロゴは出さない（丸と色だけ）。
+   得点板・上から見たピッチ・実況で見せる。背番号・顔・ロゴは出さない。選手名は、ページの JSON に players があるときだけ、
+   シュートとゴールの実況・ゴールの帯・得点の一覧・ピッチの丸の下に出す（どの選手かは抽選とは別の乱数で決める）。
    前半は計算（DOM に触らない。Node のテストでは module.exports）、後半は画面（ブラウザでは window.SoccerSim）。 */
 (function (root) {
   "use strict";
@@ -58,9 +59,31 @@
     yellow: ["ファウルで警告（イエローカード）"]
   };
 
-  /** 1試合ぶんの出来事を作る。D は {home, away, lh, la}。forced にスコア [h, a] を渡すと、そのスコアの試合にする（テスト用）。 */
+  var WHO_W = { FW: 5, MF: 3, DF: 1, GK: 0 };   // シュートを打つ選手の重み
+  /** D.players が両チームとも11人そろっているときだけ、その一覧を返す。そうでなければ null（これまでと同じ表示）。 */
+  function rosterOf(D) {
+    var p = D && D.players;
+    if (!p || typeof p !== "object") return null;
+    var ok = function (xs) {
+      return Array.isArray(xs) && xs.length === 11 && xs.every(function (x) {
+        return x && typeof x === "object" && typeof x.n === "string" && typeof x.s === "string" && x.s !== "";
+      });
+    };
+    return ok(p.home) && ok(p.away) ? p : null;
+  }
+  /** 誰のシュートか（0〜10）。重みは FW 5・MF 3・DF 1・GK 0。 */
+  function pickShooter(r2, list) {
+    var w = list.map(function (pl) { return WHO_W[pl && pl.pos] || 0; }), sum = w.reduce(function (a, b) { return a + b; }, 0);
+    if (sum <= 0) return 1 + Math.floor(r2() * 10);
+    var u = r2() * sum;
+    for (var i = 0; i < w.length; i++) { u -= w[i]; if (u < 0) return i; }
+    return w.length - 1;
+  }
+
+  /** 1試合ぶんの出来事を作る。D は {home, away, lh, la, players?}。forced にスコア [h, a] を渡すと、そのスコアの試合にする（テスト用）。 */
   function makeGame(D, seed, forced) {
     var r = rng(seed), names = { home: D.home, away: D.away };
+    var roster = rosterOf(D), r2 = roster ? rng((seed ^ 0x5eed1e) >>> 0) : null;   // 名前の乱数は抽選とは別の流れ
     var score = forced ? [forced[0], forced[1]] : drawScore(r, D.lh, D.la);
     var added = [1 + Math.floor(r() * 4), 2 + Math.floor(r() * 5)];
     var half = (45 + added[0]) * 60, total = half + (45 + added[1]) * 60;
@@ -134,6 +157,11 @@
                    was[i] < was[j] ? "1点を返す" : "追加点";
         e.score = run.slice();
         e.text = "ゴール！" + names[e.side] + "が" + what + "、" + run[0] + "-" + run[1] + "。" + pick(r, GOAL_HOW);
+      }
+      if (roster && SHOT_TYPES[e.type] === 1) {     // シュートとゴールだけ「チーム名・表示名」にする
+        e.who = pickShooter(r2, roster[e.side]);
+        var tn = names[e.side], disp = tn + "・" + roster[e.side][e.who].s;
+        e.text = e.type === "goal" ? "ゴール！" + disp + e.text.slice(4 + tn.length) : disp + e.text.slice(tn.length);
       }
       events.push(e);
     });
@@ -277,7 +305,7 @@
   /* 速さのボタン：押したものだけが効き、同じものをもう一度押すとふつう（1）に戻る。 */
   function nextSpeed(cur, pressed) { return cur === pressed ? 1 : pressed; }
 
-  var api = { nextSpeed: nextSpeed, rng: rng, poisson: poisson, outcomeNo: outcomeNo, drawScore: drawScore, makeGame: makeGame, minuteLabel: minuteLabel,
+  var api = { rosterOf: rosterOf, nextSpeed: nextSpeed, rng: rng, poisson: poisson, outcomeNo: outcomeNo, drawScore: drawScore, makeGame: makeGame, minuteLabel: minuteLabel,
               clockText: clockText, statsAt: statsAt, makeLegs: makeLegs, ballAt: ballAt, speaker: speaker, PW: PW, PH: PH };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SoccerSim = api;
@@ -301,7 +329,17 @@
 
   /** 上から見たピッチ。step で選手をボールに合わせて動かし、draw で描く。位置はずっと「ホームが右へ攻める」向きで持ち、
       後半（second）は描くときに180度回す。 */
-  function Pitch(box, names) {
+  /** 丸の番号（FORM の並び）ごとの、players[side] の番号。GK は0番、残りは x の小さい順（DF→MF→FW）に1〜10番。 */
+  var SLOT = (function () {
+    var idx = [], out = [0];
+    for (var i = 1; i < FORM.length; i++) idx.push(i);
+    idx.sort(function (a, b) { return FORM[a][0] - FORM[b][0] || a - b; });
+    idx.forEach(function (d, k) { out[d] = k + 1; });
+    return out;
+  })();
+
+  function Pitch(box, names, players) {
+    var slow = false, nLabels = 0;
     var cv = el("canvas", "play-court"), ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, k = 1;
     cv.setAttribute("role", "img");
     cv.setAttribute("aria-label", "上から見たピッチ。青が" + names.home + "、橙が" + names.away + "、白がボール");
@@ -373,6 +411,33 @@
           c.stroke();
         });
       });
+      nLabels = 0;
+      if (players) {
+        // 名前：ゆっくりなら22人、それ以外はボールを持つ側でボールにいちばん近い1人。ホームは丸の下、アウェイは上（はみ出すときだけ反対側）
+        var fs = W < 420 ? 9 : 10, nearest = -1, bd = 1e9;
+        c.font = fs + "px system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
+        c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+        if (!slow) {
+          P[ball.side] && P[ball.side].forEach(function (p, i) {
+            var d = (p.x - ball.x) * (p.x - ball.x) + (p.y - ball.y) * (p.y - ball.y);
+            if (d < bd) { bd = d; nearest = i; }
+          });
+        }
+        ["home", "away"].forEach(function (s) {
+          P[s].forEach(function (p, i) {
+            if (!slow && !(s === ball.side && i === nearest)) return;
+            var pl = players[s][SLOT[i]];
+            if (!pl) return;
+            var q = pt(p.x, p.y), below = s === "home", y = below ? q[1] + r + fs : q[1] - r - 3;
+            var hw = c.measureText(pl.s).width / 2 + 2, lx = Math.max(hw, Math.min(W - hw, q[0]));   // 左右にはみ出さない
+            if (below && y + 2 > H) y = q[1] - r - 3; else if (!below && y - fs < 0) y = q[1] + r + fs;
+            c.lineWidth = 3; c.strokeStyle = "#2a8347"; c.strokeText(pl.s, lx, y);
+            c.fillStyle = cssVar("--ink", "#16202c"); c.fillText(pl.s, lx, y);
+            nLabels++;
+          });
+        });
+      }
+      window.__simLabels = nLabels;
       var b = pt(ball.x, ball.y);
       c.beginPath(); c.arc(b[0], b[1], Math.max(3, 0.95 * k), 0, Math.PI * 2);
       c.fillStyle = "#fff"; c.fill();
@@ -388,7 +453,7 @@
       }
     }
     size();
-    return { size: size, step: step, draw: draw, reset: reset };
+    return { size: size, step: step, draw: draw, reset: reset, setSlow: function (on) { slow = !!on; } };
   }
 
   function mount(sec) {
@@ -426,7 +491,9 @@
     var bSpeak = btn("speak", "読み上げ");
     [bSlow, bX2, bX4, bSpeak].forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     rootEl.append(board, box, dir, tl, stats, log, ctrl, endSlot);
-    var pitch = Pitch(box, names);
+    var roster = rosterOf(D);
+    var pitch = Pitch(box, names, roster);
+    function whoName(e) { return roster && Number.isInteger(e.who) && roster[e.side][e.who] ? names[e.side] + "・" + roster[e.side][e.who].s : names[e.side]; }
     var voice = root.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined" ? speaker(root.speechSynthesis, SpeechSynthesisUtterance) : null;
     if (!voice) bSpeak.hidden = true;
     var S = { g: null, legs: null, t: 0, ei: 0, speed: 1, running: false, raf: 0, last: 0, speak: false, bulk: false, done: false,
@@ -468,7 +535,7 @@
         var m = el("i", "tl-g " + (e.side === "home" ? "h" : "a"));
         m.style.left = (e.t / S.g.total * 100).toFixed(2) + "%";
         tl.append(m);
-        S.flash = "ゴール！ " + names[e.side] + "　" + e.score[0] + "-" + e.score[1];
+        S.flash = "ゴール！ " + whoName(e) + "　" + e.score[0] + "-" + e.score[1];
         S.flashUntil = performance.now() + 1800;
       } else if (e.type === "ht") {
         S.flash = "前半終了";
@@ -489,7 +556,7 @@
       box2.append(el("p", "", "この結果は、くじの選択肢では「" + label + "」。" +
         (mark ? "予報の" + mark + "（" + pct + "%）にあたる。" : "予報の◎〇▲には入っていない（予報の確率は" + pct + "%）。")));
       var goals = g.events.filter(function (e) { return e.type === "goal"; })
-        .map(function (e) { return minuteLabel(g, e.t) + " " + names[e.side]; });
+        .map(function (e) { return minuteLabel(g, e.t) + " " + whoName(e); });
       box2.append(el("p", "", goals.length ? "得点：" + goals.join("、") : "得点：なし"));
       if (D.result) {
         box2.append(el("p", "", "実際の試合は " + D.result.home + "-" + D.result.away + " だった（選択肢は「" +
@@ -571,6 +638,8 @@
         bSlow.setAttribute("aria-pressed", String(S.speed === 0.5));
         bX2.setAttribute("aria-pressed", String(S.speed === 2));
         bX4.setAttribute("aria-pressed", String(S.speed === 4));
+        pitch.setSlow(S.speed < 1);
+        render(0);
       } else if (act === "skip") { if (S.done) return; skip(); }
       else if (act === "again") reset();
       else if (act === "speak") {
