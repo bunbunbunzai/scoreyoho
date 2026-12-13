@@ -112,6 +112,21 @@ def bleague_players(sess) -> None:
         print("  ", c, flush=True)
     save("bleague_box_urls.txt", "\n".join([url] + cands) + "\n")
     save("bleague_box.html", common.strip_page(html))
+    soup = BeautifulSoup(html, "html.parser")
+    ctx = []
+    for t in soup.find_all("script"):                        # boxscore という語の前後（表を組み立てる所の手がかり）
+        body = t.get_text() or ""
+        for m in re.finditer(r"boxscore|BoxScore|_contexts\.[A-Za-z]+\s*=", body):
+            ctx.append(re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.start() + 700]))
+    save("bleague_box_script.txt", "\n\n".join(ctx[:60])[:200000])
+    classes = [e["data-class"] for e in soup.select("[data-class]")]
+    print("data-class:", classes, flush=True)
+    for dc in classes[:6]:
+        try:
+            r = sess.get(f"https://{BL_HOST}/game_detail/?data_format=json&data={dc}&ScheduleKey={key}")
+            save(f"bleague_box_data_{dc}.txt", r.text[:200000])
+        except Exception as e:                               # noqa: BLE001
+            print("::warning::取れなかった", dc, e, flush=True)
     try:
         r = sess.get(url + "&data_format=json")
         save("bleague_box_json.txt", r.text[:200000])
@@ -119,7 +134,7 @@ def bleague_players(sess) -> None:
         print("::warning::data_format=json を取れなかった:", e, flush=True)
     n = 0
     for c in cands:
-        if c.startswith("LINE:") or n >= 8:
+        if c.startswith("LINE:") or n >= 8 or c.endswith("/api/v1/club/"):
             continue
         full = urljoin(url, "https:" + c if c.startswith("//") else c)
         if re.match(r"https?://" + re.escape(BL_HOST) + r"/", full) is None or full.endswith((".js", ".css")):
