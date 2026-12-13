@@ -7099,6 +7099,26 @@
   "away_score": 3,
   "status": "当せん"
  },
+ "0442-28": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "名古屋",
+  "away": "水戸",
+  "home_score": 1,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0442-29": {
+  "date": "20261213",
+  "league": "J1リーグ",
+  "section": "第19節",
+  "home": "福岡",
+  "away": "FC東京",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
+ },
  "0442-2A": {
   "date": "20261212",
   "league": "J2リーグ",
