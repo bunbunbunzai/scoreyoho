@@ -1,0 +1,48 @@
+name: 出場記録をためる
+
+# 公式の出場記録（選手名用）を data/players に取り込む。最初のため込み用で、手で動かすだけ。
+# 毎日の取得は scripts/daily.sh の中で行う。1試合ごとに10秒以上あけて取る（バスケは1試合2回、サッカーは1回）。
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: "basket か soccer"
+        required: true
+        default: "basket"
+        type: choice
+        options: [basket, soccer]
+      max:
+        description: "取る試合数（新しい順）"
+        required: true
+        default: "150"
+
+permissions:
+  contents: write
+
+jobs:
+  players:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 出場記録を取る
+        env:
+          SPORT: ${{ inputs.sport }}
+          MAX: ${{ inputs.max }}
+        run: python scraper/players.py --sport "$SPORT" --max "$MAX"
+      - name: 保存する
+        if: always()
+        env:
+          SPORT: ${{ inputs.sport }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players
+          git commit -m "data players $SPORT" || exit 0
+          # 動かしたブランチ（main とは限らない）へ保存する
+          git branch --set-upstream-to="origin/${GITHUB_REF_NAME}" || true
+          bash scripts/push_retry.sh

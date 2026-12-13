@@ -83,13 +83,15 @@ def test_daily_morn_steps(tmp_path):
     assert run_daily(tmp_path, "morn", "20270101") == (0, [
         "scraper/toto.py list", "scraper/toto.py odds --date 20270101", "scraper/toto.py odds --date 20270102",
         "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
-        "scraper/toto.py results --weeks 2", "scraper/validate.py --freeze --strict", "scraper/score.py",
+        "scraper/toto.py results --weeks 2", "scraper/players.py --sport basket --max 12", "scraper/players.py --sport soccer --max 12",
+        "scraper/validate.py --freeze --strict", "scraper/score.py",
         "scripts/check_runs.py --results --date 20261231"])
 
 
 def test_daily_night_steps(tmp_path):
     assert run_daily(tmp_path, "night", "20261204") == (0, [
         "scraper/toto.py results --weeks 2", "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
+        "scraper/players.py --sport basket --max 12", "scraper/players.py --sport soccer --max 12",
         "scraper/validate.py --freeze --strict", "scraper/score.py"])
 
 

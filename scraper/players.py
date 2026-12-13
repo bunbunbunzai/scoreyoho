@@ -3,12 +3,26 @@
 保存の形（data/players/<sport>.json、sport は basket・soccer）：
   {"teams": {チーム名: [{"key": str, "date": "YYYYMMDD", "players": [{"name", "st", "sec", "pos"}]}]}, "seen": [key…]}
 チーム名は teams.norm を通したくじの表記。チームごとに日付の新しい順で5試合まで持つ。
+
+取得元（2026-12-13 の見本で確かめた）：
+- バスケ：B.LEAGUE の S3 の JSON。試合ごとに latestid（整数）を読み、<ScheduleKey>/<id>.json を読む（2回の GET）。
+- サッカー：Jリーグ公式の今週の一覧（1回）と、終了した試合ページ（試合ごとに1回）。先発11人だけで、出場時間・交代は無い。
+間隔は10秒以上。通信は make_session() の返す接続だけを通す（テストはこれを差し替える）。
 """
 from __future__ import annotations
 
+import argparse
+import json
 import re
 import unicodedata
+from datetime import date
+from urllib.parse import urljoin
 
+import requests
+from bs4 import BeautifulSoup
+
+import common
+import bleague
 import teams
 
 KEEP = 5            # チームごとに持つ試合数
@@ -88,3 +102,159 @@ def for_game(store: dict, home: str, away: str, sport: str) -> dict | None:
     if not h or not a:
         return None
     return {"home": h, "away": a}
+
+
+# ---- 取得と解析 ----
+MIN_INTERVAL = 10.0
+S3_BASE = "https://b-league.s3.amazonaws.com/web_json/v2_genius_contexts/"
+JLEAGUE_LIST = "https://www.jleague.jp/match/"
+JLEAGUE_HOST = "https://www.jleague.jp"
+# サイトが扱う大会（J1・J2・J3・ルヴァン杯・天皇杯）の試合ページの URL の区分。U-21 や国際ユースは入れない。
+JLEAGUE_COMPS = {"j1", "j2", "j3", "leaguecup", "levain", "jleaguecup", "emperorscup", "emperor", "tennohai"}
+RECENT = 12         # この数の新しい終了試合の失敗は、終了コードを1にする
+
+
+def make_session():
+    """公式サイトに間隔をあけて取りに行く接続。"""
+    return common.PoliteSession(MIN_INTERVAL)
+
+
+def _get(sess, url: str) -> str | None:
+    """本文。200 以外・通信の失敗は None。"""
+    try:
+        r = sess.get(url)
+    except requests.RequestException:
+        return None
+    return r.text if getattr(r, "status_code", 200) == 200 else None
+
+
+def _sec(play_time) -> int:
+    m = re.fullmatch(r"\s*(\d+):(\d{1,2})\s*", str(play_time or ""))
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else 0
+
+
+def parse_bleague_box(text: str) -> dict[str, list[dict]]:
+    """B.LEAGUE の試合 JSON から、出た選手（PlayTime が DNP でない）。読めなければ両方空。"""
+    out: dict[str, list[dict]] = {"home": [], "away": []}
+    try:
+        data = json.loads(text)
+        for side, k in (("home", "HomeBoxscores"), ("away", "AwayBoxscores")):
+            names = set()
+            for r in data[k]:
+                if r.get("Category") != 1 or r.get("PeriodCategory") != 18:
+                    continue
+                name = (r.get("PlayerNameJ") or "").strip()
+                pt = r.get("PlayTime")
+                if not name or name in names or not pt or pt == "DNP":
+                    continue
+                names.add(name)
+                out[side].append({"name": name, "st": r.get("StartingFlg") == 1, "sec": _sec(pt), "pos": ""})
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {"home": [], "away": []}
+    return out
+
+
+def parse_jleague_list(html: str) -> list[dict]:
+    """一覧から、終了した対象の大会の試合 {"key","date","home","away","url"}。チーム名は短い表記（teams.norm 済み）。"""
+    out = []
+    for m in BeautifulSoup(html or "", "html.parser").select("div.m-schedule"):
+        a = m.select_one("a.m-schedule__link[href]")
+        if a is None or "m-schedule--game-over" not in (m.get("class") or []):
+            continue
+        mm = re.fullmatch(r"/match/([^/]+)/(\d{4})/(\d+)/", a["href"])
+        if not mm or mm.group(1) not in JLEAGUE_COMPS:
+            continue
+        comp, year, num = mm.groups()
+        names = [x.get_text(strip=True) for x in m.select(".m-schedule__team-name[data-media=sp]")]
+        if len(names) != 2 or not all(names):
+            continue
+        try:
+            date(int(year), int(num[:2]), int(num[2:4]))
+        except ValueError:
+            continue
+        out.append({"key": f"{comp}/{year}/{num}", "date": year + num[:4], "home": teams.norm(names[0]),
+                    "away": teams.norm(names[1]), "url": urljoin(JLEAGUE_HOST, a["href"])})
+    return out
+
+
+def parse_jleague_match(html: str) -> dict[str, list[dict]]:
+    """試合ページの先発（出場時間は 5400 秒とする。交代は見本に無い）。ポジションは「GK 16」の最初の語。"""
+    soup = BeautifulSoup(html or "", "html.parser")
+    out: dict[str, list[dict]] = {"home": [], "away": []}
+    for side in out:
+        for d in soup.select(f"div.o-lineup-widget__content__players__{side}-player__details"):
+            nm = d.select_one(f"[class$='{side}-player__details__name']")
+            ps = d.select_one(f"[class$='{side}-player__details__position']")
+            name = re.sub(r"\s+", " ", nm.get_text(" ", strip=True)) if nm else ""
+            pos = (ps.get_text(" ", strip=True).split() or [""])[0] if ps else ""
+            if name:
+                out[side].append({"name": name, "st": True, "sec": 5400, "pos": pos})
+    return out
+
+
+def fetch_bleague_box(sess, key: str) -> str | None:
+    """試合の JSON の本文（2回の GET）。latestid が整数で取れなければ None。"""
+    lid = _get(sess, f"{S3_BASE}{key}/latestid")
+    if lid is None or not lid.strip().isdigit():
+        return None
+    return _get(sess, f"{S3_BASE}{key}/{int(lid.strip())}.json")
+
+
+def _basket_games() -> list[dict]:
+    season = bleague.season_of(common.now_jst().date())
+    games = []
+    for lg in sorted(bleague.LEAGUES):
+        for g in (common.load_json(f"bleague/{season}/{lg}.json", default={}) or {}).values():
+            if g.get("state") == "FINAL" and g.get("key") and g.get("date"):
+                games.append({"key": g["key"], "date": g["date"], "home": g["home"], "away": g["away"]})
+    games.sort(key=lambda g: (g["date"], g["key"]), reverse=True)
+    return games
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="公式の出場記録を取って data/players に足す")
+    ap.add_argument("--sport", choices=["basket", "soccer"], required=True)
+    ap.add_argument("--max", type=int, default=12, help="1回に取る試合数（新しい順）")
+    a = ap.parse_args(argv)
+    rel = f"players/{a.sport}.json"
+    store = common.load_json(rel, default={}) or {}
+    store.setdefault("teams", {})
+    store.setdefault("seen", [])
+    sess = make_session()
+    if a.sport == "basket":
+        games = _basket_games()
+        recent = {g["key"] for g in games[:RECENT]}
+    else:
+        html = _get(sess, JLEAGUE_LIST)
+        if html is None:
+            print("::warning::Jリーグの一覧を取れなかった", flush=True)
+            return 1
+        games = sorted(parse_jleague_list(html), key=lambda g: (g["date"], g["key"]), reverse=True)
+        recent = {g["key"] for g in games}
+    todo = [g for g in games if g["key"] not in store["seen"]][:max(a.max, 0)]
+    rc = ok = 0
+    for g in todo:
+        label = f"{g['key']} {g['home']} vs {g['away']}"
+        if a.sport == "basket":
+            body = fetch_bleague_box(sess, g["key"])
+            if body is None:
+                print(f"::warning::出場記録の JSON を取れないので飛ばす：{label}", flush=True)
+                rc |= g["key"] in recent
+                continue
+            sides = parse_bleague_box(body)
+        else:
+            body = _get(sess, g["url"])
+            sides = parse_jleague_match(body) if body is not None else {"home": [], "away": []}
+        if not sides["home"] or not sides["away"]:
+            print(f"::warning::出場記録を読めない（0人）のでためない：{label}", flush=True)
+            rc = 1
+            continue
+        add_game(store, g["key"], g["date"], {g["home"]: sides["home"], g["away"]: sides["away"]})
+        ok += 1
+    common.save_json(rel, store)
+    print(f"{a.sport}：{ok}/{len(todo)} 試合をためた（未取得 {max(len(games) - len(store['seen']), 0)}）", flush=True)
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

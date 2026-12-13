@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # その回の取得と採点。使い方: bash scripts/daily.sh <phase> <date>
 #   morn ：試合の一覧 → 今日と明日のオッズ → Bリーグの結果（B.PREMIER・B.ONE）→ くじの結果（2週分）
-#          → 予報を締切の時点の内容にそろえる → 採点 → 前日の試合の結果がそろったかの見張り
+#          → 公式の出場記録（バスケ・サッカー、選手名用）→ 予報を締切の時点の内容にそろえる → 採点 → 前日の試合の結果がそろったかの見張り
 #   noon ：試合の一覧 → 今日のオッズ
 #   eve  ：試合の一覧 → 明日と今日のオッズ
-#   night：くじの結果（2週分）→ Bリーグの結果 → 予報を締切の時点の内容にそろえる → 採点
+#   night：くじの結果（2週分）→ Bリーグの結果 → 公式の出場記録 → 予報を締切の時点の内容にそろえる → 採点
 #   res  ：くじの結果（今週の分）→ 予報を締切の時点の内容にそろえる → 採点（試合のあとの結果の取得。
 #          scripts/watch_results.py が、試合が終わる見込みの時刻から10分おきに呼ぶ。Bリーグ公式の結果は night と morn に任せる）
 # 「そろえる」は、締切の後に書き換えた・消した・作った予報を見つけたら直して失敗にする（daily.yml が直したものを保存し、alert が知らせる）。
@@ -19,11 +19,14 @@ run() { echo "::group::$*"; python "$@" || { echo "::warning::失敗: $*"; rc=1;
 case "$PHASE" in
   morn)  run scraper/toto.py list; run scraper/toto.py odds --date "$D"; run scraper/toto.py odds --date "$NEXT"
          run scraper/bleague.py --league premier; run scraper/bleague.py --league one
-         run scraper/toto.py results --weeks 2; run scraper/validate.py --freeze --strict; run scraper/score.py
+         run scraper/toto.py results --weeks 2
+         run scraper/players.py --sport basket --max 12; run scraper/players.py --sport soccer --max 12
+         run scraper/validate.py --freeze --strict; run scraper/score.py
          run scripts/check_runs.py --results --date "$PREV" ;;
   noon)  run scraper/toto.py list; run scraper/toto.py odds --date "$D" ;;
   eve)   run scraper/toto.py list; run scraper/toto.py odds --date "$NEXT"; run scraper/toto.py odds --date "$D" ;;
   night) run scraper/toto.py results --weeks 2; run scraper/bleague.py --league premier; run scraper/bleague.py --league one
+         run scraper/players.py --sport basket --max 12; run scraper/players.py --sport soccer --max 12
          run scraper/validate.py --freeze --strict; run scraper/score.py ;;
   res)   run scraper/toto.py results --weeks 1; run scraper/validate.py --freeze --strict; run scraper/score.py ;;
   *)     echo "::error::知らない回: $PHASE"; exit 1 ;;

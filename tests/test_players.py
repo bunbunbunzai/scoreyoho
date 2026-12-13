@@ -1,5 +1,6 @@
 """players.py（出場記録から選手を選ぶ純粋な関数）のテスト。"""
 import players
+import teams
 
 
 def p(name, st=True, sec=1200, pos=""):
@@ -105,3 +106,184 @@ def test_for_game_none_when_one_side_short():
         players.add_game(store, f"m{i}", f"2026120{i}", {"A東京": [p(f"東{j} 名") for j in range(5)]})
     r = players.for_game(store, "三遠", "A東京", "basket")
     assert len(r["home"]) == 5 and len(r["away"]) == 5
+
+
+# ---- 取得と解析（見本は tests/fixtures/raw。通信はしない） ----
+import json
+import re
+from datetime import date
+
+import common
+from conftest import raw
+
+
+def test_parse_bleague_box_から先発5人と控えを読む():
+    r = players.parse_bleague_box(raw("bleague_box_data.json"))
+    assert len(r["home"]) == 10 and len(r["away"]) == 10          # DNP（ホーム3人・アウェイ1人）は除く。ホーム13人・アウェイ11人
+    assert sum(x["st"] for x in r["home"]) == 5 and sum(x["st"] for x in r["away"]) == 5
+    br = next(x for x in r["home"] if x["name"] == "ジャレル・ブラントリー")
+    assert br == {"name": "ジャレル・ブラントリー", "st": True, "sec": 29 * 60 + 18, "pos": ""}
+    assert "松本 健児リオン" not in [x["name"] for x in r["home"]]
+
+
+def test_parse_bleague_box_壊れた入力は空():
+    empty = {"home": [], "away": []}
+    for t in ("", "{", "[]", "{}", '{"HomeBoxscores": 1}', "null"):
+        assert players.parse_bleague_box(t) == empty
+
+
+def test_parse_bleague_box_重複と空の名前と60分超():
+    def row(name, pt, st=None):
+        return {"Category": 1, "PeriodCategory": 18, "PlayerNameJ": name, "StartingFlg": st, "PlayTime": pt}
+    d = {"HomeBoxscores": [row("A 一", "65:10", 1), row("A 一", "01:00"), row("", "10:00"), row("B 二", "DNP"),
+                           dict(row("C 三", "10:00"), PeriodCategory=1)],
+         "AwayBoxscores": []}
+    r = players.parse_bleague_box(json.dumps(d))
+    assert r["home"] == [{"name": "A 一", "st": True, "sec": 3910, "pos": ""}] and r["away"] == []
+
+
+def test_parse_jleague_list_終了した対象の試合だけ():
+    r = players.parse_jleague_list(raw("jleague_list.html"))
+    assert r and all(set(g) == {"key", "date", "home", "away", "url"} for g in r)
+    assert len(r) == 10                                              # 終了14試合のうち、U-21の4試合は対象外
+    g = next(x for x in r if x["url"].endswith("/match/j1/2026/121201/"))
+    assert (g["date"], g["home"], g["away"]) == ("20261212", "清水", "神戸")
+    assert g["url"] == "https://www.jleague.jp/match/j1/2026/121201/"
+    assert not any("u-21" in x["url"] or "international" in x["url"] for x in r)
+    assert all(x["date"] <= "20261213" for x in r)
+
+
+def test_parse_jleague_list_空():
+    assert players.parse_jleague_list("") == []
+
+
+def test_parse_jleague_list_のチーム名はhistの表記に写る():
+    """一覧の終了した試合のチーム名（全角を直したもの）が、hist.json にあるくじの表記と一致する。"""
+    hist = json.loads((common.ROOT / "data" / "soccer" / "hist.json").read_text(encoding="utf-8"))
+    names = {teams.norm(t) for v in hist.values() for t in (v["home"], v["away"])}
+    for g in players.parse_jleague_list(raw("jleague_list.html")):
+        assert teams.norm(g["home"]) in names and teams.norm(g["away"]) in names, g
+
+
+def test_parse_jleague_match_先発11人ずつ():
+    r = players.parse_jleague_match(raw("jleague_match.html"))
+    for side in ("home", "away"):
+        assert len(r[side]) == 11 and all(x["st"] and x["sec"] == 5400 for x in r[side])
+        assert [x["pos"] for x in r[side]].count("GK") == 1
+        assert {x["pos"] for x in r[side]} <= {"GK", "DF", "MF", "FW"}
+    assert r["home"][0] == {"name": "梅田 透吾", "st": True, "sec": 5400, "pos": "GK"}
+
+
+def test_parse_jleague_match_空():
+    assert players.parse_jleague_match("") == {"home": [], "away": []}
+    assert players.parse_jleague_match("<html><body>x</body></html>") == {"home": [], "away": []}
+
+
+class Resp:
+    def __init__(self, text, status=200):
+        self.text, self.status_code = text, status
+
+
+class Net:
+    """URL ごとの本文を返す偽の接続。無い URL は404。"""
+    def __init__(self, pages):
+        self.pages, self.calls = pages, []
+
+    def get(self, url, **kw):
+        self.calls.append(url)
+        if url in self.pages:
+            return Resp(self.pages[url])
+        return Resp("", 404)
+
+
+S3 = "https://b-league.s3.amazonaws.com/web_json/v2_genius_contexts/"
+
+
+def _bleague_data(tmp_data, games):
+    d = tmp_data / "bleague" / str(__import__("bleague").season_of(common.now_jst().date()))
+    d.mkdir(parents=True)
+    (d / "premier.json").write_text(json.dumps(games, ensure_ascii=False), encoding="utf-8")
+    (d / "one.json").write_text("{}", encoding="utf-8")
+
+
+def _fin(key, d, h="三遠", a="A東京", state="FINAL"):
+    return {"key": key, "league": "B.PREMIER", "date": d, "home": h, "away": a, "home_score": 80, "away_score": 70, "state": state}
+
+
+def test_main_basket_ためる_0人の試合はためず1を返し古いデータを残す(tmp_data, monkeypatch, capsys):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    _bleague_data(tmp_data, {"1": _fin("1", "20261210"), "2": _fin("2", "20261211", "滋賀", "長崎"),
+                             "3": _fin("3", "20261212", state="LIVE"), "4": _fin("4", "20261209")})
+    common.save_json("players/basket.json", {"teams": {"三遠": [{"key": "old", "date": "20261101", "players": [p("古 い")]}]}, "seen": ["old"]})
+    box = raw("bleague_box_data.json")
+    net = Net({S3 + "1/latestid": "142", S3 + "1/142.json": box,
+               S3 + "2/latestid": "7", S3 + "2/7.json": "{}",                 # 0人
+               S3 + "4/latestid": "9", S3 + "4/9.json": box})
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    assert players.main(["--sport", "basket", "--max", "12"]) == 1
+    st = common.load_json("players/basket.json")
+    assert sorted(st["seen"]) == ["1", "4", "old"]
+    assert "2" not in st["seen"] and "3" not in st["seen"]
+    assert [g["key"] for g in st["teams"]["三遠"]] == ["1", "4", "old"]       # 新しい順。古いデータは残る
+    assert "滋賀" not in st["teams"]
+    assert "::warning::" in capsys.readouterr().out
+    assert S3 + "3/latestid" not in net.calls
+    # 取得済みの試合は取り直さない
+    net.calls.clear()
+    players.main(["--sport", "basket"])
+    assert S3 + "1/latestid" not in net.calls and S3 + "4/latestid" not in net.calls
+
+
+def test_main_basket_max_で数を絞り_新しい順(tmp_data, monkeypatch):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    _bleague_data(tmp_data, {str(i): _fin(str(i), f"202612{i:02d}") for i in range(1, 6)})
+    box = raw("bleague_box_data.json")
+    pages = {}
+    for i in range(1, 6):
+        pages[f"{S3}{i}/latestid"] = "1"
+        pages[f"{S3}{i}/1.json"] = box
+    net = Net(pages)
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    assert players.main(["--sport", "basket", "--max", "2"]) == 0
+    assert common.load_json("players/basket.json")["seen"] == ["5", "4"]
+    assert len(net.calls) == 4
+
+
+def test_main_basket_latestidが取れない試合は飛ばす_新しい12試合なら失敗(tmp_data, monkeypatch, capsys):
+    monkeypatch.setenv("NOW_JST", "2026-12-13T12:00")
+    games = {str(i): _fin(str(i), f"202612{i:02d}") for i in range(1, 15)}     # 14試合。1と2は新しい12試合の外
+    _bleague_data(tmp_data, games)
+    box = raw("bleague_box_data.json")
+    pages = {}
+    for i in range(3, 15):
+        pages[f"{S3}{i}/latestid"] = "1"
+        pages[f"{S3}{i}/1.json"] = box
+    net = Net(pages)
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    assert players.main(["--sport", "basket", "--max", "14"]) == 0          # 外の2試合の失敗では1にしない
+    st = common.load_json("players/basket.json")
+    assert "1" not in st["seen"] and "2" not in st["seen"] and len(st["seen"]) == 12
+    assert capsys.readouterr().out.count("::warning::") == 2
+    del pages[f"{S3}14/latestid"]
+    (tmp_data / "players" / "basket.json").unlink()
+    assert players.main(["--sport", "basket", "--max", "14"]) == 1          # 新しい12試合の中の失敗
+
+
+JL = "https://www.jleague.jp/match/"
+
+
+def test_main_soccer(tmp_data, monkeypatch, capsys):
+    lst, match = raw("jleague_list.html"), raw("jleague_match.html")
+    pages = {JL: lst}
+    for g in players.parse_jleague_list(lst):
+        pages[g["url"]] = match if g["key"].endswith("121201") else "<html></html>"
+    net = Net(pages)
+    monkeypatch.setattr(players, "make_session", lambda: net)
+    common.save_json("players/soccer.json", {"teams": {"鹿島": [{"key": "old", "date": "20261001", "players": [p("古 い")]}]}, "seen": ["old"]})
+    assert players.main(["--sport", "soccer", "--max", "12"]) == 1           # 本文が空の試合がある
+    st = common.load_json("players/soccer.json")
+    assert [g["key"] for g in st["teams"]["鹿島"]] == ["old"]
+    assert len(st["teams"]["清水"][0]["players"]) == 11 and len(st["teams"]["神戸"][0]["players"]) == 11
+    assert st["teams"]["清水"][0]["date"] == "20261212"
+    assert len(st["seen"]) == 2 and "::warning::" in capsys.readouterr().out
+    assert net.calls[0] == JL and len(net.calls) == 1 + 10
