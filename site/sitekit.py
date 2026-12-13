@@ -283,3 +283,17 @@ def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, 
     """勝つチーム（サッカーは勝敗）の的中：（当てた数, 数えた試合数）。数える試合の決まりは fav_items に書いてある。"""
     items = fav_items(rows, preds, options)
     return sum(hit for _, hit in items), len(items)
+
+
+PLAYERS_NOTE = "選手名は登録選手から選んだもので、実際の出場やプレーを表すものではない。"
+
+
+def roster_html(g: dict, players: dict | None) -> str:
+    """シミュレーションの欄の最後に出す選手の一覧（フルネーム）。選手が無ければ空。名前は外のサイトの文字なので、必ずエスケープする。"""
+    if not players:
+        return ""
+    cols = "".join(
+        f'<div><h3>{html.escape(g[side], quote=True)}</h3><ul>'
+        + "".join(f"<li>{html.escape(str(x['n']), quote=True)}</li>" for x in players[side]) + "</ul></div>"
+        for side in ("home", "away"))
+    return f'<div class="play-roster">{cols}</div>'

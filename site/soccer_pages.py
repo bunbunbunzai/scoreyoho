@@ -5,6 +5,7 @@ import html
 import json
 
 import sform
+import sitekit
 import soccer
 
 
@@ -79,15 +80,23 @@ def play_data(g: dict, pred: dict, row: dict | None) -> dict:
             "probs": pred["probs"], "marks": pred["marks"], "result": result}
 
 
-def play_section(g: dict, pred: dict, row: dict | None, ver: str) -> str:
+def play_section(g: dict, pred: dict, row: dict | None, ver: str, players: dict | None = None) -> str:
     """「この試合をシミュレーションで見る」の欄。材料は JSON で埋め込み（「</」は「<\\/」にして script を閉じさせない）、
     動かすのは soccersim.js。自動では動かさない。"""
-    d = json.dumps(play_data(g, pred, row), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    data = play_data(g, pred, row)
+    if players:   # 両チームの選手がそろったときだけ渡される
+        data["players"] = players
+    d = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    if players:
+        who = f"丸は選手の位置のめやす。{sitekit.PLAYERS_NOTE}"
+    else:
+        who = "丸は選手の位置のめやすで、実在の選手を表すものではない。"
     return ('<section class="sec play" id="play" data-sim="soccer"><h2>この試合をシミュレーションで見る</h2>'
             '<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。'
-            '90分を1分半ほどに縮めて見せる（「ゆっくり」で約3分）。丸は選手の位置のめやすで、実在の選手を表すものではない。</p>'
+            '90分を1分半ほどに縮めて見せる（「ゆっくり」で約3分）。' + who + '</p>'
             f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
             '<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
+            + sitekit.roster_html(g, players) +
             f'<script src="/soccersim.js?v={ver}" defer></script></section>')
 
 

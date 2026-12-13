@@ -277,3 +277,39 @@ def test_simulation_data_cannot_close_the_script(ssite):
     g = dict(S_NEXT, home="</script><b>x", away="福岡")
     html = soccer_pages.play_section(g, _pred(g, 1.6, 0.9, "2026-12-04T21:20:00+09:00"), None, "abc")
     assert "</script><b>x" not in html and html.count("</script>") == 2
+
+
+# ---- 選手の埋め込み ----
+
+NOTE_PLAYERS = "選手名は登録選手から選んだもので、実際の出場やプレーを表すものではない。"
+
+
+def _soccer_players(name="選手"):
+    mk = lambda t, i: {"n": f"{t}{name}{i}", "s": f"{t}{name}{i}", "pos": "GK" if i == 0 else "MF"}
+    return {"home": [mk("柏", i) for i in range(11)], "away": [mk("福", i) for i in range(11)]}
+
+
+def test_soccer_play_section_embeds_players_and_note():
+    import soccer_pages
+    p = _pred(S_NEXT, 1.6, 0.9, "2026-12-04T21:20:00+09:00")
+    html = soccer_pages.play_section(S_NEXT, p, None, "abc", _soccer_players())
+    d = json.loads(re.search(r'class="play-data">(.*?)</script>', html, re.S).group(1).replace("<\\/", "</"))
+    assert len(d["players"]["home"]) == 11 and len(d["players"]["away"]) == 11
+    assert NOTE_PLAYERS in html and "丸は選手の位置のめやす。" in html and "実在の選手を表すものではない" not in html
+    assert html.count('<div class="play-roster">') == 1 and "福選手10" in html
+
+
+def test_soccer_play_section_unchanged_without_players():
+    import soccer_pages
+    p = _pred(S_NEXT, 1.6, 0.9, "2026-12-04T21:20:00+09:00")
+    html = soccer_pages.play_section(S_NEXT, p, None, "abc")
+    assert html == soccer_pages.play_section(S_NEXT, p, None, "abc", None)
+    assert '"players"' not in html and NOTE_PLAYERS not in html and "play-roster" not in html
+    assert "丸は選手の位置のめやすで、実在の選手を表すものではない。" in html
+
+
+def test_soccer_player_names_are_escaped():
+    import soccer_pages
+    p = _pred(S_NEXT, 1.6, 0.9, "2026-12-04T21:20:00+09:00")
+    html = soccer_pages.play_section(S_NEXT, p, None, "abc", _soccer_players('A"</script><b>x'))
+    assert html.count("</script>") == 2 and "&lt;b&gt;" in html and "<b>x" not in re.sub(r'<script type="application/json".*?</script>', "", html, flags=re.S)

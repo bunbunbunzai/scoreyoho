@@ -603,6 +603,52 @@ def test_play_json_cannot_break_the_page():
     assert "</script><b>" not in out and "<\\/script>" in out
 
 
+NOTE_PLAYERS = "選手名は登録選手から選んだもので、実際の出場やプレーを表すものではない。"
+
+
+def _basket_players(home_name="島根"):
+    mk = lambda t, names: {"n": names, "s": names, "pos": "G"}
+    return {"home": [mk(0, f"{home_name}{i}") for i in range(5)], "away": [mk(0, f"相手{i}") for i in range(5)]}
+
+
+def _play_ctx():
+    pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
+    opts = json.loads((FIX / "data/winner/basket_options.json").read_text(encoding="utf-8"))
+    opts = opts["options"] if isinstance(opts, dict) else opts
+    g = {"gid": "x", "date": "20261205", "home": "A", "away": "B", "league": "B.PREMIER"}
+    return g, pred, opts
+
+
+def test_play_section_embeds_players_when_both_teams_have_them(monkeypatch):
+    g, pred, opts = _play_ctx()
+    monkeypatch.setattr(build.players, "for_game", lambda store, h, a, sport: _basket_players() if store else None)
+    out = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}, "players": {"basket": {"teams": {"x": 1}}}})
+    d = json.loads(re.search(r'<script type="application/json" class="play-data">(.*?)</script>', out, re.S).group(1).replace("<\\/", "</"))
+    assert len(d["players"]["home"]) == 5 and len(d["players"]["away"]) == 5 and d["players"]["home"][0]["n"] == "島根0"
+    assert NOTE_PLAYERS in out
+    assert out.count('<div class="play-roster">') == 1 and "島根4" in out.split('class="play-roster"')[1]
+
+
+def test_play_section_unchanged_without_players(monkeypatch):
+    g, pred, opts = _play_ctx()
+    base = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}})
+    monkeypatch.setattr(build.players, "for_game", lambda *a: None)
+    out = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}, "players": {"basket": {"teams": {}}}})
+    assert out == base and '"players"' not in out and NOTE_PLAYERS not in out and "play-roster" not in out
+
+
+def test_play_section_escapes_player_names(monkeypatch):
+    g, pred, opts = _play_ctx()
+    bad = 'A"</script><b>x'
+    monkeypatch.setattr(build.players, "for_game", lambda *a: _basket_players(bad))
+    out = build.play_section(g, pred, opts, {"bgames": {}, "ledger": {}, "players": {"basket": {"teams": {}}}})
+    assert out.count("</script>") == 2 and "&lt;b&gt;" in out and "<b>x" not in re.sub(r'<script type="application/json".*?</script>', "", out, flags=re.S)
+
+
+def test_missing_players_store_is_empty(tmp_path):
+    assert build.load(FIX)["players"] == {"basket": {}, "soccer": {}}
+
+
 def test_lab_player_page_is_hidden(site):
     """3D の選手モデルを確かめる見本の画面は隠しページ（noindex・サイトマップに入れない・どこからもリンクしない）。"""
     h = (site / "lab/player/index.html").read_text(encoding="utf-8")

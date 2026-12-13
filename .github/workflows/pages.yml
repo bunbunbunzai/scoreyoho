@@ -6,7 +6,7 @@ name: pages (サイトの生成と公開)
 on:
   push:
     branches: [main]
-    paths: ["predictions/**", "data/winner/**", "data/bleague/**", "results_ledger.csv", "site/**"]
+    paths: ["predictions/**", "data/winner/**", "data/bleague/**", "data/players/**", "results_ledger.csv", "site/**"]
   workflow_run:
     workflows: ["daily (毎日の取得と採点)", "予備の予報", "results (試合のあとの結果の取得)"]
     types: [completed]

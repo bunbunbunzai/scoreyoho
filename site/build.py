@@ -29,6 +29,7 @@ import forecast  # noqa: E402
 import form  # noqa: E402
 import imgutil  # noqa: E402
 import og  # noqa: E402
+import players  # noqa: E402
 import score  # noqa: E402
 import sitekit  # noqa: E402
 import soccer  # noqa: E402
@@ -210,8 +211,13 @@ def load(root: Path) -> dict:
     shist = json.loads(sh.read_text(encoding="utf-8")) if sh.exists() else {}
     rp = data_dir / "winner" / "results.json"
     payouts = {gid: r["payout_yen"] for gid, r in (json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}).items() if r.get("payout_yen")}
+    # 選手の一覧（data/players/<競技>.json）。無ければ空の扱いで、試合ページはこれまでと同じになる
+    pl = {}
+    for sport in ("basket", "soccer"):
+        pp = data_dir / "players" / f"{sport}.json"
+        pl[sport] = json.loads(pp.read_text(encoding="utf-8")) if pp.exists() else {}
     return {"games": games, "preds": preds, "ledger": ledger, "options": options, "bgames": bgames, "shist": shist, "now": now,
-            "payouts": payouts}
+            "payouts": payouts, "players": pl}
 
 
 # ---- 試合ページ ----
@@ -349,20 +355,27 @@ def play_data(g: dict, pred: dict, options: list[dict], data: dict) -> dict:
                   "win_no": _int_or_none(row.get("win_no"))}
     bl = [{"no": o["no"], "side": o["side"], "lo": o["lo"], "hi": o["hi"],
            "label": bands.label(o["no"], options, g["home"], g["away"]), "p": pred["probs"][o["no"] - 1]} for o in options]
-    return {"home": g["home"], "away": g["away"], "mu": pred["mu"], "sigma": pred["sigma"],
-            "total": form.expected_total(hf, af, form.league_total(bg, g["date"])),
-            "bands": bl, "marks": pred["marks"], "result": result}
+    out = {"home": g["home"], "away": g["away"], "mu": pred["mu"], "sigma": pred["sigma"],
+           "total": form.expected_total(hf, af, form.league_total(bg, g["date"])),
+           "bands": bl, "marks": pred["marks"], "result": result}
+    pl = players.for_game(data.get("players", {}).get("basket", {}), g["home"], g["away"], "basket")
+    if pl:   # 両チームの選手がそろったときだけ（片方でも足りなければキーごと出さない）
+        out["players"] = pl
+    return out
 
 
 def play_section(g: dict, pred: dict, options: list[dict], data: dict) -> str:
     """「この試合をシミュレーションで見る」の欄。材料は JSON で埋め込み（「</」は「<\\/」にして script を閉じさせない）、
     動かすのは gamesim.js。自動では動かさない。"""
-    d = json.dumps(play_data(g, pred, options, data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    pd = play_data(g, pred, options, data)
+    d = json.dumps(pd, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    pl = pd.get("players")
+    note = f"　{sitekit.PLAYERS_NOTE}" if pl else ""
     return (f'<section class="sec play" id="play"><h2>この試合をシミュレーションで見る</h2>'
             f'<p class="note">予報の確率から抽選した1つの例で、実際の試合の結果ではない。「試合開始」を押すと動く。'
-            f'40分を約1分10秒に縮めて見せる（「ゆっくり」で約2分20秒）。</p>'
+            f'40分を約1分10秒に縮めて見せる（「ゆっくり」で約2分20秒）。{note}</p>'
             f'<script type="application/json" class="play-data">{d}</script><div class="play-root"></div>'
-            f'<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>'
+            f'<noscript><p class="note">シミュレーションは JavaScript で動く。</p></noscript>{sitekit.roster_html(g, pl)}'
             f'<script src="/gamesim.js?v={_ver("gamesim.js")}" defer></script></section>')
 
 
@@ -451,7 +464,9 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     if soc:
         fc_html = soccer_pages.chart(pred, g["home"], g["away"]) + f'<p class="note">{esc(soccer_pages.CHART_NOTE)}</p>'
         table_html = soccer_pages.prob_table(pred, g)
-        extra_html = soccer_pages.sim_section(g, pred) + soccer_pages.play_section(g, pred, row, _ver("soccersim.js"))
+        extra_html = soccer_pages.sim_section(g, pred) + soccer_pages.play_section(
+            g, pred, row, _ver("soccersim.js"),
+            players.for_game(data["players"]["soccer"], g["home"], g["away"], "soccer"))
         form_html = soccer_pages.form_table(g, data["shist"]) + soccer_pages.recent_html(g, data["shist"])
     else:
         fc_html = chart(pred, opts, g["home"], g["away"])

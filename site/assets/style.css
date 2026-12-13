@@ -404,3 +404,7 @@ h1 + .twin { margin: 10px 0 4px; }
 .confpick button{font:inherit;padding:.35rem .7rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;opacity:.75;cursor:pointer}
 .confpick button[aria-pressed="true"]{opacity:1;font-weight:700;background:rgba(127,127,127,.18)}
 .confpick .note{flex-basis:100%;margin:0}
+.play-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 10px; font-size: .85rem; }
+.play-roster h3 { font-size: .9rem; margin: 0 0 4px; }
+.play-roster ul { list-style: none; margin: 0; padding: 0; }
+.play-roster li { padding: 1px 0; }
