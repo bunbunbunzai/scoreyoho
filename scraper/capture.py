@@ -154,7 +154,53 @@ def bleague_players(sess) -> None:
     gj = [x for x in srcs if "genius_game" in x]
     if gj:                                                    # 表を描く JS（保存せず、取得先の手がかりだけ残す）
         save("bleague_box_source.txt", "URL: " + gj[0] + "\n" + extract_source(sess.get(gj[0]).text))
-    # 取得先が分かったら、ここに1回だけ取る処理を足す（bleague_box_data.json）
+    box_json(sess, key, html)
+
+
+S3_BASE = "{scheme}://b-league.s3.amazonaws.com/web_json/{ver}/{key}/{name}"
+
+
+def find_max_id(html: str, key: str) -> str | None:
+    """ページに埋め込まれた _contexts_s3id（試合キー→最新の番号）から maxId を探す。"""
+    for m in re.finditer(r"_contexts_s3id\b", html):
+        w = re.search(r"[\"']?" + re.escape(key) + r"[\"']?\s*:\s*[\"']?(\d+)", html[m.start():m.start() + 3000])
+        if w:
+            return w.group(1)
+    return None
+
+
+def reduce_box(data: dict) -> dict:
+    """保存用に絞る：トップのキー一覧、Home/AwayBoxscores、チームなどを示す小さな項目だけ。"""
+    out = {"_top_keys": list(data)}
+    for k, v in data.items():
+        if k in ("HomeBoxscores", "AwayBoxscores") or len(json.dumps(v, ensure_ascii=False)) < 1500:
+            out[k] = v
+    return out
+
+
+def box_json(sess, key: str, html: str) -> None:
+    max_id = find_max_id(html, key)
+    print("maxId（ページの _contexts_s3id から）:", max_id, flush=True)
+    for ver in ("v2_genius_contexts", "v1_contexts"):
+        for scheme in ("https", "http"):
+            try:
+                if not max_id:
+                    r = sess.get(S3_BASE.format(scheme=scheme, ver=ver, key=key, name="latestid"))
+                    max_id = r.text.strip()
+                    print("latestid:", max_id, flush=True)
+                url = S3_BASE.format(scheme=scheme, ver=ver, key=key, name=f"{max_id}.json")
+                r = sess.get(url)
+                data = r.json()
+                save("bleague_box_data.json", json.dumps(reduce_box(data), ensure_ascii=False, indent=1)[:300000])
+                print("取れた:", url, flush=True)
+                return
+            except Exception as e:                           # noqa: BLE001
+                resp = getattr(e, "response", None)
+                print("::warning::", ver, scheme, "失敗:", repr(e), getattr(resp, "status_code", ""), flush=True)
+                if resp is not None and resp.status_code in (403, 404):
+                    break                                    # 同じ版は http に変えても同じなので次の版へ
+        if ver == "v2_genius_contexts" and max_id is None:
+            return
 
 
 def jleague_players(sess) -> None:
