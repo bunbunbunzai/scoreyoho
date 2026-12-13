@@ -22,7 +22,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python scraper/capture.py ${{ inputs.only != '' && format('--only {0}', inputs.only) || '' }}
+      - name: 見本を取る
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then python scraper/capture.py --only "$ONLY"; else python scraper/capture.py; fi
       - name: 保存する
         run: |
           git config user.name "github-actions[bot]"

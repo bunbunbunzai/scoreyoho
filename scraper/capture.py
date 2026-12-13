@@ -64,22 +64,52 @@ URL_RE = re.compile(r"""(?:https?:)?//[^\s"'<>)\\]+|/[A-Za-z0-9_\-./]*(?:api|box
 JL_LINK_WORDS = ("メンバー", "スタメン", "出場", "ライブ", "速報", "試合データ")
 
 
+MAX_REQUESTS = 29          # 1 回の実行で出すリクエストの上限（やり直しも数える）
+SRC_WORDS = ("boxscore", "BoxScore", "ajax", "fetch(", "getJSON", "XMLHttpRequest", "ScheduleKey", "game_id", ".json")
+SRC_URL_RE = re.compile(r"""https?://[^\s"'`<>)\\]+|["'`]/[A-Za-z0-9_\-./?=&%{}$]{3,}["'`]""")
+
+
+class CappedSession(common.PoliteSession):
+    """PoliteSession に、リクエスト数（やり直しも1回と数える）の上限を付けたもの。"""
+
+    def __init__(self, min_interval: float, cap: int = MAX_REQUESTS):
+        super().__init__(min_interval)
+        self.cap, self.count = cap, 0
+
+    def _wait(self) -> None:
+        if self.count >= self.cap:
+            raise RuntimeError(f"リクエストが上限（{self.cap}）に達した")
+        self.count += 1
+        super()._wait()
+
+
+def extract_source(js: str) -> str:
+    """第三者の JS をそのまま保存せず、URL らしい文字列と、取得まわりの語の前後だけを取り出す。"""
+    out = ["# URL・パスらしい文字列"]
+    seen: set[str] = set()
+    for m in SRC_URL_RE.finditer(js):
+        if m.group(0) not in seen:
+            seen.add(m.group(0))
+            out.append(m.group(0))
+    out.append("\n# 取得まわりの語の前後300字")
+    for w in SRC_WORDS:
+        for m in re.finditer(re.escape(w), js):
+            out.append(f"[{w}] " + re.sub(r"\s+", " ", js[max(0, m.start() - 300):m.start() + 300]))
+    return "\n".join(out)
+
+
 def box_candidates(html: str) -> list[str]:
-    """script タグ（src と中身）の中から、ボックススコアの取得先らしい URL・断片を集める。"""
+    """script タグの中から、ボックススコアの取得先らしい URL・行を集める。"""
     soup = BeautifulSoup(html, "html.parser")
     found: list[str] = []
     for t in soup.find_all("script"):
         if t.get("src"):
             found.append(t["src"])
-        for m in URL_RE.finditer(t.string or t.get_text() or ""):
+        for m in URL_RE.finditer(t.get_text() or ""):
             found.append(m.group(0))
         for line in (t.get_text() or "").splitlines():
             if any(w in line for w in ("ScheduleKey", "boxscore", "box_score")):
                 found.append("LINE: " + line.strip()[:300])
-    for t in soup.find_all("script"):                        # ajax で取っている所の前後（取得先の手がかり）
-        body = t.get_text() or ""
-        for m in re.finditer(r"data_format=json|\$\.ajax|\.getJSON|fetch\(|XMLHttpRequest", body):
-            found.append("LINE: CTX " + re.sub(r"\s+", " ", body[max(0, m.start() - 600):m.start() + 900]))
     out, seen = [], set()
     for u in found:
         if u not in seen and (u.startswith("LINE:") or any(w in u for w in BOX_WORDS)):
@@ -113,58 +143,18 @@ def bleague_players(sess) -> None:
     save("bleague_box_urls.txt", "\n".join([url] + cands) + "\n")
     save("bleague_box.html", common.strip_page(html))
     soup = BeautifulSoup(html, "html.parser")
-    ctx = []
-    for t in soup.find_all("script"):                        # boxscore という語の前後（表を組み立てる所の手がかり）
-        body = t.get_text() or ""
-        for m in re.finditer(r"boxscore|BoxScore|_contexts\.[A-Za-z]+\s*=", body):
-            ctx.append(re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.start() + 700]))
-    for t in soup.find_all("script"):                        # 更新（ポーリング）まわりの前後
-        body = t.get_text() or ""
-        for m in re.finditer(r"errorCount|maxId|\.transfer|getBoxscore|get_boxscore|boxscore_|_boxscore", body):
-            ctx.append("POLL " + re.sub(r"\s+", " ", body[max(0, m.start() - 400):m.start() + 1200]))
     srcs = [t["src"] for t in soup.find_all("script", src=True)]
-    print("script src 一覧:", flush=True)
-    for x in srcs:
-        print("  ", x, flush=True)
-    save("bleague_box_script.txt", "SRC\n" + "\n".join(srcs) + "\n\n" + "\n\n".join(ctx[:80])[:190000])
-    nj = 0
-    for x in srcs:
-        full = urljoin(url, "https:" + x if x.startswith("//") else x)
-        if re.match(r"https?://" + re.escape(BL_HOST) + r"/", full) and ".js" in full and nj < 6:
-            nj += 1
-            try:
-                body = sess.get(full).text
-                hits = [re.sub(r"\s+", " ", body[max(0, m.start() - 300):m.start() + 700])
-                        for m in re.finditer(r"boxscore|BoxScore|\.json|s3|ajax|ScheduleKey", body)]
-                save(f"bleague_box_js_{nj}.txt", "URL: " + full + "\n" + "\n\n".join(hits[:40])[:150000])
-            except Exception as e:                           # noqa: BLE001
-                print("::warning::js が取れなかった", full, e, flush=True)
-    classes = [e["data-class"] for e in soup.select("[data-class]")]
-    print("data-class:", classes, flush=True)
-    for dc in classes[:6] + ["boxscore", "box-score", "playbyplay"]:
-        try:
-            r = sess.get(f"https://{BL_HOST}/game_detail/?data_format=json&data={dc}&ScheduleKey={key}")
-            save(f"bleague_box_data_{dc}.txt", r.text[:200000])
-        except Exception as e:                               # noqa: BLE001
-            print("::warning::取れなかった", dc, e, flush=True)
-    try:
-        r = sess.get(url + "&data_format=json")
-        save("bleague_box_json.txt", r.text[:200000])
-    except Exception as e:                                   # noqa: BLE001
-        print("::warning::data_format=json を取れなかった:", e, flush=True)
-    n = 0
-    for c in cands:
-        if c.startswith("LINE:") or n >= 8 or c.endswith("/api/v1/club/"):
-            continue
-        full = urljoin(url, "https:" + c if c.startswith("//") else c)
-        if re.match(r"https?://" + re.escape(BL_HOST) + r"/", full) is None or full.endswith((".js", ".css")):
-            print("  (取らない)", full, flush=True)
-            continue
-        n += 1
-        try:
-            save(f"bleague_box_{n}.txt", "URL: " + full + "\n" + sess.get(full).text[:200000])
-        except Exception as e:                               # noqa: BLE001
-            print("::warning::取れなかった", full, e, flush=True)
+    print("script src 一覧:", *srcs, sep="\n  ", flush=True)
+    ctx = []
+    for t in soup.find_all("script"):                        # 表の見出しなど（boxscore の語の前後）
+        body = t.get_text() or ""
+        for m in re.finditer(r"_boxscore_header = ", body):
+            ctx.append(re.sub(r"\s+", " ", body[m.start():m.start() + 1500]))
+    save("bleague_box_script.txt", "SRC\n" + "\n".join(srcs) + "\n\n" + "\n\n".join(ctx[:2]))
+    gj = [x for x in srcs if "genius_game" in x]
+    if gj:                                                    # 表を描く JS（保存せず、取得先の手がかりだけ残す）
+        save("bleague_box_source.txt", "URL: " + gj[0] + "\n" + extract_source(sess.get(gj[0]).text))
+    # 取得先が分かったら、ここに1回だけ取る処理を足す（bleague_box_data.json）
 
 
 def jleague_players(sess) -> None:
@@ -200,7 +190,7 @@ def jleague_players(sess) -> None:
             if h not in seen:
                 seen.add(h)
                 subs.append(h)
-    for n, h in enumerate(subs[:4], 1):
+    for n, h in enumerate(subs[:2], 1):
         try:
             save(f"jleague_match_{n}.html", "<!-- URL: " + h + " -->\n" + common.strip_page(sess.get(h).text))
         except Exception as e:                               # noqa: BLE001
@@ -210,7 +200,7 @@ def jleague_players(sess) -> None:
 def players() -> None:
     """出場記録（選手名・先発・出場時間・ポジション）の取得先を探すための見本。"""
     OUT.mkdir(parents=True, exist_ok=True)
-    sess = common.PoliteSession(10.0)
+    sess = CappedSession(10.0)
     for fn in (bleague_players, jleague_players):
         try:
             fn(sess)
