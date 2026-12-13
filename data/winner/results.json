@@ -9960,6 +9960,28 @@
   "win_no": 12,
   "payout_yen": 1060
  },
+ "0442-5O": {
+  "gid": "0442-5O",
+  "home": "長崎",
+  "away": "滋賀",
+  "status": "当せん",
+  "label": "長崎勝利20～24点差",
+  "home_score": 89,
+  "away_score": 68,
+  "win_no": 6,
+  "payout_yen": 1660
+ },
+ "0442-5P": {
+  "gid": "0442-5P",
+  "home": "広島",
+  "away": "三河",
+  "status": "当せん",
+  "label": "広島勝利15～19点差",
+  "home_score": 93,
+  "away_score": 78,
+  "win_no": 5,
+  "payout_yen": 1340
+ },
  "0442-5Q": {
   "gid": "0442-5Q",
   "home": "八王子",
