@@ -10201,5 +10201,27 @@
   "away_score": 87,
   "win_no": 10,
   "payout_yen": 3740
+ },
+ "0443-5C": {
+  "gid": "0443-5C",
+  "home": "東京U",
+  "away": "福井",
+  "status": "当せん",
+  "label": "東京U勝利10～14点差",
+  "home_score": 83,
+  "away_score": 71,
+  "win_no": 4,
+  "payout_yen": 900
+ },
+ "0443-5D": {
+  "gid": "0443-5D",
+  "home": "熊本",
+  "away": "鹿児島",
+  "status": "当せん",
+  "label": "鹿児島勝利25～29点差",
+  "home_score": 84,
+  "away_score": 111,
+  "win_no": 15,
+  "payout_yen": 11840
  }
 }
