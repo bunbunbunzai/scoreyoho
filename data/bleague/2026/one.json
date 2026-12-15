@@ -3899,6 +3899,19 @@
   "pref": "東京都",
   "arena": "代々木２"
  },
+ "507460": {
+  "key": "507460",
+  "league": "B.ONE",
+  "date": "20261215",
+  "tipoff": "19:05",
+  "home": "東京U",
+  "away": "福井",
+  "home_score": 73,
+  "away_score": 69,
+  "state": "FINAL",
+  "pref": "東京都",
+  "arena": "代々木２"
+ },
  "507461": {
   "key": "507461",
   "league": "B.ONE",
@@ -4090,6 +4103,19 @@
   "away": "鹿児島",
   "home_score": 84,
   "away_score": 111,
+  "state": "FINAL",
+  "pref": "熊本県",
+  "arena": "熊本県総"
+ },
+ "507476": {
+  "key": "507476",
+  "league": "B.ONE",
+  "date": "20261215",
+  "tipoff": "19:05",
+  "home": "熊本",
+  "away": "鹿児島",
+  "home_score": 118,
+  "away_score": 91,
   "state": "FINAL",
   "pref": "熊本県",
   "arena": "熊本県総"
