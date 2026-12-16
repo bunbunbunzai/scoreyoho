@@ -10248,6 +10248,17 @@
   "win_no": 2,
   "payout_yen": 1600
  },
+ "0443-52": {
+  "gid": "0443-52",
+  "home": "大阪",
+  "away": "富山",
+  "status": "当せん",
+  "label": "大阪勝利4～6点差",
+  "home_score": 99,
+  "away_score": 95,
+  "win_no": 2,
+  "payout_yen": 1400
+ },
  "0443-53": {
   "gid": "0443-53",
   "home": "神戸",
@@ -10324,6 +10335,28 @@
   "away_score": 76,
   "win_no": 13,
   "payout_yen": 1000
+ },
+ "0443-5A": {
+  "gid": "0443-5A",
+  "home": "琉球",
+  "away": "宇都宮",
+  "status": "当せん",
+  "label": "琉球勝利1～3点差",
+  "home_score": 72,
+  "away_score": 70,
+  "win_no": 1,
+  "payout_yen": 1300
+ },
+ "0443-5B": {
+  "gid": "0443-5B",
+  "home": "三河",
+  "away": "A東京",
+  "status": "当せん",
+  "label": "A東京勝利15～19点差",
+  "home_score": 77,
+  "away_score": 93,
+  "win_no": 13,
+  "payout_yen": 1140
  },
  "0443-5C": {
   "gid": "0443-5C",
