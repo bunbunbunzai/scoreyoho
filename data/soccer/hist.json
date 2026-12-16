@@ -7318,5 +7318,25 @@
   "home_score": 2,
   "away_score": 2,
   "status": "当せん"
+ },
+ "0443-20": {
+  "date": "20261216",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "鹿島",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0443-21": {
+  "date": "20261216",
+  "league": "J1リーグ",
+  "section": "第16節",
+  "home": "G大阪",
+  "away": "柏",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
  }
 }
