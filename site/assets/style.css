@@ -222,7 +222,13 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 /* 見出しの下の絵。主題は右側（左は空）なので、小さい画面では縦を少し高くして右寄せで切り取る */
 .banner { margin: 4px 0 16px; }
 .banner img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; object-fit: cover; object-position: right center; border: 1px solid var(--mist); border-radius: 6px; }
-@media (max-width: 560px) { .banner img { aspect-ratio: 16 / 8; } }
+@media (max-width: 560px) {
+  .banner img { aspect-ratio: 16 / 8; }
+  /* トップだけは低くして、今日・明日の試合を早く見せる（右側を大きめに見せる切り方は、ほかのページと同じ） */
+  .top-title + .banner { overflow: hidden; aspect-ratio: 16 / 5.5; border: 1px solid var(--mist); border-radius: 6px; }
+  .top-title + .banner img { width: 135%; max-width: none; height: 100%; margin-left: -35%; aspect-ratio: auto;
+    border: 0; border-radius: 0; object-position: center 45%; }
+}
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .banner img { filter: brightness(.86); } }
 :root[data-theme="dark"] .banner img { filter: brightness(.86); }
 
