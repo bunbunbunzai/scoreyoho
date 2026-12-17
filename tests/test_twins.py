@@ -115,17 +115,34 @@ def test_game_pages_show_the_face(ssite):
 # ---- トップ：ふたごのあいさつ ----
 
 def test_top_has_the_twins_greeting(ssite):
-    """サイトの説明の文を、ふたごの「ふきだし」にする。ふきだしから「はじめての方へ」に行ける。見出し画像のすぐ下。"""
+    """ふたごの「ふきだし」に今日のひとこと（サイトの説明は「はじめての方へ」に任せる）。ふきだしから「はじめての方へ」に行ける。見出し画像のすぐ下。"""
     m = _main(ssite, "index.html")
     g = re.search(r'<div class="greet">.*?</div></div>', m, re.S).group(0)
     assert re.search(r'<a class="greet-pic" href="/twins/"><img class="twin" src="/img/twins-wave-180\.webp\?v=\w{8}"[^>]*'
                      r'alt="キックとダンクのプロフィール"', g)                           # 絵はプロフィールへのリンク
-    assert f'<div class="bubble"><p class="lead top-lead">{build.esc(config.DESC)}</p>' in g
+    assert re.search(r'<div class="bubble"><p class="lead top-lead"><b>(キック|ダンク)</b>「[^」]{5,40}」</p>', g)   # 短いひとこと
+    assert build.esc(config.DESC) not in g
     assert '<a href="/guide/">はじめての方へ' in g
     assert m.index('class="banner"') < m.index('class="greet"') < m.index("<section")
 
 
 # ---- はじめての方へ：案内役のふたごの紹介 ----
+
+def test_greet_line_follows_the_next_forecast_day():
+    """今日のひとことは、次の試合日の予報の数から決まった形で作る（作り話を入れない）。"""
+    from datetime import datetime
+    now = datetime.fromisoformat("2026-12-17T22:00:00+09:00")
+    def g(gid):
+        return {"gid": gid, "deadline": "2026-12-18T18:55:00+09:00"}
+    games = {"20261218": {"a": g("a"), "b": g("b"), "c": g("c")}}
+    assert build.greet_line({"now": now, "games": {}, "preds": {}})[0] == "キック"
+    assert build.greet_line({"now": now, "games": games, "preds": {}}) == ("キック", "明日の3試合の予報は、前の日の夜（21時台）に出ます")
+    assert build.greet_line({"now": now, "games": games, "preds": {"a": {"confidence": "A"}}}) == ("ダンク", "明日の3試合のうち、1試合の予報が出たよ！")
+    full = {k: {"confidence": c} for k, c in zip("abc", "ACA")}
+    assert build.greet_line({"now": now, "games": games, "preds": full}) == ("ダンク", "明日の3試合、予報がそろったよ！晴れは2試合！")
+    none_sunny = {k: {"confidence": "C"} for k in "abc"}
+    assert build.greet_line({"now": now, "games": games, "preds": none_sunny})[1] == "明日の3試合、予報がそろったよ！"
+
 
 def test_guide_introduces_the_twins(ssite):
     m = _main(ssite, "guide/index.html")

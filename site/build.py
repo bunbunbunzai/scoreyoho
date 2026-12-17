@@ -872,17 +872,37 @@ def top_stats(data: dict) -> str:
             '<p class="more"><a href="/results/">予報の答え合わせ</a><a href="/strategy/">買い方別の回収率</a></p></section>')
 
 
-def greet() -> str:
-    """トップのあいさつ：案内役のふたご（手をふる）と、ふきだし（サイトの説明と「はじめての方へ」）。"""
+def greet_line(data: dict) -> tuple[str, str]:
+    """トップの吹き出しの「今日のひとこと」：（話す子の名前, せりふ）。次の試合日の予報の数から、決まった形で作る。
+    せりふの話し方は characters.py の設定どおり（ダンクは元気に、キックはていねいに）。サイトの説明は「はじめての方へ」に任せる。"""
+    now = data["now"]
+    d = sitekit.next_day({k: list(v.values()) for k, v in data["games"].items()}, now)
+    if not d:
+        return "キック", "次の試合が発表されたら、ここで予報をお届けしますね"
+    gs = list(data["games"][d].values())
+    w = sitekit.day_word(d, now)
+    preds = [data["preds"][g["gid"]] for g in gs if g["gid"] in data["preds"]]
+    if not preds:
+        when = "前の日の夜（21時台）に出ます" if now.strftime("%Y%m%d") < d else "準備中です"
+        return "キック", f"{w}の{len(gs)}試合の予報は、{when}"
+    if len(preds) < len(gs):
+        return "ダンク", f"{w}の{len(gs)}試合のうち、{len(preds)}試合の予報が出たよ！"
+    sunny = sum(1 for p in preds if p.get("confidence") == "A")
+    return "ダンク", f"{w}の{len(gs)}試合、予報がそろったよ！" + (f"晴れは{sunny}試合！" if sunny else "")
+
+
+def greet(data: dict) -> str:
+    """トップのあいさつ：案内役のふたご（手をふる）と、ふきだし（今日のひとことと「はじめての方へ」）。"""
+    who, line = greet_line(data)
     return (f'<div class="greet"><a class="greet-pic" href="/twins/">{twins.img("twins-wave", 180, alt="キックとダンクのプロフィール")}</a>'
-            f'<div class="bubble"><p class="lead top-lead">{esc(config.DESC)}</p>'
-            '<p class="bubble-more"><a href="/guide/">はじめての方へ（くじの仕組みと予報の読み方）</a></p></div></div>')
+            f'<div class="bubble"><p class="lead top-lead"><b>{esc(who)}</b>「{esc(line)}」</p>'
+            '<p class="bubble-more"><a href="/guide/">はじめての方へ</a></p></div></div>')
 
 
 def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
     who = "Jリーグ・Bリーグ" if SOCCER_LIVE else "Bリーグ"
-    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet()}{entry}'
+    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet(data)}{entry}'
             f"{top_today(data)}{top_next(data)}{top_recent(data)}{top_stats(data)}")
     head = "Jリーグ・Bリーグ全試合のスコアをAIが予想" if SOCCER_LIVE else "Bリーグ全試合の点差をAIが予想"
     write("/", page(f"{config.SITE_NAME}｜{head}", body, "/", ld_items=site_ld()))
