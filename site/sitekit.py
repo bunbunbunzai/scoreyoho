@@ -19,10 +19,17 @@ import score  # noqa: E402
 MARKS = ["◎", "〇", "▲"]
 
 
-def pr_link(url: str, text: str) -> str:
-    """広告（アフィリエイト）のリンク。前に「PR」を付け、rel に sponsored を入れる（site_smoke.py が見る）。"""
-    return (f'<span class="pr">PR</span><a href="{html.escape(url, quote=True)}" rel="sponsored nofollow noopener" '
-            f'target="_blank">{html.escape(text)}</a>')
+def out_link(url: str, text: str, go: str, place: str, rel: str = "noopener") -> str:
+    """外のサイトへのリンク。行き先の種類（data-go）と置き場所（data-place）を付け、置き場所は class にも入れる
+    （app.js が押されたことを計測に送る。GA4 の標準の「外へのリンクのクリック」も class を記録する）。
+    href のすぐ後に rel を置く（site_smoke.py がこの並びで広告の rel を確かめる）。"""
+    return (f'<a href="{html.escape(url, quote=True)}" rel="{rel}" target="_blank" data-go="{go}" data-place="{place}" '
+            f'class="go-{place}">{html.escape(text)}</a>')
+
+
+def pr_link(url: str, text: str, place: str) -> str:
+    """広告（アフィリエイト）のリンク。前に「PR」を付け、rel に sponsored を入れる（site_smoke.py が見る）。place は置き場所。"""
+    return '<span class="pr">PR</span>' + out_link(url, text, "pr", place, "sponsored nofollow noopener")
 
 
 def fmt_md(d: str) -> str:

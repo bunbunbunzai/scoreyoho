@@ -142,7 +142,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
     url = f"{config.BASE_URL}{path}"
     robots = '<meta name="robots" content="noindex">' if noindex else ""
     lds = "".join(ld(x) for x in ([_crumb_ld(crumbs)] if crumbs else []) + list(ld_items or []))
-    sister = f'姉妹サイト：<a href="{esc(config.SISTER[1])}">{esc(config.SISTER[0])}</a>'
+    sister = f'姉妹サイト：{sitekit.out_link(config.SISTER[1], config.SISTER[0], "sister", "footer")}'
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,10 +170,10 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 </main>
 <footer class="site-foot"><div class="wrap">
 <p>{esc(config.FOOT_DISCLAIMER)}</p>
-<p>{esc(config.FOOT_AGE)}<a href="{esc(config.HELP_URL)}" rel="noopener" target="_blank">困ったときの相談先（依存症対策全国センター）</a></p>
+<p>{esc(config.FOOT_AGE)}{sitekit.out_link(config.HELP_URL, "困ったときの相談先（依存症対策全国センター）", "help", "footer")}</p>
 <p>{esc(config.FOOT_TM)}</p>
-<p>くじの購入と正式な結果は公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で確かめてください。</p>
-<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a><a href="{esc(config.X_URL)}" rel="noopener">X（@scoreyoho）</a><span>{sister}</span></p>
+<p>くじの購入と正式な結果は公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "footer")}）で確かめてください。</p>
+<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -475,8 +475,8 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
 {game_nav(g, data)}
-<aside class="buy"><p>くじは公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で買えます。締切は試合開始の10分前（ネット購入）です。</p>
-<p>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto")}でも、ネットで買えます（利用登録は無料。19歳未満の方は買えません）。</p></aside>
+<aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game")}）で買えます。締切は試合開始の10分前（ネット購入）です。</p>
+<p>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "game")}でも、ネットで買えます（利用登録は無料。19歳未満の方は買えません）。</p></aside>
 </article>"""
     title = f"{game_title(g)}｜{config.SITE_NAME}"
     h, a = sitekit.win_pct(pred, opts)
@@ -514,7 +514,7 @@ def build_game_wait(g: dict, data: dict) -> None:
 <p>この試合の予報（勝つ確率、{what}ごとの確率、◎〇▲）は、試合の前日の夜（21時台）にこのページに出します。</p>
 <p class="more"><a href="/day/{g['date']}/">{esc(md)}の全試合</a><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a></p></section>
 <section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
-<aside class="buy"><p>くじは公式サイト（<a href="{esc(config.OFFICIAL_URL)}" rel="noopener" target="_blank">{esc(config.OFFICIAL_URL)}</a>）で買えます。締切は試合開始の10分前（ネット購入）です。19歳未満の方は買えません。</p></aside>
+<aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game-wait")}）で買えます。締切は試合開始の10分前（ネット購入）です。19歳未満の方は買えません。</p></aside>
 </article>"""
     title = f"{game_title(g)}｜{config.SITE_NAME}"
     desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}。両チームの今季の成績と直近の試合。"
@@ -1085,9 +1085,9 @@ def operator_body() -> str:
 <tr><th>URL</th><td>{esc(config.BASE_URL)}/</td></tr>
 <tr><th>運営</th><td>{esc(config.SITE_NAME)} 運営者（個人）</td></tr>
 <tr><th>内容</th><td>Bリーグの試合のスコア予報と、その成績（的中率・回収率）の記録と公開</td></tr>
-<tr><th>予報の作成</th><td>AI（Anthropic社のClaude）が公式の記録をもとに作る。手順とプログラムは<a href="{esc(config.REPO)}">GitHub</a>で公開している</td></tr>
-<tr><th>SNS</th><td><a href="{esc(config.X_URL)}">X（@scoreyoho）</a>・<a href="{esc(config.IG_URL)}">Instagram（@scoreyoho）</a></td></tr>
-<tr><th>姉妹サイト</th><td><a href="{esc(sister_url)}">{esc(sister_name)}</a>（AIによる競馬予想）</td></tr>
+<tr><th>予報の作成</th><td>AI（Anthropic社のClaude）が公式の記録をもとに作る。手順とプログラムは{sitekit.out_link(config.REPO, "GitHub", "github", "operator")}で公開している</td></tr>
+<tr><th>SNS</th><td>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "operator")}・{sitekit.out_link(config.IG_URL, "Instagram（@scoreyoho）", "instagram", "operator")}</td></tr>
+<tr><th>姉妹サイト</th><td>{sitekit.out_link(sister_url, sister_name, "sister", "operator")}（AIによる競馬予想）</td></tr>
 <tr><th>お問い合わせ</th><td><a href="/contact/">お問い合わせ</a></td></tr>
 </tbody></table>
 <section class="sec"><h2>免責事項</h2><p>このサイトの予報と情報は、正確さや完全さを保証するものではない。この情報を使って生じた損害について、運営者は責任を負わない。</p></section>"""
@@ -1105,8 +1105,8 @@ def privacy_body() -> str:
     if config.GA_ID:
         ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている（タグの管理には「Googleタグマネージャー」を使う）。Googleアナリティクスはデータを集めるためにCookieを使い、'
               "見たページ、滞在時間、おおよその地域、使っている端末などの情報を集める。情報は匿名で集められ、個人を特定するものではない。"
-              'データの扱いは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用</a>にある。'
-              '集められたくない場合は、ブラウザの設定でCookieを無効にするか、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Googleアナリティクス オプトアウト アドオン</a>を使える。</p>')
+              f'データの扱いは{sitekit.out_link("https://policies.google.com/technologies/partner-sites?hl=ja", "Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用", "google", "privacy")}にある。'
+              f'集められたくない場合は、ブラウザの設定でCookieを無効にするか、{sitekit.out_link("https://tools.google.com/dlpage/gaoptout?hl=ja", "Googleアナリティクス オプトアウト アドオン", "google", "privacy")}を使える。</p>')
     else:
         ga = "<p>今はアクセス解析を使っていない。使い始めるときは、このページに書き足す。</p>"
     if config.VS_API:
@@ -1126,7 +1126,7 @@ def privacy_body() -> str:
 
 
 def contact_body() -> str:
-    x = f'Xの<a href="{esc(config.X_URL)}">@scoreyoho</a>へのダイレクトメッセージ'
+    x = f'Xの{sitekit.out_link(config.X_URL, "@scoreyoho", "x", "contact")}へのダイレクトメッセージ'
     if config.CONTACT_MAIL:
         m = esc(config.CONTACT_MAIL)
         how = f'<p>メール（<a href="mailto:{m}">{m}</a>）か、{x}で受け付けている。</p>'

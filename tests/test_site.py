@@ -923,20 +923,21 @@ def test_llms_txt_describes_the_site(site):
 
 # ---- 広告（アフィリエイト）のリンク：「PR」と書き、rel に sponsored を付ける。「AI vs あなた」には置かない ----
 
-def _pr(url: str) -> str:
-    return f'<span class="pr">PR</span><a href="{url}" rel="sponsored nofollow noopener" target="_blank">'
+def _pr(url: str, place: str) -> str:
+    return (f'<span class="pr">PR</span><a href="{url}" rel="sponsored nofollow noopener" target="_blank" '
+            f'data-go="pr" data-place="{place}" class="go-{place}">')
 
 
 def test_game_page_has_pr_link_to_rakuten_toto(site):
     t = (site / "game/0440-51/index.html").read_text()
     buy = re.search(r'<aside class="buy">.*?</aside>', t, re.S).group(0)
-    assert _pr(config.TOTO_AFF_URL) + "楽天toto</a>" in buy
+    assert _pr(config.TOTO_AFF_URL, "game") + "楽天toto</a>" in buy
     assert f'href="{config.OFFICIAL_URL}"' in buy            # 公式サイトへの通常のリンクは残す
     assert "19歳未満" in buy
 
 
 def test_guide_has_pr_link_to_rakuten_toto(site):
-    assert _pr(config.TOTO_AFF_URL) + "楽天toto</a>" in (site / "guide/index.html").read_text()
+    assert _pr(config.TOTO_AFF_URL, "guide") + "楽天toto</a>" in (site / "guide/index.html").read_text()
 
 
 def test_no_ad_links_on_vs_page(site_vs):
@@ -1024,3 +1025,52 @@ def test_analytics_tag(site):
         assert "gtag/js?id=G-TEST123" in build._ga() and "gtag('config','G-TEST123')" in build._ga()
     finally:
         config.GA_ID = old
+
+
+# ---- 計測（2026-12-18）：外へのリンクに、行き先の種類（data-go）と置き場所（data-place・class）を付ける ----
+
+def _starts(t: str, url: str) -> list[str]:
+    """url へのリンクの開始タグを、出てくる順にすべて。"""
+    return re.findall(r'<a href="' + re.escape(url) + r'"[^>]*>', t)
+
+
+def test_outbound_link_helpers():
+    """GA4 の標準の「外へのリンクのクリック」はリンクの class も記録するので、置き場所を class にも入れる。href と rel の並びは変えない。"""
+    a = sitekit.out_link("https://example.test/", "x", "official", "footer")
+    assert a == ('<a href="https://example.test/" rel="noopener" target="_blank" data-go="official" data-place="footer" '
+                 'class="go-footer">x</a>')
+    assert sitekit.out_link("https://example.test/?a=1&b=2", "<b>", "x", "footer").startswith('<a href="https://example.test/?a=1&amp;b=2"')
+    assert "&lt;b&gt;</a>" in sitekit.out_link("https://example.test/", "<b>", "x", "footer")
+    assert sitekit.pr_link("https://ad.example.test/", "楽天toto", "game") == _pr("https://ad.example.test/", "game") + "楽天toto</a>"
+
+
+def test_outbound_links_carry_go_and_place(site):
+    game = (site / "game/0440-51/index.html").read_text()
+    buy = re.search(r'<aside class="buy">.*?</aside>', game, re.S).group(0)
+    assert 'data-go="official" data-place="game"' in _starts(buy, config.OFFICIAL_URL)[0]
+    foot = re.search(r"<footer.*?</footer>", game, re.S).group(0)
+    assert 'data-go="official" data-place="footer"' in _starts(foot, config.OFFICIAL_URL)[0]
+    assert 'data-go="help" data-place="footer"' in _starts(foot, config.HELP_URL)[0]
+    assert 'data-go="x" data-place="footer"' in _starts(foot, config.X_URL)[0]
+    assert 'data-go="sister" data-place="footer"' in _starts(foot, config.SISTER[1])[0]
+    guide = (site / "guide/index.html").read_text()
+    assert 'data-go="official" data-place="guide"' in _starts(guide, config.OFFICIAL_URL)[0]
+
+
+def test_waiting_game_page_marks_its_official_link(tmp_path_factory):
+    """予報の出る前の試合ページ（12/4 9時の 0440-53）の案内のリンクは、置き場所 game-wait。"""
+    out = _build_site(tmp_path_factory, "2026-12-04T09:00")
+    t = (out / "game/0440-53/index.html").read_text(encoding="utf-8")
+    assert "前日の夜（21時台）" in t
+    buy = re.search(r'<aside class="buy">.*?</aside>', t, re.S).group(0)
+    assert 'data-go="official" data-place="game-wait"' in _starts(buy, config.OFFICIAL_URL)[0]
+
+
+def test_every_outbound_link_is_marked(site):
+    """外のサイトへのリンク（公式・広告・相談先・SNS・姉妹サイト）は、どのページでも data-go が付いている。"""
+    for f in site.rglob("*.html"):
+        t = re.sub(r"<script.*?</script>", "", f.read_text(encoding="utf-8"), flags=re.S)
+        for a in re.findall(r'<a href="https?://[^"]*"[^>]*>', t):
+            if "scoreyoho.com" in a:
+                continue
+            assert "data-go=" in a, (f, a)
