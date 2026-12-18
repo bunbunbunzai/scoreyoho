@@ -11,6 +11,7 @@ if _SCRAPER not in sys.path:
     sys.path.insert(0, _SCRAPER)
 
 import bands  # noqa: E402
+import config  # noqa: E402
 import common  # noqa: E402
 import forecast  # noqa: E402
 import soccer  # noqa: E402
@@ -189,6 +190,23 @@ def lead_text(game: dict, pred: dict, options: list[dict]) -> str:
 
 def deadline_passed(game: dict, now: datetime) -> bool:
     return now >= datetime.fromisoformat(game["deadline"])
+
+
+J_LEAGUES = ("J1リーグ", "J2リーグ", "J3リーグ")
+
+
+def soccer_break(games: dict, now: datetime) -> str | None:
+    """Jリーグの冬の中断中なら、再開の日（YYYYMMDD）。そうでなければ None。
+    中断の期間（config.SOCCER_BREAK）の中で、くじに出たJリーグの試合に締切前のものが無いとき（延期の試合などが入ったら出さない）。
+    天皇杯などの試合は見ない（中断のあいだも続くため）。"""
+    first, last, resume = config.SOCCER_BREAK
+    if not first <= now.strftime("%Y%m%d") <= last:
+        return None
+    for gs in games.values():
+        for g in gs.values():
+            if g.get("league") in J_LEAGUES and not deadline_passed(g, now):
+                return None
+    return resume
 
 
 def fmt_ymd(d: str) -> str:

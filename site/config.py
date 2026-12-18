@@ -14,6 +14,10 @@ OFFICIAL_URL = "https://www.toto-dream.com/"
 AD_ASP = "TGアフィリエイト（リンクシェア・ジャパン株式会社）"
 TOTO_AFF_URL = "https://ad2.trafficgate.net/t/r/10/4564/319633_400204"   # 楽天toto（無料の利用登録）。TGのスコア予報（サイト400204）用のテキストリンク
 HELP_URL = "https://www.ncasa-japan.jp/you-do/treatment/treatment-map/"
+# Jリーグの冬の中断（2026-27季）：中断の初日・最終日・再開の日。J1 第20節（12/19）のあと、2027年分の試合は 2/13（土）から
+# （Jリーグの発表 https://www.jleague.jp/corporate/pressrelease/article/16102 ）。天皇杯は中断のあいだも続く（決勝は 2027/1/1）。
+SOCCER_BREAK = ("20261220", "20270212", "20270213")
+JLEAGUE_SCHEDULE_URL = "https://www.jleague.jp/match/"      # Jリーグ公式の「今週の日程・結果」
 # アクセス解析のタグの番号。"GTM-…" は Googleタグマネージャー、"G-…" は Googleアナリティクスを直接。空ならタグを入れない。
 # 環境変数 GA_ID があればそれを使う（"off" で止める）。番号はページに出るもので、秘密ではない。
 GA_ID = os.environ.get("GA_ID") or "GTM-NXS48XS9"

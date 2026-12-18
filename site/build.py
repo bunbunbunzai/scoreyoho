@@ -891,11 +891,22 @@ def greet_line(data: dict) -> tuple[str, str]:
     return "ダンク", f"{w}の{len(gs)}試合、予報がそろったよ！" + (f"晴れは{sunny}試合！" if sunny else "")
 
 
+def greet_lines(data: dict) -> list[tuple[str, str]]:
+    """吹き出しに出す（話す子, せりふ）の並び。ふだんは greet_line の1つ。Jリーグの冬の中断中は、キックがそのことを言う
+    （ひとことがキックのときは、続けて言う）。天皇杯の予報は中断中も出るので「また予報します」とは言わない。"""
+    who, line = greet_line(data)
+    resume = sitekit.soccer_break(data["games"], data["now"])
+    if not resume:
+        return [(who, line)]
+    brk = f"Jリーグは冬休み中です。再開は{sitekit.fmt_md(resume)}ですね"
+    return [(who, f"{line}。{brk}")] if who == "キック" else [(who, line), ("キック", brk)]
+
+
 def greet(data: dict) -> str:
     """トップのあいさつ：案内役のふたご（手をふる）と、ふきだし（今日のひとことと「はじめての方へ」）。"""
-    who, line = greet_line(data)
+    talk = "".join(f'<p class="lead top-lead"><b>{esc(w)}</b>「{esc(t)}」</p>' for w, t in greet_lines(data))
     return (f'<div class="greet"><a class="greet-pic" href="/twins/">{twins.img("twins-wave", 180, alt="キックとダンクのプロフィール")}</a>'
-            f'<div class="bubble"><p class="lead top-lead"><b>{esc(who)}</b>「{esc(line)}」</p>'
+            f'<div class="bubble">{talk}'
             '<p class="bubble-more"><a href="/guide/">はじめての方へ</a></p></div></div>')
 
 

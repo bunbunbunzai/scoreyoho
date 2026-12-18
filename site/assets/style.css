@@ -345,6 +345,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--card);
   border-left: 1px solid var(--mist); border-bottom: 1px solid var(--mist); transform: rotate(45deg); }
 .bubble .top-lead { margin: 0; color: var(--ink); font-size: .92rem; }
+.bubble .top-lead + .top-lead { margin-top: 4px; }
 .bubble-more { margin: 4px 0 0; font-size: .9rem; }
 @media (max-width: 560px) {
   /* 吹き出しは短いひとことなので、ふたごを小さくして横に並べる（試合の一覧を早く見せる） */

@@ -185,6 +185,10 @@ def team_page(t: dict, data: dict) -> dict:
             f'今季の成績と、このサイトが出した{esc(name)}の試合の予報・結果をまとめている。')
     next_html = (f'<ol class="daylist">{"".join(_next_line(t, g, data) for g in nxt[:5])}</ol>' if nxt
                  else "<p>くじの対象の試合が発表されると、ここに出す。</p>")
+    resume = sitekit.soccer_break(data["games"], data["now"]) if t["league"] in sitekit.J_LEAGUES else None
+    if resume:
+        jl = sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")
+        next_html = f'<p class="note">Jリーグは冬の中断中です。再開は{sitekit.fmt_md(resume)}から（{jl}）。</p>' + next_html
     table = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rec["rows"])
     recent = (f'<ol class="rg">{"".join(f"<li>{esc(x)}</li>" for x in rec["recent"])}</ol>' if rec["recent"]
               else "<p>今季の試合の記録はまだ無い。</p>")
@@ -211,7 +215,11 @@ def teams_index(data: dict) -> dict:
     for t in teams(data):
         by.setdefault(t["league"], []).append(t)
     secs = []
+    resume = sitekit.soccer_break(data["games"], data["now"])
     for league in sorted(by, key=lambda lg: (by[lg][0]["sport"] != "soccer", _league_key(lg))):
+        if resume and league in sitekit.J_LEAGUES:
+            secs.append(f'<p class="note">Jリーグは冬の中断中です（再開は{sitekit.fmt_md(resume)}から）。</p>')
+            resume = None                               # 一覧には1回だけ
         trs = []
         for t in sorted(by[league], key=lambda x: x["name"]):
             rec = _record(t, data)

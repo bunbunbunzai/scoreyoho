@@ -277,3 +277,77 @@ def test_simulation_data_cannot_close_the_script(ssite):
     g = dict(S_NEXT, home="</script><b>x", away="福岡")
     html = soccer_pages.play_section(g, _pred(g, 1.6, 0.9, "2026-12-04T21:20:00+09:00"), None, "abc")
     assert "</script><b>x" not in html and html.count("</script>") == 2
+
+
+# ---- Jリーグの冬の中断（2026-12-20〜2027-02-12。再開は 2/13）：トップの吹き出し、Jのチームのページ、チームの一覧に出す ----
+
+def _at(s):
+    from datetime import datetime
+    return datetime.fromisoformat(s + "+09:00")
+
+
+def test_soccer_break_window():
+    j1 = _game("0444-20", "20261219", "13:00", "J1リーグ", "第20節", "千葉", "C大阪")
+    games = {"20261219": {j1["gid"]: j1}}
+    assert sitekit.soccer_break(games, _at("2026-12-19T20:00")) is None            # 中断の前
+    assert sitekit.soccer_break(games, _at("2026-12-20T00:10")) == "20270213"
+    assert sitekit.soccer_break(games, _at("2027-02-12T23:00")) == "20270213"
+    assert sitekit.soccer_break(games, _at("2027-02-13T00:10")) is None            # 再開の日から
+    cup = _game("0445-20", "20261223", "19:00", "天皇杯", "", "清水", "鹿島")
+    assert sitekit.soccer_break(dict(games, **{"20261223": {cup["gid"]: cup}}), _at("2026-12-21T10:00")) == "20270213"   # 天皇杯は中断中も続く
+    j2 = _game("0445-21", "20261226", "14:00", "J2リーグ", "第23節", "仙台", "甲府")
+    assert sitekit.soccer_break(dict(games, **{"20261226": {j2["gid"]: j2}}), _at("2026-12-21T10:00")) is None   # くじに出たJリーグの試合が締切前なら出さない
+
+
+@pytest.fixture(scope="module")
+def ssite_break(tmp_path_factory, soccer_root):
+    return _build_site(tmp_path_factory, now="2026-12-21T10:00", root=soccer_root)
+
+
+def _team_pages(site, sport):
+    out = {}
+    for f in (site / "team").glob("*/index.html"):
+        if f.parent.name.startswith("s" if sport == "soccer" else "b"):
+            out[f.parent.name] = f.read_text(encoding="utf-8")
+    return out
+
+
+def test_top_bubble_says_jleague_is_on_winter_break(ssite_break, ssite):
+    m = _main(ssite_break, "/")
+    bubble = re.search(r'<div class="bubble">.*?</div>', m, re.S).group(0)
+    assert "<b>キック</b>" in bubble and "Jリーグは冬休み中です。再開は2月13日（土）ですね" in bubble
+    assert "冬休み" not in _main(ssite, "/")                                          # 中断の前には出ない
+
+
+def test_jleague_team_pages_say_when_the_league_resumes(ssite_break, ssite):
+    pages = _team_pages(ssite_break, "soccer")
+    assert pages
+    for key, t in pages.items():
+        sec = re.search(r"<h2>次の試合</h2>.*?</section>", t, re.S).group(0)
+        assert "Jリーグは冬の中断中です。再開は2月13日（土）から" in sec, key
+        a = re.search(r'<a href="https://www\.jleague\.jp/match/"[^>]*>', sec).group(0)
+        assert 'data-go="jleague" data-place="team"' in a
+    for t in _team_pages(ssite_break, "basket").values():
+        assert "冬の中断" not in t
+    for t in _team_pages(ssite, "soccer").values():
+        assert "冬の中断" not in t
+
+
+def test_teams_index_says_jleague_is_on_winter_break(ssite_break, ssite):
+    m = _main(ssite_break, "/teams/")
+    assert m.count("Jリーグは冬の中断中です") == 1
+    assert m.index("Jリーグは冬の中断中です") < m.index("<h2>J1リーグ</h2>")
+    assert "冬の中断" not in _main(ssite, "/teams/")
+
+
+def test_greet_lines_during_the_break():
+    """予報がそろった日はダンクのひとことのあとに、キックが中断のことを言う。中断の前は、ダンクのひとことだけ。"""
+    import build
+    from samples import GAME, OPTS
+    g = dict(GAME, gid="0445-50", date="20261220", tipoff="15:05", deadline="2026-12-20T14:55:00+09:00")
+    data = {"games": {"20261220": {g["gid"]: g}}, "preds": {g["gid"]: {"confidence": "A"}}, "ledger": {}, "options": OPTS}
+    lines = build.greet_lines(dict(data, now=_at("2026-12-20T09:00")))
+    assert lines == [("ダンク", "今日の1試合、予報がそろったよ！晴れは1試合！"), ("キック", "Jリーグは冬休み中です。再開は2月13日（土）ですね")]
+    g19 = dict(g, date="20261219", deadline="2026-12-19T14:55:00+09:00")
+    before = build.greet_lines(dict(data, games={"20261219": {g["gid"]: g19}}, now=_at("2026-12-19T09:00")))
+    assert before == [("ダンク", "今日の1試合、予報がそろったよ！晴れは1試合！")]
