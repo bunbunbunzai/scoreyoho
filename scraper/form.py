@@ -101,7 +101,9 @@ def mu0(hf: dict, af: dict, base: dict) -> float:
 # 説明するように、チームごとの強さを決める（対戦相手の強さが入る）。新しい試合ほど重く見て（RATING_HALF_LIFE 日で重みが半分）、
 # 試合が少ないチームの強さは 0（平均）に寄せる（RATING_LAMBDA）。値は、今季の前半の試合で決めて後半の試合で確かめた
 # （外れの大きさ：平均得失点差の式 14.30 → 13.85。docs/superpowers/specs/2026-12-13-confidence-rebuild-design.md）。
-RATING_LAMBDA = 4.0
+# 2026-12-19 の試合から RATING_LAMBDA を 4 → 2 にした（強さを平均に寄せすぎない）。今季の530試合で、どの試合もその日より前の記録だけで
+# 当てはめると、点差の外れ 13.54 → 13.40、◎〇▲の的中 38.8% → 39.6%（376試合。docs/superpowers/specs/2026-12-18-model3-design.md）。
+RATING_LAMBDA = 2.0
 RATING_HALF_LIFE = 25.0
 RATING_MIN = 30        # リーグの試合がこれより少ないうちは、強さの指標を使わない
 

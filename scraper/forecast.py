@@ -8,7 +8,7 @@
 Φ((k+0.5−mu)/σ) − Φ((k−0.5−mu)/σ) とする。規定時間の同点の確率は、延長が小差で決まるので、
 ホームの1～3点差とアウェイの1～3点差に半分ずつ足す。100倍して切り捨て、足りない分を端数の大きい順
 （同じなら番号の小さい順）に1ずつ配る。
-いまの式（MODEL 2）は、切り捨ての前に点差の帯ごとの補正（BAND_MULT）を掛ける。
+式の版が2以上の予報は、切り捨ての前に点差の帯ごとの補正（版3は BAND_MULT、版2は BAND_MULT_V2）を掛ける。
 """
 from __future__ import annotations
 
@@ -33,15 +33,23 @@ def tie_prob(mu: float, sigma: float) -> float:
     return _phi((0.5 - mu) / sigma) - _phi((-0.5 - mu) / sigma)
 
 
-# 予報の式の版。2 は 2026-12-13 から（バスケ：点差の帯ごとの補正と新しい区切り。サッカー：自信度を得点の見込みの差で決める）。
-# 予報ファイルの "model" の欄に書く。この欄が無く、確率がもう書いてある予報は、前の式（1）で作ったものとして扱い、書き換えない。
-MODEL = 2
+# 予報の式の版。予報ファイルの "model" の欄に書く。この欄が無く、確率がもう書いてある予報は、前の式（1）で作ったものとして扱い、書き換えない。
+# 2：2026-12-13 から（バスケ：点差の帯ごとの補正と新しい区切り。サッカー：自信度を得点の見込みの差で決める）。
+# 3：2026-12-19 の試合から（バスケ：強さの指標の寄せ方を弱め、補正と区切りを530試合で決め直した。AIは目安の数を動かさない。サッカーの計算は2と同じ）。
+MODEL = 3
 
 # 点差の帯ごとの補正（1～3・4～6・7～9・10～14・15～19・20～24・25～29・30点差以上の順。ホームの勝ちとアウェイの勝ちに同じ値を掛ける）。
 # 正規分布のままだと 1～3点差を多く、7～9点差を少なく見積もる（終盤のファウルゲームなどで点差が開くため）ので、
 # 今季の終わった試合で「実際に出た回数 ÷ 補正なしの確率の合計」（試合の少ない帯は 1 に寄せる）を掛けて、合計が1になるように割り直す。
-# 2026-12-13：今季の492試合で決めた（scripts/fit_forecast.py）。月に1回ほど決め直す。
-BAND_MULT = [0.7, 1.08, 1.18, 0.97, 0.95, 1.06, 1.19, 1.1]
+# 2026-12-18：今季の530試合（強さの指標の寄せ方 RATING_LAMBDA=2）で決めた（scripts/fit_forecast.py）。月に1回ほど決め直す。
+BAND_MULT = [0.73, 1.15, 1.18, 0.98, 0.96, 1.03, 1.15, 0.95]
+# 版2（2026-12-13〜12-18 の予報）の補正。今季の492試合で決めた値。
+BAND_MULT_V2 = [0.7, 1.08, 1.18, 0.97, 0.95, 1.06, 1.19, 1.1]
+
+
+def mult_for(model: int) -> list[float] | None:
+    """その版の点差の帯ごとの補正（版1は補正なし）。"""
+    return BAND_MULT if model >= 3 else BAND_MULT_V2 if model == 2 else None
 
 
 def raw_band_probs(mu: float, sigma: float, options: list[dict], mult: list[float] | None) -> list[float]:
@@ -79,10 +87,12 @@ def marks_from(probs: list[int]) -> dict[str, int]:
     return {m: order[k] + 1 for k, m in enumerate(MARKS)}
 
 
-# 自信度の区切り（◎〇▲の確率の合計）。2026-12-13：いまの式（点差の目安は強さの指標、確率は帯ごとの補正つき）を今季の492試合に
-# 当てはめたとき、A・B・C がおよそ3分の1ずつになる値。前半の試合で決めた区切りを後半の246試合で確かめると、
-# ◎〇▲のどれかが当たった割合は A 52%・B 36%・C 23% だった（scripts/fit_forecast.py）。月に1回ほど決め直す。
-CONF_A, CONF_B = 34, 31
+# 自信度の区切り（◎〇▲の確率の合計）。2026-12-18：いまの式を今季の530試合に当てはめたとき、A・B・C がおよそ3分の1ずつになる値。
+# 前半の試合で決めた区切りを後半の265試合で確かめると、◎〇▲のどれかが当たった割合は A 47%・B 40%・C 33% だった
+# （scripts/fit_forecast.py）。月に1回ほど決め直す。
+CONF_A, CONF_B = 36, 32
+# 版2（2026-12-13〜12-18）の区切り。492試合で決めた値。
+CONF_A_V2, CONF_B_V2 = 34, 31
 # 前の式（model 1）の区切り。12月4日までの411試合を、平均得失点差からの目安で予報したとき、およそ3分の1ずつになる値だった。
 CONF_A_V1, CONF_B_V1 = 33, 31
 
@@ -90,7 +100,7 @@ CONF_A_V1, CONF_B_V1 = 33, 31
 def confidence(probs: list[int], marks: dict, model: int = MODEL) -> str:
     """バスケの自信度：◎〇▲の確率の合計で A（区切り以上）・B・C。区切りは式の版ごと。"""
     s = sum(probs[marks[m] - 1] for m in MARKS)
-    a, b = (CONF_A, CONF_B) if model >= 2 else (CONF_A_V1, CONF_B_V1)
+    a, b = (CONF_A, CONF_B) if model >= 3 else (CONF_A_V2, CONF_B_V2) if model == 2 else (CONF_A_V1, CONF_B_V1)
     return "A" if s >= a else "B" if s >= b else "C"
 
 
@@ -116,7 +126,7 @@ def finalize(pred: dict, options: list[dict], game: dict | None = None) -> dict:
         pred["sport"] = "soccer"
         pred["confidence"] = soccer.confidence(lh, la) if model >= 2 else soccer.confidence_v1(probs, marks)
     else:
-        probs = band_probs(float(pred["mu"]), float(pred["sigma"]), options, BAND_MULT if model >= 2 else None)
+        probs = band_probs(float(pred["mu"]), float(pred["sigma"]), options, mult_for(model))
         marks = marks_from(probs)
         pred["confidence"] = confidence(probs, marks, model)
     if model >= 2:

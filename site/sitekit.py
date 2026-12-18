@@ -99,12 +99,18 @@ def is_soccer(x: dict | None) -> bool:
     return bool(x) and x.get("sport") == "soccer"
 
 
-MODEL2_DAY = "2026年12月13日"     # いまの式（予報ファイルの model が 2）の予報を出し始めた日
+MODEL2_DAY = "2026年12月13日"     # 版2の式（予報ファイルの model が 2）の予報を出し始めた日
+MODEL3_DAY = "2026年12月19日"     # いまの式（model が 3）で予報した最初の試合の日（12月18日の夜の予報から）
 
 
 def is_model2(pred: dict | None) -> bool:
-    """いまの式（2026-12-13 から）で作った予報か。"""
+    """2026-12-13 からの式（版2以上）で作った予報か。"""
     return bool(pred) and (pred.get("model") or 1) >= 2
+
+
+def model_no(pred: dict | None) -> int:
+    """予報の式の版（model の欄が無ければ 1）。"""
+    return int((pred or {}).get("model") or 1)
 
 
 # 読みやすさ：◎〇▲がどのくらい当たりやすそうかの目安を、天気で見せる（2026-12-13 から。それまでは「自信度 A・B・C」と書いていた）。
@@ -128,10 +134,16 @@ def conf_note(pred: dict | None) -> str:
 
 
 def split_by_model(rows: list[dict], preds: dict) -> list[tuple[str, list[dict]]]:
-    """採点の行を、いまの式の予報と、前の式の予報に分ける（行の無いほうは出さない）。"""
-    new = [r for r in rows if is_model2(preds.get(r["gid"]))]
-    old = [r for r in rows if not is_model2(preds.get(r["gid"]))]
-    return [(k, v) for k, v in ((f"いまの式（{MODEL2_DAY}から）", new), (f"前の式（{MODEL2_DAY}まで）", old)) if v]
+    """採点の行を、式の版ごとに分ける（新しい式から。行の無い版は出さない）。"""
+    groups = ((f"いまの式（{MODEL3_DAY}の試合から）", lambda m: m >= 3),
+              (f"{MODEL2_DAY}からの式（{MODEL3_DAY}の前の試合まで）", lambda m: m == 2),
+              (f"前の式（{MODEL2_DAY}まで）", lambda m: m <= 1))
+    out = []
+    for name, ok in groups:
+        v = [r for r in rows if ok(model_no(preds.get(r["gid"])))]
+        if v:
+            out.append((name, v))
+    return out
 
 
 def olabel(pred: dict, no: int, options: list[dict], home: str, away: str) -> str:

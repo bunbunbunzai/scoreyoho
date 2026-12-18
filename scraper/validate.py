@@ -51,7 +51,7 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
             e.append(f"sigma は 8〜18 の数: {sigma}")
         if "lh" in pred or "la" in pred:
             e.append("バスケの予報に lh・la がある（mu・sigma を書く）")
-    if pred.get("model") not in (None, forecast.MODEL):
+    if pred.get("model") not in (None, *range(2, forecast.MODEL + 1)):
         e.append(f"model が不正: {pred.get('model')}（自分では書かない。forecast.py --write が書く）")
     summary = pred.get("summary")
     if not isinstance(summary, str) or not 10 <= len(summary) <= 200:

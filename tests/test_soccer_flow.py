@@ -26,7 +26,7 @@ def spred(**kw) -> dict:
 def test_finalize_uses_the_soccer_model_for_a_soccer_game():
     p = forecast.finalize(spred(), OPTS, SGAME)
     assert p["sport"] == "soccer" and p["probs"] == soccer.probs(1.7, 0.8) and len(p["probs"]) == 18
-    assert p["marks"] == forecast.marks_from(p["probs"]) and p["confidence"] == soccer.confidence(1.7, 0.8) == "C" and p["model"] == 2
+    assert p["marks"] == forecast.marks_from(p["probs"]) and p["confidence"] == soccer.confidence(1.7, 0.8) == "C" and p["model"] == 3
     old = forecast.finalize(dict(spred(), probs=[], marks={}, confidence=""), OPTS, SGAME)          # 前の式で作った予報
     assert old["confidence"] == soccer.confidence_v1(old["probs"], old["marks"]) and "model" not in old
 

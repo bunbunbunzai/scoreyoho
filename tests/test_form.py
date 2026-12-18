@@ -49,7 +49,7 @@ def test_sigma_guide_defaults_when_few_games():
 def test_sigma_guide_from_season():
     """sigma の目安は、それまでの試合で「データからの目安」が実際の点差から外れた大きさ。生の点差のばらつきより狭い。"""
     bg = list(json.loads((FIX / "bleague_premier_20261204.json").read_text(encoding="utf-8")).values())   # 2026年12月4日までの B.PREMIER
-    assert form.sigma_guide(bg, "20261204") == 14.8 and len(form.guide_errors(bg, "20261204")) == 193
+    assert form.sigma_guide(bg, "20261204") == 14.6 and len(form.guide_errors(bg, "20261204")) == 193
     assert form.league_baseline(bg, "20261204")["sigma"] == 16.9
 
 
@@ -87,9 +87,9 @@ def _pair_season() -> list[dict]:
 def test_ratings_give_strength_and_home_advantage():
     """強さの指標：A のホームは +14、B のホームは −2 なので、ホームの有利さは約 +6、A は B より約 7〜8 点強い（0 に少し寄せる）。"""
     r = form.ratings(_pair_season(), "20261101")
-    assert round(r["hca"], 1) == 6.0 and round(r["teams"]["A"], 1) == 3.7 and round(r["teams"]["A"] + r["teams"]["B"], 6) == 0
-    assert form.rating_guide(_pair_season(), "A", "B", "20261101") == 13.4
-    assert form.rating_guide(_pair_season(), "B", "A", "20261101") == -1.4
+    assert round(r["hca"], 1) == 6.0 and round(r["teams"]["A"], 1) == 3.8 and round(r["teams"]["A"] + r["teams"]["B"], 6) == 0
+    assert form.rating_guide(_pair_season(), "A", "B", "20261101") == 13.7
+    assert form.rating_guide(_pair_season(), "B", "A", "20261101") == -1.7
 
 
 def test_rating_guide_falls_back_to_the_league_average():

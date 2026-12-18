@@ -133,11 +133,17 @@ def test_a_forecast_made_with_the_old_formula_still_passes():
     old = forecast.finalize(dict(pred(), probs=[], marks={}, confidence=""), OPTS)
     assert "model" not in old and old["probs"][0] == 12 and validate.check(old, GAME, OPTS) == []
     new = good()
-    assert new["model"] == 2 and new["probs"][0] == 8
+    assert new["model"] == 3 and new["probs"][0] == 9
     del new["model"]                                         # いまの式の確率なのに model が無い → 前の式と合わない
     assert any("forecast.py" in e for e in validate.check(new, GAME, OPTS))
 
 
 def test_model_is_written_by_the_program():
-    p = good(); p["model"] = 3
+    p = good(); p["model"] = 4
     assert any("model" in e for e in validate.check(p, GAME, OPTS))
+
+
+def test_a_model2_forecast_still_passes():
+    """2026-12-13〜18 の式（model 2）で作った予報は、その版の補正と区切りで点検して通る。"""
+    p = forecast.finalize(dict(pred(), model=2), OPTS)
+    assert p["model"] == 2 and validate.check(p, GAME, OPTS) == []

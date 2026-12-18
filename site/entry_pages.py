@@ -578,7 +578,7 @@ def _conf_section(rows: list[dict], preds: dict, few: bool) -> str:
             if conf:
                 parts += f'<h3 class="sub">{esc(name)}・{esc(ver)}</h3>{_acc_table("読みやすさ", conf)}'
     return (f'<section class="sec"><h2>読みやすさごとの当たり方</h2><p>読みやすさ（{sitekit.WX_ORDER}）は、バスケは◎〇▲の確率の合計、'
-            f'サッカーは両チームの得点の見込みの差で決めている（{sitekit.MODEL2_DAY}に決め方を変えたので、前の式の予報と分けて載せる）。'
+            f'サッカーは両チームの得点の見込みの差で決めている（{sitekit.MODEL2_DAY}に決め方を変え、{sitekit.MODEL3_DAY}の試合から式を見直したので、式ごとに分けて載せる）。'
             f'晴れの試合ほどよく当たっていれば、読みやすさは目安になる。</p>{parts or "<p>まだ採点した試合が無い。</p>"}'
             + ('<p class="note">試合が少ないうちは、読みやすさごとの数字は特に大きくぶれる。</p>' if parts and few else "") + "</section>")
 
