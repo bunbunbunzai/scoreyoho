@@ -1074,3 +1074,11 @@ def test_every_outbound_link_is_marked(site):
             if "scoreyoho.com" in a:
                 continue
             assert "data-go=" in a, (f, a)
+
+
+def test_clicks_are_sent_to_analytics_and_said_on_privacy(site):
+    """app.js が押されたリンクやボタンを計測に送ること（くわしくは tests/js/track.test.mjs）と、プライバシーのページにそれを書くこと。"""
+    js = (site / "app.js").read_text(encoding="utf-8")
+    assert all(e in js for e in ("sy_pr_click", "sy_out_click", "sy_sim", "sy_vs", "sy_sort"))
+    sec = re.search(r"<h2>アクセス解析</h2>.*?</section>", (site / "privacy/index.html").read_text(encoding="utf-8"), re.S).group(0)
+    assert "押したリンクやボタン" in sec and "入力した名前" in sec

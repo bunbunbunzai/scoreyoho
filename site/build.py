@@ -1104,7 +1104,8 @@ def vs_privacy() -> str:
 def privacy_body() -> str:
     if config.GA_ID:
         ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている（タグの管理には「Googleタグマネージャー」を使う）。Googleアナリティクスはデータを集めるためにCookieを使い、'
-              "見たページ、滞在時間、おおよその地域、使っている端末などの情報を集める。情報は匿名で集められ、個人を特定するものではない。"
+              "見たページ、滞在時間、押したリンクやボタン（広告や公式サイトへのリンク、試合シミュレーション、並べ替えなど）、おおよその地域、使っている端末などの情報を集める。"
+              "入力した名前などの文字は送らない。情報は匿名で集められ、個人を特定するものではない。"
               f'データの扱いは{sitekit.out_link("https://policies.google.com/technologies/partner-sites?hl=ja", "Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用", "google", "privacy")}にある。'
               f'集められたくない場合は、ブラウザの設定でCookieを無効にするか、{sitekit.out_link("https://tools.google.com/dlpage/gaoptout?hl=ja", "Googleアナリティクス オプトアウト アドオン", "google", "privacy")}を使える。</p>')
     else:
