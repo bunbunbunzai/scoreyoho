@@ -4119,5 +4119,18 @@
   "state": "FINAL",
   "pref": "熊本県",
   "arena": "熊本県総"
+ },
+ "507497": {
+  "key": "507497",
+  "league": "B.ONE",
+  "date": "20261218",
+  "tipoff": "19:05",
+  "home": "福岡",
+  "away": "福島",
+  "home_score": 97,
+  "away_score": 88,
+  "state": "FINAL",
+  "pref": "福岡県",
+  "arena": "久留米"
  }
 }

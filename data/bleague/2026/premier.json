@@ -3794,5 +3794,70 @@
   "state": "FINAL",
   "pref": "沖縄県",
   "arena": "沖アリ"
+ },
+ "506672": {
+  "key": "506672",
+  "league": "B.PREMIER",
+  "date": "20261218",
+  "tipoff": "19:05",
+  "home": "千葉J",
+  "away": "横浜BC",
+  "home_score": 89,
+  "away_score": 95,
+  "state": "FINAL",
+  "pref": "千葉県",
+  "arena": "ららアリ"
+ },
+ "506673": {
+  "key": "506673",
+  "league": "B.PREMIER",
+  "date": "20261218",
+  "tipoff": "19:05",
+  "home": "富山",
+  "away": "長崎",
+  "home_score": 92,
+  "away_score": 72,
+  "state": "FINAL",
+  "pref": "富山県",
+  "arena": "APアリ"
+ },
+ "506674": {
+  "key": "506674",
+  "league": "B.PREMIER",
+  "date": "20261218",
+  "tipoff": "19:05",
+  "home": "三遠",
+  "away": "名古屋D",
+  "home_score": 86,
+  "away_score": 93,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "豊橋"
+ },
+ "506675": {
+  "key": "506675",
+  "league": "B.PREMIER",
+  "date": "20261218",
+  "tipoff": "19:35",
+  "home": "三河",
+  "away": "島根",
+  "home_score": 74,
+  "away_score": 71,
+  "state": "FINAL",
+  "pref": "愛知県",
+  "arena": "WA刈谷"
+ },
+ "506676": {
+  "key": "506676",
+  "league": "B.PREMIER",
+  "date": "20261218",
+  "tipoff": "19:05",
+  "home": "大阪",
+  "away": "宇都宮",
+  "home_score": 58,
+  "away_score": 73,
+  "state": "FINAL",
+  "pref": "大阪府",
+  "arena": "おおきに"
  }
 }
