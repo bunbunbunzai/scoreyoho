@@ -28,8 +28,9 @@ def out_link(url: str, text: str, go: str, place: str, rel: str = "noopener") ->
             f'class="go-{place}">{html.escape(text)}</a>')
 
 
-def pr_link(url: str, text: str, place: str) -> str:
-    """広告（アフィリエイト）のリンク。前に「PR」を付け、rel に sponsored を入れる（site_smoke.py が見る）。place は置き場所。"""
+def pr_link(url: str, text: str, place: str = "other") -> str:
+    """広告（アフィリエイト）のリンク。前に「PR」を付け、rel に sponsored を入れる（site_smoke.py が見る）。place は置き場所
+    （渡し忘れても壊れないように "other" にしておく。計測で置き場所が分からなくなるので、渡すこと）。"""
     return '<span class="pr">PR</span>' + out_link(url, text, "pr", place, "sponsored nofollow noopener")
 
 
