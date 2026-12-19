@@ -10402,6 +10402,30 @@
   "win_no": 7,
   "payout_yen": 1720
  },
+ "0444-20": {
+  "gid": "0444-20",
+  "home": "千葉",
+  "away": "C大阪",
+  "status": "当せん",
+  "label": "千葉勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1340,
+  "sport": "soccer"
+ },
+ "0444-21": {
+  "gid": "0444-21",
+  "home": "京都",
+  "away": "岡山",
+  "status": "当せん",
+  "label": "京都勝利 4得点以上",
+  "home_score": 5,
+  "away_score": 1,
+  "win_no": 7,
+  "payout_yen": 1940,
+  "sport": "soccer"
+ },
  "0444-50": {
   "gid": "0444-50",
   "home": "大阪",
