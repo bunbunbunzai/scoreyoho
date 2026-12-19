@@ -10654,6 +10654,17 @@
   "win_no": 4,
   "payout_yen": 760
  },
+ "0444-5C": {
+  "gid": "0444-5C",
+  "home": "A東京",
+  "away": "仙台",
+  "status": "当せん",
+  "label": "仙台勝利1～3点差",
+  "home_score": 73,
+  "away_score": 75,
+  "win_no": 9,
+  "payout_yen": 1280
+ },
  "0444-5Q": {
   "gid": "0444-5Q",
   "home": "福岡",
