@@ -7398,5 +7398,25 @@
   "home_score": 1,
   "away_score": 1,
   "status": "当せん"
+ },
+ "0444-26": {
+  "date": "20261219",
+  "league": "J1リーグ",
+  "section": "第20節",
+  "home": "鹿島",
+  "away": "東京V",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
+ },
+ "0444-27": {
+  "date": "20261219",
+  "league": "J1リーグ",
+  "section": "第20節",
+  "home": "神戸",
+  "away": "横浜FM",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
  }
 }
