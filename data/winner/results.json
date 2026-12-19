@@ -10498,6 +10498,30 @@
   "payout_yen": 1200,
   "sport": "soccer"
  },
+ "0444-28": {
+  "gid": "0444-28",
+  "home": "川崎F",
+  "away": "柏",
+  "status": "当せん",
+  "label": "川崎F勝利 4得点以上",
+  "home_score": 4,
+  "away_score": 0,
+  "win_no": 7,
+  "payout_yen": 740,
+  "sport": "soccer"
+ },
+ "0444-29": {
+  "gid": "0444-29",
+  "home": "G大阪",
+  "away": "町田",
+  "status": "当せん",
+  "label": "G大阪勝利 1-0",
+  "home_score": 1,
+  "away_score": 0,
+  "win_no": 1,
+  "payout_yen": 1160,
+  "sport": "soccer"
+ },
  "0444-50": {
   "gid": "0444-50",
   "home": "大阪",

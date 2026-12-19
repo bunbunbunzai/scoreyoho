@@ -7418,5 +7418,25 @@
   "home_score": 2,
   "away_score": 1,
   "status": "当せん"
+ },
+ "0444-28": {
+  "date": "20261219",
+  "league": "J1リーグ",
+  "section": "第20節",
+  "home": "川崎F",
+  "away": "柏",
+  "home_score": 4,
+  "away_score": 0,
+  "status": "当せん"
+ },
+ "0444-29": {
+  "date": "20261219",
+  "league": "J1リーグ",
+  "section": "第20節",
+  "home": "G大阪",
+  "away": "町田",
+  "home_score": 1,
+  "away_score": 0,
+  "status": "当せん"
  }
 }
