@@ -175,3 +175,27 @@ def test_old_names_without_refresh_token_fail(monkeypatch):
     monkeypatch.setenv("X_API_SECRET", "s3cr3t")
     with pytest.raises(SystemExit):
         xpost.oauth2_env()
+
+
+def test_old_names_unknown_client_id_tries_both_orders(monkeypatch):
+    for n in ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN", "X_ACCESS_TOKEN"):
+        monkeypatch.delenv(n, raising=False)
+    rt = _b64("xyzxyzxyzxyz:1700000000000:1:0:rt:1")
+    monkeypatch.setenv("X_API_KEY", "AAAA")
+    monkeypatch.setenv("X_API_SECRET", "BBBB")
+    monkeypatch.setenv("X_ACCESS_SECRET", rt)
+    k = xpost.oauth2_env()
+    tried = []
+
+    def fake(keys):
+        if keys.get("pairs"):
+            return real(keys)
+        tried.append((keys["client_id"], keys["client_secret"]))
+        if keys["client_id"] == "BBBB":
+            return "tok"
+        raise RuntimeError("401")
+
+    real = xpost.access_token
+    monkeypatch.setattr(xpost, "access_token", fake)
+    assert real(k) == "tok"
+    assert tried == [("AAAA", "BBBB"), ("BBBB", "AAAA")]

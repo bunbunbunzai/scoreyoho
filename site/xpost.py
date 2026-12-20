@@ -202,7 +202,7 @@ def _kind(v: str) -> str:
 def oauth2_env() -> dict:
     """鍵を読む。X_CLIENT_ID・X_CLIENT_SECRET・X_REFRESH_TOKEN が無ければ、前の名前（X_API_KEY など）の中身を形で見分けて使う。"""
     keys = {"client_id": os.environ.get("X_CLIENT_ID", ""), "client_secret": os.environ.get("X_CLIENT_SECRET", ""),
-            "refresh_secret": os.environ.get("X_REFRESH_TOKEN", ""), "secret_candidates": []}
+            "refresh_secret": os.environ.get("X_REFRESH_TOKEN", ""), "pairs": []}
     olds = {n: os.environ.get(n, "") for n in OLD_NAMES if os.environ.get(n)}
     if olds and not (keys["client_id"] and keys["client_secret"]):
         kinds = {n: _kind(v) for n, v in olds.items()}
@@ -215,14 +215,18 @@ def oauth2_env() -> dict:
                 print(f"{n} を Refresh Token として使う")
             elif k == "access":
                 print(f"{n} は2時間で切れる鍵（Access Token）なので使わない")
+        others = [(n, olds[n]) for n, k in kinds.items() if k == "other"]
         if not keys["client_secret"]:
-            keys["secret_candidates"] = [(n, olds[n]) for n, k in kinds.items() if k == "other"]
-            if len(keys["secret_candidates"]) == 1:
-                n, keys["client_secret"] = keys["secret_candidates"][0]
-                print(f"{n} を Client Secret として使う")
-    missing = [n for k, n in (("client_id", "Client ID"), ("refresh_secret", "Refresh Token")) if not keys[k]]
-    if not keys["client_secret"] and not keys["secret_candidates"]:
-        missing.append("Client Secret")
+            if keys["client_id"] and len(others) == 1:
+                keys["client_secret"] = others[0][1]
+                print(f"{others[0][0]} を Client Secret として使う")
+            elif keys["client_id"]:
+                keys["pairs"] = [((None, keys["client_id"]), o) for o in others]
+            else:   # Client ID の形で見分けられないときは、残りの2つを両方の順で試す
+                keys["pairs"] = [(a, b) for a in others for b in others if a[0] != b[0]]
+    missing = [] if keys["refresh_secret"] else ["Refresh Token"]
+    if not (keys["client_id"] and keys["client_secret"]) and not keys.get("pairs"):
+        missing.append("Client ID と Client Secret")
     if missing:
         raise SystemExit("X の鍵が見つからない：" + "・".join(missing))
     return keys
@@ -242,16 +246,16 @@ def _save_token(refresh: str, keys: dict) -> None:
 def access_token(keys: dict) -> str:
     """リフレッシュトークンで新しい鍵を取る。保存した token.enc → secrets の X_REFRESH_TOKEN の順に試す。
     Client Secret がどれか決まらないとき（前の名前で、形で見分けられないものが2つ以上）は、候補を順に試す。"""
-    if not keys.get("client_secret"):
+    if not (keys.get("client_id") and keys.get("client_secret")):
         last: Exception | None = None
-        for n, cand in keys.get("secret_candidates", []):
+        for (nid, cid), (nsec, sec) in keys.get("pairs", []):
             try:
-                tok = access_token({**keys, "client_secret": cand})
-                print(f"{n} を Client Secret として使った")
+                tok = access_token({**keys, "client_id": cid, "client_secret": sec, "pairs": []})
+                print(f"{nid or 'Client ID'} を Client ID、{nsec} を Client Secret として使った")
                 return tok
             except RuntimeError as e:
                 last = e
-        raise RuntimeError(f"Client Secret の候補のどれでも鍵を新しくできなかった（{last}）")
+        raise RuntimeError(f"Client ID と Client Secret の組み合わせのどれでも鍵を新しくできなかった（{last}）")
     import requests
     tries = []
     if TOKEN_FILE.exists():
