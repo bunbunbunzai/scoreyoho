@@ -149,3 +149,29 @@ def test_check_mode_reports_account(monkeypatch, capsys):
     monkeypatch.setattr(xpost, "whoami", lambda tok: "@scoreyoho（スコア予報）")
     assert xpost.main(["--kind", "check"]) == 0
     assert "@scoreyoho" in capsys.readouterr().out
+
+
+def _b64(s):
+    import base64
+    return base64.b64encode(s.encode()).decode().rstrip("=")
+
+
+def test_old_names_are_recognized_by_shape(monkeypatch):
+    for n in ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"):
+        monkeypatch.delenv(n, raising=False)
+    cid, rt, at = _b64("abcdefghijklmnop:1:ci"), _b64("xyzxyzxyzxyz:1700000000000:1:0:rt:1"), _b64("qqqqqqqqqqqq:1700000000000:1:0:at:1")
+    monkeypatch.setenv("X_API_KEY", cid)
+    monkeypatch.setenv("X_API_SECRET", "s3cr3t-Value_xyz")
+    monkeypatch.setenv("X_ACCESS_TOKEN", at)
+    monkeypatch.setenv("X_ACCESS_SECRET", rt)
+    k = xpost.oauth2_env()
+    assert (k["client_id"], k["client_secret"], k["refresh_secret"]) == (cid, "s3cr3t-Value_xyz", rt)
+
+
+def test_old_names_without_refresh_token_fail(monkeypatch):
+    for n in ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN", "X_ACCESS_TOKEN", "X_ACCESS_SECRET"):
+        monkeypatch.delenv(n, raising=False)
+    monkeypatch.setenv("X_API_KEY", _b64("abcdefghijklmnop:1:ci"))
+    monkeypatch.setenv("X_API_SECRET", "s3cr3t")
+    with pytest.raises(SystemExit):
+        xpost.oauth2_env()

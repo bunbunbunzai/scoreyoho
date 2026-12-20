@@ -54,6 +54,11 @@ jobs:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          # 最初に案内した名前（中身が新しい方式の鍵なら、形で見分けて使う）
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           X_COMMIT: "1"
           X_MAX_PER_DAY: ${{ vars.X_MAX_PER_DAY }}
           KIND: ${{ inputs.kind || 'auto' }}
