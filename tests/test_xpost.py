@@ -23,15 +23,44 @@ def test_no_url(text):
     assert not xpost.has_url(text)
 
 
-def test_oauth_signature_matches_documented_example():
-    # X（旧Twitter）の開発者向け説明「Creating a signature」の例
-    keys = {"api_key": "xvz1evFS4wEEPTGEFPHBog", "api_secret": "kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw",
-            "access_token": "370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb",
-            "access_secret": "LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE"}
-    h = xpost.oauth_header("POST", "https://api.twitter.com/1.1/statuses/update.json",
-                           {"include_entities": "true", "status": "Hello Ladies + Gentlemen, a signed OAuth request!"},
-                           keys, nonce="kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg", ts="1318622958")
-    assert 'oauth_signature="hCtSmYh%2BiHYCEqBWrE7C7hYmtUk%3D"' in h
+def test_token_encrypt_roundtrip():
+    blob = xpost.encrypt("refresh-abc", "secret1")
+    assert "refresh-abc" not in blob
+    assert xpost.decrypt(blob, "secret1") == "refresh-abc"
+    with pytest.raises(Exception):
+        xpost.decrypt(blob, "wrong")
+
+
+class _Resp:
+    def __init__(self, code, j):
+        self.status_code, self._j, self.text = code, j, json.dumps(j)
+
+    def json(self):
+        return self._j
+
+
+def test_access_token_rotates_and_falls_back(tmp_path, monkeypatch):
+    import requests
+    monkeypatch.setattr(xpost, "LOG", tmp_path)
+    monkeypatch.setattr(xpost, "TOKEN_FILE", tmp_path / "token.enc")
+    monkeypatch.delenv("X_COMMIT", raising=False)
+    keys = {"client_id": "cid", "client_secret": "cs", "refresh_secret": "r0"}
+    seen = []
+
+    def fake_post(url, auth=None, data=None, timeout=None, **kw):
+        seen.append(data["refresh_token"])
+        assert auth == ("cid", "cs") and data["grant_type"] == "refresh_token"
+        if data["refresh_token"] == "stale":
+            return _Resp(400, {"error": "invalid_request"})
+        return _Resp(200, {"access_token": "a-" + data["refresh_token"], "refresh_token": "next-" + data["refresh_token"]})
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert xpost.access_token(keys) == "a-r0"                      # 保存が無ければ secrets
+    assert xpost.decrypt((tmp_path / "token.enc").read_text().strip(), "cs") == "next-r0"
+    assert xpost.access_token(keys) == "a-next-r0"                 # 次は保存したもの
+    (tmp_path / "token.enc").write_text(xpost.encrypt("stale", "cs"))
+    assert xpost.access_token(keys) == "a-r0"                      # 保存したものが使えなければ secrets
+    assert seen[-2:] == ["stale", "r0"]
 
 
 def _data(now, preds, ledger=None):
@@ -111,4 +140,12 @@ def test_plan_yoho_only_in_morning_window():
 
 def test_post_refuses_url():
     with pytest.raises(ValueError):
-        xpost.post("見てね https://www.scoreyoho.com/", {"api_key": "a", "api_secret": "b", "access_token": "c", "access_secret": "d"})
+        xpost.post("見てね https://www.scoreyoho.com/", "token")
+
+
+def test_check_mode_reports_account(monkeypatch, capsys):
+    monkeypatch.setattr(xpost, "oauth2_env", lambda: {})
+    monkeypatch.setattr(xpost, "access_token", lambda keys: "tok")
+    monkeypatch.setattr(xpost, "whoami", lambda tok: "@scoreyoho（スコア予報）")
+    assert xpost.main(["--kind", "check"]) == 0
+    assert "@scoreyoho" in capsys.readouterr().out

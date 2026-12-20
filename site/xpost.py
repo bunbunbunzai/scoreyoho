@@ -6,24 +6,19 @@ X API は1回の投稿ごとの支払い（リンク無し 0.015ドル・リン�
 使い方：
   python site/xpost.py                     # 今の時刻で出すべきものを作って表示するだけ（投稿しない）
   python site/xpost.py --kind yoho --date 20261220
-  python site/xpost.py --post              # 実際に投稿する（環境変数 X_API_KEY などが要る）
+  python site/xpost.py --post              # 実際に投稿する（環境変数 X_CLIENT_ID などが要る）
 
 投稿したら data/x/<日付>-<yoho|kekka>.json に記録し、同じものは二度と投稿しない。
 1日（日本時間）に投稿する数は X_MAX_PER_DAY（既定 4）まで。
+鍵は環境変数 X_CLIENT_ID・X_CLIENT_SECRET・X_REFRESH_TOKEN（OAuth 2.0）。
 """
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
-import hmac
 import json
 import os
 import re
-import secrets
 import sys
-import time
-import urllib.parse
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -158,47 +153,97 @@ def kekka_text(data: dict, date: str) -> str | None:
     return _fit(lines, opt)
 
 
-# ---- 投稿（OAuth 1.0a のユーザーの鍵で署名する） ----
+# ---- 投稿（OAuth 2.0 のユーザーの鍵。2026年12月1日より後に作ったアプリは OAuth 1.0a が使えない） ----
+# 鍵（access token）は2時間で切れるので、投稿の前にリフレッシュトークンで新しくする。リフレッシュトークンは1回きりで、
+# 使うたびに新しいものが返る。新しいものは Client Secret で暗号化して data/x/token.enc に保存し、すぐに push する
+# （リポジトリは公開なので、そのままは置かない）。token.enc が無いか使えないときは、secrets の X_REFRESH_TOKEN を使う。
 
-def _q(s: str) -> str:
-    return urllib.parse.quote(s, safe="~-._")
-
-
-def oauth_header(method: str, url: str, params: dict, keys: dict, nonce: str | None = None, ts: str | None = None) -> str:
-    """OAuth 1.0a（HMAC-SHA1）の Authorization ヘッダー。params は署名に入れるクエリ・フォームの値（JSONの本文は入れない）。"""
-    oauth = {
-        "oauth_consumer_key": keys["api_key"],
-        "oauth_nonce": nonce or secrets.token_hex(16),
-        "oauth_signature_method": "HMAC-SHA1",
-        "oauth_timestamp": ts or str(int(time.time())),
-        "oauth_token": keys["access_token"],
-        "oauth_version": "1.0",
-    }
-    allp = {**params, **oauth}
-    pstr = "&".join(f"{k}={v}" for k, v in sorted((_q(k), _q(str(v))) for k, v in allp.items()))
-    base = "&".join([method.upper(), _q(url), _q(pstr)])
-    signing_key = f"{_q(keys['api_secret'])}&{_q(keys['access_secret'])}"
-    sig = base64.b64encode(hmac.new(signing_key.encode(), base.encode(), hashlib.sha1).digest()).decode()
-    oauth["oauth_signature"] = sig
-    return "OAuth " + ", ".join(f'{_q(k)}="{_q(v)}"' for k, v in sorted(oauth.items()))
+TOKEN_URL = "https://api.x.com/2/oauth2/token"
+TOKEN_FILE = LOG / "token.enc"
 
 
-def keys_from_env() -> dict:
-    names = {"api_key": "X_API_KEY", "api_secret": "X_API_SECRET", "access_token": "X_ACCESS_TOKEN", "access_secret": "X_ACCESS_SECRET"}
+def _openssl(args: list[str], data: str, secret: str) -> str:
+    import subprocess
+    env = {**os.environ, "XPOST_PASS": secret}
+    r = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-a", "-A", *args, "-pass", "env:XPOST_PASS"],
+                       input=data.encode(), capture_output=True, env=env, check=True)
+    return r.stdout.decode().strip()
+
+
+def encrypt(text: str, secret: str) -> str:
+    return _openssl(["-salt"], text, secret)
+
+
+def decrypt(blob: str, secret: str) -> str:
+    return _openssl(["-d"], blob + "\n", secret)
+
+
+def oauth2_env() -> dict:
+    names = {"client_id": "X_CLIENT_ID", "client_secret": "X_CLIENT_SECRET"}
     keys = {k: os.environ.get(v, "") for k, v in names.items()}
     missing = [names[k] for k, v in keys.items() if not v]
     if missing:
         raise SystemExit("X の鍵が設定されていない：" + "・".join(missing))
+    keys["refresh_secret"] = os.environ.get("X_REFRESH_TOKEN", "")
     return keys
 
 
-def post(text: str, keys: dict) -> str:
+def _save_token(refresh: str, keys: dict) -> None:
+    """新しいリフレッシュトークンを暗号化して保存し、X_COMMIT=1 なら すぐに push する（古いものはもう使えないため）。"""
+    import subprocess
+    LOG.mkdir(parents=True, exist_ok=True)
+    TOKEN_FILE.write_text(encrypt(refresh, keys["client_secret"]) + "\n", encoding="utf-8")
+    if os.environ.get("X_COMMIT") == "1":
+        subprocess.run(["git", "add", str(TOKEN_FILE)], check=True, cwd=ROOT)
+        subprocess.run(["git", "commit", "-q", "-m", "x token"], check=True, cwd=ROOT)
+        subprocess.run(["bash", "scripts/push_retry.sh"], check=True, cwd=ROOT)
+
+
+def access_token(keys: dict) -> str:
+    """リフレッシュトークンで新しい鍵を取る。保存した token.enc → secrets の X_REFRESH_TOKEN の順に試す。"""
+    import requests
+    tries = []
+    if TOKEN_FILE.exists():
+        try:
+            tries.append(("保存したもの", decrypt(TOKEN_FILE.read_text(encoding="utf-8").strip(), keys["client_secret"])))
+        except Exception:  # noqa: BLE001  暗号を解けない（Client Secret を作り直した）ときは secrets のほうへ
+            print("保存したリフレッシュトークンを読めなかった")
+    if keys.get("refresh_secret"):
+        tries.append(("secrets の X_REFRESH_TOKEN", keys["refresh_secret"]))
+    if not tries:
+        raise SystemExit("リフレッシュトークンが無い（secrets の X_REFRESH_TOKEN を入れる）")
+    last = ""
+    for name, rt in tries:
+        r = requests.post(TOKEN_URL, auth=(keys["client_id"], keys["client_secret"]), timeout=30,
+                          data={"grant_type": "refresh_token", "refresh_token": rt, "client_id": keys["client_id"]})
+        if r.status_code < 300:
+            j = r.json()
+            if j.get("refresh_token"):
+                _save_token(j["refresh_token"], keys)
+            print(f"鍵を新しくした（{name}）")
+            return j["access_token"]
+        last = f"{name}：{r.status_code} {r.text[:200]}"
+        print("鍵を新しくできなかった：" + last)
+    raise RuntimeError("X の鍵を新しくできなかった。X の開発者の画面でトークンを作り直し、secrets の X_REFRESH_TOKEN を入れ替える（" + last + "）")
+
+
+def whoami(token: str) -> str:
+    """鍵がどのアカウントのものか（@ユーザー名）。読み取り1回 0.010ドル。"""
+    import requests
+    r = requests.get("https://api.x.com/2/users/me", timeout=30, headers={"Authorization": f"Bearer {token}"})
+    if r.status_code >= 300:
+        raise RuntimeError(f"アカウントを確かめられなかった（{r.status_code}）：{r.text[:300]}")
+    d = r.json()["data"]
+    return f"@{d['username']}（{d.get('name', '')}）"
+
+
+def post(text: str, token: str) -> str:
     """投稿して、投稿のIDを返す。"""
     import requests
     if has_url(text):
         raise ValueError("URLらしい文が入っている（リンク入りは0.20ドルになるので投稿しない）")
     r = requests.post(API, json={"text": text}, timeout=30,
-                      headers={"Authorization": oauth_header("POST", API, {}, keys), "Content-Type": "application/json"})
+                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     if r.status_code >= 300:
         raise RuntimeError(f"X の投稿に失敗した（{r.status_code}）：{r.text[:300]}")
     return r.json()["data"]["id"]
@@ -243,10 +288,13 @@ def plan(data: dict, kind: str, date: str | None) -> list[tuple[str, str, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", choices=["auto", "yoho", "kekka"], default="auto")
+    ap.add_argument("--kind", choices=["auto", "yoho", "kekka", "check"], default="auto")
     ap.add_argument("--date", default="")
     ap.add_argument("--post", action="store_true", help="実際に投稿する（無ければ表示だけ）")
     a = ap.parse_args(argv)
+    if a.kind == "check":   # 鍵が通るかと、どのアカウントで投稿するかだけを確かめる（投稿はしない）
+        print("投稿するアカウント：" + whoami(access_token(oauth2_env())))
+        return 0
     import build
     data = build.load(ROOT)
     items = plan(data, a.kind, a.date or None)
@@ -255,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         print("出すものは無い")
         return 0
     cap = int(os.environ.get("X_MAX_PER_DAY", "4"))
-    keys = keys_from_env() if a.post else None
+    token = None
     for d, kind, text in items:
         head = f"--- {d} {kind}（{weighted_len(text)}/{LIMIT}）{'' if a.post else '（表示だけ）'}"
         print(head + "\n" + text)
@@ -267,7 +315,9 @@ def main(argv: list[str] | None = None) -> int:
         if _posted_today(data["now"]) >= cap:
             print(f"今日はもう {cap} 件投稿したので止める")
             break
-        pid = post(text, keys)
+        if token is None:
+            token = access_token(oauth2_env())
+        pid = post(text, token)
         LOG.mkdir(parents=True, exist_ok=True)
         _log_path(d, kind).write_text(json.dumps({"id": pid, "at": data["now"].isoformat(timespec="seconds"), "text": text},
                                                  ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

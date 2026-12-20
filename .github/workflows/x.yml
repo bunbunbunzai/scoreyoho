@@ -3,7 +3,8 @@ name: X への投稿
 # スコア予報の X（旧Twitter）アカウントに、1日に「予報」（9時台の予備の予報のあと）と「答え合わせ」（その日の結果がそろったあと）を
 # 1回ずつ投稿する（site/xpost.py）。本文にはURLを入れない（X API はリンク入りの投稿が1回0.20ドル、リンク無しは0.015ドル）。
 # 動くのは、リポジトリの変数 X_POST_ON が 1 のときだけ。手で起動したときは、文を表示するだけ（「投稿する」に印を付けたときだけ投稿）。
-# 鍵はリポジトリの secrets：X_API_KEY・X_API_SECRET・X_ACCESS_TOKEN・X_ACCESS_SECRET。
+# 鍵はリポジトリの secrets：X_CLIENT_ID・X_CLIENT_SECRET・X_REFRESH_TOKEN（OAuth 2.0）。リフレッシュトークンは使うたびに
+# 新しくなるので、新しいものを暗号化して data/x/token.enc に保存し、すぐに push する（site/xpost.py）。
 # 投稿したものは data/x/ に記録し、同じものは二度と投稿しない。1日の投稿は X_MAX_PER_DAY（既定 4）まで。
 on:
   workflow_run:
@@ -15,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "出すもの（auto＝今の時刻で決める / yoho＝予報 / kekka＝答え合わせ）"
+        description: "出すもの（auto＝今の時刻で決める / yoho＝予報 / kekka＝答え合わせ / check＝鍵とアカウントを確かめるだけ）"
         required: true
         default: auto
         type: choice
-        options: [auto, yoho, kekka]
+        options: [auto, yoho, kekka, check]
       date:
         description: "対象日 YYYYMMDD（空なら自動）"
         required: false
@@ -50,15 +51,17 @@ jobs:
       - run: pip install -r requirements.txt
       - name: 文を作って投稿する
         env:
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_COMMIT: "1"
           X_MAX_PER_DAY: ${{ vars.X_MAX_PER_DAY }}
           KIND: ${{ inputs.kind || 'auto' }}
           DATE_IN: ${{ inputs.date }}
           DO_POST: ${{ (github.event_name != 'workflow_dispatch' || inputs.post) && vars.X_POST_ON == '1' }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           args=(--kind "$KIND")
           [ -n "$DATE_IN" ] && args+=(--date "$DATE_IN")
           [ "$DO_POST" = true ] && args+=(--post)
