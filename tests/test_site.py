@@ -1082,3 +1082,36 @@ def test_clicks_are_sent_to_analytics_and_said_on_privacy(site):
     assert all(e in js for e in ("sy_pr_click", "sy_out_click", "sy_sim", "sy_vs", "sy_sort"))
     sec = re.search(r"<h2>アクセス解析</h2>.*?</section>", (site / "privacy/index.html").read_text(encoding="utf-8"), re.S).group(0)
     assert "押したリンクやボタン" in sec and "入力した名前" in sec
+
+
+# ---- SEO・AI検索：ページの構造化データ・OGP・llms.txt の成績 ----
+
+def test_every_indexed_page_says_what_it_is_and_who_publishes_it(site):
+    page_types = {"WebPage", "AboutPage", "ContactPage", "CollectionPage", "FAQPage", "WebSite"}
+    for f in site.rglob("*.html"):
+        t = f.read_text(encoding="utf-8")
+        if 'content="noindex"' in t:
+            continue
+        assert 'content="max-image-preview:large"' in t, f
+        assert '<meta property="og:locale" content="ja_JP">' in t, f
+        rel = "/" + str(f.relative_to(site)).replace("index.html", "")
+        types = {d.get("@type") for d in _ld(site, rel)}
+        assert types & page_types, f
+    assert _ld_of(site, "/operator/", "AboutPage")[0]["publisher"] == {"@id": "https://www.scoreyoho.com/#org"}
+    assert _ld_of(site, "/contact/", "ContactPage")
+    assert _ld_of(site, "/days/", "CollectionPage")[0]["dateModified"]
+
+
+def test_game_page_is_an_article_with_event_details(site):
+    t = (site / "game/0440-51/index.html").read_text(encoding="utf-8")
+    assert '<meta property="og:type" content="article">' in t
+    wp = _ld_of(site, "/game/0440-51/", "WebPage")[0]
+    assert wp["datePublished"] <= wp["dateModified"]
+    ev = _ld_of(site, "/game/0440-51/", "SportsEvent")[0]
+    assert ev["organizer"]["name"] == "B.LEAGUE"
+    assert ev["image"].startswith("https://www.scoreyoho.com/og/")
+
+
+def test_llms_txt_has_current_record(site):
+    t = (site / "llms.txt").read_text(encoding="utf-8")
+    assert "## いまの成績" in t and "回収率" in t and "/operator/" in t
