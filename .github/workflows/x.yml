@@ -1,0 +1,75 @@
+name: X への投稿
+
+# スコア予報の X（旧Twitter）アカウントに、1日に「予報」（9時台の予備の予報のあと）と「答え合わせ」（その日の結果がそろったあと）を
+# 1回ずつ投稿する（site/xpost.py）。本文にはURLを入れない（X API はリンク入りの投稿が1回0.20ドル、リンク無しは0.015ドル）。
+# 動くのは、リポジトリの変数 X_POST_ON が 1 のときだけ。手で起動したときは、文を表示するだけ（「投稿する」に印を付けたときだけ投稿）。
+# 鍵はリポジトリの secrets：X_API_KEY・X_API_SECRET・X_ACCESS_TOKEN・X_ACCESS_SECRET。
+# 投稿したものは data/x/ に記録し、同じものは二度と投稿しない。1日の投稿は X_MAX_PER_DAY（既定 4）まで。
+on:
+  workflow_run:
+    workflows: ["予備の予報", "daily (毎日の取得と採点)", "results (試合のあとの結果の取得)"]
+    types: [completed]
+  schedule:
+    - cron: "40 1 * * *"    # JST 10:40：予報の予備
+    - cron: "40 14 * * *"   # JST 23:40：答え合わせの予備
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "出すもの（auto＝今の時刻で決める / yoho＝予報 / kekka＝答え合わせ）"
+        required: true
+        default: auto
+        type: choice
+        options: [auto, yoho, kekka]
+      date:
+        description: "対象日 YYYYMMDD（空なら自動）"
+        required: false
+      post:
+        description: "実際に投稿する（印が無ければ、文を表示するだけ）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: vars.X_POST_ON == '1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 文を作って投稿する
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          X_MAX_PER_DAY: ${{ vars.X_MAX_PER_DAY }}
+          KIND: ${{ inputs.kind || 'auto' }}
+          DATE_IN: ${{ inputs.date }}
+          DO_POST: ${{ (github.event_name != 'workflow_dispatch' || inputs.post) && vars.X_POST_ON == '1' }}
+        run: |
+          args=(--kind "$KIND")
+          [ -n "$DATE_IN" ] && args+=(--date "$DATE_IN")
+          [ "$DO_POST" = true ] && args+=(--post)
+          [ -z "$X_MAX_PER_DAY" ] && unset X_MAX_PER_DAY
+          python site/xpost.py "${args[@]}"
+      - name: 投稿の記録を保存（途中で失敗しても、投稿できた分は残す）
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/x 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "x posted $(TZ=Asia/Tokyo date +%Y%m%d)"
+          bash scripts/push_retry.sh
