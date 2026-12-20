@@ -90,7 +90,9 @@ def test_img_alt_is_escaped(out):
 def test_result_faces(out, row, face):
     h = build.result_section(GAME, row, True)
     assert h.startswith('<section class="sec result') and "<h2>結果</h2>" in h
-    assert build.esc(build.sitekit.result_line(row, True)) in h                   # 文は今までどおり
+    assert build.esc(build.sitekit.result_line(row, True)) in re.sub(r"</?(b|span)[^>]*>", "", h)   # 文は今までどおり（的中・外れの札のタグを除いて）
+    if row and row.get("status") == "当せん":
+        assert ('<b class="v-hit">' if face and "happy" in face else '<span class="v-miss">外れ</span>') in h
     if face:
         assert f'src="/img/{face}-80.webp?v=' in h and 'alt=""' in h
     else:
