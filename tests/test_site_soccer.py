@@ -96,7 +96,8 @@ def test_olabel_and_win_pct_by_sport():
 def test_lead_text_for_soccer_says_kickoff():
     sp = _pred(S_NEXT, 1.6, 0.9, "2026-12-04T21:20:00+09:00")
     t = sitekit.lead_text(S_NEXT, sp, [])
-    assert "14:00キックオフ（スタジアム）" in t and "ティップオフ" not in t and "が最も起きやすく" in t
+    assert "14:00キックオフ・スタジアム" in t and "ティップオフ" not in t and "いちばん起きやすいスコア" in t
+    assert "引き分け" in t and "得点の見込みは" in t
 
 
 def test_fav_stats_counts_soccer_by_win_draw_loss():

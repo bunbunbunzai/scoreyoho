@@ -77,7 +77,10 @@ def test_lead_text():
     import json
     from samples import GAME, OPTS
     pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
-    assert sitekit.lead_text(GAME, pred, OPTS) == "12月4日（金）19:05ティップオフ（横浜BT）。AIの予報では「横浜BC勝利1～3点差」が最も起きやすく、12%。"
+    assert sitekit.lead_text(GAME, pred, OPTS) == ("横浜BCが3点ほど上回る見込み。勝つ確率は横浜BC 59%・島根 41%。"
+                                                  "いちばん起きやすい点差は「横浜BC勝利1～3点差」（12%）。（12月4日（金）19:05ティップオフ・横浜BT）")
+    assert sitekit.pick_text(GAME, dict(pred, mu=0.4)) == "ほぼ五分の見込み。"
+    assert sitekit.pick_text(GAME, dict(pred, mu=-7.5)).startswith(GAME["away"] + "が8点ほど")
 
 
 # ---- できたページ ----
@@ -667,7 +670,7 @@ def test_game_page_has_sports_event(site):
     assert e["homeTeam"] == {"@type": "SportsTeam", "name": "横浜ビー・コルセアーズ"}
     assert e["awayTeam"] == {"@type": "SportsTeam", "name": "島根スサノオマジック"}
     assert e["eventStatus"] == "https://schema.org/EventScheduled" and e["url"] == "https://www.scoreyoho.com/game/0440-51/"
-    assert "最も起きやすく" in e["description"]
+    assert "いちばん起きやすい点差" in e["description"] and "勝つ確率" in e["description"]
     bc = _ld_of(site, "/game/0440-51/", "BreadcrumbList")[0]["itemListElement"]
     assert [(i["name"], i["item"]) for i in bc] == [("トップ", "https://www.scoreyoho.com/"),
                                                     ("12月4日（金）の試合", "https://www.scoreyoho.com/day/20261204/"),

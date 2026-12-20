@@ -17,6 +17,8 @@ import sform
 import sitekit
 import soccer
 import characters
+import league_pages
+import week_pages
 import twins
 
 LEAGUE_ORDER = ["J1リーグ", "J2リーグ", "J3リーグ", "B.PREMIER", "B.ONE"]
@@ -82,6 +84,14 @@ def team_path(data: dict, g: dict, side: str) -> str | None:
     """その試合のホーム（side="home"）・アウェイのチームのページ。ページの無いチームは None。"""
     t = _by_name(data).get((_sport(g), g[side]))
     return t["path"] if t else None
+
+
+def basket_team_path(data: dict):
+    """league_pages に渡す、（リーグ, チーム名）→ チームのページのパス。"""
+    def f(league: str, name: str) -> str | None:
+        t = _by_name(data).get(("basket", name))
+        return t["path"] if t else None
+    return f
 
 
 def team_links(data: dict, g: dict) -> str:
@@ -175,6 +185,26 @@ def _forecast_record(t: dict, data: dict) -> str:
             f'<ol class="daylist">{lis}</ol>')
 
 
+MARGIN_BANDS = [(1, 3), (4, 6), (7, 9), (10, 14), (15, 19), (20, None)]
+
+
+def _margin_dist(t: dict, data: dict) -> str:
+    """そのチームの今季の試合の点差の出方（勝ち・負けごとに、くじの点差の帯で数える。20点差以上はまとめる）。"""
+    gs = form.team_games(data["bgames"].get(t["league"], []), t["name"], _before(data))
+    if len(gs) < 5:
+        return ""
+    def cnt(win: bool, lo: int, hi: int | None) -> int:
+        return sum(1 for g in gs if (g["margin"] > 0) == win and abs(g["margin"]) >= lo and (hi is None or abs(g["margin"]) <= hi))
+    head = "".join(f'<th class="num">{lo}～{hi}</th>' if hi else f'<th class="num">{lo}以上</th>' for lo, hi in MARGIN_BANDS)
+    tr = "".join(f'<tr><th>{lab}</th>{"".join(f"<td class=num>{cnt(win, lo, hi)}</td>" for lo, hi in MARGIN_BANDS)}</tr>'
+                 for lab, win in (("勝ち", True), ("負け", False)))
+    close = sum(1 for g in gs if abs(g["margin"]) <= 3)
+    big = sum(1 for g in gs if abs(g["margin"]) >= 15)
+    return (f'<section class="sec"><h2>点差の出方</h2><p>今季の{len(gs)}試合のうち、3点差以内の接戦は{close}試合、15点差以上は{big}試合。</p>'
+            f'<div class="scroll"><table class="tbl"><thead><tr><th>点差</th>{head}</tr></thead><tbody>{tr}</tbody></table></div>'
+            '<p class="note">くじの点差の帯（延長を含めた最終スコア）で数えた。20点差以上はまとめている。</p></section>')
+
+
 def team_page(t: dict, data: dict) -> dict:
     name, disp = t["name"], _display(t)
     rec = _record(t, data)
@@ -189,7 +219,14 @@ def team_page(t: dict, data: dict) -> dict:
     if resume:
         jl = sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")
         next_html = f'<p class="note">Jリーグは冬の中断中です。再開は{sitekit.fmt_md(resume)}から（{jl}）。</p>' + next_html
-    table = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rec["rows"])
+    rows = list(rec["rows"])
+    rk = league_pages.team_rank(t["league"], name, data) if t["sport"] == "basket" else None
+    if rk:
+        rows.insert(1, ("強さの順位", f"{t['league']} {rk['n']}チーム中 {rk['rank']}位（強さ {rk['rating']:+.1f}）"))
+    table = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rows)
+    lp = league_pages.path_of(t["league"])
+    league_link = f'<a href="{lp}">{esc(t["league"])}の強さランキング</a>' if lp else ""
+    dist = _margin_dist(t, data) if t["sport"] == "basket" else ""
     recent = (f'<ol class="rg">{"".join(f"<li>{esc(x)}</li>" for x in rec["recent"])}</ol>' if rec["recent"]
               else "<p>今季の試合の記録はまだ無い。</p>")
     mates = [x for x in teams(data) if x["sport"] == t["sport"] and x["league"] == t["league"] and x["key"] != t["key"]]
@@ -198,9 +235,11 @@ def team_page(t: dict, data: dict) -> dict:
             f'<section class="sec"><h2>次の試合</h2>{next_html}</section>'
             f'<section class="sec"><h2>今季の成績</h2><table class="tbl form"><tbody>{table}</tbody></table>'
             f'<h3 class="sub">直近の試合</h3>{recent}<p class="note">{esc(rec["src"])}</p></section>'
+            f'{dist}'
             f'<section class="sec"><h2>このチームの試合の予報</h2>{_forecast_record(t, data)}</section>'
+            f'{sitekit.share_html(t["path"], f"{disp}の試合予想と今季の成績", "team")}'
             f'<section class="sec"><h2>{esc(t["league"])}のほかのチーム</h2><p class="teamlinks">{mates_html}</p>'
-            '<p class="more"><a href="/teams/">チームの一覧</a><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a></p></section>')
+            f'<p class="more">{league_link}<a href="/teams/">チームの一覧</a><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a></p></section>')
     nxt_text = f"次の試合は{_md(nxt[0]['date'])}の{nxt[0]['away'] if nxt[0]['home'] == name else nxt[0]['home']}戦。" if nxt else ""
     return {"path": t["path"], "title": f"{disp}の試合予想と今季の成績（{t['league']}）｜{config.SITE_NAME}",
             "desc": f"{disp}（{t['league']}）の試合のAI予想と結果。{record}{nxt_text}",
@@ -233,8 +272,10 @@ def teams_index(data: dict) -> dict:
             trs.append(f'<tr><td><a href="{t["path"]}">{esc(t["name"])}</a>{full}</td><td>{esc(rec["text"] or "—")}</td><td>{n}</td></tr>')
         secs.append(f'<section class="sec" id="lg-{i}"><h2>{esc(league)}</h2><div class="scroll"><table class="tbl teams"><thead><tr><th>チーム</th>'
                     f'<th>今季の成績</th><th>次の試合</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>')
+    ranks = "".join(f'<a href="{league_pages.path_of(lg)}">{esc(lg)}の強さランキング</a>' for lg in league_pages.LEAGUES)
     body = ('<h1>チームの一覧</h1><p class="lead">くじの対象の試合に出ているチーム。チームごとに、今季の成績、次の試合の予報、'
             'そのチームの試合の予報がどのくらい当たったかをまとめている。</p>'
+            f'<p class="more">{ranks}</p>'
             + (f'<nav class="jump" aria-label="リーグ">{jump}</nav>' if len(order) > 1 else "") + "".join(secs))
     return {"path": "/teams/", "title": f"チームの一覧（Jリーグ・Bリーグ）｜{config.SITE_NAME}",
             "desc": "Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）のチームごとに、今季の成績と試合のAI予想・結果をまとめたページの一覧。",
@@ -412,7 +453,8 @@ def guide_page(data: dict) -> dict:
         '<li>19歳未満の人は買えない（法律で決まっている）。</li>'
         '<li>試合が中止になると、そのくじは不成立になり、購入代金は返還される。</li>'
         f'<li>購入と正式な結果の確認は、公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "guide")}）から。</li>'
-        f'<li>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "guide")}でも、ネットで買える（利用登録は無料）。</li></ul></section>'
+        f'<li>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "guide")}でも、ネットで買える（利用登録は無料）。</li>'
+        '<li>買える場所と手順は<a href="/howto/">買い方</a>にまとめた。</li></ul></section>'
         '<section class="sec"><h2>このサイトの予報の読み方</h2><ul>'
         '<li><b>確率</b>：選択肢ごとの起きやすさ。全部を足すと100%になる。</li>'
         '<li><b>◎〇▲</b>：確率の高い上位3つ。<b>読みやすさ</b>は、その3つがどのくらい当たりやすそうかの目安で、晴れ・晴れときどきくもり・くもりの天気で表す（晴れがいちばん読みやすい）。バスケは3つの確率の合計、サッカーは両チームの得点の見込みの差で決まる。</li>'
@@ -427,6 +469,59 @@ def guide_page(data: dict) -> dict:
             "body": body, "crumbs": [("はじめての方へ", "/guide/")], "banner": "guide",
             "ld": [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                                                        for q, a in FAQ]}]}
+
+
+# ---- 買い方の読みもの ----
+
+RAKUTEN_BANK_WINNER = "https://www.rakuten-bank.co.jp/toto/winner/index.html"
+SMBC_WINNER = "https://www.smbc.co.jp/kojin/toto/winner/details.html"
+HOWTO_CHECKED = "2026年12月20日"     # 下の事実を出どころのページで確かめた日。変わったら確かめ直して書き換える
+
+
+def howto_page(data: dict) -> dict:
+    """1試合予想くじの買い方（締切・1口の金額・買える場所・当せん金の受け取り方）。事実は出どころのページで確かめたものだけを書く。
+    買うことをすすめる書き方はしない（ふたごも出さない）。"""
+    official = sitekit.out_link(config.OFFICIAL_URL, "公式サイト（toto-dream.com）", "official", "howto")
+    rb = sitekit.out_link(RAKUTEN_BANK_WINNER, "楽天銀行のWINNERの案内", "src", "howto")
+    smbc = sitekit.out_link(SMBC_WINNER, "三井住友銀行のWINNERの商品詳細", "src", "howto")
+    steps = ["銀行のサイト（アプリ）にログインする", "対象の試合を選ぶ", "くじの種類を選ぶ", "口数を入れてカートに入れる",
+             "内容を確かめて暗証番号を入れ、購入する", "代金は口座から引き落とされる", "結果はメールで届き、購入履歴でも確かめられる"]
+    body = (
+        '<h1>1試合予想くじ（WINNER）の買い方</h1>'
+        '<p class="lead">Bリーグ・Jリーグの1試合の結果を当てるくじ（WINNER）の買い方を、締切・金額・買える場所・当せん金の受け取り方に分けてまとめた。'
+        f'中身は、{esc(HOWTO_CHECKED)}に銀行の案内のページで確かめたもの。</p>'
+        '<section class="sec"><h2>まず知っておくこと</h2><ul>'
+        '<li>1口200円で、1試合から買える。</li>'
+        '<li>バスケは勝つチームと点差を16通りから、サッカーは90分のスコアを18通りから選ぶ。当たりは1つだけ。</li>'
+        '<li>ネットでの販売の締切は、試合開始の10分前まで（変わることがある）。</li>'
+        '<li>売上の50%が当せん金にあてられる。払戻の倍率は売れ方で変わり、販売が終わるまで動く。キャリーオーバーは無い。</li>'
+        '<li>19歳未満の人は買うことも、人から譲り受けることもできず、払戻金も受け取れない（法律で決まっている）。</li></ul></section>'
+        '<section class="sec"><h2>対象の試合</h2><ul>'
+        '<li>バスケ：B.PREMIER、B.ONE（それぞれのポストシーズンも）。</li>'
+        '<li>サッカー：明治安田Jリーグ、JリーグYBCルヴァンカップ、天皇杯、FUJIFILM SUPER CUP、J1参入プレーオフ。</li></ul>'
+        '<p class="note">どの試合が対象かは、販売の数日前に決まる。このサイトは、対象になった試合をすべて予報している。</p></section>'
+        '<section class="sec"><h2>買える場所</h2><ul>'
+        f'<li>{official}。</li>'
+        '<li>くじを扱っている銀行のサイト（楽天銀行、三井住友銀行のSMBCダイレクトなど）。</li>'
+        f'<li>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "howto")}（利用登録は無料）。</li></ul></section>'
+        '<section class="sec"><h2>ネットでの買い方の流れ（楽天銀行の例）</h2>'
+        f'<ol>{"".join(f"<li>{esc(x)}</li>" for x in steps)}</ol>'
+        '<p class="note">楽天銀行の案内では、登録料・手数料はかからない。ほかの売り場の手順は、それぞれの案内で確かめてほしい。</p></section>'
+        '<section class="sec"><h2>当せん金の受け取り方</h2>'
+        '<p>楽天銀行で買ったくじの当せん金は、口座に自動で振り込まれる。入金は、原則として払戻開始の3営業日後（土・日・祝日を除く）。</p></section>'
+        '<section class="sec"><h2>このサイトの予報の使い方</h2>'
+        '<p>試合ごとに、16通り（サッカーは18通り）の起きやすさを確率で出している。勝つ確率、いちばん起きやすい点差、読みやすさ（天気）を見て、'
+        '選ぶのはご自身で。外れた試合も含めた成績は<a href="/results/">予報の答え合わせ</a>に、予報の作り方は<a href="/about/">予報の方法</a>に書いている。</p>'
+        '<p class="more"><a href="/">今日の予報</a><a href="/guide/">はじめての方へ</a><a href="/teams/">チームの一覧</a></p></section>'
+        '<section class="sec"><h2>買いすぎないために</h2>'
+        '<p>くじは、買った人全体でならすと、払った金額の半分ほどしか戻らない仕組みだ。使う金額は先に決めておき、取り返そうとして買い足さないでほしい。'
+        f'困ったときは{sitekit.out_link(config.HELP_URL, "依存症対策全国センターの相談先", "help", "howto")}がある。</p></section>'
+        f'<section class="sec"><h2>出どころ</h2><ul><li>{rb}（手順・締切・手数料・受け取り方・払戻の割合）</li>'
+        f'<li>{smbc}（対象の試合・選択肢の数・キャリーオーバー・年齢）</li></ul>'
+        f'<p class="note">{esc(HOWTO_CHECKED)}に確かめた。くじの決まりが変わったときは、公式サイトの案内が正しい。</p></section>')
+    return {"path": "/howto/", "title": f"1試合予想くじ（WINNER）の買い方：締切・1口200円・買える場所・当せん金の受け取り方｜{config.SITE_NAME}",
+            "desc": "Bリーグ・Jリーグの1試合予想くじ（WINNER）の買い方。1口200円、ネットの締切は試合開始の10分前、売上の50%が当せん金。買える場所と、ネットでの手順、当せん金の受け取り方。",
+            "body": body, "crumbs": [("はじめての方へ", "/guide/"), ("買い方", "/howto/")], "banner": "guide", "ld": []}
 
 
 # ---- 予報の確かさ ----
@@ -677,5 +772,6 @@ def accuracy_page(data: dict) -> dict:
 
 def all_pages(data: dict) -> list[dict]:
     """入口のページを全部（build.py が書き出す）。"banner" は見出し画像の役目の名前（site/assets/img/ban-<名前>.jpg。build.py が見出しの下に出す）。"""
-    return ([teams_index(data), data_page(data), guide_page(data), accuracy_page(data), characters.page()]
+    leagues = [p for lg in league_pages.LEAGUES if (p := league_pages.league_page(lg, data, basket_team_path(data)))]
+    return ([teams_index(data), data_page(data), guide_page(data), howto_page(data), accuracy_page(data), characters.page()] + leagues + week_pages.pages(data)
             + [team_page(t, data) for t in teams(data)])

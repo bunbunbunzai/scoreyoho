@@ -115,6 +115,14 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
 .points { padding-left: 1.2em; margin: 6px 0 0; }
 .updates { list-style: none; padding: 0; margin: 0; }
 .updates time { display: inline-block; min-width: 6.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.buybox { margin: 14px 0 4px; padding: 10px 12px; border: 1px solid var(--mist); border-radius: 8px; background: var(--paper); font-size: .9rem; }
+.buybox p { margin: 4px 0; }
+.buybox .bb-head { font-weight: 600; }
+.buybox.is-closed { color: var(--muted); }
+.share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .9rem; margin: 12px 0; }
+.share a, .share button { padding: 4px 12px; border: 1px solid var(--mist); border-radius: 999px; background: var(--card); color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+.xfollow { font-size: .9rem; }
+.rank-up { color: var(--sky); } .rank-down { color: var(--sun-ink); }
 .buy { font-size: .85rem; color: var(--muted); border-top: 1px dashed var(--mist); padding-top: 10px; }
 /* 広告（アフィリエイト）のリンクの前に付ける「PR」 */
 .pr { display: inline-block; margin-right: 4px; padding: 0 4px; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); font-size: .7rem; line-height: 1.4; vertical-align: 1px; }
