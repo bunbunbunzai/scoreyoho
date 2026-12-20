@@ -135,13 +135,43 @@ def _crumb_ld(crumbs: list[tuple[str, str]]) -> dict:
                                 for i, (n, p) in enumerate(items)]}
 
 
+# ページの種類（構造化データの @type）。ここに無いページは WebPage。
+PAGE_TYPES = {"/operator/": "AboutPage", "/contact/": "ContactPage",
+              "/days/": "CollectionPage", "/teams/": "CollectionPage"}
+PAGE_LD_TYPES = {"WebPage", "AboutPage", "ContactPage", "CollectionPage", "FAQPage", "WebSite"}
+DATA: dict | None = None   # main が読んだデータ（ページの最終更新日を lastmod_for で出すため）
+
+
+def page_ld(path: str, title: str, desc: str, modified: str = "") -> dict:
+    """ページそのものの構造化データ（どのサイトの、誰が出しているページか、いつ変わったか）。検索とAIが出どころを読み取れるようにする。"""
+    kind = PAGE_TYPES.get(path) or ("CollectionPage" if path.startswith("/day/") else "WebPage")
+    out = {"@type": kind, "url": f"{config.BASE_URL}{path}", "name": title, "description": desc, "inLanguage": "ja",
+           "isPartOf": {"@id": f"{config.BASE_URL}/#site"}, "publisher": {"@id": f"{config.BASE_URL}/#org"}}
+    if modified:
+        out["dateModified"] = modified
+    return out
+
+
+def _modified_for(path: str) -> str:
+    """ページの最終更新日（YYYY-MM-DD）。分からなければ空。"""
+    if DATA is None:
+        return ""
+    d = lastmod_for(path, DATA)
+    return _iso(d) if d else ""
+
+
 def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False, og_image: str = "/og/default.png",
-         crumbs: list[tuple[str, str]] | None = None, ld_items: list[dict] | None = None) -> str:
-    """全ページ共通の枠（head・ヘッダー・フッター）。crumbs があればパンくずの構造化データを、ld_items があればその構造化データも head に入れる。"""
+         crumbs: list[tuple[str, str]] | None = None, ld_items: list[dict] | None = None, og_type: str = "website") -> str:
+    """全ページ共通の枠（head・ヘッダー・フッター）。crumbs があればパンくずの構造化データを、ld_items があればその構造化データも head に入れる。
+    ld_items にページそのもの（WebPage など）が無い、検索に出すページには、page_ld を足す。"""
     d = esc(desc or config.DESC)
     url = f"{config.BASE_URL}{path}"
-    robots = '<meta name="robots" content="noindex">' if noindex else ""
-    lds = "".join(ld(x) for x in ([_crumb_ld(crumbs)] if crumbs else []) + list(ld_items or []))
+    robots = ('<meta name="robots" content="noindex">' if noindex
+              else '<meta name="robots" content="max-image-preview:large">')
+    items = list(ld_items or [])
+    if not noindex and not any(x.get("@type") in PAGE_LD_TYPES for x in items):
+        items.insert(0, page_ld(path, title, desc or config.DESC, _modified_for(path)))
+    lds = "".join(ld(x) for x in ([_crumb_ld(crumbs)] if crumbs else []) + items)
     sister = f'姉妹サイト：{sitekit.out_link(config.SISTER[1], config.SISTER[0], "sister", "footer")}'
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -149,9 +179,10 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <title>{esc(title)}</title>
 <meta name="description" content="{d}">
 <link rel="canonical" href="{esc(url)}">{robots}
-<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(config.SITE_NAME)}">
+<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{esc(config.SITE_NAME)}"><meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{d}">
 <meta property="og:url" content="{esc(url)}"><meta property="og:image" content="{esc(config.BASE_URL + og_image)}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@scoreyoho">
 <meta name="theme-color" content="{config.BRAND}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -370,7 +401,18 @@ def _start_iso(g: dict) -> str:
     return f"{g['date'][:4]}-{g['date'][4:6]}-{g['date'][6:8]}T{g['tipoff']}:00+09:00"
 
 
-def event_ld(g: dict, pred: dict, row: dict | None, desc: str, sport: str = "") -> dict:
+def _organizer(league: str) -> tuple[str, str] | None:
+    """大会を主催する団体（名前, 公式サイト）。"""
+    if league.startswith("B."):
+        return "B.LEAGUE", "https://www.bleague.jp/"
+    if league.startswith("J") or league == "リーグカップ戦":
+        return "Jリーグ", "https://www.jleague.jp/"
+    if league == "天皇杯":
+        return "日本サッカー協会", "https://www.jfa.jp/"
+    return None
+
+
+def event_ld(g: dict, pred: dict, row: dict | None, desc: str, sport: str = "", image: str = "") -> dict:
     """試合の構造化データ（SportsEvent）。不成立の試合は EventCancelled。"""
     sport = sport or ("Soccer" if sitekit.is_soccer(g) else "Basketball")
     url = f"{config.BASE_URL}/game/{g['gid']}/"
@@ -379,7 +421,13 @@ def event_ld(g: dict, pred: dict, row: dict | None, desc: str, sport: str = "") 
            "eventStatus": "https://schema.org/EventCancelled" if cancelled else "https://schema.org/EventScheduled",
            "homeTeam": {"@type": "SportsTeam", "name": g.get("home_full") or g["home"]},
            "awayTeam": {"@type": "SportsTeam", "name": g.get("away_full") or g["away"]},
-           "sport": sport, "url": url, "description": desc}
+           "sport": sport, "url": url, "description": desc,
+           "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"}
+    org = _organizer(g.get("league", ""))
+    if org:
+        out["organizer"] = {"@type": "SportsOrganization", "name": org[0], "url": org[1]}
+    if image:
+        out["image"] = image
     if g.get("venue"):
         out["location"] = {"@type": "Place", "name": g["venue"]}
     return out
@@ -394,9 +442,11 @@ def game_modified(g: dict, pred: dict, row: dict | None) -> str:
     return last.isoformat()
 
 
-def webpage_ld(url: str, title: str, desc: str, modified: str, about: str = "") -> dict:
+def webpage_ld(url: str, title: str, desc: str, modified: str, about: str = "", published: str = "") -> dict:
     out = {"@type": "WebPage", "url": url, "name": title, "description": desc, "inLanguage": "ja", "dateModified": modified,
-           "isPartOf": {"@id": f"{config.BASE_URL}/#site"}}
+           "isPartOf": {"@id": f"{config.BASE_URL}/#site"}, "publisher": {"@id": f"{config.BASE_URL}/#org"}}
+    if published:
+        out["datePublished"] = min(published, modified)
     if about:
         out["mainEntity"] = {"@id": about}
     return out
@@ -487,10 +537,12 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
             f"いちばん起きやすい{'スコア' if soc else '点差'}は「{sitekit.olabel(pred, no, opts, g['home'], g['away'])}」（{pred['probs'][no - 1]}%）。")
     path = f"/game/{g['gid']}/"
     url = f"{config.BASE_URL}{path}"
-    lds = [webpage_ld(url, title, desc, game_modified(g, pred, row), about=f"{url}#event"),
-           event_ld(g, pred, row, sitekit.lead_text(g, pred, opts))]
+    ups0 = [u["at"] for u in pred.get("updates", []) if u.get("at")]
+    published = datetime.fromisoformat(min(ups0)).isoformat() if ups0 else ""
+    lds = [webpage_ld(url, title, desc, game_modified(g, pred, row), about=f"{url}#event", published=published),
+           event_ld(g, pred, row, sitekit.lead_text(g, pred, opts), image=config.BASE_URL + og_path(g, data))]
     crumbs = [(f"{sitekit.fmt_md(g['date'])}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
-    write(path, page(title, body, path, desc=desc, og_image=og_path(g, data), crumbs=crumbs, ld_items=lds))
+    write(path, page(title, body, path, desc=desc, og_image=og_path(g, data), crumbs=crumbs, ld_items=lds, og_type="article"))
 
 
 def build_game_wait(g: dict, data: dict) -> None:
@@ -521,7 +573,7 @@ def build_game_wait(g: dict, data: dict) -> None:
             f"AIの予想（勝つ確率と{what}の確率）は前日の夜に出る。")
     path = f"/game/{g['gid']}/"
     crumbs = [(f"{md}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
-    write(path, page(title, body, path, desc=desc, crumbs=crumbs))
+    write(path, page(title, body, path, desc=desc, crumbs=crumbs, og_type="article"))
 
 
 def result_section(g: dict, row: dict | None, passed: bool) -> str:
@@ -1388,14 +1440,35 @@ def build_icons() -> None:
     _mark_image(180, bg=(255, 255, 255), pad=0.14).convert("RGB").save(OUT / "apple-touch-icon.png", optimize=True)
 
 
-def build_llms() -> None:
-    """llms.txt：AI がこのサイトを読むときの案内（サイトの説明と、主なページ・データの場所）。"""
+def llms_record(data: dict) -> list[str]:
+    """llms.txt の「いまの成績」：AI が数字をそのまま引けるように、トップの「これまでの成績」と同じ数え方の数字を文で書く。"""
+    since = config.STATS_FROM
+    rows = [r for r in data["ledger"].values() if str(r.get("date", "")) >= since]
+    s = score.summary(rows, score.DEFAULT, since)
+    today = data["now"].strftime("%Y%m%d")
+    out = ["## いまの成績", "", f"- {sitekit.fmt_ymd(today)}の時点。{sitekit.fmt_ymd(since)}からの{s['games']}試合（不成立の試合は除く）。"]
+    if s["games"]:
+        fav = sitekit.fav_stats(rows, data["preds"], data["options"])
+        out += [f"- ◎〇▲を各200円で買ったときの回収率：{sitekit.roi_text(s['stake'], s['ret'])}"
+                f"（購入{sitekit.yen(s['stake'])}・払戻{sitekit.yen(s['ret'])}）",
+                f"- ◎（いちばん確率の高い選択肢）の的中率：{sitekit.rate(s['hit_honmei'], s['games'])}",
+                f"- {'勝敗' if SOCCER_LIVE else '勝つチーム'}の的中率：{sitekit.rate(fav[0], fav[1])}（{fav[1]}試合中{fav[0]}試合）"]
+    nxt = sitekit.next_day({d: list(gs.values()) for d, gs in data["games"].items()}, data["now"])
+    if nxt:
+        out.append(f"- 次の試合日の予報：{config.BASE_URL}/day/{nxt}/（{sitekit.fmt_ymd(nxt)}）")
+    return out + [""]
+
+
+def build_llms(data: dict | None = None) -> None:
+    """llms.txt：AI がこのサイトを読むときの案内（サイトの説明と、いまの成績、主なページ・データの場所）。"""
     b = config.BASE_URL
     lines = [
         f"# {config.SITE_NAME}", "", f"> {config.DESC}", "",
         "- 予報は前日の夜（21時台）と当日の朝（8時前）に出す。締切（試合開始の10分前）の20分前より後は変えない。",
         f"- 成績は{sitekit.fmt_ymd(config.STATS_FROM)}の試合から数え、外れた試合も不成立の試合もすべて載せている。",
-        "- 予報は情報提供を目的としたもので、的中や利益を保証するものではない。", "",
+        "- 予報は情報提供を目的としたもので、的中や利益を保証するものではない。",
+        f"- 運営：{config.SITE_NAME}（{b}/operator/）。公式のくじ（WINNER）・JSC・各リーグ・各クラブとは関係ない。", "",
+        *(llms_record(data) if data else []),
         "## 主なページ", "",
         f"- [今日の予報]({b}/): 次の試合日の全試合の予報、直近の答え合わせ、これまでの成績",
         f"- [予報の答え合わせ]({b}/results/): 的中率と回収率（リーグ別・月別・読みやすさ別）と、直近50試合の結果",
@@ -1457,7 +1530,8 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     twins.OUT_DIR = OUT / "img"
     global SOCCER_LIVE
-    data = load(root)
+    global DATA
+    data = DATA = load(root)
     SOCCER_LIVE = any(sitekit.is_soccer(p) for p in data["preds"].values())
     config.HEADER_SUB, config.DESC = sitekit.site_texts(SOCCER_LIVE)
     copy_assets()
@@ -1481,7 +1555,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_feed(data)
     build_robots()
     build_icons()
-    build_llms()
+    build_llms(data)
     paths = site_paths()
     build_sitemap(data, paths)
     build_indexnow(data, paths)
