@@ -11038,5 +11038,16 @@
   "away_score": 83,
   "win_no": 13,
   "payout_yen": 4800
+ },
+ "0444-6C": {
+  "gid": "0444-6C",
+  "home": "FE名古屋",
+  "away": "青森",
+  "status": "当せん",
+  "label": "FE名古屋勝利10～14点差",
+  "home_score": 83,
+  "away_score": 73,
+  "win_no": 4,
+  "payout_yen": 820
  }
 }
