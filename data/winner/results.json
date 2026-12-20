@@ -10840,5 +10840,16 @@
   "away_score": 59,
   "win_no": 6,
   "payout_yen": 2500
+ },
+ "0444-64": {
+  "gid": "0444-64",
+  "home": "鹿児島",
+  "away": "愛媛",
+  "status": "当せん",
+  "label": "愛媛勝利7～9点差",
+  "home_score": 81,
+  "away_score": 89,
+  "win_no": 11,
+  "payout_yen": 1860
  }
 }
