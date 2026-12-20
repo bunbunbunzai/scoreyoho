@@ -10797,6 +10797,17 @@
   "win_no": 2,
   "payout_yen": 1520
  },
+ "0444-5P": {
+  "gid": "0444-5P",
+  "home": "琉球",
+  "away": "神戸",
+  "status": "当せん",
+  "label": "琉球勝利7～9点差",
+  "home_score": 79,
+  "away_score": 70,
+  "win_no": 3,
+  "payout_yen": 980
+ },
  "0444-5Q": {
   "gid": "0444-5Q",
   "home": "福岡",
@@ -11049,5 +11060,16 @@
   "away_score": 73,
   "win_no": 4,
   "payout_yen": 820
+ },
+ "0444-6D": {
+  "gid": "0444-6D",
+  "home": "奈良",
+  "away": "徳島",
+  "status": "当せん",
+  "label": "奈良勝利10～14点差",
+  "home_score": 81,
+  "away_score": 70,
+  "win_no": 4,
+  "payout_yen": 3380
  }
 }
