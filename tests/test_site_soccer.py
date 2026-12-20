@@ -133,7 +133,7 @@ def test_day_page_groups_by_league_with_soccer_first(ssite):
     assert 'href="/game/0441-20/"' in h and "キックオフ" not in h
     d4 = _page(ssite, "/day/20261204/")
     assert "<title>12月4日の天皇杯・Bリーグ予想（全4試合）｜スコア予報</title>" in d4
-    assert re.search(r"1-1 (◎的中|〇的中|▲的中|外れ)", d4)
+    assert re.search(r'1-1 <(b class="v-hit">[◎〇▲]的中</b>|span class="v-miss">外れ</span>)', d4)
 
 
 def test_basket_game_page_links_to_soccer_games_of_the_same_day(ssite):
@@ -338,6 +338,10 @@ def test_teams_index_says_jleague_is_on_winter_break(ssite_break, ssite):
     assert m.count("Jリーグは冬の中断中です") == 1
     assert m.index("Jリーグは冬の中断中です") < m.index("<h2>J1リーグ</h2>")
     assert "冬の中断" not in _main(ssite, "/teams/")
+    assert m.index("<h2>B.PREMIER</h2>") < m.index("<h2>J1リーグ</h2>")        # 中断中は、いま試合のあるBリーグを先に
+    normal = _main(ssite, "/teams/")
+    assert normal.index("<h2>J1リーグ</h2>") < normal.index("<h2>B.PREMIER</h2>")
+    assert '<nav class="jump"' in normal and 'href="#lg-0"' in normal
 
 
 def test_greet_lines_during_the_break():
@@ -347,7 +351,7 @@ def test_greet_lines_during_the_break():
     g = dict(GAME, gid="0445-50", date="20261220", tipoff="15:05", deadline="2026-12-20T14:55:00+09:00")
     data = {"games": {"20261220": {g["gid"]: g}}, "preds": {g["gid"]: {"confidence": "A"}}, "ledger": {}, "options": OPTS}
     lines = build.greet_lines(dict(data, now=_at("2026-12-20T09:00")))
-    assert lines == [("ダンク", "今日の1試合、予報がそろったよ！晴れは1試合！"), ("キック", "Jリーグは冬休み中です。再開は2月13日（土）ですね")]
+    assert lines == [("ダンク", "今日のB.PREMIERの1試合、予報がそろったよ！晴れは1試合！"), ("キック", "Jリーグは冬休み中です。再開は2月13日（土）ですね")]
     g19 = dict(g, date="20261219", deadline="2026-12-19T14:55:00+09:00")
     before = build.greet_lines(dict(data, games={"20261219": {g["gid"]: g19}}, now=_at("2026-12-19T09:00")))
-    assert before == [("ダンク", "今日の1試合、予報がそろったよ！晴れは1試合！")]
+    assert before == [("ダンク", "今日のB.PREMIERの1試合、予報がそろったよ！晴れは1試合！")]

@@ -90,6 +90,21 @@ def result_short(row: dict | None, deadline_passed: bool) -> str:
     return f"{row['home_score']}-{row['away_score']} {m + '的中' if m else '外れ'}"
 
 
+VERDICTS = tuple(f"{m}的中" for m in MARKS)
+
+
+def verdict_html(text: str) -> str:
+    """結果の文（result_short・hit_text など）を HTML にする。「◎的中」などは目立つ札に、「外れ」は薄い色にして、
+    一覧で当たった試合がひと目で分かるようにする。文字そのものは変えない（色が見えなくても読める）。"""
+    t = html.escape(text, quote=False)
+    for v in VERDICTS:
+        if t.endswith(v):
+            return t[: -len(v)] + f'<b class="v-hit">{v}</b>'
+    if t.endswith("外れ"):
+        return t[:-2] + '<span class="v-miss">外れ</span>'
+    return t
+
+
 def won_text(row: dict) -> str:
     """結果の欄で、スコアの後ろに書く「当たった選択肢」。バスケは選択肢の文そのまま（「横浜BC勝利1～3点差」）。
     サッカーは選択肢の文にスコアが入っているので、勝ったチームだけにする（「柏勝利」「引き分け」「柏勝利（4得点以上）」）。"""

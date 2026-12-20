@@ -170,7 +170,7 @@ def _forecast_record(t: dict, data: dict) -> str:
     done.sort(key=lambda r: (r["date"], r["gid"]), reverse=True)
     lis = "".join(
         f'<li><a href="/game/{r["gid"]}/">{_md(r["date"])} {esc(r["home"])} vs {esc(r["away"])}</a>'
-        f'<span class="lr">{esc(r["home_score"])}-{esc(r["away_score"])} {esc(sitekit.hit_text(r))}</span></li>' for r in done[:10])
+        f'<span class="lr">{esc(r["home_score"])}-{esc(r["away_score"])} {sitekit.verdict_html(sitekit.hit_text(r))}</span></li>' for r in done[:10])
     return (f'<p>予報した{len(done)}試合のうち、◎〇▲のどれかが当たったのは{hits}試合。新しい順に{min(len(done), 10)}試合を並べる。</p>'
             f'<ol class="daylist">{lis}</ol>')
 
@@ -216,7 +216,11 @@ def teams_index(data: dict) -> dict:
         by.setdefault(t["league"], []).append(t)
     secs = []
     resume = sitekit.soccer_break(data["games"], data["now"])
-    for league in sorted(by, key=lambda lg: (by[lg][0]["sport"] != "soccer", _league_key(lg))):
+    # ふだんはサッカーが先。Jリーグの中断中は、いま試合のあるバスケを先にする（読む人が探すのは、いま試合のあるチーム）
+    soccer_first = not resume
+    order = sorted(by, key=lambda lg: ((by[lg][0]["sport"] == "soccer") != soccer_first, _league_key(lg)))
+    jump = "".join(f'<a href="#lg-{i}">{esc(lg)}</a>' for i, lg in enumerate(order))
+    for i, league in enumerate(order):
         if resume and league in sitekit.J_LEAGUES:
             secs.append(f'<p class="note">Jリーグは冬の中断中です（再開は{sitekit.fmt_md(resume)}から）。</p>')
             resume = None                               # 一覧には1回だけ
@@ -227,10 +231,11 @@ def teams_index(data: dict) -> dict:
             n = (f'{_md(nxt[0]["date"])} {esc(nxt[0]["away"] if nxt[0]["home"] == t["name"] else nxt[0]["home"])}戦' if nxt else "—")
             full = f'<span class="sub-name">{esc(t["full"])}</span>' if t["full"] and t["full"] != t["name"] else ""
             trs.append(f'<tr><td><a href="{t["path"]}">{esc(t["name"])}</a>{full}</td><td>{esc(rec["text"] or "—")}</td><td>{n}</td></tr>')
-        secs.append(f'<section class="sec"><h2>{esc(league)}</h2><div class="scroll"><table class="tbl"><thead><tr><th>チーム</th>'
+        secs.append(f'<section class="sec" id="lg-{i}"><h2>{esc(league)}</h2><div class="scroll"><table class="tbl teams"><thead><tr><th>チーム</th>'
                     f'<th>今季の成績</th><th>次の試合</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>')
     body = ('<h1>チームの一覧</h1><p class="lead">くじの対象の試合に出ているチーム。チームごとに、今季の成績、次の試合の予報、'
-            'そのチームの試合の予報がどのくらい当たったかをまとめている。</p>' + "".join(secs))
+            'そのチームの試合の予報がどのくらい当たったかをまとめている。</p>'
+            + (f'<nav class="jump" aria-label="リーグ">{jump}</nav>' if len(order) > 1 else "") + "".join(secs))
     return {"path": "/teams/", "title": f"チームの一覧（Jリーグ・Bリーグ）｜{config.SITE_NAME}",
             "desc": "Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）のチームごとに、今季の成績と試合のAI予想・結果をまとめたページの一覧。",
             "body": body, "crumbs": [("チームの一覧", "/teams/")], "ld": [], "banner": "teams"}

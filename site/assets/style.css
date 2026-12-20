@@ -411,3 +411,16 @@ h1 + .twin { margin: 10px 0 4px; }
 .confpick button{font:inherit;padding:.35rem .7rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;opacity:.75;cursor:pointer}
 .confpick button[aria-pressed="true"]{opacity:1;font-weight:700;background:rgba(127,127,127,.18)}
 .confpick .note{flex-basis:100%;margin:0}
+
+/* 結果の札：一覧で、当たった試合がひと目で分かるように。外れは薄く（色が見えなくても文字で読める） */
+.v-hit { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--sun-ink); color: #fff; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.v-miss { color: var(--muted); font-weight: 400; white-space: nowrap; }
+:root[data-theme="dark"] .v-hit { color: #0f1823; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v-hit { color: #0f1823; } }
+.today-sum { margin: 0 0 8px; padding: 8px 12px; background: var(--card); border: 1px solid var(--mist); border-left: 4px solid var(--sky); font-size: .95rem; }
+
+/* チームの一覧：リーグへの近道と、成績を途中で折らない */
+.jump { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 12px; }
+.jump a { padding: 2px 10px; border: 1px solid var(--mist); border-radius: 999px; background: var(--card); text-decoration: none; font-size: .9rem; white-space: nowrap; }
+.tbl.teams td:nth-child(2) { white-space: nowrap; }
+.sec[id] { scroll-margin-top: 12px; }

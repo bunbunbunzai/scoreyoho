@@ -1082,3 +1082,55 @@ def test_clicks_are_sent_to_analytics_and_said_on_privacy(site):
     assert all(e in js for e in ("sy_pr_click", "sy_out_click", "sy_sim", "sy_vs", "sy_sort"))
     sec = re.search(r"<h2>アクセス解析</h2>.*?</section>", (site / "privacy/index.html").read_text(encoding="utf-8"), re.S).group(0)
     assert "押したリンクやボタン" in sec and "入力した名前" in sec
+
+
+# ---- ユーザー目線の見直し（2026-12-20）：結果の札・トップの重複・メニュー・チームの一覧 ----
+
+def test_verdict_html_marks_hits_and_misses():
+    """一覧の結果は、的中を札に、外れを薄い色に。文字そのものは変えない（色が見えなくても読める）。"""
+    assert sitekit.verdict_html("80-78 ◎的中") == '80-78 <b class="v-hit">◎的中</b>'
+    assert sitekit.verdict_html("▲的中") == '<b class="v-hit">▲的中</b>'
+    assert sitekit.verdict_html("80-78 外れ") == '80-78 <span class="v-miss">外れ</span>'
+    assert sitekit.verdict_html("結果待ち") == "結果待ち"
+    assert sitekit.verdict_html("<x> 外れ") == '&lt;x&gt; <span class="v-miss">外れ</span>'   # 文は必ずエスケープする
+
+
+def test_top_recent_skips_today_when_today_section_shows_it():
+    """「今日の試合」が今日の結果を出しているあいだ、「直近の答え合わせ」は同じ試合を並べず、前の日を出す。"""
+    now = datetime(2026, 12, 6, 13, 0, tzinfo=JST)
+    old = dict(ROW, gid="0441-10", date="20261205", home="横浜BC", away="宇都宮")
+    new = dict(ROW, gid="0441-20", date="20261206", home="千葉J", away="琉球")
+    data = {"now": now, "games": {}, "ledger": {r["gid"]: r for r in (old, new)}}
+    assert 'href="/game/0441-20/"' in build.top_recent(data)
+    skipped = build.top_recent(data, skip_today=True)
+    assert 'href="/game/0441-10/"' in skipped and 'href="/game/0441-20/"' not in skipped
+
+
+def test_today_section_tallies_scored_games_and_recent_is_not_repeated(tmp_path_factory):
+    m = _top_main(tmp_path_factory, "2026-12-05T13:00")
+    today = re.search(r'<section class="sec today">.*?</section>', m, re.S).group(0)
+    recent = m[m.index("直近の答え合わせ"):]
+    for gid in re.findall(r'href="/game/([^/]+)/"', today):
+        assert f'href="/game/{gid}/"' not in recent.split("これまでの成績")[0], gid
+
+
+def test_header_menu_links_to_teams(site):
+    h = (site / "index.html").read_text(encoding="utf-8")
+    nav = re.search(r'<nav class="site-nav".*?</nav>', h, re.S).group(0)
+    assert 'href="/teams/"' in nav
+
+
+def test_not_found_page_offers_days_and_teams(site):
+    h = (site / "404.html").read_text(encoding="utf-8")
+    m = re.search(r"<main.*?</main>", h, re.S).group(0)
+    assert 'href="/days/"' in m and 'href="/teams/"' in m and 'href="/guide/"' in m
+
+
+def test_greet_line_names_the_competition_on_a_single_competition_day():
+    """1つの大会だけの日は、ひとことで大会の名前も言う（Jリーグの中断中の天皇杯など）。"""
+    now = datetime.fromisoformat("2026-12-21T22:00:00+09:00")
+    g = {"gid": "a", "league": "天皇杯", "deadline": "2026-12-23T18:20:00+09:00"}
+    data = {"now": now, "games": {"20261223": {"a": g, "b": dict(g, gid="b")}}, "preds": {}}
+    assert build.greet_line(data)[1].startswith("次の試合日の天皇杯の2試合の予報は")
+    mixed = {"20261223": {"a": g, "b": dict(g, gid="b", league="B.ONE")}}
+    assert "天皇杯" not in build.greet_line(dict(data, games=mixed))[1]
