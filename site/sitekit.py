@@ -34,6 +34,19 @@ def pr_link(url: str, text: str, place: str = "other") -> str:
     return '<span class="pr">PR</span>' + out_link(url, text, "pr", place, "sponsored nofollow noopener")
 
 
+def share_html(path: str, text: str, place: str) -> str:
+    """共有の欄（X・LINE・リンクのコピー）と、Xでのお知らせの1行。押されたことは app.js が計測に送る（data-go が share-x・share-line、コピーは sy_share）。
+    コピーのボタンは、コピーできる端末でだけ app.js が出す。"""
+    from urllib.parse import quote
+    url = f"{config.BASE_URL}{path}"
+    x = f"https://x.com/intent/post?text={quote(text)}&url={quote(url, safe='')}"
+    line = f"https://social-plugins.line.me/lineit/share?url={quote(url, safe='')}"
+    return (f'<div class="share-box"><p class="share"><span>共有：</span>{out_link(x, "Xで共有", "share-x", place)}'
+            f'{out_link(line, "LINEで送る", "share-line", place)}'
+            f'<button type="button" data-copy="{html.escape(url, quote=True)}" data-place="{place}" hidden>リンクをコピー</button></p>'
+            f'<p class="xfollow note">予報と答え合わせは、{out_link(config.X_URL, "X（@scoreyoho）", "x", place)}でも毎日お知らせしています。</p></div>')
+
+
 def fmt_md(d: str) -> str:
     """「20261204」→「12月4日（金）」。"""
     return common.md_jp(d)
@@ -196,12 +209,34 @@ def sports_word(games: list[dict]) -> str:
     return "・".join(words)
 
 
+def pick_text(game: dict, pred: dict) -> str:
+    """予報の見込みを1文で。バスケは「琉球が12点ほど上回る見込み。」、サッカーは「得点の見込みは G大阪 1.4、浦和 1.2。」。"""
+    if is_soccer(game) or is_soccer(pred):
+        if pred.get("lh") is None or pred.get("la") is None:
+            return ""
+        return f"得点の見込みは {game['home']} {pred['lh']:.1f}、{game['away']} {pred['la']:.1f}。"
+    mu = pred.get("mu")
+    if mu is None:
+        return ""
+    pts = int(abs(mu) + 0.5)
+    if pts < 1:
+        return "ほぼ五分の見込み。"
+    return f"{game['home'] if mu > 0 else game['away']}が{pts}点ほど上回る見込み。"
+
+
 def lead_text(game: dict, pred: dict, options: list[dict]) -> str:
-    """試合ページの冒頭の1文。"""
+    """試合ページの冒頭の文。いちばん当たっている勝敗（勝つ確率）から始め、いちばん起きやすい選択肢、日時と会場の順。
+    （◎は多くの試合で同じ帯になるので、先頭にすると、どの試合も同じ文に見える。2026-12-20 に並びを変えた）"""
     no = pred["marks"]["◎"]
-    start = "キックオフ" if is_soccer(game) else "ティップオフ"
-    return (f"{fmt_md(game['date'])}{game['tipoff']}{start}（{game.get('venue', '')}）。"
-            f"AIの予報では「{olabel(pred, no, options, game['home'], game['away'])}」が最も起きやすく、{pred['probs'][no - 1]}%。")
+    soc = is_soccer(game)
+    start = "キックオフ" if soc else "ティップオフ"
+    h, a = win_pct(pred, options)
+    draw = f"・引き分け {draw_pct(pred)}%" if soc else ""
+    what = "スコア" if soc else "点差"
+    venue = f"・{game['venue']}" if game.get("venue") else ""
+    return (f"{pick_text(game, pred)}勝つ確率は{game['home']} {h}%{draw}・{game['away']} {a}%。"
+            f"いちばん起きやすい{what}は「{olabel(pred, no, options, game['home'], game['away'])}」（{pred['probs'][no - 1]}%）。"
+            f"（{fmt_md(game['date'])}{game['tipoff']}{start}{venue}）")
 
 
 def deadline_passed(game: dict, now: datetime) -> bool:

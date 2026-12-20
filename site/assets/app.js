@@ -63,6 +63,33 @@
   });
 })();
 
+// 「この試合のくじ」の箱：ページを作ったあとに締切が来たら、「販売は終わった」に替える（data-deadline は日本時間の ISO 8601）。
+// リンクのコピーのボタン（共有の欄）。どちらも無くてもページは読める。
+(function () {
+  if (typeof document === "undefined") return;
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".buybox[data-deadline]"), function (box) {
+      var t = Date.parse(box.getAttribute("data-deadline"));
+      if (isNaN(t) || Date.now() < t) return;
+      var open = box.querySelector(".bb-open"), after = box.querySelector(".bb-after");
+      if (open) open.hidden = true;
+      if (after) after.hidden = false;
+      box.classList.add("is-closed");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("button[data-copy]"), function (b) {
+      if (!(navigator.clipboard && navigator.clipboard.writeText)) { b.hidden = true; return; }
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+          var old = b.textContent;
+          b.textContent = "コピーしました";
+          setTimeout(function () { b.textContent = old; }, 1600);
+        }, function () {});
+      });
+    });
+  });
+})();
+
 // 計測：外へのリンク（広告・公式サイトなど）、試合シミュレーション、AI vs あなた、読みやすさの並べ替えが使われたことを、
 // GTM（dataLayer）へ送る。GTM のタグが GA4 に渡す（設定は docs/superpowers/specs/2026-12-18-measure-and-soccer-break-design.md）。
 // ページの動きは変えない。名前など入力した文字は送らない。送れなくても何もしない。
@@ -87,6 +114,8 @@
       }
       return { event: "sy_sim", sport: sec.getAttribute("data-sim") === "soccer" ? "soccer" : "basket", act: act };
     }
+    var c = el.closest("button[data-copy]");
+    if (c) return { event: "sy_share", go: "copy", place: c.getAttribute("data-place") || "" };
     var m = el.closest("[data-conf-mode]");
     if (m) return { event: "sy_sort", mode: m.getAttribute("data-conf-mode") };
     var v = el.closest(".vs-b");

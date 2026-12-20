@@ -204,7 +204,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}{sitekit.out_link(config.HELP_URL, "困ったときの相談先（依存症対策全国センター）", "help", "footer")}</p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "footer")}）で確かめてください。</p>
-<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
+<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/howto/">買い方</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/league/b-premier/">強さランキング</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -488,6 +488,34 @@ def game_nav(g: dict, data: dict) -> str:
     return others + nav + links
 
 
+def _deadline_text(g: dict) -> str:
+    """締切の日時（「12月20日（日）14:50」）。読めなければ空。"""
+    try:
+        t = datetime.fromisoformat(g["deadline"])
+    except (KeyError, TypeError, ValueError):
+        return ""
+    return f"{sitekit.fmt_md(t.strftime('%Y%m%d'))}{t:%H:%M}"
+
+
+def buy_box(g: dict, row: dict | None, passed: bool) -> str:
+    """確率の表のすぐ下に置く「この試合のくじ」の箱：締切、公式サイト、広告（PR）、19歳未満の注意。
+    結果の出た試合には出さない。締切を過ぎた試合は「販売は終わった」だけ（広告は出さない）。
+    ページを作ったあとに締切が来ることがあるので、app.js が data-deadline を見て、締切のあとは「販売は終わった」に替える。
+    ふたご（キックとダンク）は出さない（ふたりは買うことをすすめない設定）。あおる言い方・赤い秒読みは使わない。"""
+    if row:
+        return ""
+    closed = '<p class="bb-closed">この試合のくじの販売は終わりました。</p>'
+    if passed:
+        return f'<aside class="buybox is-closed">{closed}</aside>'
+    dl = _deadline_text(g)
+    return (f'<aside class="buybox" data-deadline="{esc(g.get("deadline", ""))}"><div class="bb-open">'
+            f'<p class="bb-head">この試合のくじ{f"　<b>締切 {esc(dl)}</b>" if dl else ""}</p>'
+            f'<p>公式サイト（{sitekit.out_link(config.OFFICIAL_URL, "toto-dream.com", "official", "game-top")}）、または'
+            f'{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "game-top")}で買えます（締切は試合開始の10分前。<a href="/howto/">買い方</a>）。</p>'
+            f'<p class="note">19歳未満の方は買えません。買うかどうかは、ご自身の判断で決めてください。</p></div>'
+            f'<div class="bb-after" hidden>{closed}</div></aside>')
+
+
 def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
@@ -518,12 +546,14 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 {_marks_list(pred, opts, g)}
 <p class="conf">読みやすさ <b>{twins.wx(pred.get('confidence')) or '—'}</b>（{esc(sitekit.conf_note(pred))}）</p>
 {table_html}
+{buy_box(g, row, passed)}
 </section>
 {extra_html}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
 <section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
+{sitekit.share_html(f"/game/{g['gid']}/", f"{g['home']} vs {g['away']}（{sitekit.fmt_md(g['date'])}）のスコア予報", "game")}
 {game_nav(g, data)}
 <aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game")}）で買えます。締切は試合開始の10分前（ネット購入）です。</p>
 <p>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "game")}でも、ネットで買えます（利用登録は無料。19歳未満の方は買えません）。</p></aside>
@@ -983,7 +1013,9 @@ def build_top(data: dict) -> None:
     who = "Jリーグ・Bリーグ" if SOCCER_LIVE else "Bリーグ"
     today = top_today(data)
     body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet(data)}{entry}'
-            f"{today}{top_next(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}")
+            f"{today}{top_next(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}"
+            '<section class="sec"><h2>ほかの読みもの</h2><p class="more"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
+            '<a href="/league/b-one/">B.ONEの強さランキング</a><a href="/week/">週のまとめ</a><a href="/howto/">くじの買い方</a></p></section>')
     head = "Jリーグ・Bリーグ全試合のスコアをAIが予想" if SOCCER_LIVE else "Bリーグ全試合の点差をAIが予想"
     write("/", page(f"{config.SITE_NAME}｜{head}", body, "/", ld_items=site_ld()))
 
@@ -1072,9 +1104,9 @@ def build_results(data: dict) -> None:
         table = ('<section class="sec"><h2>直近50試合</h2><table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th>'
                  f'<th>結果</th><th class="num">購入</th><th class="num">払戻</th></tr></thead><tbody>{recent}</tbody></table>'
                  '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p>'
-                 '<p class="more"><a href="/strategy/">買い方別の回収率</a><a href="/accuracy/">予報の確かさ</a>'
+                 '<p class="more"><a href="/week/">週のまとめ</a><a href="/strategy/">買い方別の回収率</a><a href="/accuracy/">予報の確かさ</a>'
                  '<a href="/data/">点差とスコアの出方</a><a href="/days/">日付の一覧</a></p></section>')
-        body = head + overall + leagues + monthly + conf + table
+        body = head + overall + leagues + monthly + conf + table + sitekit.share_html("/results/", "スコア予報の答え合わせ（外れも含めた的中率と回収率）", "results")
     write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
                             desc=f"{'Jリーグ・Bリーグ' if SOCCER_LIVE else 'Bリーグ'}全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・読みやすさ別と、直近の試合の結果。",
                             crumbs=[RESULTS_CRUMB], ld_items=[dataset_ld(rows, since)] if rows else None))
@@ -1164,8 +1196,8 @@ def operator_body() -> str:
 <tr><th>サイト名</th><td>{esc(config.SITE_NAME)}（{esc(config.HEADER_SUB)}）</td></tr>
 <tr><th>URL</th><td>{esc(config.BASE_URL)}/</td></tr>
 <tr><th>運営</th><td>{esc(config.SITE_NAME)} 運営者（個人）</td></tr>
-<tr><th>内容</th><td>Bリーグの試合のスコア予報と、その成績（的中率・回収率）の記録と公開</td></tr>
-<tr><th>予報の作成</th><td>AI（Anthropic社のClaude）が公式の記録をもとに作る。手順とプログラムは{sitekit.out_link(config.REPO, "GitHub", "github", "operator")}で公開している</td></tr>
+<tr><th>内容</th><td>くじ（WINNER）の対象になるJリーグ・Bリーグの試合のスコア予報と、その成績（的中率・回収率）の記録と公開</td></tr>
+<tr><th>予報の作成</th><td>確率は今季の公式の記録から式で計算し、AI（Anthropic社のClaude）がその数字と材料を読んで試合ごとの見立てを書く。手順とプログラムは{sitekit.out_link(config.REPO, "GitHub", "github", "operator")}で公開している</td></tr>
 <tr><th>SNS</th><td>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "operator")}・{sitekit.out_link(config.IG_URL, "Instagram（@scoreyoho）", "instagram", "operator")}</td></tr>
 <tr><th>姉妹サイト</th><td>{sitekit.out_link(sister_url, sister_name, "sister", "operator")}（AIによる競馬予想）</td></tr>
 <tr><th>お問い合わせ</th><td><a href="/contact/">お問い合わせ</a></td></tr>
@@ -1273,6 +1305,15 @@ def lastmod_for(path: str, data: dict) -> str | None:
     if m:
         t = next((t for t in entry_pages.teams(data) if t["key"] == m.group(1)), None)
         return entry_pages.team_lastmod(t, data) if t else None
+    if path == "/howto/":
+        return "20261220"
+    if path.startswith("/league/") or path == "/week/":
+        return today
+    m = re.fullmatch(r"/week/(\d{8})/", path)
+    if m:
+        return min((datetime.strptime(m.group(1), "%Y%m%d") + timedelta(days=6)).strftime("%Y%m%d"), today)
+    if path.startswith("/league/"):
+        return today
     return today if path in ("/", "/results/", "/strategy/", "/days/", "/data/", "/accuracy/") else None
 
 
