@@ -1,0 +1,47 @@
+{
+ "0446-50": {
+  "gid": "0446-50",
+  "hold": "0446",
+  "commodity": "50",
+  "league": "B.PREMIER",
+  "section": "",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "venue": "ブレアリ",
+  "home": "宇都宮",
+  "away": "神戸",
+  "home_tid": "329",
+  "away_tid": "341",
+  "deadline": "2026-12-25T18:55:00+09:00"
+ },
+ "0446-51": {
+  "gid": "0446-51",
+  "hold": "0446",
+  "commodity": "51",
+  "league": "B.PREMIER",
+  "section": "",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "venue": "北海きた",
+  "home": "北海道",
+  "away": "群馬",
+  "home_tid": "328",
+  "away_tid": "336",
+  "deadline": "2026-12-25T18:55:00+09:00"
+ },
+ "0446-5Q": {
+  "gid": "0446-5Q",
+  "hold": "0446",
+  "commodity": "5Q",
+  "league": "B.ONE",
+  "section": "第17節",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "venue": "照葉積水",
+  "home": "福岡",
+  "away": "鹿児島",
+  "home_tid": "353",
+  "away_tid": "497",
+  "deadline": "2026-12-25T18:55:00+09:00"
+ }
+}
