@@ -13,7 +13,10 @@
   "home_tid": "045",
   "away_tid": "003",
   "deadline": "2026-12-23T18:20:00+09:00",
-  "sport": "soccer"
+  "sport": "soccer",
+  "kai": 445,
+  "home_full": "FC町田ゼルビア",
+  "away_full": "柏レイソル"
  },
  "0445-21": {
   "gid": "0445-21",
@@ -29,7 +32,10 @@
   "home_tid": "015",
   "away_tid": "012",
   "deadline": "2026-12-23T18:20:00+09:00",
-  "sport": "soccer"
+  "sport": "soccer",
+  "kai": 445,
+  "home_full": "サンフレッチェ広島",
+  "away_full": "ガンバ大阪"
  },
  "0445-22": {
   "gid": "0445-22",
@@ -45,7 +51,10 @@
   "home_tid": "008",
   "away_tid": "001",
   "deadline": "2026-12-23T18:50:00+09:00",
-  "sport": "soccer"
+  "sport": "soccer",
+  "kai": 445,
+  "home_full": "清水エスパルス",
+  "away_full": "鹿島アントラーズ"
  },
  "0445-23": {
   "gid": "0445-23",
@@ -61,6 +70,9 @@
   "home_tid": "032",
   "away_tid": "031",
   "deadline": "2026-12-23T18:50:00+09:00",
-  "sport": "soccer"
+  "sport": "soccer",
+  "kai": 445,
+  "home_full": "横浜FC",
+  "away_full": "横浜F・マリノス"
  }
 }
