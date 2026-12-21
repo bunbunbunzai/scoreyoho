@@ -371,3 +371,35 @@ def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, 
     """勝つチーム（サッカーは勝敗）の的中：（当てた数, 数えた試合数）。数える試合の決まりは fav_items に書いてある。"""
     items = fav_items(rows, preds, options)
     return sum(hit for _, hit in items), len(items)
+
+
+def review_line(game: dict, pred: dict | None, row: dict | None, options: list[dict]) -> str:
+    """終わった試合の「答え合わせのひとこと」：予報の見込みと、実際の結果を、予報ではいくつ目に起きやすいと見ていたか。
+    結果（当せん）が無ければ空。"""
+    if not pred or not row or row.get("status") != "当せん" or not pred.get("probs"):
+        return ""
+    no = score._int(row.get("win_no"))
+    probs = pred["probs"]
+    if no is None or not 1 <= no <= len(probs):
+        return ""
+    p = probs[no - 1]
+    rank = 1 + sum(1 for x in probs if x > p)
+    home, away = game["home"], game["away"]
+    if is_soccer(pred) or is_soccer(game):
+        h, d, a = soccer.wdl(probs)
+        head = (f"予報は、得点の見込みが{home} {float(pred['lh']):.1f}・{away} {float(pred['la']):.1f}で、"
+                f"勝つ確率は{home} {h}%・引き分け {d}%・{away} {a}%だった。" if "lh" in pred and "la" in pred else "")
+        what = f"実際は{row.get('home_score')}-{row.get('away_score')}（{won_text(row)}）。"
+        kind = f"このスコアは、{len(probs)}通りのうち{_nth(rank)}と見ていた（{p}%）。"
+    else:
+        h, a = win_pct(pred, options)
+        mu = float(pred.get("mu", 0))
+        fav = home if mu >= 0 else away
+        head = f"予報は、{fav}が{abs(mu):.0f}点ほど上回る見込みで、勝つ確率は{home} {h}%・{away} {a}%だった。"
+        what = f"実際は{row.get('home_score')}-{row.get('away_score')}（{row.get('label', '')}）。"
+        kind = f"この点差は、{len(probs)}通りのうち{_nth(rank)}と見ていた（{p}%）。"
+    return head + what + kind
+
+
+def _nth(rank: int) -> str:
+    return "いちばん起きやすい" if rank == 1 else f"{rank}番目に起きやすい"

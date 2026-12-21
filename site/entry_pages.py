@@ -18,6 +18,7 @@ import sitekit
 import soccer
 import characters
 import league_pages
+import season_pages
 import week_pages
 import twins
 
@@ -223,9 +224,15 @@ def team_page(t: dict, data: dict) -> dict:
     rk = league_pages.team_rank(t["league"], name, data) if t["sport"] == "basket" else None
     if rk:
         rows.insert(1, ("強さの順位", f"{t['league']} {rk['n']}チーム中 {rk['rank']}位（強さ {rk['rating']:+.1f}）"))
+    ss = season_pages.team_summary(data, t["league"], name) if t["sport"] == "soccer" else None
+    if ss:
+        rows.insert(1, ("今の順位", f"{t['league']} {ss['n']}チーム中 {ss['rank']}位（勝点{ss['pts']}）"))
     table = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rows)
-    lp = league_pages.path_of(t["league"])
-    league_link = f'<a href="{lp}">{esc(t["league"])}の強さランキング</a>' if lp else ""
+    lp = league_pages.path_of(t["league"]) or season_pages.path_of(t["league"])
+    league_link = (f'<a href="{lp}">{esc(t["league"])}の{"強さランキング" if t["sport"] == "basket" else "順位予報"}</a>' if lp else "")
+    season_html = (f'<section class="sec"><h2>シーズンの見通し</h2><p>{esc(ss["text"])}</p>'
+                   f'<p class="more"><a href="{season_pages.path_of(t["league"])}">{esc(t["league"])}の順位予報</a>'
+                   '<a href="/review/">シーズンの振り返り</a></p></section>' if ss and ss["text"] else "")
     dist = _margin_dist(t, data) if t["sport"] == "basket" else ""
     recent = (f'<ol class="rg">{"".join(f"<li>{esc(x)}</li>" for x in rec["recent"])}</ol>' if rec["recent"]
               else "<p>今季の試合の記録はまだ無い。</p>")
@@ -235,7 +242,7 @@ def team_page(t: dict, data: dict) -> dict:
             f'<section class="sec"><h2>次の試合</h2>{next_html}</section>'
             f'<section class="sec"><h2>今季の成績</h2><table class="tbl form"><tbody>{table}</tbody></table>'
             f'<h3 class="sub">直近の試合</h3>{recent}<p class="note">{esc(rec["src"])}</p></section>'
-            f'{dist}'
+            f'{dist}{season_html}'
             f'<section class="sec"><h2>このチームの試合の予報</h2>{_forecast_record(t, data)}</section>'
             f'{sitekit.share_html(t["path"], f"{disp}の試合予想と今季の成績", "team")}'
             f'<section class="sec"><h2>{esc(t["league"])}のほかのチーム</h2><p class="teamlinks">{mates_html}</p>'
@@ -397,7 +404,10 @@ def data_page(data: dict) -> dict:
             '<li>ここにあるのは、今季これまでに出た割合だ。これからの試合がこの割合で決まるわけではない。</li>'
             '<li>このサイトの予報は、試合ごとに両チームの成績から確率を計算している（<a href="/about/">予報の方法</a>）。'
             '予報がどのくらい当たっているかは<a href="/accuracy/">予報の確かさ</a>に載せている。</li>'
-            '<li>チームごとの成績は<a href="/teams/">チームの一覧</a>から見られる。</li></ul></section>')
+            '<li>チームごとの成績は<a href="/teams/">チームの一覧</a>から見られる。</li></ul></section>'
+            '<section class="sec"><h2>ほかのデータの読みもの</h2><p class="more"><a href="/data/home/">ホームはどれだけ有利か</a>'
+            '<a href="/data/draw/">引き分けの出方</a><a href="/data/payout/">払戻の傾向</a><a href="/review/">シーズンの振り返り</a>'
+            '<a href="/season/">順位予報</a></p></section>')
     return {"path": "/data/", "title": f"点差とスコアの出方（今季のBリーグ・Jリーグ）｜{config.SITE_NAME}",
             "desc": "Bリーグの点差16通りとJリーグのスコア18通りが、今季の試合でそれぞれ何回出たかの集計。ホームの勝率、引き分けの割合、平均得点も載せている。",
             "body": body, "crumbs": [("点差とスコアの出方", "/data/")], "banner": "data",
@@ -462,7 +472,7 @@ def guide_page(data: dict) -> dict:
         '<li><b>シミュレーション</b>：予報の確率から抽選した1試合の例。実際の試合の結果ではない。</li>'
         '<li><b>答え合わせ</b>：◎〇▲を各200円で買ったものとして、外れた試合も含めて採点している。</li></ul>'
         '<p class="more"><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a><a href="/accuracy/">予報の確かさ</a>'
-        '<a href="/data/">点差とスコアの出方</a><a href="/teams/">チームの一覧</a></p></section>'
+        '<a href="/data/">点差とスコアの出方</a><a href="/teams/">チームの一覧</a><a href="/calendar/">くじのある時期</a><a href="/glossary/">用語集</a></p></section>'
         f'<section class="sec"><h2>よくある質問</h2><dl class="faq">{faq}</dl></section>')
     return {"path": "/guide/", "title": f"はじめての方へ：1試合予想くじの仕組みと予報の読み方｜{config.SITE_NAME}",
             "desc": "1口200円・1試合から買える予想くじの仕組み（選択肢、払戻の決まり方、締切、年齢の決まり）と、スコア予報の確率・◎〇▲・読みやすさの読み方。",
@@ -723,7 +733,9 @@ def _base_section(rows: list[dict], data: dict) -> str:
 
 
 def _back_section(data: dict) -> str:
-    rows, preds = soccer_backtest(data["shist"], _before(data))
+    if "_soccer_back" not in data:
+        data["_soccer_back"] = soccer_backtest(data["shist"], _before(data))
+    rows, preds = data["_soccer_back"]
     s = accuracy_stats(rows, preds)
     if s["n"]:
         conf = conf_stats(rows, preds)
