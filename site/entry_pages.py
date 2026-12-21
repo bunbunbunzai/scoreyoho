@@ -18,6 +18,7 @@ import sitekit
 import soccer
 import characters
 import league_pages
+import preview_pages
 import season_pages
 import week_pages
 import twins
@@ -219,6 +220,14 @@ def team_page(t: dict, data: dict) -> dict:
     resume = sitekit.soccer_break(data["games"], data["now"]) if t["league"] in sitekit.J_LEAGUES else None
     if resume:
         jl = sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")
+        nf = preview_pages.next_for(data, t["league"], name)
+        if nf and not any(g["league"] == t["league"] for g in nxt):        # リーグ戦の次の試合（くじの対象の発表の前）
+            opp = nf["away"] if nf["home"] == name else nf["home"]
+            li = (f'<li><a href="/preview/">{_md(nf["date"])} {esc(nf.get("tipoff", ""))}　{esc(opp)}'
+                  f'（{"ホーム" if nf["home"] == name else "アウェイ"}）・{esc(t["league"])} {esc(nf.get("section", ""))}</a>'
+                  '<span class="lr">先出し予報あり</span></li>')
+            next_html = next_html.replace("</ol>", li + "</ol>", 1) if nxt else f'<ol class="daylist">{li}</ol>'
+
         next_html = f'<p class="note">Jリーグは冬の中断中です。再開は{sitekit.fmt_md(resume)}から（{jl}）。</p>' + next_html
     rows = list(rec["rows"])
     rk = league_pages.team_rank(t["league"], name, data) if t["sport"] == "basket" else None

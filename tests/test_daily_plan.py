@@ -84,7 +84,7 @@ def test_daily_morn_steps(tmp_path):
         "scraper/toto.py list", "scraper/toto.py odds --date 20270101", "scraper/toto.py odds --date 20270102",
         "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
         "scraper/toto.py results --weeks 2", "scraper/validate.py --freeze --strict", "scraper/score.py",
-        "scripts/check_runs.py --results --date 20261231"])
+        "scripts/check_runs.py --results --date 20261231", "scraper/jschedule.py"])
 
 
 def test_daily_night_steps(tmp_path):

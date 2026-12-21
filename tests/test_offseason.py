@@ -87,7 +87,8 @@ def site(tmp_path_factory):
     hist = {**_hist("J1リーグ", 40, 1), **_hist("J2リーグ", 44, 2, "U")}
     (root / "data" / "soccer" / "hist.json").write_text(json.dumps(hist, ensure_ascii=False), encoding="utf-8")
     (root / "data" / "fixtures").mkdir(parents=True, exist_ok=True)
-    fx = [{"date": "20261212", "tipoff": "14:00", "league": "J1リーグ", "section": "第15節", "home": "東京", "away": "福岡", "venue": "国立"},
+    fx = [{"date": "20261201", "tipoff": "14:00", "league": "J1リーグ", "section": "第14節", "home": "神戸", "away": "川崎"},
+          {"date": "20261212", "tipoff": "14:00", "league": "J1リーグ", "section": "第15節", "home": "東京", "away": "福岡", "venue": "国立"},
           {"date": "20270301", "tipoff": "14:00", "league": "J1リーグ", "section": "第30節", "home": "柏", "away": "鹿島"}]
     (root / "data" / "fixtures" / "j1.json").write_text(json.dumps(fx, ensure_ascii=False), encoding="utf-8")
     return _build_site(tmp_path_factory, root=root)
@@ -138,7 +139,8 @@ def test_dream_pages(site):
 def test_preview_page(site):
     t = _t(site, "/preview/")
     assert "先出し予報" in t and "東京" in t and "福岡" in t and "くじの対象の発表待ち" in t
-    assert "柏" not in t.split("<h1>")[1].split("先出し予報について")[0]      # 3週間より先の試合は出さない
+    main = t.split("<h1>")[1].split("先出し予報について")[0]
+    assert "柏" in main and "神戸" not in main                                # 終わった日の試合は出さない
 
 
 def test_new_pages_in_sitemap(site):
@@ -151,3 +153,20 @@ def test_game_result_has_review_line(site):
     pages = [f.read_text(encoding="utf-8") for f in (site / "game").glob("*/index.html")]
     done = [t for t in pages if 'class="sec result hit' in t or 'class="sec result miss' in t]
     assert done and all('<div class="review">予報は' in t for t in done)
+
+
+def test_jschedule_parse_and_merge():
+    import jschedule
+    payload = json.dumps('0:"x"\n1:["$","$L1","k",{"scheduleList":[{"schedules":['
+                         '{"leagueDisplayName":"明治安田Ｊ１リーグ","matchDate":"$D2027-02-14T00:00:00.000Z","seasonText":"第21節",'
+                         '"matches":[{"id":"2027021401","time":"14:00","stadiumName":"ＭＵＦＧ国立","homeTeam":{"name":"東京Ｖ"},"awayTeam":{"name":"浦和"}}]},'
+                         '{"leagueDisplayName":"Ｕ－２１ Ｊリーグ","matchDate":"$D2027-02-14T00:00:00.000Z","seasonText":"第6節",'
+                         '"matches":[{"id":"9","time":"14:00","homeTeam":{"name":"U-21清水"},"awayTeam":{"name":"U-21川崎Ｆ"}}]}]}]}]\n')
+    page = f'<script>self.__next_f.push([1,{payload}])</script>'
+    rows = jschedule.parse(page, "J1リーグ")
+    assert rows == [{"date": "20270214", "tipoff": "14:00", "league": "J1リーグ", "section": "第21節", "home": "東京V", "away": "浦和",
+                     "venue": "MUFG国立", "src": "jleague", "id": "2027021401"}]
+    old = [{"date": "20270101", "league": "J2リーグ", "home": "a", "away": "b"}, {"date": "20261201", "league": "J2リーグ", "home": "c", "away": "d"},
+           {"date": "20270110", "league": "J1リーグ", "home": "e", "away": "f"}]
+    m = jschedule.merge(old, {"J1リーグ": rows}, "20261222")
+    assert [(r["league"], r["home"]) for r in m] == [("J2リーグ", "a"), ("J1リーグ", "東京V")]   # 取れなかったJ2は残し、過ぎた日は消す

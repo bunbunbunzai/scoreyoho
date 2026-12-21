@@ -24,8 +24,8 @@ import soccer
 import sform
 from teams import norm
 
-DAYS_AHEAD = 21        # 今日からこの日数先までの試合を出す
-MAX_DAYS = 4           # 出す試合日の数（リーグごと）
+DAYS_AHEAD = 120       # 今日からこの日数先までの試合を出す（中断明けの節も入るように）
+MAX_DAYS = 3           # 出す試合日の数（リーグごと。だいたい次の節）
 
 
 def esc(s) -> str:
@@ -51,6 +51,21 @@ def _winner_gid(fx: dict, data: dict) -> str | None:
     return None
 
 
+def _winner_done(fx: dict, data: dict) -> bool:
+    """くじの対象として発表され、もう締切を過ぎた試合（先出しの役目は終わり）。"""
+    gid = _winner_gid(fx, data)
+    g = (data["games"].get(fx["date"]) or {}).get(gid) if gid else None
+    return bool(g and sitekit.deadline_passed(g, data["now"]))
+
+
+def next_for(data: dict, league: str, name: str) -> dict | None:
+    """そのチームの、日程に出ている次の試合（くじの対象の発表の前でも）。"""
+    today = data["now"].strftime("%Y%m%d")
+    xs = sorted((x for x in data.get("fixtures", []) if x["league"] == league and x["date"] >= today and name in (x["home"], x["away"])),
+                key=lambda x: (x["date"], x.get("tipoff", "")))
+    return xs[0] if xs else None
+
+
 def predict(fx: dict, data: dict) -> dict | None:
     """式の数だけの予報（AIの見立ては入らない）。サッカーは lh・la、バスケは mu・sigma。"""
     if fx["league"] not in ("B.PREMIER", "B.ONE"):
@@ -64,10 +79,10 @@ def predict(fx: dict, data: dict) -> dict | None:
 
 
 def upcoming(data: dict) -> list[dict]:
-    """これからの試合（今日から DAYS_AHEAD 日先まで、リーグごとに MAX_DAYS 日分）。"""
+    """これからの試合（今日から DAYS_AHEAD 日先まで、リーグごとに近い順で MAX_DAYS 日分）。"""
     today = data["now"].strftime("%Y%m%d")
     until = (data["now"] + timedelta(days=DAYS_AHEAD)).strftime("%Y%m%d")
-    fx = sorted((x for x in data.get("fixtures", []) if today <= x["date"] <= until),
+    fx = sorted((x for x in data.get("fixtures", []) if today <= x["date"] <= until and not _winner_done(x, data)),
                 key=lambda x: (x["date"], x.get("tipoff", ""), x["home"]))
     days: dict[str, list[str]] = {}
     out = []
@@ -112,7 +127,7 @@ def page(data: dict, team_path=None) -> dict:
         secs.append(f'<section class="sec"><h2>{esc(sitekit.fmt_md(d))} {esc(lg)} {esc(sec)}</h2>'
                     '<div class="scroll"><table class="tbl day"><thead><tr><th>対戦</th><th>勝つ確率（式の数）</th><th>くじ</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div></section>')
-    none = ('<section class="sec"><p>今から3週間のうちに、日程の分かっている試合は無い。新しいシーズンの日程が発表されたら、その日のうちにここに出す。'
+    none = ('<section class="sec"><p>日程の分かっている、これからの試合は無い。新しいシーズンの日程が発表されたら、その日のうちにここに出す。'
             '発表済みのくじの対象の試合は<a href="/">今日の予報</a>から。</p></section>')
     body = ('<h1>先出し予報：くじの発売前の試合の勝つ確率</h1>'
             '<p class="lead">リーグの日程に出ている試合を、くじの対象として発表される前から、予報と同じ式の数だけで先に出す。'
