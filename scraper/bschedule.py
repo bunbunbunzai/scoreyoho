@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,12 +29,23 @@ MAX_PAGES = 80          # 1ページ20試合ほど。1リーグの1季（780試�
 GAMES_PER_TEAM = 60     # 2026-27 季はどちらのリーグも1チーム60試合（リーグ戦試合実施要項 第2条）
 
 
-def rows_from(games: list[dict]) -> list[dict]:
-    """一覧から読んだ試合（bleague.parse_topics の形）を、日程の行にする。番号・日付・チーム名の欠けたものは捨てる。"""
+CANCELED = re.compile(r'<li class="list-item" id="(\d+)".*?</li>', re.S)
+
+
+def canceled_keys(topics: list[str]) -> set[str]:
+    """「試合中止」と出ている試合の番号（一覧には残るが、行われない）。"""
+    return {m.group(1) for t in topics for m in CANCELED.finditer(t) if "試合中止" in m.group(0)}
+
+
+def rows_from(games: list[dict], skip: set[str] = frozenset(), teams: set[str] | None = None) -> list[dict]:
+    """一覧から読んだ試合（bleague.parse_topics の形）を、日程の行にする。番号・日付・チーム名の欠けたもの、
+    中止の試合（skip）、リーグのチーム（teams。オールスターなどの催しや「未定」を除くため）でない試合は捨てる。"""
     out, seen = [], set()
     for g in games:
         key = g.get("key") or ""
-        if not key or key in seen or not g.get("home") or not g.get("away") or not bleague._ymd(g.get("date")):
+        if not key or key in seen or key in skip or not g.get("home") or not g.get("away") or not bleague._ymd(g.get("date")):
+            continue
+        if teams is not None and not (g["home"] in teams and g["away"] in teams):
             continue
         if g.get("home_score") is not None and g.get("away_score") is not None and g.get("state") == "FINAL":
             continue                          # 終わった試合（念のため）
@@ -43,11 +55,11 @@ def rows_from(games: list[dict]) -> list[dict]:
     return sorted(out, key=lambda r: (r["date"], r["tipoff"], r["home"]))
 
 
-def fetch(league: str, year: int, sess=None) -> list[dict]:
-    """そのリーグの、まだ終わっていない試合を全部（ページをまたいで日付の見出しを引き継ぐ）。"""
+def fetch(league: str, year: int, sess=None, teams: set[str] | None = None) -> list[dict]:
+    """そのリーグの、まだ終わっていない試合を全部（ページをまたいで日付の見出しを引き継ぐ）。teams はリーグのチーム（無ければ絞らない）。"""
     lg = bleague.LEAGUES[league]
     sess = sess or common.PoliteSession(bleague.MIN_INTERVAL)
-    index, cur, games = 0, None, []
+    index, cur, games, skip = 0, None, [], set()
     for _ in range(MAX_PAGES):
         d = sess.get(URL.format(year=year, event=lg["event"], tab=lg["tab"], index=index)).json()
         topics = d.get("topics") or []
@@ -55,11 +67,12 @@ def fetch(league: str, year: int, sess=None) -> list[dict]:
             break
         got, cur = bleague.parse_topics(topics, lg["name"], cur)
         games.extend(got)
+        skip |= canceled_keys(topics)
         nxt = d.get("index")
         if nxt is None or int(nxt) <= index:
             break
         index = int(nxt)
-    return rows_from(games)
+    return rows_from(games, skip, teams)
 
 
 def check(rows: list[dict], played: list[dict]) -> list[str]:
@@ -94,8 +107,10 @@ def main(argv: list[str] | None = None) -> int:
     got: dict[str, list[dict]] = {}
     rc = 0
     for key, lg in bleague.LEAGUES.items():
+        played = list(common.load_json(f"bleague/{season}/{key}.json", default={}).values())
+        teams = {g[side] for g in played for side in ("home", "away")} or None
         try:
-            rows = fetch(key, season, sess)
+            rows = fetch(key, season, sess, teams)
         except Exception as e:      # noqa: BLE001  一つのリーグが取れなくても、ほかは続ける
             print(f"{lg['name']}の日程を取れなかった: {e}", file=sys.stderr)
             rc = 1
@@ -103,7 +118,6 @@ def main(argv: list[str] | None = None) -> int:
         if not rows:
             print(f"{lg['name']}の日程が0試合だった（シーズンが終わったか、一覧の形が変わったかもしれない）。前の分を残す", file=sys.stderr)
             continue
-        played = list(common.load_json(f"bleague/{season}/{key}.json", default={}).values())
         bad = check(rows, played)
         if bad:
             print(f"::warning::{lg['name']}：終わった試合と残りの試合を足して{GAMES_PER_TEAM}試合にならないチーム："

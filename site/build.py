@@ -31,6 +31,7 @@ import guide_pages  # noqa: E402
 import preview_pages  # noqa: E402
 import review_pages  # noqa: E402
 import season_pages  # noqa: E402
+import bseason_pages  # noqa: E402
 import forecast  # noqa: E402
 import form  # noqa: E402
 import imgutil  # noqa: E402
@@ -1551,7 +1552,7 @@ def build_llms(data: dict | None = None) -> None:
         f"- [点差とスコアの出方]({b}/data/): くじの選択肢（バスケの点差16通り・サッカーのスコア18通り）が、今季の試合で何回出たか",
         f"- [予報の確かさ]({b}/accuracy/): 予報の確率が実際の結果と合っているかの検証",
         f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問",
-        f"- [順位予想]({b}/season/): Jリーグ（J1〜J3）の今の順位表と、残りの試合を1万回くり返して出した最終順位の確率（毎日更新）",
+        f"- [順位予想]({b}/season/): Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）の今の順位表と、残りの試合を1万回くり返して出した最終順位・昇格・プレーオフ・優勝の確率（毎日更新）",
         f"- [シーズンの振り返り]({b}/review/): 番狂わせ、予報の式で読みやすかったチーム、公開した予報の成績",
         f"- [ホームの有利さ]({b}/data/home/)・[引き分けの出方]({b}/data/draw/)・[払戻の傾向]({b}/data/payout/): 今季の試合とくじの結果をまとめた数",
         f"- [先出し予報]({b}/preview/): くじの対象として発表される前の試合を、予報と同じ式の数で先に出したもの",
@@ -1579,8 +1580,8 @@ def offseason_pages(data: dict) -> list[dict]:
     tp = soccer_team_path(data)
     btp = entry_pages.basket_team_path(data)
     fx_tp = lambda x, name: btp(x["league"], name) if x["league"] in ("B.PREMIER", "B.ONE") else tp(name)   # noqa: E731
-    return (season_pages.pages(data, tp) + review_pages.pages(data, tp) + data_pages.pages(data) + guide_pages.pages(data)
-            + [preview_pages.page(data, fx_tp)])
+    return (season_pages.pages(data, tp, bseason_pages.leads(data)) + bseason_pages.pages(data, btp) + review_pages.pages(data, tp)
+            + data_pages.pages(data) + guide_pages.pages(data) + [preview_pages.page(data, fx_tp)])
 
 
 def build_entry(data: dict) -> None:

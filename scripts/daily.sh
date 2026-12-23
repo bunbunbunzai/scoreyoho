@@ -3,6 +3,8 @@
 #   morn ：試合の一覧 → 今日と明日のオッズ → Bリーグの結果（B.PREMIER・B.ONE）→ くじの結果（2週分）
 #          → 予報を締切の時点の内容にそろえる → 採点 → 前日の試合の結果がそろったかの見張り
 #          → Jリーグ公式の日程（先出し予報のもと。data/fixtures/jleague.json）
+#          → 月曜と木曜はBリーグ公式の日程（順位予報の残りの試合。data/fixtures/bleague.json。
+#            一覧を10秒おきに40ページほど読むので7分ほどかかる。毎日は取らない）
 #   noon ：試合の一覧 → 今日のオッズ
 #   eve  ：試合の一覧 → 明日と今日のオッズ
 #   night：くじの結果（2週分）→ Bリーグの結果 → 予報を締切の時点の内容にそろえる → 採点
@@ -22,7 +24,8 @@ case "$PHASE" in
          run scraper/bleague.py --league premier; run scraper/bleague.py --league one
          run scraper/toto.py results --weeks 2; run scraper/validate.py --freeze --strict; run scraper/score.py
          run scripts/check_runs.py --results --date "$PREV"
-         run scraper/jschedule.py ;;
+         run scraper/jschedule.py
+         if [[ "$(TZ=Asia/Tokyo date -d "$D" +%u)" =~ ^[14]$ ]]; then run scraper/bschedule.py; fi ;;
   noon)  run scraper/toto.py list; run scraper/toto.py odds --date "$D" ;;
   eve)   run scraper/toto.py list; run scraper/toto.py odds --date "$NEXT"; run scraper/toto.py odds --date "$D" ;;
   night) run scraper/toto.py results --weeks 2; run scraper/bleague.py --league premier; run scraper/bleague.py --league one
