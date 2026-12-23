@@ -432,3 +432,17 @@ h1 + .twin { margin: 10px 0 4px; }
 .jump a { padding: 2px 10px; border: 1px solid var(--mist); border-radius: 999px; background: var(--card); text-decoration: none; font-size: .9rem; white-space: nowrap; }
 .tbl.teams td:nth-child(2) { white-space: nowrap; }
 .sec[id] { scroll-margin-top: 12px; }
+/* 2026-12-21：試合の少ない時期のページ（順位予想・振り返り・先出し予報）と、結果のひとこと */
+.result .review { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
+.callout { background: var(--card); border: 1px solid var(--mist); border-left: 4px solid var(--sky); border-radius: 8px; padding: 10px 12px; }
+.tbl.standings td:first-child, .tbl.season td:first-child { width: 3em; }
+.tbl.season td, .tbl.standings td { white-space: nowrap; }
+.pick-list { list-style: none; padding: 0; margin: 8px 0; counter-reset: none; }
+.pick-list li { display: grid; grid-template-columns: 3.2em 1fr auto auto auto; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--mist); }
+.pick-rank { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pick-ai { font-size: .8rem; color: var(--muted); }
+.pick-ai.same { color: var(--sky); font-weight: 700; }
+.pick-list button, .pick-ctrl button { min-width: 2.4em; min-height: 2.2em; border: 1px solid var(--mist); border-radius: 6px; background: var(--card); color: inherit; cursor: pointer; }
+.pick-list button:disabled { opacity: .35; cursor: default; }
+.pick-sum { font-weight: 700; }
+.pick-ctrl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

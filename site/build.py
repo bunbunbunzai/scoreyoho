@@ -25,6 +25,12 @@ import bands  # noqa: E402
 import common  # noqa: E402
 import config  # noqa: E402
 import entry_pages  # noqa: E402
+import data_pages  # noqa: E402
+import dream_pages  # noqa: E402
+import guide_pages  # noqa: E402
+import preview_pages  # noqa: E402
+import review_pages  # noqa: E402
+import season_pages  # noqa: E402
 import forecast  # noqa: E402
 import form  # noqa: E402
 import imgutil  # noqa: E402
@@ -204,7 +210,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <p>{esc(config.FOOT_AGE)}{sitekit.out_link(config.HELP_URL, "困ったときの相談先（依存症対策全国センター）", "help", "footer")}</p>
 <p>{esc(config.FOOT_TM)}</p>
 <p>くじの購入と正式な結果は公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "footer")}）で確かめてください。</p>
-<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/howto/">買い方</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/league/b-premier/">強さランキング</a><a href="/data/">点差とスコアの出方</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
+<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/howto/">買い方</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/league/b-premier/">強さランキング</a><a href="/data/">点差とスコアの出方</a><a href="/season/">順位予報</a><a href="/review/">シーズンの振り返り</a><a href="/preview/">先出し予報</a><a href="/dream/">夢の対戦</a><a href="/calendar/">くじのある時期</a><a href="/glossary/">用語集</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
 <p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
 </div></footer>
 <a class="to-top" href="#" hidden>上へ</a>
@@ -240,9 +246,10 @@ def load(root: Path) -> dict:
     sh = data_dir / "soccer" / "hist.json"
     shist = json.loads(sh.read_text(encoding="utf-8")) if sh.exists() else {}
     rp = data_dir / "winner" / "results.json"
-    payouts = {gid: r["payout_yen"] for gid, r in (json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}).items() if r.get("payout_yen")}
+    wresults = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
+    payouts = {gid: r["payout_yen"] for gid, r in wresults.items() if r.get("payout_yen")}
     return {"games": games, "preds": preds, "ledger": ledger, "options": options, "bgames": bgames, "shist": shist, "now": now,
-            "payouts": payouts}
+            "payouts": payouts, "wresults": wresults, "fixtures": preview_pages.load(root)}
 
 
 # ---- 試合ページ ----
@@ -520,7 +527,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
     league = g["league"] + (f" {g['section']}" if g.get("section") else "")
-    result_html = result_section(g, row, passed)
+    result_html = result_section(g, row, passed, sitekit.review_line(g, pred, row, data["options"]))
     ups = "".join(f"<li><time>{esc(_fmt_at(u.get('at', '')))}</time>{esc(u.get('text', ''))}</li>" for u in pred.get("updates", []))
     pts = "".join(f"<li>{esc(p)}</li>" for p in pred.get("points", []))
     made = "（定期の予報が間に合わなかったため、予備の仕組みで作った予報）" if pred.get("made_by") == "予備" else ""
@@ -606,8 +613,9 @@ def build_game_wait(g: dict, data: dict) -> None:
     write(path, page(title, body, path, desc=desc, crumbs=crumbs, og_type="article"))
 
 
-def result_section(g: dict, row: dict | None, passed: bool) -> str:
-    """試合ページの「結果」。的中ならよろこぶ顔、外れならしょんぼり顔の、ふたご（その試合の競技の子）を添える。"""
+def result_section(g: dict, row: dict | None, passed: bool, review: str = "") -> str:
+    """試合ページの「結果」。的中ならよろこぶ顔、外れならしょんぼり顔の、ふたご（その試合の競技の子）を添える。
+    review は答え合わせのひとこと（予報の見込みと実際。sitekit.review_line）。"""
     result = sitekit.result_line(row, passed)
     rclass = "hit" if "的中" in result else "miss" if "外れ" in result else ""
     face = twins.img(twins.face(g, rclass == "hit"), 80) if rclass else ""
@@ -617,7 +625,8 @@ def result_section(g: dict, row: dict | None, passed: bool) -> str:
             tag = '<span class="v-miss">外れ</span>' if v == "外れ" else f'<b class="v-hit">{v}</b>'
             text = text.replace(f"　{v}", f"　{tag}", 1)
             break
-    return f'<section class="sec result {rclass}"><h2>結果</h2><p><span>{text}</span>{face}</p></section>'
+    more = f'<div class="review">{esc(review)}</div>' if review else ""
+    return f'<section class="sec result {rclass}"><h2>結果</h2><p><span>{text}</span>{face}</p>{more}</section>'
 
 
 def game_title(g: dict) -> str:
@@ -1015,7 +1024,8 @@ def build_top(data: dict) -> None:
     body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet(data)}{entry}'
             f"{today}{top_next(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}"
             '<section class="sec"><h2>ほかの読みもの</h2><p class="more"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
-            '<a href="/league/b-one/">B.ONEの強さランキング</a><a href="/week/">週のまとめ</a><a href="/howto/">くじの買い方</a></p></section>')
+            '<a href="/league/b-one/">B.ONEの強さランキング</a><a href="/season/j1/">J1の順位予報</a><a href="/review/">シーズンの振り返り</a>'
+            '<a href="/preview/">先出し予報</a><a href="/dream/">夢の対戦</a><a href="/week/">週のまとめ</a><a href="/howto/">くじの買い方</a></p></section>')
     head = "Jリーグ・Bリーグ全試合のスコアをAIが予想" if SOCCER_LIVE else "Bリーグ全試合の点差をAIが予想"
     write("/", page(f"{config.SITE_NAME}｜{head}", body, "/", ld_items=site_ld()))
 
@@ -1314,6 +1324,8 @@ def lastmod_for(path: str, data: dict) -> str | None:
         return min((datetime.strptime(m.group(1), "%Y%m%d") + timedelta(days=6)).strftime("%Y%m%d"), today)
     if path.startswith("/league/"):
         return today
+    if path.startswith(("/season/", "/review/", "/data/", "/dream/")) or path in ("/preview/", "/calendar/"):
+        return today
     return today if path in ("/", "/results/", "/strategy/", "/days/", "/data/", "/accuracy/") else None
 
 
@@ -1539,6 +1551,12 @@ def build_llms(data: dict | None = None) -> None:
         f"- [点差とスコアの出方]({b}/data/): くじの選択肢（バスケの点差16通り・サッカーのスコア18通り）が、今季の試合で何回出たか",
         f"- [予報の確かさ]({b}/accuracy/): 予報の確率が実際の結果と合っているかの検証",
         f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問",
+        f"- [順位予想]({b}/season/): Jリーグ（J1〜J3）の今の順位表と、残りの試合を1万回くり返して出した最終順位の確率（毎日更新）",
+        f"- [シーズンの振り返り]({b}/review/): 番狂わせ、予報の式で読みやすかったチーム、公開した予報の成績",
+        f"- [ホームの有利さ]({b}/data/home/)・[引き分けの出方]({b}/data/draw/)・[払戻の傾向]({b}/data/payout/): 今季の試合とくじの結果をまとめた数",
+        f"- [先出し予報]({b}/preview/): くじの対象として発表される前の試合を、予報と同じ式の数で先に出したもの",
+        f"- [夢の対戦]({b}/dream/): 実際には組まれていない対戦を、予報と同じ式で計算したもの（くじの対象ではない）",
+        f"- [くじのある時期]({b}/calendar/)・[用語集]({b}/glossary/)",
         f"- [キックとダンク]({b}/twins/): 案内役のふたご（サッカーボールの子とバスケットボールの子）のプロフィール", "",
         "## データ", "",
         f"- [成績の記録（CSV）]({b}/results.csv): 1試合1行。予報の◎〇▲、自信度（読みやすさ。A＝晴れ・B＝晴れときどきくもり・C＝くもり）、結果、払戻",
@@ -1550,13 +1568,74 @@ def build_llms(data: dict | None = None) -> None:
     (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def soccer_team_path(data: dict):
+    """チーム名 → サッカーのチームのページのパス（ページの無いチームは None）。"""
+    return lambda name: (entry_pages._by_name(data).get(("soccer", name)) or {}).get("path")
+
+
+def offseason_pages(data: dict) -> list[dict]:
+    """試合の少ない時期にも読まれる入口のページ：順位予想・シーズンの振り返り・データの読みもの・くじのある時期と用語集。"""
+    season_pages.JS_VER = _ver("season.js")
+    tp = soccer_team_path(data)
+    btp = entry_pages.basket_team_path(data)
+    fx_tp = lambda x, name: btp(x["league"], name) if x["league"] in ("B.PREMIER", "B.ONE") else tp(name)   # noqa: E731
+    return (season_pages.pages(data, tp) + review_pages.pages(data, tp) + data_pages.pages(data) + guide_pages.pages(data)
+            + [preview_pages.page(data, fx_tp)])
+
+
 def build_entry(data: dict) -> None:
-    """入口のページ（チーム・一覧など）。中身は entry_pages が作る。"""
-    for p in entry_pages.all_pages(data):
+    """入口のページ（チーム・一覧など）。中身は entry_pages ほかが作る。"""
+    for p in entry_pages.all_pages(data) + offseason_pages(data):
         body = p["body"]
         if p.get("banner"):                                   # 見出しのすぐ下に見出し画像
             body = body.replace("</h1>", "</h1>" + banner(p["banner"]), 1)
         write(p["path"], page(p["title"], body, p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None))
+
+
+def _dream_body(item: dict, data: dict) -> str:
+    """夢の対戦の1件分（試合ページと同じ部品：確率の図、◎〇▲、1万回くり返したら、シミュレーション）。"""
+    g, pred, opts = item["g"], item["pred"], data["options"]
+    if item["sport"] == "soccer":
+        fc = soccer_pages.chart(pred, g["home"], g["away"]) + f'<p class="note">{esc(soccer_pages.CHART_NOTE)}</p>'
+        extra = soccer_pages.sim_section(g, pred) + soccer_pages.play_section(g, pred, None, _ver("soccersim.js"))
+    else:
+        fc = chart(pred, opts, g["home"], g["away"])
+        extra = sim_section(g, pred, opts) + play_section(g, pred, opts, data)
+    return (f'<section class="sec"><h2>予報の式で計算すると</h2>{fc}{_marks_list(pred, opts, g)}</section>'
+            f'{extra}')
+
+
+def build_dream(data: dict) -> None:
+    """夢の対戦（/dream/ と /dream/<名前>/）。実際には組まれていない対戦を、予報と同じ式で計算して、シミュレーションで見せる。"""
+    items = dream_pages.matchups(data)
+    feat = dream_pages.featured(items, data)
+    note = ('<section class="sec"><h2>この対戦について</h2><ul><li>実際には組まれていない対戦を、試合の予報と同じ式で計算した遊びのページ。'
+            'くじの対象の試合ではない。</li><li>対戦するチームは、毎日の順位と強さから自動で選んでいる。</li>'
+            '<li>サッカーで、リーグの違うチームの対戦は、リーグが1つ違うごとに、上のリーグのチームの得点の見込みを0.3上げ、下のリーグのチームを0.3下げた。</li>'
+            '<li>バスケは中立の会場として、ホームの有利さを入れずに計算した。</li></ul></section>')
+    for it in items:
+        path = f"/dream/{it['slug']}/"
+        others = "".join(f'<a href="/dream/{x["slug"]}/">{esc(x["title"].split("：")[1])}</a>' for x in items if x is not it)
+        body = (f'<h1>夢の対戦：{esc(it["title"])}</h1><p class="lead">{esc(it["why"])}{esc(dream_pages.lead(it, data["options"]))}</p>'
+                f'{_dream_body(it, data)}{note}{sitekit.share_html(path, "夢の対戦：" + it["title"], "dream")}'
+                f'<p class="more">{others}<a href="/dream/">夢の対戦の一覧</a></p>')
+        write(path, page(f"夢の対戦：{it['title']}（シミュレーション）｜{config.SITE_NAME}", body, path,
+                         desc=f"{it['why']}{dream_pages.lead(it, data['options'])}予報と同じ式で計算し、試合シミュレーションで見られる。",
+                         crumbs=[("夢の対戦", "/dream/"), (it["title"].split("：")[0], path)]))
+    lis = "".join(f'<li><a href="/dream/{x["slug"]}/">{esc(x["title"])}</a><span class="lr">{esc(dream_pages.lead(x, data["options"]))}</span></li>'
+                  for x in items)
+    top = ""
+    if feat:
+        top = (f'<section class="sec"><h2>今週の夢の対戦：{esc(feat["title"])}</h2><p>{esc(feat["why"])}</p>'
+               f'<p class="more"><a href="/dream/{feat["slug"]}/">この対戦をシミュレーションで見る</a></p></section>')
+    body = ('<h1>夢の対戦：組まれていないカードをシミュレーション</h1>'
+            '<p class="lead">J1の1位と2位、J1とJ2の首位どうし、B.PREMIERの強さ1位と2位など、実際には組まれていない対戦を、'
+            '試合の予報と同じ式で計算した。対戦は毎日の順位と強さで入れ替わる。</p>'
+            f'{top}<section class="sec"><h2>対戦の一覧</h2><ol class="daylist">{lis or "<li>試合の記録がたまると、ここに出す。</li>"}</ol></section>{note}'
+            '<p class="more"><a href="/season/">順位予報</a><a href="/review/">シーズンの振り返り</a><a href="/calendar/">くじのある時期</a></p>')
+    write("/dream/", page(f"夢の対戦：Jリーグ・Bリーグの組まれていないカードをシミュレーション｜{config.SITE_NAME}", body, "/dream/",
+                          desc="J1の1位と2位、J1とJ2の首位どうしなど、実際には組まれていない対戦を、AI予報と同じ式で計算して試合シミュレーションで見られるページ。",
+                          crumbs=[("夢の対戦", "/dream/")]))
 
 
 def build_stats(data: dict) -> None:
@@ -1605,6 +1684,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_days(data)
     build_entry(data)
     build_top(data)
+    build_dream(data)
     build_vsgame(data)
     build_vs()
     build_results(data)
