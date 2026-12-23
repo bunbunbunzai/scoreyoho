@@ -11071,5 +11071,29 @@
   "away_score": 70,
   "win_no": 4,
   "payout_yen": 3380
+ },
+ "0445-20": {
+  "gid": "0445-20",
+  "home": "町田",
+  "away": "柏",
+  "status": "当せん",
+  "label": "柏勝利 4得点以上",
+  "home_score": 1,
+  "away_score": 4,
+  "win_no": 14,
+  "payout_yen": 1320,
+  "sport": "soccer"
+ },
+ "0445-21": {
+  "gid": "0445-21",
+  "home": "広島",
+  "away": "G大阪",
+  "status": "当せん",
+  "label": "G大阪勝利 0-1",
+  "home_score": 0,
+  "away_score": 1,
+  "win_no": 8,
+  "payout_yen": 1360,
+  "sport": "soccer"
  }
 }

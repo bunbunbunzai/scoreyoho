@@ -7438,5 +7438,25 @@
   "home_score": 1,
   "away_score": 0,
   "status": "当せん"
+ },
+ "0445-20": {
+  "date": "20261223",
+  "league": "天皇杯",
+  "section": "",
+  "home": "町田",
+  "away": "柏",
+  "home_score": 1,
+  "away_score": 4,
+  "status": "当せん"
+ },
+ "0445-21": {
+  "date": "20261223",
+  "league": "天皇杯",
+  "section": "",
+  "home": "広島",
+  "away": "G大阪",
+  "home_score": 0,
+  "away_score": 1,
+  "status": "当せん"
  }
 }
