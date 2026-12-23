@@ -1,13 +1,14 @@
-"""Bリーグ公式（www.bleague.jp）の日程から、これからの試合（B.PREMIER・B.ONE）を取り、data/fixtures/bleague.json に書く。
+"""Bリーグ公式（www.bleague.jp）の日程から、これからの試合（B.PREMIER・B.ONE）を取り、data/schedule/bleague.json に書く。
 
-順位予報（/season/b-premier/・/season/b-one/）の「残りの試合」と、先出し予報（/preview/）のもとになる。
+順位予報（/season/b-premier/・/season/b-one/）の「残りの試合」のもとになる。先出し予報（/preview/）が読む data/fixtures/ には置かない
+（Bリーグはくじの対象の試合が多く、先出し予報の中身が大きく変わるため。入れるなら別に決める）。
 公式の一覧（scraper/bleague.py と同じ JSON）は、fb=1 を付けて mon=all で頼むと、まだ終わっていない試合を、
 日付の見出しつきで近い順に返す（index を進めて次のページ。2026-12-24 に GitHub Actions から確かめた。
 fb=2 は終わった試合だけ、fb=1 で月だけを指定すると、その月の一部しか返らない）。
 試合の番号（ScheduleKey）は結果のファイル（data/bleague/<季>/<リーグ>.json）のキーと同じなので、
 結果が入った試合は、順位予報の側で残りの試合から外す。間隔は10秒以上。
 
-日程のファイルは、先出し予報と同じ形（1試合1行）：
+日程のファイルは、先出し予報の日程と同じ形（1試合1行）：
   {"date": "20261227", "tipoff": "15:05", "league": "B.PREMIER", "home": "川崎", "away": "秋田", "venue": "とどろき",
    "src": "bleague", "id": "506731"}
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 import bleague
 import common
 
-OUT = common.data_dir() / "fixtures" / "bleague.json"
+OUT = common.data_dir() / "schedule" / "bleague.json"
 URL = ("https://www.bleague.jp/schedule/?data_format=json&year={year}&mon=all&event={event}"
        "&club=&tab={tab}&ha=&fb=1&index={index}")
 MAX_PAGES = 80          # 1ページ20試合ほど。1リーグの1季（780試合）でも足りる数

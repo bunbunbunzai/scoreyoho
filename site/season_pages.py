@@ -193,7 +193,7 @@ def _pct(c: int, sims: int) -> str:
     p = c / sims * 100
     if p < 1:
         return "1%未満"
-    if p > 99 and c < sims:
+    if p > 99:                       # 1万回すべてでも「100%」とは書かない（起きると決まったわけではない）
         return "99%超"
     return f"{p:.0f}%"
 

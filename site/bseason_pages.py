@@ -2,7 +2,7 @@
 「地区優勝・プレーオフ出場・プレーオフ優勝の確率」。
 
 - 今の成績は、Bリーグ公式の試合結果（data/bleague/<季>/<リーグ>.json）から数える。
-- 残りの試合は、Bリーグ公式の日程（scraper/bschedule.py が書く data/fixtures/bleague.json）のうち、結果の入っていない試合。
+- 残りの試合は、Bリーグ公式の日程（scraper/bschedule.py が書く data/schedule/bleague.json）のうち、結果の入っていない試合。
   Bリーグはチームごとに対戦の組み方が違う（他地区との対戦は一部だけ）ので、総当たりではなく、公式の日程そのものを使う。
 - 1試合の点差の見込みは、試合の予報と同じ「データからの目安」（強さの指標から「ホームの有利さ＋ホームの強さ−アウェイの強さ」）、
   ばらつきは試合の予報と同じ「sigma の目安」。点差を正規分布で抽選する（0点差は延長として半々）。見込みは今日の時点のまま動かさない。
@@ -18,9 +18,11 @@
 from __future__ import annotations
 
 import html
+import json
 import math
 import random
 from datetime import timedelta
+from pathlib import Path
 
 import config
 import form
@@ -62,6 +64,16 @@ SOURCES = [("2026-27 リーグ戦試合実施要項", "https://www.bleague.jp/fi
 
 def esc(s) -> str:
     return html.escape("" if s is None else str(s), quote=True)
+
+
+def load(root: Path) -> list[dict]:
+    """Bリーグ公式の日程（data/schedule/bleague.json）。無いとき・読めないときは空。"""
+    p = root / "data" / "schedule" / "bleague.json"
+    try:
+        xs = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [x for x in xs if isinstance(x, dict) and {"date", "league", "home", "away"} <= set(x)]
 
 
 def path_of(league: str) -> str | None:
@@ -346,7 +358,7 @@ def _series(hi: int, lo: int, need: int, homes: tuple, pwin, rnd) -> int:
 def sim_for(data: dict, league: str) -> dict | None:
     cache = data.setdefault("_bseason_sim", {})
     if league not in cache:
-        cache[league] = simulate(league, data["bgames"].get(league, []), data.get("fixtures", []), _before(data))
+        cache[league] = simulate(league, data["bgames"].get(league, []), data.get("bschedule", []), _before(data))
     return cache[league]
 
 
@@ -356,7 +368,7 @@ def _pct(c: int, sims: int) -> str:
     p = c / sims * 100
     if p < 1:
         return "1%未満"
-    if p > 99 and c < sims:
+    if p > 99:                       # 1万回すべてでも「100%」とは書かない（起きると決まったわけではない）
         return "99%超"
     return f"{p:.0f}%"
 
@@ -373,8 +385,9 @@ def team_summary(data: dict, league: str, name: str) -> dict | None:
     text = ""
     if sim and row["key"] in sim["teams"]:
         s, t = sim["sims"], sim["teams"][row["key"]]
-        text = (f'残りの試合を{s:,}回くり返すと、{row["div"]}の1位は{_pct(t["div_win"], s)}、プレーオフ出場は{_pct(t["po"], s)}、'
-                f'プレーオフ優勝は{_pct(t["champ"], s)}。最終の成績は平均{t["wins"]:.1f}勝。')
+        tx = lambda c: _pct(c, s) if c else "0回"   # noqa: E731  文の中では「—」を使わない
+        text = (f'残りの試合を{s:,}回くり返すと、{row["div"]}の1位は{tx(t["div_win"])}、プレーオフ出場は{tx(t["po"])}、'
+                f'プレーオフ優勝は{tx(t["champ"])}。最終の成績は平均{t["wins"]:.1f}勝。')
     return {"rank": row["div_rank"], "div": row["div"], "w": row["w"], "l": row["l"], "text": text}
 
 
@@ -402,10 +415,10 @@ def league_section(league: str, data: dict, team_path=None) -> dict | None:
         lead_w, lead_l = rows[0]["w"], rows[0]["l"]
         trs = []
         for r in rows:
-            gb = ((lead_w - r["w"]) + (r["l"] - lead_l)) / 2
+            gb = max(0.0, ((lead_w - r["w"]) + (r["l"] - lead_l)) / 2)       # 公式の順位表と同じく、マイナスは0
             cells = (f'<td class="num">{r["div_rank"]}</td><td>{_team_link(r["name"], league, team_path)}</td>'
                      f'<td class="num">{r["w"]}</td><td class="num">{r["l"]}</td><td class="num">{r["pct"]:.3f}</td>'
-                     f'<td class="num">{"—" if gb == 0 else f"{gb:g}"}</td><td class="num">{r["pd"]:+d}</td>')
+                     f'<td class="num">{"—" if r["div_rank"] == 1 else f"{gb:g}"}</td><td class="num">{r["pd"]:+d}</td>')
             if sim:
                 s, t = sim["sims"], sim["teams"][r["key"]]
                 cells += (f'<td class="num">{t["wins"]:.1f}</td><td class="num">{_pct(t["div_win"], s)}</td>'

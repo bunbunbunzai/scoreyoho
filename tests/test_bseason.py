@@ -90,7 +90,7 @@ def test_bracket_and_series():
 
 def test_page_and_team_summary():
     games, fx = _league()
-    data = {"bgames": {"B.PREMIER": games}, "fixtures": fx, "now": datetime(2026, 12, 23, 9, tzinfo=JST)}
+    data = {"bgames": {"B.PREMIER": games}, "bschedule": fx, "now": datetime(2026, 12, 23, 9, tzinfo=JST)}
     B.SIMS, old = 300, B.SIMS
     try:
         p = B.league_page("B.PREMIER", data, lambda lg, n: f"/team/{n}/")
@@ -101,12 +101,12 @@ def test_page_and_team_summary():
     assert "プレーオフ出場" in p["body"] and "地区3位以内" in p["body"] and 'href="/team/宇都宮/"' in p["body"]
     assert "成績による昇格・降格は無い" in p["body"] and "19歳未満" in p["body"] and "r-19.pdf" in p["body"]
     assert s["div"] == "東地区" and "プレーオフ出場は" in s["text"]
-    assert B.league_page("B.PREMIER", {"bgames": {}, "fixtures": [], "now": data["now"]}) is None
+    assert B.league_page("B.PREMIER", {"bgames": {}, "bschedule": [], "now": data["now"]}) is None
 
 
 def test_page_without_schedule_shows_standings_only():
     games, _ = _league()
-    data = {"bgames": {"B.PREMIER": games}, "fixtures": [], "now": datetime(2026, 12, 23, 9, tzinfo=JST)}
+    data = {"bgames": {"B.PREMIER": games}, "bschedule": [], "now": datetime(2026, 12, 23, 9, tzinfo=JST)}
     p = B.league_page("B.PREMIER", data)
     assert "日程がそろってから" in p["body"] and "プレーオフ優勝</th>" not in p["body"]
     assert B.leads(data) == {}

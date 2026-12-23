@@ -250,7 +250,7 @@ def load(root: Path) -> dict:
     wresults = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
     payouts = {gid: r["payout_yen"] for gid, r in wresults.items() if r.get("payout_yen")}
     return {"games": games, "preds": preds, "ledger": ledger, "options": options, "bgames": bgames, "shist": shist, "now": now,
-            "payouts": payouts, "wresults": wresults, "fixtures": preview_pages.load(root)}
+            "payouts": payouts, "wresults": wresults, "fixtures": preview_pages.load(root), "bschedule": bseason_pages.load(root)}
 
 
 # ---- 試合ページ ----
