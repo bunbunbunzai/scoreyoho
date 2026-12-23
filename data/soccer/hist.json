@@ -7458,5 +7458,25 @@
   "home_score": 0,
   "away_score": 1,
   "status": "当せん"
+ },
+ "0445-22": {
+  "date": "20261223",
+  "league": "天皇杯",
+  "section": "",
+  "home": "清水",
+  "away": "鹿島",
+  "home_score": 0,
+  "away_score": 2,
+  "status": "当せん"
+ },
+ "0445-23": {
+  "date": "20261223",
+  "league": "天皇杯",
+  "section": "",
+  "home": "横浜FC",
+  "away": "横浜FM",
+  "home_score": 2,
+  "away_score": 1,
+  "status": "当せん"
  }
 }

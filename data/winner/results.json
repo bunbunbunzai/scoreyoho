@@ -11095,5 +11095,29 @@
   "win_no": 8,
   "payout_yen": 1360,
   "sport": "soccer"
+ },
+ "0445-22": {
+  "gid": "0445-22",
+  "home": "清水",
+  "away": "鹿島",
+  "status": "当せん",
+  "label": "鹿島勝利 0-2",
+  "home_score": 0,
+  "away_score": 2,
+  "win_no": 9,
+  "payout_yen": 980,
+  "sport": "soccer"
+ },
+ "0445-23": {
+  "gid": "0445-23",
+  "home": "横浜FC",
+  "away": "横浜FM",
+  "status": "当せん",
+  "label": "横浜FC勝利 2-1",
+  "home_score": 2,
+  "away_score": 1,
+  "win_no": 3,
+  "payout_yen": 1860,
+  "sport": "soccer"
  }
 }
