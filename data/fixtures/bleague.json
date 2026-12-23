@@ -1,15 +1,5 @@
 [
  {
-  "date": "20261025",
-  "tipoff": "14:05",
-  "league": "B.ONE",
-  "home": "静岡",
-  "away": "愛媛",
-  "venue": "このはな",
-  "src": "bleague",
-  "id": "507280"
- },
- {
   "date": "20261225",
   "tipoff": "19:05",
   "league": "B.ONE",
@@ -490,76 +480,6 @@
   "id": "506716"
  },
  {
-  "date": "20261227",
-  "tipoff": "15:30",
-  "league": "B.ONE",
-  "home": "B.BLACK",
-  "away": "B.WHITE",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508103"
- },
- {
-  "date": "20261227",
-  "tipoff": "16:30",
-  "league": "B.ONE",
-  "home": "B.LEAGUE U18 JADE",
-  "away": "B.LEAGUE U18 HELIOS",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508102"
- },
- {
-  "date": "20261227",
-  "tipoff": "17:20",
-  "league": "B.ONE",
-  "home": "B.ONE/B.NEXT EAST",
-  "away": "B.ONE/B.NEXT WEST",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508094"
- },
- {
-  "date": "20261227",
-  "tipoff": "18:00",
-  "league": "B.ONE",
-  "home": "RISING STARS",
-  "away": "ASIA ALL-STARS",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508095"
- },
- {
-  "date": "20261227",
-  "tipoff": "18:45",
-  "league": "B.ONE",
-  "home": "TOKAI-KANSAI UNITED",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508096"
- },
- {
-  "date": "20261227",
-  "tipoff": "19:30",
-  "league": "B.ONE",
-  "home": "未定",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508097"
- },
- {
-  "date": "20261227",
-  "tipoff": "20:25",
-  "league": "B.ONE",
-  "home": "未定",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508098"
- },
- {
   "date": "20261230",
   "tipoff": "14:05",
   "league": "B.PREMIER",
@@ -881,26 +801,6 @@
  },
  {
   "date": "20270103",
-  "tipoff": "15:30",
-  "league": "B.PREMIER",
-  "home": "B.BLACK",
-  "away": "B.WHITE",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508103"
- },
- {
-  "date": "20270103",
-  "tipoff": "16:30",
-  "league": "B.PREMIER",
-  "home": "B.LEAGUE U18 JADE",
-  "away": "B.LEAGUE U18 HELIOS",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508102"
- },
- {
-  "date": "20270103",
   "tipoff": "17:05",
   "league": "B.PREMIER",
   "home": "長崎",
@@ -908,56 +808,6 @@
   "venue": "ハピアリ",
   "src": "bleague",
   "id": "506754"
- },
- {
-  "date": "20270103",
-  "tipoff": "17:20",
-  "league": "B.PREMIER",
-  "home": "B.ONE/B.NEXT EAST",
-  "away": "B.ONE/B.NEXT WEST",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508094"
- },
- {
-  "date": "20270103",
-  "tipoff": "18:00",
-  "league": "B.PREMIER",
-  "home": "RISING STARS",
-  "away": "ASIA ALL-STARS",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508095"
- },
- {
-  "date": "20270103",
-  "tipoff": "18:45",
-  "league": "B.PREMIER",
-  "home": "TOKAI-KANSAI UNITED",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508096"
- },
- {
-  "date": "20270103",
-  "tipoff": "19:30",
-  "league": "B.PREMIER",
-  "home": "未定",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508097"
- },
- {
-  "date": "20270103",
-  "tipoff": "20:25",
-  "league": "B.PREMIER",
-  "home": "未定",
-  "away": "未定",
-  "venue": "IGアリ",
-  "src": "bleague",
-  "id": "508098"
  },
  {
   "date": "20270119",
