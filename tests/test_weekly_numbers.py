@@ -57,10 +57,16 @@ class FakeResp:
 class FakeSession:
     """GA4 の runReport とサーチコンソールの query に、決まった答えを返す。"""
 
-    def __init__(self, gsc_code=200, ad_any=3):
+    def __init__(self, gsc_code=200, ad_any=3, weeks=(), sheet_code=200):
+        self.weeks, self.sheet_code, self.sheet_calls = weeks, sheet_code, []
         self.gsc_code, self.ad_any = gsc_code, ad_any
 
-    def post(self, url, json=None, timeout=None):
+    def request(self, method, url, json=None, timeout=None):
+        if "sheets.googleapis" in url:
+            self.sheet_calls.append((method, url, json))
+            if self.sheet_code != 200:
+                return FakeResp({"error": "秘密の返事"}, self.sheet_code)
+            return FakeResp({"values": [[w] for w in self.weeks]} if method == "GET" else {})
         if "searchconsole" in url:
             if self.gsc_code != 200:
                 return FakeResp({"error": "no permission"}, self.gsc_code)
@@ -115,3 +121,51 @@ def test_no_property_id_is_reported(monkeypatch, tmp_path):
     d = wn.weekly(date(2026, 12, 21), _ledger(tmp_path, []))
     assert d["ga4"]["users"] is None and "GA4_PROPERTY" in d["errors"]["ga4"]
     assert d["report"][0].endswith("来た人 読めなかった")
+
+
+def _main(monkeypatch, tmp_path, env=("GA_SA_KEY", "WEEKLY_SHEET_ID"), **kw):
+    sess = FakeSession(**kw)
+    monkeypatch.setattr(wn, "_session", sess)
+    monkeypatch.setattr(wn.GA4.__init__, "__defaults__", ("123",))
+    for k in ("GA_SA_KEY", "WEEKLY_SHEET_ID"):
+        monkeypatch.setenv(k, "SHEET" if k in env else "")
+    notice = tmp_path / "notice.txt"
+    return wn.main(["--today", "20261221", "--notice", str(notice)]), sess, notice
+
+
+def test_numbers_go_only_to_the_sheet(monkeypatch, tmp_path, capsys):
+    rc, sess, notice = _main(monkeypatch, tmp_path)
+    public = capsys.readouterr().out + notice.read_text(encoding="utf-8")
+    assert rc == 0
+    for private in ("27", "350", "秋田 試合", "クリック", "/game/x/", "SHEET"):     # 公開される文に、数字も言葉も出さない
+        assert private not in public
+    method, url, body = sess.sheet_calls[-1]
+    assert method == "PUT" and url.endswith("?valueInputOption=RAW") and "/SHEET/" in url
+    assert body["range"] == "A1:I2" and body["values"][0] == wn.HEAD
+    row = body["values"][1]
+    assert row[:7] == ["2026-12-14", 27, 6, 100, 5, 10, 1] and "秋田 試合" in row[7] and len(row) == len(wn.HEAD)
+
+
+def test_sheet_same_week_is_rewritten_and_new_week_is_added(monkeypatch, tmp_path):
+    _, sess, _ = _main(monkeypatch, tmp_path, weeks=("週の始まり", "2026-12-07", "2026-12-14"))
+    assert sess.sheet_calls[-1][2]["range"] == "A3:I3"
+    _, sess, _ = _main(monkeypatch, tmp_path, weeks=("週の始まり", "2026-12-07"))
+    assert sess.sheet_calls[-1][2]["range"] == "A3:I3" and len(sess.sheet_calls[-1][2]["values"]) == 1
+
+
+def test_nothing_is_read_without_key_or_sheet(monkeypatch, tmp_path):
+    for env in (("GA_SA_KEY",), ("WEEKLY_SHEET_ID",)):
+        monkeypatch.setattr(wn, "weekly", lambda *a: 1 / 0)
+        rc, sess, notice = _main(monkeypatch, tmp_path, env=env)
+        assert rc == 0 and sess.sheet_calls == [] and not notice.exists()
+
+
+def test_sheet_failure_does_not_leak(monkeypatch, tmp_path, capsys):
+    rc, _, notice = _main(monkeypatch, tmp_path, sheet_code=403)
+    out = capsys.readouterr().out
+    assert rc == 1 and "HTTP 403" in out and "秘密の返事" not in out and "27" not in out and not notice.exists()
+
+
+def test_workflow_does_not_publish_numbers():
+    y = (ROOT / ".github" / "workflows" / "weekly_numbers.yml").read_text(encoding="utf-8")
+    assert "GITHUB_STEP_SUMMARY" not in y and "git add" not in y and "contents: read" in y

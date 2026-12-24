@@ -1,10 +1,9 @@
 name: weekly_numbers (先週の数字：GA4・サーチコンソール)
 
 # 毎週月曜 9:27（日本時間）ごろに、先週（月〜日）の数字を GA4 とサーチコンソールの API から読み、
-# 5行以内の週報を「先週の数字」の Issue に書き足す（GitHub からメールで届く）。数字は data/access/weekly/<先週の月曜>.json・.md に残す。
-# 読むだけで、どのサービスの設定も変えない。ログインもパソコンも要らない（鍵は GitHub Secrets の GA_SA_KEY）。
-# 鍵が未設定なら何もせずに終わる（失敗にしない）。GA4 もサーチコンソールも読めなかったときだけ失敗にする。
-# 準備のしかたは docs/weekly-numbers.md。
+# 非公開の Google スプレッドシートに1週1行で書く。このリポジトリは公開なので、数字はファイル・Issue・ログ・まとめ（summary）に出さない。
+# Issue「先週の数字」には「書いた」という知らせだけを足す（GitHub からメールで届く）。
+# 鍵（GA_SA_KEY）か書き先（WEEKLY_SHEET_ID）が未設定なら何もせずに終わる（失敗にしない）。準備のしかたは docs/weekly-numbers.md。
 on:
   schedule:
     - cron: "27 0 * * 1"   # 月曜 9:27 JST
@@ -16,7 +15,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 concurrency:
@@ -35,47 +34,23 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests==2.32.3 google-auth==2.40.3
-      - name: 数字を読む
-        id: r
+      - name: 数字を読んで、シートに書く
         env:
           GA_SA_KEY: ${{ secrets.GA_SA_KEY }}
+          WEEKLY_SHEET_ID: ${{ secrets.WEEKLY_SHEET_ID }}
           GA4_PROPERTY: ${{ vars.GA4_PROPERTY }}
           GSC_SITE: ${{ vars.GSC_SITE }}
           TODAY: ${{ inputs.today }}
         run: |
-          if [ -z "$GA_SA_KEY" ]; then
-            echo "::notice::鍵（GA_SA_KEY）が未設定なので、今回は何もしない"
-            echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          args=()
+          args=(--notice notice.txt)
           [ -n "$TODAY" ] && args+=(--today "$TODAY")
-          set +e
-          python scripts/weekly_numbers.py "${args[@]}" > out.txt
-          rc=$?
-          set -e
-          cat out.txt
-          { echo "### 先週の数字"; echo; cat out.txt; } >> "$GITHUB_STEP_SUMMARY"
-          echo "rc=$rc" >> "$GITHUB_OUTPUT"
-      - name: 数字を保存
-        if: steps.r.outputs.skip != '1'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/access
-          git diff --cached --quiet && { echo "変更なし"; exit 0; }
-          git commit -q -m "access: 先週の数字"
-          bash scripts/push_retry.sh -n 5 -s 7
-      - name: 週報を Issue に書き足す
-        if: steps.r.outputs.skip != '1'
+          python scripts/weekly_numbers.py "${args[@]}"
+      - name: 書いたことだけを Issue に知らせる（数字は書かない）
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          body="$(cat out.txt)"
+          [ -f notice.txt ] || { echo "知らせることは無い"; exit 0; }
+          body="$(cat notice.txt)"
           n=$(gh issue list -R "$REPO" --state open --search "先週の数字 in:title" --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "$body"; else gh issue create -R "$REPO" --title "先週の数字" --body "$body"; fi
-      - name: 全部読めなかったら失敗にする
-        if: steps.r.outputs.rc != '' && steps.r.outputs.rc != '0'
-        run: |
-          echo "::error::GA4 もサーチコンソールも読めなかった（鍵か権限を確かめる）"
-          exit 1
