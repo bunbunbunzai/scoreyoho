@@ -3,7 +3,7 @@
 オフシーズン（中断中・シーズンの合間）にも読まれる、試合の予報とは別の入口のページ。
 - 今の順位表は、くじ公式のくじ結果（90分のスコア。data/soccer/hist.json）のリーグ戦から数える（くじの対象にならなかった試合は入らない）。
 - 残りの試合は、ホームとアウェイで1回ずつ当たる総当たり（20チームなら380試合）から、結果の出た対戦を除いたもの。日程（いつ当たるか）は使わない。
-- 1試合ごとの得点の見込みは、試合の予報と同じ「データからの目安」（sform.guide）。見込みは今日の時点のまま動かさない（シーズン中の調子の波は入らない）。
+- 1試合ごとの得点の見込みは、試合の予報と同じ「データからの目安」（sform.guide）。くり返しの1回ごとに、チームの強さを少し揺らす（STRENGTH_SD。揺らさないと、80%の幅に実際は76%しか入らず、言い切りすぎになる）。
 - くり返しは乱数で行うが、種を日付から決めるので、同じ日のデータなら何度作っても同じ数字になる。
 
 ここは中身を作って返すだけ。ページの枠と書き出しは build.py がする。
@@ -99,6 +99,18 @@ def _table(lh: float, la: float) -> tuple[list[float], list[tuple[int, int]]]:
     return cum, outs
 
 
+STRENGTH_SD = 0.22                       # 強さの揺れ（対数。今季の10〜12月で、80%の幅に80%が入る値）
+
+
+def _draw(rng, lam: float) -> int:
+    """ポアソン分布から1つ引く（得点の見込みが小さいので、掛け算の方法で足りる）。"""
+    limit, k, p = math.exp(-lam), 0, rng.random()
+    while p > limit and k < MAX_GOALS:
+        k += 1
+        p *= rng.random()
+    return k
+
+
 def simulate(shist: dict, league: str, before: str, sims: int = SIMS) -> dict | None:
     """残りの試合をくり返して、チームごとの最終順位の分布を出す。
     {"n": チーム数, "left": 残りの試合数, "sims": 回数, "teams": {チーム: {"pos": [順位ごとの回数], "pts": 勝点の平均}}}。
@@ -120,12 +132,17 @@ def simulate(shist: dict, league: str, before: str, sims: int = SIMS) -> dict | 
     pos = [[0] * n for _ in range(n)]
     pts_sum = [0] * n
     rng = random.Random(int(before))
+    lams = [(ix[h], ix[a], *(lambda g: (g["lh0"], g["la0"]))(sform.guide(shist, {"date": before, "home": h, "away": a}))) for h, a in left]
+    exp = math.exp
     for _ in range(sims):
         pts = [b[0] for b in base]
         gdv = [b[1] for b in base]
         gfv = [b[2] for b in base]
-        for hi, ai, cum, outs in games:
-            hs, as_ = outs[bisect.bisect_left(cum, rng.random())]
+        f = [exp(rng.gauss(0.0, STRENGTH_SD) / 2) for _ in range(n)]   # この回の、チームごとの強さの揺れ
+        for hi, ai, lh, la in lams:
+            k = f[hi] / f[ai]
+            hs = _draw(rng, lh * k)
+            as_ = _draw(rng, la / k)
             gfv[hi] += hs
             gfv[ai] += as_
             gdv[hi] += hs - as_
@@ -257,7 +274,7 @@ HOW = ('<section class="sec"><h2>この確率の出し方</h2><ul>'
        '<li>1試合ごとの得点の見込みは、試合の予報と同じ「データからの目安」（両チームの今季の得点と失点から計算した数）。'
        'その見込みでスコアを抽選して、残りの全試合を1シーズン分くり返す。</li>'
        '<li>順位は勝点、得失点差、総得点の順に決めた（それでも並んだときは抽選）。</li>'
-       '<li>けが人・移籍・監督の交代は入っていない。見込みは今日の時点のまま動かさないので、強いチームが調子を落とすような波は入らない。</li>'
+       '<li>けが人・移籍・監督の交代は入っていない。かわりに、くり返しの1回ごとに、チームの強さを少しずつ上下に揺らしている（残りの期間に調子が変わる分。揺らす幅は、今季の10〜12月の時点から出した予報が、その後の結果と合うように決めた）。</li>'
        '<li>くじ（WINNER）の対象は1試合ごとの結果で、この順位予報は、くじの予想ではない。</li></ul>'
        '<p class="more"><a href="/about/">予報の方法</a><a href="/review/">シーズンの振り返り</a><a href="/data/">点差とスコアの出方</a></p></section>')
 

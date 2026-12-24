@@ -142,3 +142,33 @@ def page(data: dict, team_path=None) -> dict:
     return {"path": "/preview/", "title": f"先出し予報：くじの発売前のJリーグ・Bリーグの試合予想（勝つ確率）｜{config.SITE_NAME}",
             "desc": f"日程の出ている試合を、くじの対象として発表される前から、AI予報と同じ式で先に予報する。いま{n}試合。",
             "body": body, "crumbs": [("先出し予報", "/preview/")], "banner": "", "ld": []}
+
+
+# ---- 仮の予報（くじの対象が発表されてから、前日の夜の本予報まで） ----
+
+EARLY_LEAGUES = ("B.PREMIER", "B.ONE") + sitekit.J_LEAGUES   # カップ戦は、リーグの違うチームが当たると式にリーグの差が入らないので出さない
+
+
+def early(g: dict, data: dict) -> dict | None:
+    """仮の予報の数字（式だけ。predict と同じ形）。今日までの記録で計算する。出せない試合は None。
+    同じ試合を何度も計算しないよう、data に覚えておく。"""
+    memo = data.setdefault("_early", {})
+    if g["gid"] not in memo:
+        pred = None
+        if g.get("league") in EARLY_LEAGUES:
+            try:
+                pred = predict({"league": g["league"], "date": data["now"].strftime("%Y%m%d"), "home": g["home"], "away": g["away"]}, data)
+            except (KeyError, ValueError, ZeroDivisionError):       # 記録が足りない
+                pred = None
+        memo[g["gid"]] = pred
+    return memo[g["gid"]]
+
+
+def early_short(g: dict, data: dict) -> str:
+    """一覧に出す仮の予報の1行（HTML）：「仮 琉球 80%」。出せなければ「予報待ち」。"""
+    pred = early(g, data)
+    if not pred:
+        return "予報待ち"
+    h, a = sitekit.win_pct(pred, data["options"])
+    fav, fp = (g["home"], h) if h >= a else (g["away"], a)
+    return f'<span class="early-tag">仮</span> {html.escape(fav)} {fp}%'

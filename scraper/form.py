@@ -52,15 +52,32 @@ def _avg(xs: list[float]) -> float | None:
     return round(sum(xs) / len(xs), 1) if xs else None
 
 
+def forfeits(bgames: list[dict], team: str, before: str) -> list[tuple[bool, bool]]:
+    """不戦勝・不戦敗の試合：（ホームか, 勝ちか）の並び。公式は 20-0 で記録し、状態（state）は空のまま（2026-11-15 信州−茨城）。
+    試合をしていないので、平均の得失点や強さには入れず、勝敗にだけ数える。"""
+    out = []
+    for b in bgames:
+        if (b.get("state") == "" and {b.get("home_score"), b.get("away_score")} == {20, 0} and _ymd(b.get("date"))
+                and b["date"] < before and team in (b.get("home"), b.get("away"))):
+            home = b["home"] == team
+            out.append((home, (b["home_score"] > b["away_score"]) == home))
+    return out
+
+
 def team_form(bgames: list[dict], team: str, before: str) -> dict:
-    """今季の勝敗・ホーム／アウェイ別・平均得失点・直近5試合の点差・前の試合からの日数。"""
+    """今季の勝敗・ホーム／アウェイ別・平均得失点・直近5試合の点差・前の試合からの日数。
+    勝敗（w・l とホーム／アウェイ別）には不戦勝・不戦敗も数える。n と平均は、実際にした試合だけ。"""
     gs = team_games(bgames, team, before)
+    ff = forfeits(bgames, team, before)
     w = sum(1 for g in gs if g["margin"] > 0)
     rest = (_d(before) - _d(gs[0]["date"])).days - 1 if gs else None
     return {
-        "n": len(gs), "w": w, "l": len(gs) - w,
-        "home_w": sum(1 for g in gs if g["home"] and g["margin"] > 0), "home_l": sum(1 for g in gs if g["home"] and g["margin"] < 0),
-        "away_w": sum(1 for g in gs if not g["home"] and g["margin"] > 0), "away_l": sum(1 for g in gs if not g["home"] and g["margin"] < 0),
+        "n": len(gs), "w": w + sum(1 for _, won in ff if won), "l": len(gs) - w + sum(1 for _, won in ff if not won),
+        "forfeit_w": sum(1 for _, won in ff if won), "forfeit_l": sum(1 for _, won in ff if not won),
+        "home_w": sum(1 for g in gs if g["home"] and g["margin"] > 0) + sum(1 for h, won in ff if h and won),
+        "home_l": sum(1 for g in gs if g["home"] and g["margin"] < 0) + sum(1 for h, won in ff if h and not won),
+        "away_w": sum(1 for g in gs if not g["home"] and g["margin"] > 0) + sum(1 for h, won in ff if not h and won),
+        "away_l": sum(1 for g in gs if not g["home"] and g["margin"] < 0) + sum(1 for h, won in ff if not h and not won),
         "pf": _avg([g["pf"] for g in gs]), "pa": _avg([g["pa"] for g in gs]), "margin": _avg([g["margin"] for g in gs]),
         "margin5": _avg([g["margin"] for g in gs[:5]]) if len(gs) >= 5 else None,
         "rest_days": rest, "b2b": rest == 0, "last10": gs[:10],
