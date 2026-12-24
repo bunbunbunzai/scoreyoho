@@ -323,7 +323,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .play-stats { margin: 4px 0 0; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* チームのページと一覧 */
-.daylist .lr { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.daylist .lr { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.daylist .lr:only-child, .daylist a + .lr { text-align: left; }
 .teamlinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; }
 .sub-name { display: block; font-size: .78rem; color: var(--muted); }
 
@@ -446,3 +447,9 @@ h1 + .twin { margin: 10px 0 4px; }
 .pick-list button:disabled { opacity: .35; cursor: default; }
 .pick-sum { font-weight: 700; }
 .pick-ctrl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.early-tag{font-size:.7em;background:var(--muted);color:var(--bg,#fff);border-radius:4px;padding:1px 7px;vertical-align:middle}
+.early-lead{font-size:1.08rem;font-weight:600;margin:8px 0}
+.early-bar{display:flex;border-radius:8px;overflow:hidden;font-size:.86rem;font-weight:600;margin:8px 0 10px}
+.early-bar span{padding:9px 8px;white-space:nowrap;min-width:0;color:#fff}
+.eb-h{background:#1f6fd1}.eb-d{background:#7a828c;text-align:center}.eb-a{background:#c4472b;text-align:right}

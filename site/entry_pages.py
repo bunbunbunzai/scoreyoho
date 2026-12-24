@@ -102,6 +102,12 @@ def team_links(data: dict, g: dict) -> str:
     return f'<p class="more">{links}</p>' if links else ""
 
 
+def full_name(data: dict, g: dict, side: str) -> str:
+    """その試合のチームの正式名（台帳に無ければ、くじでの表記のまま）。"""
+    t = _by_name(data).get((_sport(g), g[side]))
+    return (t["full"] if t else "") or g[side]
+
+
 def _display(t: dict) -> str:
     return t["full"] or t["name"]
 
@@ -125,7 +131,9 @@ def _record(t: dict, data: dict) -> dict:
     f = form.team_form(bg, t["name"], before)
     sign = lambda x: "—" if x is None else f"{x:+.1f}"          # noqa: E731
     num1 = lambda x: "—" if x is None else f"{x:.1f}"           # noqa: E731
-    rows = [("今季", f"{f['w']}勝{f['l']}敗" if f["n"] else "試合なし"), ("ホーム", f"{f['home_w']}勝{f['home_l']}敗"),
+    fp = [f"{k}{f[v]}" for k, v in (("不戦勝", "forfeit_w"), ("不戦敗", "forfeit_l")) if f[v]]
+    ff = f"（{'・'.join(fp)}を含む）" if fp else ""
+    rows = [("今季", f"{f['w']}勝{f['l']}敗{ff}" if f["n"] else "試合なし"), ("ホーム", f"{f['home_w']}勝{f['home_l']}敗"),
             ("アウェイ", f"{f['away_w']}勝{f['away_l']}敗"), ("1試合平均の得点", num1(f["pf"])), ("1試合平均の失点", num1(f["pa"])),
             ("平均の点差", sign(f["margin"])), ("直近5試合の点差", sign(f["margin5"]))]
     recent = [f'{_md(x["date"])} {"○" if x["margin"] > 0 else "●"} {x["pf"]}-{x["pa"]} {x["opp"]}（{"ホーム" if x["home"] else "アウェイ"}）'
@@ -164,9 +172,10 @@ def _next_line(t: dict, g: dict, data: dict) -> str:
     home = g["home"] == t["name"]
     opp = g["away"] if home else g["home"]
     pred = data["preds"].get(g["gid"])
-    head = f'{_md(g["date"])} {esc(g["tipoff"])}　{esc(opp)}（{"ホーム" if home else "アウェイ"}）・{esc(g["league"])}'
-    if not pred:
-        return f'<li><a href="/day/{g["date"]}/">{head}</a><span class="lr">予報待ち</span></li>'
+    head = f'{_md(g["date"])} {esc(g["tipoff"])}　{esc(opp)}戦（{"ホーム" if home else "アウェイ"}の試合）・{esc(g["league"])}'
+    if not pred:      # 予報の出る前も、試合のページはある（締切を過ぎて予報の無い試合だけ、日付のページへ）
+        href = f'/day/{g["date"]}/' if sitekit.deadline_passed(g, data["now"]) else f'/game/{g["gid"]}/'
+        return f'<li><a href="{href}">{head}</a><span class="lr">{preview_pages.early_short(g, data)}</span></li>'
     no = pred["marks"]["◎"]
     pick = f'◎ {esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}（{pred["probs"][no - 1]}%）'
     return f'<li><a href="/game/{g["gid"]}/">{head}</a><span class="lr">{pick}</span></li>'

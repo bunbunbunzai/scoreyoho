@@ -117,3 +117,15 @@ def test_guide_errors_use_only_earlier_games():
     changed = [dict(b, home_score=b["home_score"] + 40) if b.get("state") == "FINAL" and b["date"] == last else b for b in bg]
     after = {(b["date"], b["home"]): mu for b, mu in form.guide_errors(changed, "20261204")}
     assert after == base
+
+
+def test_team_form_counts_forfeit_in_record_only():
+    # 不戦敗（公式は20-0で、状態が空）：勝敗には数えるが、平均の得失点・直近の試合・強さには入れない
+    gs = G + [{"date": "20261104", "home": "A", "away": "B", "home_score": 20, "away_score": 0, "state": ""}]
+    f = form.team_form(gs, "A", "20261106")
+    assert (f["n"], f["w"], f["l"], f["home_w"], f["forfeit_w"], f["forfeit_l"]) == (3, 3, 1, 2, 1, 0)
+    assert (f["pf"], f["pa"]) == (72.3, 70.3) and len(f["last10"]) == 3
+    b = form.team_form(gs, "B", "20261106")
+    assert (b["forfeit_w"], b["forfeit_l"]) == (0, 1) and b["away_l"] == form.team_form(G, "B", "20261106")["away_l"] + 1
+    assert form.team_form(gs, "A", "20261104")["forfeit_w"] == 0                      # その日より前だけ
+    assert form.ratings(gs, "20261106") == form.ratings(G, "20261106")

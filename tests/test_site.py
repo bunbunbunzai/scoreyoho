@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import build
+import preview_pages
 import config
 import sitekit
 from common import JST
@@ -1137,3 +1138,37 @@ def test_greet_line_names_the_competition_on_a_single_competition_day():
     assert build.greet_line(data)[1].startswith("次の試合日の天皇杯の2試合の予報は")
     mixed = {"20261223": {"a": g, "b": dict(g, gid="b", league="B.ONE")}}
     assert "天皇杯" not in build.greet_line(dict(data, games=mixed))[1]
+
+
+# ---- 仮の予報（対象の発表から、前日の夜の本予報まで） ----
+
+def _early_data():
+    bg = [{"date": f"202611{d:02d}", "home": h, "away": a, "home_score": hs, "away_score": as_, "state": "FINAL"}
+          for d in range(1, 21) for h, a, hs, as_ in (("横浜BC", "島根", 70, 85), ("島根", "A", 88, 80), ("A", "横浜BC", 82, 74))]
+    return {"games": {"20261204": {"0440-51": GAME}}, "preds": {}, "ledger": {}, "options": OPTS, "bgames": {"B.PREMIER": bg},
+            "now": datetime(2026, 12, 1, 9, 0, tzinfo=JST)}
+
+
+def test_early_forecast_is_formula_only_and_cached():
+    data = _early_data()
+    p = preview_pages.early(GAME, data)
+    assert p and "marks" in p and preview_pages.early(GAME, data) is p
+    h, a = sitekit.win_pct(p, OPTS)
+    assert a > h                                           # 島根のほうが強い記録
+    short = preview_pages.early_short(GAME, data)
+    assert short == f'<span class="early-tag">仮</span> 島根 {a}%'
+    assert preview_pages.early(dict(GAME, gid="x", league="天皇杯"), data) is None       # カップ戦は出さない
+    assert preview_pages.early_short(dict(GAME, gid="x", league="天皇杯"), data) == "予報待ち"
+
+
+def test_early_forecast_on_top_and_day_and_wait_page_has_no_marks():
+    data = _early_data()
+    top = build.top_next(data)
+    assert 'class="early-tag">仮</span> 島根' in top and "「仮」は、今季の結果だけから式で出した勝つ確率。" in top and "◎" not in top
+    assert 'class="early-tag">仮</span> 島根' in build.game_cells(GAME, data)
+    h = build._early_html(GAME, data)
+    assert "仮の予報（12/1 9:00時点）" in h and "成績に数えるのは本予報だけ" in h and "◎〇▲" in h
+    assert "early-bar" in h and 'class="marks"' not in h
+    passed = dict(data, now=datetime(2026, 12, 5, 9, 0, tzinfo=JST))
+    passed.pop("_early", None)
+    assert "予報なし" in build.game_cells(GAME, passed) and "early-tag" not in build.game_cells(GAME, passed)
