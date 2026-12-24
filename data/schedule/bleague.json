@@ -1,0 +1,8612 @@
+[
+ {
+  "date": "20261225",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "鹿児島",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507519"
+ },
+ {
+  "date": "20261225",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "群馬",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506697"
+ },
+ {
+  "date": "20261225",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "神戸",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506698"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "八王子",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507511"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "東京U",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507507"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "13:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "長崎",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506704"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "13:10",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "佐賀",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506709"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "埼玉",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507521"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "鹿児島",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507520"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "愛媛",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507517"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "A東京",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506699"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "大阪",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506706"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "広島",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506707"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "富山",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506700"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "奈良",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507503"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "岡山",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507515"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "越谷",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507505"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "静岡",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507509"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "横浜EX",
+  "venue": "金沢市総",
+  "src": "bleague",
+  "id": "507513"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "岐阜",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507501"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "仙台",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506703"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "16:05",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "琉球",
+  "venue": "島津",
+  "src": "bleague",
+  "id": "506708"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "三遠",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506705"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "千葉J",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506702"
+ },
+ {
+  "date": "20261226",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "茨城",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506701"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "八王子",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507512"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "埼玉",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507522"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "越谷",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507506"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "佐賀",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506722"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "奈良",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507504"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "岡山",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507516"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "静岡",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507510"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "横浜EX",
+  "venue": "金沢市総",
+  "src": "bleague",
+  "id": "507514"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "愛媛",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507518"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "A東京",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506713"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "群馬",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506710"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "大阪",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506719"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "茨城",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506714"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "広島",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506720"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "富山",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506711"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "東京U",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507508"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "岐阜",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507502"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "三遠",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506718"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "琉球",
+  "venue": "島津",
+  "src": "bleague",
+  "id": "506721"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "長崎",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506717"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "神戸",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506712"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "千葉J",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506715"
+ },
+ {
+  "date": "20261227",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "仙台",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506716"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "川崎",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506724"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "島根",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506725"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "北海道",
+  "venue": "大阪中央",
+  "src": "bleague",
+  "id": "506727"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "三遠",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506723"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "京都",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506726"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "三河",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506729"
+ },
+ {
+  "date": "20261230",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "秋田",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506728"
+ },
+ {
+  "date": "20270101",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "信州",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506732"
+ },
+ {
+  "date": "20270101",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "秋田",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506731"
+ },
+ {
+  "date": "20270101",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "群馬",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506730"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "京都",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506735"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "大阪",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506741"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "宇都宮",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506734"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "三河",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506739"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "東京SR",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506737"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "千葉J",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506742"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "滋賀",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506738"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "茨城",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506740"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "A千葉",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506736"
+ },
+ {
+  "date": "20270102",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "広島",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506733"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "京都",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506744"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "大阪",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506753"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "宇都宮",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506743"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "三河",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506750"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "東京SR",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506748"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "千葉J",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506755"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "信州",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506751"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "群馬",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506745"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "滋賀",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506749"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "茨城",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506752"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "秋田",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506746"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "A千葉",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506747"
+ },
+ {
+  "date": "20270103",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "広島",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506754"
+ },
+ {
+  "date": "20270119",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "香川",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507524"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "静岡",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507529"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "金沢",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507526"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "福岡",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507530"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "熊本",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507523"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "埼玉",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507531"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "福島",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507528"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "山形",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507525"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "立川",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507527"
+ },
+ {
+  "date": "20270120",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "福井",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507532"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "名古屋D",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506760"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "佐賀",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506759"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "神戸",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506758"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "広島",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506757"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "琉球",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506756"
+ },
+ {
+  "date": "20270122",
+  "tipoff": "19:15",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "宇都宮",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506761"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "13:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "横浜BC",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506764"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "信州",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506762"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "横浜EX",
+  "venue": "で愛",
+  "src": "bleague",
+  "id": "507547"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "福井",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507545"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "鹿児島",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507549"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "福岡",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507553"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "立川",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507539"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "FE名古屋",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507551"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福島",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507535"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "愛媛",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507533"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "徳島",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507555"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "青森",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507537"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "東京Z",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507543"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "金沢",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507542"
+ },
+ {
+  "date": "20270123",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "三遠",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506763"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "東京Z",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507544"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "FE名古屋",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507552"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福島",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507536"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "横浜EX",
+  "venue": "で愛",
+  "src": "bleague",
+  "id": "507548"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "愛媛",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507534"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "福井",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507546"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "徳島",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507556"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "青森",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507538"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "鹿児島",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507550"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "福岡",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507554"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "宇都宮",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506770"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "仙台",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506765"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "14:35",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "大阪",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506769"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "立川",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507540"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "神戸",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506767"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "群馬",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506768"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "広島",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506766"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "A東京",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506771"
+ },
+ {
+  "date": "20270124",
+  "tipoff": "16:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "金沢",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507541"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "島根",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506773"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "横浜BC",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506776"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "琉球",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506772"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "川崎",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506774"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "信州",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506775"
+ },
+ {
+  "date": "20270125",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "富山",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506777"
+ },
+ {
+  "date": "20270126",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "茨城",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506779"
+ },
+ {
+  "date": "20270126",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "名古屋D",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506781"
+ },
+ {
+  "date": "20270126",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "京都",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506780"
+ },
+ {
+  "date": "20270126",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "仙台",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506778"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "富山",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506785"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "琉球",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506787"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "A千葉",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506786"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "島根",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506782"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "横浜BC",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506788"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "滋賀",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506784"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "川崎",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506789"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "東京SR",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506783"
+ },
+ {
+  "date": "20270127",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "千葉J",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506790"
+ },
+ {
+  "date": "20270129",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "信州",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506793"
+ },
+ {
+  "date": "20270129",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "横浜BC",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506792"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "13:00",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "富山",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506794"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "13:30",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "FE名古屋",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507575"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "東京U",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507571"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "北海道",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506791"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "広島",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506797"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "長崎",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506801"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "滋賀",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506802"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "八王子",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507563"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "静岡",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507573"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "愛媛",
+  "venue": "菊陽総合",
+  "src": "bleague",
+  "id": "507577"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "横浜EX",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507569"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "岩手",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507559"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "奈良",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507565"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "山形",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507561"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "岐阜",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507567"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "新潟",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507557"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "香川",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507579"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "京都",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506800"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "島根",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506799"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "宇都宮",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506798"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "秋田",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506796"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "A東京",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506795"
+ },
+ {
+  "date": "20270130",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "名古屋D",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506803"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "香川",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507580"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "岩手",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507560"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "東京U",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507572"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "静岡",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507574"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "愛媛",
+  "venue": "菊陽総合",
+  "src": "bleague",
+  "id": "507578"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "横浜EX",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507570"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "FE名古屋",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507576"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "奈良",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507566"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "山形",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507562"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "岐阜",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507568"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "北海道",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506807"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "富山",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506804"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "信州",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506815"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "広島",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506808"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "長崎",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506813"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "滋賀",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506814"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "八王子",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507564"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "新潟",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507558"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "京都",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506812"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "島根",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506811"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "宇都宮",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506810"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "秋田",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506806"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "A東京",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506805"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "横浜BC",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506809"
+ },
+ {
+  "date": "20270131",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "名古屋D",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506816"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "金沢",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507588"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "岡山",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507589"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "青森",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507582"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "福岡",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507581"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "埼玉",
+  "venue": "墨田区",
+  "src": "bleague",
+  "id": "507583"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "香川",
+  "venue": "江戸川区",
+  "src": "bleague",
+  "id": "507584"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "静岡",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507586"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "八王子",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507587"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "新潟",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507585"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "熊本",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507590"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "三河",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506823"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "千葉J",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506817"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "茨城",
+  "venue": "松本総体",
+  "src": "bleague",
+  "id": "506822"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "宇都宮",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506824"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "神戸",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506821"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "滋賀",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506826"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "琉球",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506820"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "佐賀",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506827"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "北海道",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506819"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "大阪",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506818"
+ },
+ {
+  "date": "20270203",
+  "tipoff": "19:15",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "群馬",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506825"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "FE名古屋",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507599"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "青森",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507601"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "東京SR",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506829"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "信州",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506830"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "琉球",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506832"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "佐賀",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506831"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "千葉J",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506828"
+ },
+ {
+  "date": "20270205",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "川崎",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506833"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "横浜BC",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506834"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "FE名古屋",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507600"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "福島",
+  "venue": "シマアリ",
+  "src": "bleague",
+  "id": "507607"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "鹿児島",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507611"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "奈良",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507605"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "徳島",
+  "venue": "高松総合",
+  "src": "bleague",
+  "id": "507609"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "島根",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506839"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "秋田",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506840"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "14:35",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "名古屋D",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506838"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "東京Z",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507595"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岩手",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507591"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "青森",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507602"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "岐阜",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507593"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "福井",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507603"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "A千葉",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506837"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "仙台",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506835"
+ },
+ {
+  "date": "20270206",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "富山",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506836"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "12:30",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "横浜BC",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506841"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "13:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "琉球",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506852"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岩手",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507592"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "福島",
+  "venue": "シマアリ",
+  "src": "bleague",
+  "id": "507608"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "鹿児島",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507612"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "岐阜",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507594"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "奈良",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507606"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "徳島",
+  "venue": "高松総合",
+  "src": "bleague",
+  "id": "507610"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "島根",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506850"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "佐賀",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506848"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "秋田",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506851"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "14:35",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "名古屋D",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506849"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "東京Z",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507596"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "福井",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507604"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "A千葉",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506847"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "信州",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506846"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "仙台",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506843"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "富山",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506844"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "千葉J",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506842"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "川崎",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506853"
+ },
+ {
+  "date": "20270207",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "東京SR",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506845"
+ },
+ {
+  "date": "20270208",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "立川",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507597"
+ },
+ {
+  "date": "20270208",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "熊本",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507613"
+ },
+ {
+  "date": "20270209",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "立川",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507598"
+ },
+ {
+  "date": "20270209",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "熊本",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507614"
+ },
+ {
+  "date": "20270210",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "千葉J",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506856"
+ },
+ {
+  "date": "20270210",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "神戸",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506855"
+ },
+ {
+  "date": "20270210",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "京都",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506854"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "A東京",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506864"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "14:00",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "長崎",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506857"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "A千葉",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506861"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "横浜BC",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506863"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "北海道",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506866"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "大阪",
+  "venue": "岡崎中総",
+  "src": "bleague",
+  "id": "506862"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "群馬",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506858"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "16:00",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "三遠",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506859"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "東京SR",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506860"
+ },
+ {
+  "date": "20270211",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "富山",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506865"
+ },
+ {
+  "date": "20270212",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "福岡",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507635"
+ },
+ {
+  "date": "20270212",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "京都",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506867"
+ },
+ {
+  "date": "20270212",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "秋田",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506868"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "金沢",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507625"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:00",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "三河",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506869"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "山形",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507627"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "福岡",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507636"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "香川",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507637"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "島根",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506872"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "広島",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506873"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "宇都宮",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506875"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "静岡",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507619"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "横浜EX",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507631"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "岡山",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507633"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "福井",
+  "venue": "工学院",
+  "src": "bleague",
+  "id": "507621"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "越谷",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507617"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "八王子",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507623"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "岩手",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507615"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "佐賀",
+  "venue": "浜松",
+  "src": "bleague",
+  "id": "506874"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "長崎",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506871"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "東京SR",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506870"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "鹿児島",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507629"
+ },
+ {
+  "date": "20270213",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "大阪",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506876"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "香川",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507638"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "越谷",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507618"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "横浜EX",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507632"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "山形",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507628"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "岡山",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507634"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "金沢",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507626"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "八王子",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507624"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "神戸",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506877"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "北海道",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506878"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "15:00",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "岩手",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507616"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "静岡",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507620"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "福井",
+  "venue": "工学院",
+  "src": "bleague",
+  "id": "507622"
+ },
+ {
+  "date": "20270214",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "鹿児島",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507630"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "東京SR",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506880"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "信州",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506881"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "琉球",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506888"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "仙台",
+  "venue": "大阪中央",
+  "src": "bleague",
+  "id": "506886"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "秋田",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506884"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "三遠",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506887"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "京都",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506882"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "長崎",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506883"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "茨城",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506885"
+ },
+ {
+  "date": "20270215",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "三河",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506879"
+ },
+ {
+  "date": "20270216",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "宇都宮",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506890"
+ },
+ {
+  "date": "20270216",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "北海道",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506889"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "琉球",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506894"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "京都",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506896"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "信州",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506891"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "川崎",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506899"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "A東京",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506897"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "千葉J",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506898"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "三河",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506895"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "滋賀",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506892"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "横浜BC",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506893"
+ },
+ {
+  "date": "20270217",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "大阪",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506900"
+ },
+ {
+  "date": "20270219",
+  "tipoff": "12:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "埼玉",
+  "venue": "津山",
+  "src": "bleague",
+  "id": "507655"
+ },
+ {
+  "date": "20270219",
+  "tipoff": "19:00",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "鹿児島",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507659"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "14:00",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "鹿児島",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507660"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "埼玉",
+  "venue": "津山",
+  "src": "bleague",
+  "id": "507656"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "FE名古屋",
+  "venue": "このはな",
+  "src": "bleague",
+  "id": "507653"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "愛媛",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507657"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "14:45",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "福島",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507639"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "越谷",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507641"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "奈良",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507661"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "岐阜",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507651"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "徳島",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507649"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "横浜EX",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507647"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "新潟",
+  "venue": "有明S",
+  "src": "bleague",
+  "id": "507643"
+ },
+ {
+  "date": "20270220",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "立川",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507645"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "横浜EX",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507648"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "越谷",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507642"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "奈良",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507662"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "岐阜",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507652"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "徳島",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507650"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "FE名古屋",
+  "venue": "このはな",
+  "src": "bleague",
+  "id": "507654"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "愛媛",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507658"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "新潟",
+  "venue": "有明S",
+  "src": "bleague",
+  "id": "507644"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "立川",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507646"
+ },
+ {
+  "date": "20270221",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "福島",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507640"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "徳島",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507670"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "香川",
+  "venue": "山形スポ",
+  "src": "bleague",
+  "id": "507663"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "八王子",
+  "venue": "で愛",
+  "src": "bleague",
+  "id": "507669"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "静岡",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507671"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "東京Z",
+  "venue": "有コロ",
+  "src": "bleague",
+  "id": "507666"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "新潟",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507667"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "熊本",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507668"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "埼玉",
+  "venue": "北九州",
+  "src": "bleague",
+  "id": "507672"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "立川",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507664"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "金沢",
+  "venue": "アイルA",
+  "src": "bleague",
+  "id": "507665"
+ },
+ {
+  "date": "20270224",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "岩手",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507673"
+ },
+ {
+  "date": "20270226",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "福島",
+  "venue": "宮古",
+  "src": "bleague",
+  "id": "507674"
+ },
+ {
+  "date": "20270226",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "金沢",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507684"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "福島",
+  "venue": "宮古",
+  "src": "bleague",
+  "id": "507675"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "新潟",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507686"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "熊本",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507694"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "福岡",
+  "venue": "Jアリ",
+  "src": "bleague",
+  "id": "507690"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "越谷",
+  "venue": "山形スポ",
+  "src": "bleague",
+  "id": "507676"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "静岡",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507692"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "金沢",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507685"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "埼玉",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507680"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "岡山",
+  "venue": "志布志体",
+  "src": "bleague",
+  "id": "507696"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "福井",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507688"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "東京U",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507682"
+ },
+ {
+  "date": "20270227",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "青森",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507678"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "岡山",
+  "venue": "志布志体",
+  "src": "bleague",
+  "id": "507697"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "13:55",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "熊本",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507695"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "東京U",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507683"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "福岡",
+  "venue": "Jアリ",
+  "src": "bleague",
+  "id": "507691"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "越谷",
+  "venue": "山形スポ",
+  "src": "bleague",
+  "id": "507677"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "新潟",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507687"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "静岡",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507693"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "埼玉",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507681"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "青森",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507679"
+ },
+ {
+  "date": "20270228",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "福井",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507689"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "福井",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507700"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "東京U",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507699"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "奈良",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507704"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "立川",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507701"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "鹿児島",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507707"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "岩手",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507706"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "FE名古屋",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507702"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "山形",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507698"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "横浜EX",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507703"
+ },
+ {
+  "date": "20270303",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "東京Z",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507705"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "奈良",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507726"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "金沢",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507722"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "千葉J",
+  "venue": "日環栃木",
+  "src": "bleague",
+  "id": "506901"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "北海道",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506903"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "A東京",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506902"
+ },
+ {
+  "date": "20270305",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "名古屋D",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506904"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "神戸",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506912"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "静岡",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507720"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "金沢",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507723"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "茨城",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506905"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "三遠",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506911"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "京都",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506913"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "佐賀",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506906"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "八王子",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507712"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "奈良",
+  "venue": "トモニ",
+  "src": "bleague",
+  "id": "507727"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "福岡",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507728"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "山形",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507708"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "青森",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507710"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "愛媛",
+  "venue": "せんだい",
+  "src": "bleague",
+  "id": "507730"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "滋賀",
+  "venue": "松本総体",
+  "src": "bleague",
+  "id": "506909"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "香川",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507724"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "琉球",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506910"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "A千葉",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506907"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "17:35",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "岩手",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507718"
+ },
+ {
+  "date": "20270306",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "群馬",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506908"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "岐阜",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507716"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "愛媛",
+  "venue": "せんだい",
+  "src": "bleague",
+  "id": "507731"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "山形",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507709"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "神戸",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506924"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "静岡",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507721"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "福岡",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507729"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "青森",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507711"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "茨城",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506914"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "三遠",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506923"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "北海道",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506920"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "京都",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506925"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "A千葉",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506917"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "佐賀",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506915"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "八王子",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507713"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "岩手",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507719"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "琉球",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506922"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "滋賀",
+  "venue": "松本総体",
+  "src": "bleague",
+  "id": "506921"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "千葉J",
+  "venue": "日環栃木",
+  "src": "bleague",
+  "id": "506916"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "A東京",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506919"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "名古屋D",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506926"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "香川",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507725"
+ },
+ {
+  "date": "20270307",
+  "tipoff": "16:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "群馬",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506918"
+ },
+ {
+  "date": "20270308",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "岐阜",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507717"
+ },
+ {
+  "date": "20270308",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "立川",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507714"
+ },
+ {
+  "date": "20270309",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "立川",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507715"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "佐賀",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506929"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "宇都宮",
+  "venue": "SH豊田",
+  "src": "bleague",
+  "id": "506932"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "A東京",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506931"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "滋賀",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506930"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "仙台",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506933"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "信州",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "506935"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "島根",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506937"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "琉球",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506936"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "群馬",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506927"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "横浜BC",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506928"
+ },
+ {
+  "date": "20270310",
+  "tipoff": "19:15",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "東京SR",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506934"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "徳島",
+  "venue": "町田市体",
+  "src": "bleague",
+  "id": "507740"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "千葉J",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506940"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "東京SR",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506938"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "京都",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506944"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "秋田",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506941"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "大阪",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506942"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "名古屋D",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506943"
+ },
+ {
+  "date": "20270312",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "宇都宮",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506939"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "徳島",
+  "venue": "町田市体",
+  "src": "bleague",
+  "id": "507741"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "金沢",
+  "venue": "で愛",
+  "src": "bleague",
+  "id": "507744"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "FE名古屋",
+  "venue": "津山",
+  "src": "bleague",
+  "id": "507748"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "新潟",
+  "venue": "今治中央",
+  "src": "bleague",
+  "id": "507750"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "香川",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507752"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "仙台",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506949"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "三河",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506947"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "静岡",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507746"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "熊本",
+  "venue": "いわき",
+  "src": "bleague",
+  "id": "507736"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "立川",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507738"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "福井",
+  "venue": "マエダ",
+  "src": "bleague",
+  "id": "507732"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "埼玉",
+  "venue": "姶良",
+  "src": "bleague",
+  "id": "507754"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "広島",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506948"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "富山",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506945"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "17:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岩手",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507734"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "17:35",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "東京U",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507742"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "長崎",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506950"
+ },
+ {
+  "date": "20270313",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "川崎",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506946"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "12:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "名古屋D",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "506960"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "埼玉",
+  "venue": "姶良",
+  "src": "bleague",
+  "id": "507755"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "13:35",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "熊本",
+  "venue": "いわき",
+  "src": "bleague",
+  "id": "507737"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "13:35",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "京都",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "506961"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "静岡",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507747"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岩手",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507735"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "金沢",
+  "venue": "で愛",
+  "src": "bleague",
+  "id": "507745"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "FE名古屋",
+  "venue": "津山",
+  "src": "bleague",
+  "id": "507749"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "新潟",
+  "venue": "今治中央",
+  "src": "bleague",
+  "id": "507751"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "香川",
+  "venue": "照葉積水",
+  "src": "bleague",
+  "id": "507753"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "立川",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507739"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "千葉J",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506954"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "仙台",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "506962"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "三河",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "506957"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "東京SR",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506951"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "東京U",
+  "venue": "横浜武道",
+  "src": "bleague",
+  "id": "507743"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "福井",
+  "venue": "マエダ",
+  "src": "bleague",
+  "id": "507733"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "広島",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "506958"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "秋田",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506956"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "宇都宮",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "506953"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "富山",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "506952"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "大阪",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506959"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "川崎",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506955"
+ },
+ {
+  "date": "20270314",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "長崎",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506963"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "八王子",
+  "away": "岐阜",
+  "venue": "エスアリ",
+  "src": "bleague",
+  "id": "507760"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "福岡",
+  "venue": "浦和駒場",
+  "src": "bleague",
+  "id": "507757"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "鹿児島",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507756"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "FE名古屋",
+  "venue": "アミノ",
+  "src": "bleague",
+  "id": "507764"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "横浜EX",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507761"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "東京U",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507758"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "福井",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507766"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "福島",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507759"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "越谷",
+  "venue": "いしかわ",
+  "src": "bleague",
+  "id": "507762"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "岡山",
+  "venue": "静岡中央",
+  "src": "bleague",
+  "id": "507763"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "山形",
+  "venue": "高松総合",
+  "src": "bleague",
+  "id": "507765"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "三遠",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "506966"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "秋田",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "506969"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "滋賀",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506964"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "京都",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506970"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "富山",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506965"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "北海道",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "506967"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "東京SR",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "506968"
+ },
+ {
+  "date": "20270317",
+  "tipoff": "19:35",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "広島",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506971"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "18:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "徳島",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507781"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "東京U",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507787"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "神戸",
+  "venue": "浜松",
+  "src": "bleague",
+  "id": "506975"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "川崎",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506972"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "島根",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506974"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "北海道",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506973"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "佐賀",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506976"
+ },
+ {
+  "date": "20270319",
+  "tipoff": "19:35",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "信州",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506977"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "13:05",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "徳島",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507782"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "横浜EX",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507777"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "東京Z",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507785"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "岩手",
+  "venue": "丸亀",
+  "src": "bleague",
+  "id": "507783"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "東京U",
+  "venue": "鹿児体",
+  "src": "bleague",
+  "id": "507788"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "群馬",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506979"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "A千葉",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506981"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "大阪",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506986"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "三河",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506984"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "14:35",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "A東京",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506985"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福岡",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507769"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "立川",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507775"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "福島",
+  "venue": "アイルA",
+  "src": "bleague",
+  "id": "507771"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "新潟",
+  "venue": "七尾",
+  "src": "bleague",
+  "id": "507773"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "埼玉",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507767"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "神戸",
+  "venue": "浜松",
+  "src": "bleague",
+  "id": "506982"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "横浜BC",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506983"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "茨城",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506978"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "奈良",
+  "venue": "一宮総体",
+  "src": "bleague",
+  "id": "507779"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "17:05",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "島根",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "506980"
+ },
+ {
+  "date": "20270320",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "佐賀",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "506996"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福岡",
+  "venue": "山形県総",
+  "src": "bleague",
+  "id": "507770"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "横浜EX",
+  "venue": "OKB",
+  "src": "bleague",
+  "id": "507778"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "東京Z",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507786"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "立川",
+  "venue": "福井県営",
+  "src": "bleague",
+  "id": "507776"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "福島",
+  "venue": "アイルA",
+  "src": "bleague",
+  "id": "507772"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "金沢",
+  "away": "新潟",
+  "venue": "七尾",
+  "src": "bleague",
+  "id": "507774"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "岩手",
+  "venue": "丸亀",
+  "src": "bleague",
+  "id": "507784"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "川崎",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "506987"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "群馬",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "506990"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "A千葉",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "506991"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "大阪",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "506995"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "三河",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "506993"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:05",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "北海道",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "506988"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "14:35",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "A東京",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "506994"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "15:05",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "埼玉",
+  "venue": "カクヒロ",
+  "src": "bleague",
+  "id": "507768"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "横浜BC",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "506992"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "15:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "茨城",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506989"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "15:35",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "奈良",
+  "venue": "一宮総体",
+  "src": "bleague",
+  "id": "507780"
+ },
+ {
+  "date": "20270321",
+  "tipoff": "18:05",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "信州",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "506997"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "広島",
+  "venue": "WA刈谷",
+  "src": "bleague",
+  "id": "507002"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "茨城",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "506998"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "三遠",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507003"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "佐賀",
+  "venue": "大阪中央",
+  "src": "bleague",
+  "id": "507006"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "長崎",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "506999"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "琉球",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507001"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "川崎",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507004"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "A東京",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507007"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "島根",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507000"
+ },
+ {
+  "date": "20270324",
+  "tipoff": "19:15",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "A千葉",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "507005"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "岐阜",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507805"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "岡山",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507789"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "鹿児島",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507807"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "FE名古屋",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507801"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "福井",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507799"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "山形",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507811"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "愛媛",
+  "venue": "北九州",
+  "src": "bleague",
+  "id": "507809"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "青森",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507791"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "埼玉",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507797"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "金沢",
+  "venue": "このはな",
+  "src": "bleague",
+  "id": "507803"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "岐阜",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507806"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "岡山",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507790"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "鹿児島",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507808"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "FE名古屋",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507802"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "八王子",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507795"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "福井",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507800"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "山形",
+  "venue": "熊本県総",
+  "src": "bleague",
+  "id": "507812"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "愛媛",
+  "venue": "北九州",
+  "src": "bleague",
+  "id": "507810"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "青森",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507792"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "埼玉",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507798"
+ },
+ {
+  "date": "20270328",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "金沢",
+  "venue": "このはな",
+  "src": "bleague",
+  "id": "507804"
+ },
+ {
+  "date": "20270329",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "越谷",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507793"
+ },
+ {
+  "date": "20270329",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "八王子",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507796"
+ },
+ {
+  "date": "20270330",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "越谷",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507794"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "大阪",
+  "venue": "浜松",
+  "src": "bleague",
+  "id": "507010"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "宇都宮",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507013"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "A千葉",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507011"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "仙台",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507009"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "琉球",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507008"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "群馬",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507012"
+ },
+ {
+  "date": "20270331",
+  "tipoff": "19:05",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "茨城",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "507014"
+ },
+ {
+  "date": "20270401",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "広島",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507015"
+ },
+ {
+  "date": "20270401",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "島根",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "507017"
+ },
+ {
+  "date": "20270401",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "三河",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507016"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "佐賀",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507021"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "長崎",
+  "venue": "浜松",
+  "src": "bleague",
+  "id": "507024"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "信州",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "507019"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "大阪",
+  "venue": "よつ葉",
+  "src": "bleague",
+  "id": "507018"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "茨城",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507025"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "群馬",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507022"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "富山",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507023"
+ },
+ {
+  "date": "20270402",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "滋賀",
+  "venue": "ナイス",
+  "src": "bleague",
+  "id": "507020"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "静岡",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507829"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "徳島",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507819"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "愛媛",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507827"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "新潟",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507825"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "東京U",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507815"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "岩手",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507817"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "山形",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507813"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "熊本",
+  "venue": "高松総合",
+  "src": "bleague",
+  "id": "507833"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "福岡",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507835"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "島根",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507028"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "三河",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507027"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "広島",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "507026"
+ },
+ {
+  "date": "20270403",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "京都",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507029"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "静岡",
+  "venue": "枇杷島",
+  "src": "bleague",
+  "id": "507830"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "徳島",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507820"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "愛媛",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507828"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "東京Z",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507831"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "新潟",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507826"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "東京U",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507816"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "岩手",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507818"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "山形",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507814"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "熊本",
+  "venue": "高松総合",
+  "src": "bleague",
+  "id": "507834"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "福岡",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507836"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "川崎",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "507032"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "名古屋D",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "507030"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "三遠",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507033"
+ },
+ {
+  "date": "20270404",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "仙台",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "507031"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "東京Z",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507832"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "千葉J",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507034"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "横浜BC",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507038"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "群馬",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507035"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "三河",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "507037"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "広島",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507036"
+ },
+ {
+  "date": "20270405",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "東京SR",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "507039"
+ },
+ {
+  "date": "20270406",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "川崎",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507041"
+ },
+ {
+  "date": "20270406",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "A千葉",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "507040"
+ },
+ {
+  "date": "20270406",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "仙台",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507043"
+ },
+ {
+  "date": "20270406",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "名古屋D",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507042"
+ },
+ {
+  "date": "20270406",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "秋田",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507044"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "横浜BC",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507049"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "佐賀",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "507048"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "A東京",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "507046"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "千葉J",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507047"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "長崎",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "507051"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "東京SR",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507050"
+ },
+ {
+  "date": "20270407",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "京都",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "507045"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "長崎",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507054"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "群馬",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "507052"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "信州",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507055"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "琉球",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507056"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "富山",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507053"
+ },
+ {
+  "date": "20270409",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "東京SR",
+  "venue": "サンプラ",
+  "src": "bleague",
+  "id": "507063"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507839"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "FE名古屋",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507851"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "青森",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507837"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "香川",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507857"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "福岡",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507847"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "埼玉",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507843"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "金沢",
+  "venue": "横アリ",
+  "src": "bleague",
+  "id": "507845"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "鹿児島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507859"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "越谷",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507849"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "徳島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507853"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "三遠",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "507062"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "神戸",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507064"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "北海道",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507059"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "A千葉",
+  "venue": "日環栃木",
+  "src": "bleague",
+  "id": "507058"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "東京SR",
+  "venue": "サンプラ",
+  "src": "bleague",
+  "id": "507076"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "茨城",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507060"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "島根",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507061"
+ },
+ {
+  "date": "20270410",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "A東京",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507057"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "福島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507840"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岐阜",
+  "away": "FE名古屋",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507852"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "奈良",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507855"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岩手",
+  "away": "青森",
+  "venue": "盛岡",
+  "src": "bleague",
+  "id": "507838"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "香川",
+  "venue": "コミセン",
+  "src": "bleague",
+  "id": "507858"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "福岡",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507848"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京Z",
+  "away": "埼玉",
+  "venue": "大田総合",
+  "src": "bleague",
+  "id": "507844"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "横浜EX",
+  "away": "金沢",
+  "venue": "横アリ",
+  "src": "bleague",
+  "id": "507846"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "熊本",
+  "away": "鹿児島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507860"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "越谷",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507850"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "徳島",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507854"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "長崎",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507071"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "三遠",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "507074"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "群馬",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "507065"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "神戸",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507077"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "北海道",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507068"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "信州",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507072"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "琉球",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507075"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "A千葉",
+  "venue": "日環栃木",
+  "src": "bleague",
+  "id": "507067"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "富山",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507069"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "茨城",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507070"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "島根",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507073"
+ },
+ {
+  "date": "20270411",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "A東京",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507066"
+ },
+ {
+  "date": "20270412",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "岡山",
+  "away": "奈良",
+  "venue": "シゲトー",
+  "src": "bleague",
+  "id": "507856"
+ },
+ {
+  "date": "20270412",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "八王子",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507841"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "八王子",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507842"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "滋賀",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507079"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "千葉J",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507081"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "広島",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507080"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "北海道",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507078"
+ },
+ {
+  "date": "20270413",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "京都",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "507082"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "大阪",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507084"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "秋田",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507088"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "名古屋D",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "507083"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "琉球",
+  "venue": "松本総体",
+  "src": "bleague",
+  "id": "507087"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "佐賀",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507085"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "宇都宮",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507086"
+ },
+ {
+  "date": "20270414",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "富山",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507089"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "岡山",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507873"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "横浜EX",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507865"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "東京Z",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507875"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "青森",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507877"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "熊本",
+  "venue": "愛媛武道",
+  "src": "bleague",
+  "id": "507879"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "岐阜",
+  "venue": "新発田",
+  "src": "bleague",
+  "id": "507869"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "香川",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507881"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "岩手",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507861"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "東京U",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507867"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "山形",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507863"
+ },
+ {
+  "date": "20270417",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "八王子",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507883"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "岡山",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507874"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "埼玉",
+  "away": "横浜EX",
+  "venue": "所沢市民",
+  "src": "bleague",
+  "id": "507866"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "奈良",
+  "away": "東京Z",
+  "venue": "ロート",
+  "src": "bleague",
+  "id": "507876"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "徳島",
+  "away": "青森",
+  "venue": "アスティ",
+  "src": "bleague",
+  "id": "507878"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "愛媛",
+  "away": "熊本",
+  "venue": "愛媛武道",
+  "src": "bleague",
+  "id": "507880"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "岐阜",
+  "venue": "新発田",
+  "src": "bleague",
+  "id": "507870"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "香川",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507882"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "岩手",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507862"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "東京U",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507868"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "越谷",
+  "away": "山形",
+  "venue": "越谷",
+  "src": "bleague",
+  "id": "507864"
+ },
+ {
+  "date": "20270418",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "鹿児島",
+  "away": "八王子",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507884"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A東京",
+  "away": "横浜BC",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507092"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "東京SR",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507094"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "信州",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "507090"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "滋賀",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507095"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "名古屋D",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507093"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "秋田",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "507096"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "川崎",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507097"
+ },
+ {
+  "date": "20270420",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "佐賀",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "507091"
+ },
+ {
+  "date": "20270421",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "静岡",
+  "away": "愛媛",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "508092"
+ },
+ {
+  "date": "20270421",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "京都",
+  "away": "A千葉",
+  "venue": "日新電機",
+  "src": "bleague",
+  "id": "507100"
+ },
+ {
+  "date": "20270421",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "宇都宮",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507099"
+ },
+ {
+  "date": "20270421",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "仙台",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "507101"
+ },
+ {
+  "date": "20270421",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "神戸",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507098"
+ },
+ {
+  "date": "20270423",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "熊本",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507907"
+ },
+ {
+  "date": "20270423",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "茨城",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507102"
+ },
+ {
+  "date": "20270423",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "川崎",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507103"
+ },
+ {
+  "date": "20270423",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "佐賀",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507105"
+ },
+ {
+  "date": "20270423",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "三遠",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "507104"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "徳島",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507903"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岡山",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507887"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "横浜EX",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507897"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "愛媛",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507901"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福岡",
+  "away": "熊本",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507908"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "静岡",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507889"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "東京Z",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507893"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "越谷",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507885"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "鹿児島",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507905"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "島根",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "507110"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "仙台",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507107"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "広島",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507111"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "京都",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507113"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "A東京",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507109"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "群馬",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507108"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "北海道",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507112"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "三河",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507114"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "宇都宮",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507106"
+ },
+ {
+  "date": "20270424",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "長崎",
+  "away": "三遠",
+  "venue": "ハピアリ",
+  "src": "bleague",
+  "id": "507126"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "FE名古屋",
+  "away": "徳島",
+  "venue": "クロコ",
+  "src": "bleague",
+  "id": "507904"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "山形",
+  "away": "岡山",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507888"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "新潟",
+  "away": "横浜EX",
+  "venue": "アオーレ",
+  "src": "bleague",
+  "id": "507898"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "埼玉",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507891"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福井",
+  "away": "愛媛",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507902"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "福島",
+  "away": "静岡",
+  "venue": "ボンズA",
+  "src": "bleague",
+  "id": "507890"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "立川",
+  "away": "東京Z",
+  "venue": "立川立飛",
+  "src": "bleague",
+  "id": "507894"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "青森",
+  "away": "越谷",
+  "venue": "調整中",
+  "src": "bleague",
+  "id": "507886"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "香川",
+  "away": "鹿児島",
+  "venue": "あなアリ",
+  "src": "bleague",
+  "id": "507906"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "茨城",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507116"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "島根",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "507121"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "千葉J",
+  "away": "仙台",
+  "venue": "ららアリ",
+  "src": "bleague",
+  "id": "507117"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "広島",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507122"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "京都",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507124"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "富山",
+  "away": "A東京",
+  "venue": "APアリ",
+  "src": "bleague",
+  "id": "507120"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "川崎",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507118"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "横浜BC",
+  "away": "群馬",
+  "venue": "横浜BT",
+  "src": "bleague",
+  "id": "507119"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "滋賀",
+  "away": "北海道",
+  "venue": "滋賀DH",
+  "src": "bleague",
+  "id": "507123"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "佐賀",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507127"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "神戸",
+  "away": "三河",
+  "venue": "Gアリ",
+  "src": "bleague",
+  "id": "507125"
+ },
+ {
+  "date": "20270425",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "宇都宮",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507115"
+ },
+ {
+  "date": "20270426",
+  "tipoff": "",
+  "league": "B.ONE",
+  "home": "東京U",
+  "away": "埼玉",
+  "venue": "有明M",
+  "src": "bleague",
+  "id": "507892"
+ },
+ {
+  "date": "20270427",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三河",
+  "away": "横浜BC",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507130"
+ },
+ {
+  "date": "20270427",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "富山",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507129"
+ },
+ {
+  "date": "20270427",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "仙台",
+  "away": "神戸",
+  "venue": "ゼビオ",
+  "src": "bleague",
+  "id": "507128"
+ },
+ {
+  "date": "20270428",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "大阪",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507135"
+ },
+ {
+  "date": "20270428",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "宇都宮",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507134"
+ },
+ {
+  "date": "20270428",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "琉球",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507131"
+ },
+ {
+  "date": "20270428",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "滋賀",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507133"
+ },
+ {
+  "date": "20270428",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "長崎",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "507132"
+ },
+ {
+  "date": "20270429",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "仙台",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507136"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "秋田",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507141"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "三河",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507147"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "信州",
+  "away": "千葉J",
+  "venue": "ホワイト",
+  "src": "bleague",
+  "id": "507143"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "京都",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "507137"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "名古屋D",
+  "away": "A東京",
+  "venue": "IGアリ",
+  "src": "bleague",
+  "id": "507144"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "宇都宮",
+  "away": "長崎",
+  "venue": "ブレアリ",
+  "src": "bleague",
+  "id": "507139"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "大阪",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "507145"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "富山",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "507146"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "東京SR",
+  "away": "滋賀",
+  "venue": "トヨタA",
+  "src": "bleague",
+  "id": "507142"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "川崎",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507140"
+ },
+ {
+  "date": "20270430",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "茨城",
+  "away": "神戸",
+  "venue": "ADみと",
+  "src": "bleague",
+  "id": "507138"
+ },
+ {
+  "date": "20270501",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "三遠",
+  "away": "横浜BC",
+  "venue": "豊橋",
+  "src": "bleague",
+  "id": "507148"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "A千葉",
+  "away": "宇都宮",
+  "venue": "ちばアリ",
+  "src": "bleague",
+  "id": "507152"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "佐賀",
+  "away": "滋賀",
+  "venue": "Sアリ",
+  "src": "bleague",
+  "id": "507157"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "北海道",
+  "away": "A東京",
+  "venue": "北海きた",
+  "src": "bleague",
+  "id": "507149"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "大阪",
+  "away": "神戸",
+  "venue": "おおきに",
+  "src": "bleague",
+  "id": "507154"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "島根",
+  "away": "信州",
+  "venue": "BNアリ",
+  "src": "bleague",
+  "id": "507155"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "川崎",
+  "away": "三河",
+  "venue": "とどろき",
+  "src": "bleague",
+  "id": "507153"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "広島",
+  "away": "名古屋D",
+  "venue": "グリアリ",
+  "src": "bleague",
+  "id": "507156"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "琉球",
+  "away": "仙台",
+  "venue": "沖アリ",
+  "src": "bleague",
+  "id": "507158"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "秋田",
+  "away": "長崎",
+  "venue": "CNA",
+  "src": "bleague",
+  "id": "507150"
+ },
+ {
+  "date": "20270502",
+  "tipoff": "",
+  "league": "B.PREMIER",
+  "home": "群馬",
+  "away": "千葉J",
+  "venue": "オプアリ",
+  "src": "bleague",
+  "id": "507151"
+ }
+]

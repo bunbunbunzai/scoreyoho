@@ -87,6 +87,13 @@ def test_daily_morn_steps(tmp_path):
         "scripts/check_runs.py --results --date 20261231", "scraper/jschedule.py"])
 
 
+def test_daily_morn_bleague_schedule_on_mon_thu(tmp_path):
+    """Bリーグ公式の日程（順位予報の残りの試合）は、月曜と木曜の朝だけ取り直す（一覧を40ページほど読むので毎日は取らない）。"""
+    for d in ("20261228", "20261231"):                       # 月曜・木曜
+        rc, calls = run_daily(tmp_path / d, "morn", d) if (tmp_path / d).mkdir() is None else (None, None)
+        assert rc == 0 and calls[-2:] == ["scraper/jschedule.py", "scraper/bschedule.py"]
+
+
 def test_daily_night_steps(tmp_path):
     assert run_daily(tmp_path, "night", "20261204") == (0, [
         "scraper/toto.py results --weeks 2", "scraper/bleague.py --league premier", "scraper/bleague.py --league one",

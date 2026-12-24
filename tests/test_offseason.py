@@ -100,7 +100,7 @@ def _t(site, path):
 
 def test_season_pages(site):
     t = _t(site, "/season/j1/")
-    assert "J1リーグ 2026/27 順位予報" in t and "10,000回" in t and "優勝" in t and "下位3チーム" in t
+    assert "J1リーグ 2026/27 順位予報" in t and "10,000回" in t and "優勝" in t and "降格圏（下位3）" in t
     assert 'class="pick-data"' in t and "/season.js?v=" in t and (site / "season.js").exists()
     assert 'href="/season/j1/"' in _t(site, "/season/") and 'href="/season/j2/"' in _t(site, "/season/")
     d = json.loads(re.search(r'class="pick-data">(.*?)</script>', t).group(1))

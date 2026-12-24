@@ -20,6 +20,7 @@ import characters
 import league_pages
 import preview_pages
 import season_pages
+import bseason_pages
 import week_pages
 import twins
 
@@ -245,12 +246,16 @@ def team_page(t: dict, data: dict) -> dict:
     ss = season_pages.team_summary(data, t["league"], name) if t["sport"] == "soccer" else None
     if ss:
         rows.insert(1, ("今の順位", f"{t['league']} {ss['n']}チーム中 {ss['rank']}位（勝点{ss['pts']}）"))
+    bs = bseason_pages.team_summary(data, t["league"], name) if t["sport"] == "basket" else None
+    if bs:
+        rows.insert(1, ("地区の順位", f"{t['league']} {bs['div']} {bs['rank']}位（{bs['w']}勝{bs['l']}敗）"))
     table = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rows)
     lp = league_pages.path_of(t["league"]) or season_pages.path_of(t["league"])
     league_link = (f'<a href="{lp}">{esc(t["league"])}の{"強さランキング" if t["sport"] == "basket" else "順位予報"}</a>' if lp else "")
-    season_html = (f'<section class="sec"><h2>シーズンの見通し</h2><p>{esc(ss["text"])}</p>'
-                   f'<p class="more"><a href="{season_pages.path_of(t["league"])}">{esc(t["league"])}の順位予報</a>'
-                   '<a href="/review/">シーズンの振り返り</a></p></section>' if ss and ss["text"] else "")
+    sx, spath = (ss, season_pages.path_of(t["league"])) if ss else (bs, bseason_pages.path_of(t["league"]))
+    season_html = (f'<section class="sec"><h2>シーズンの見通し</h2><p>{esc(sx["text"])}</p>'
+                   f'<p class="more"><a href="{spath}">{esc(t["league"])}の順位予報</a>'
+                   '<a href="/review/">シーズンの振り返り</a></p></section>' if sx and sx["text"] else "")
     dist = _margin_dist(t, data) if t["sport"] == "basket" else ""
     recent = (f'<ol class="rg">{"".join(f"<li>{esc(x)}</li>" for x in rec["recent"])}</ol>' if rec["recent"]
               else "<p>今季の試合の記録はまだ無い。</p>")
