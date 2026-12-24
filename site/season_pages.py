@@ -25,6 +25,23 @@ LEAGUES = {"J1リーグ": "j1", "J2リーグ": "j2", "J3リーグ": "j3"}
 SIMS = 10000                             # くり返す回数
 MAX_GOALS = 10
 MIN_DONE = 30                            # リーグの終わった試合がこれより少ないうちは、くり返しをしない（目安が当てにならない）
+# 順位の帯（Jリーグ規約 第19条〜第20条の2。2026-12-24 に Jリーグ規約・規程集 2026 で確かめた）。
+# (見出し, 上の順位, 下の順位)。下の順位が負の数なら下から数える（-3 は下から3チーム）。
+# J1：下位3チームがJ2へ降格。J2：上位2チームが自動昇格、3〜6位がJ1昇格プレーオフ、下位3チームがJ3へ降格。
+# J3：上位2チームが自動昇格、3〜6位がJ2昇格プレーオフ。最下位はJFLとの入れ替え（JFLの上位に入会を認められたクラブがいるときだけ）。
+# どれもクラブライセンスによる例外がある（ライセンスの無いクラブは昇格できず、その分の降格が減ることがある）。
+ZONES = {
+    "J1リーグ": [("優勝", 1, 1), ("3位以内", 1, 3), ("6位以内", 1, 6), ("降格圏（下位3）", -3, -1)],
+    "J2リーグ": [("優勝", 1, 1), ("自動昇格（2位以内）", 1, 2), ("昇格PO圏（3〜6位）", 3, 6), ("降格圏（下位3）", -3, -1)],
+    "J3リーグ": [("優勝", 1, 1), ("自動昇格（2位以内）", 1, 2), ("昇格PO圏（3〜6位）", 3, 6), ("最下位", -1, -1)],
+}
+RULE_NOTE = {
+    "J1リーグ": "J1は下位3チームがJ2へ降格する。",
+    "J2リーグ": "J2は上位2チームがJ1へ自動昇格し、3〜6位がJ1昇格プレーオフに出る（勝ったチームが昇格）。下位3チームはJ3へ降格する。",
+    "J3リーグ": "J3は上位2チームがJ2へ自動昇格し、3〜6位がJ2昇格プレーオフに出る。最下位は、JFLの上位に入会を認められたクラブがいるときだけ、入れ替えの対象になる。",
+}
+WORDS = {"J1リーグ": "優勝・上位・降格", "J2リーグ": "優勝・昇格・降格", "J3リーグ": "優勝・昇格・下位"}
+JLEAGUE_RULES_URL = "https://aboutj.jleague.jp/corporate/assets/pdf/regulation/archives/jleague_Terms_and_regulations_2026.pdf"
 JS_VER = "1"
 
 
@@ -182,8 +199,8 @@ def team_summary(data: dict, league: str, name: str) -> dict | None:
     text = ""
     if sim and name in sim["teams"]:
         s, t = sim["sims"], sim["teams"][name]
-        text = (f'残りの試合を{s:,}回くり返すと、優勝は{_pct(t["pos"][0], s)}、3位以内は{_pct(zone(sim, name, 1, 3), s)}、'
-                f'下位3チームは{_pct(zone(sim, name, sim["n"] - 2, sim["n"]), s)}。最終の勝点は平均{t["pts"]:.1f}。')
+        parts = "、".join(f'{label}は{_pct(zone(sim, name, lo, hi), s)}' for label, lo, hi in zones(league))
+        text = f'残りの試合を{s:,}回くり返すと、{parts}。最終の勝点は平均{t["pts"]:.1f}。'
     return {"rank": row["rank"], "n": len(table), "pts": row["pts"], "text": text}
 
 
@@ -193,7 +210,7 @@ def _pct(c: int, sims: int) -> str:
     p = c / sims * 100
     if p < 1:
         return "1%未満"
-    if p > 99 and c < sims:
+    if p > 99:                       # 1万回すべてでも「100%」とは書かない（起きると決まったわけではない）
         return "99%超"
     return f"{p:.0f}%"
 
@@ -204,8 +221,14 @@ def ranked(sim: dict) -> list[tuple[str, dict]]:
 
 
 def zone(sim: dict, team: str, lo: int, hi: int) -> int:
-    """順位が lo〜hi 位（1始まり）になった回数。"""
+    """順位が lo〜hi 位（1始まり）になった回数。負の数は下から数える（-3〜-1 は下位3チーム）。"""
+    n = sim["n"]
+    lo, hi = (n + 1 + lo if lo < 0 else lo), (n + 1 + hi if hi < 0 else hi)
     return sum(sim["teams"][team]["pos"][lo - 1:hi])
+
+
+def zones(league: str) -> list[tuple[str, int, int]]:
+    return ZONES.get(league, ZONES["J1リーグ"])
 
 
 def _likely(pos: list[int]) -> int:
@@ -236,18 +259,21 @@ def league_section(league: str, data: dict, team_path=None) -> dict | None:
         rk = ranked(sim)
         s = sim["sims"]
         cur = {r["name"]: r["rank"] for r in table}
+        zs = zones(league)
         rows = "".join(
             f'<tr><td class="num">{i + 1}</td><td>{_team_link(name, team_path)}</td><td class="num">{cur.get(name, "—")}</td>'
-            f'<td class="num">{t["pts"]:.1f}</td><td class="num">{_pct(t["pos"][0], s)}</td><td class="num">{_pct(zone(sim, name, 1, 3), s)}</td>'
-            f'<td class="num">{_pct(zone(sim, name, 1, 6), s)}</td><td class="num">{_pct(zone(sim, name, sim["n"] - 2, sim["n"]), s)}</td>'
-            f'<td class="num">{_likely(t["pos"])}位</td></tr>' for i, (name, t) in enumerate(rk))
+            f'<td class="num">{t["pts"]:.1f}</td>'
+            + "".join(f'<td class="num">{_pct(zone(sim, name, lo, hi), s)}</td>' for _, lo, hi in zs)
+            + f'<td class="num">{_likely(t["pos"])}位</td></tr>' for i, (name, t) in enumerate(rk))
+        zhead = "".join(f'<th class="num">{esc(label)}</th>' for label, _, _ in zs)
         top = rk[0]
         lead = (f'{league}は残り{sim["left"]}試合。いちばん優勝に近いのは{top[0]}で、{s:,}回くり返したうち{_pct(top[1]["pos"][0], s)}で優勝した'
                 f'（今は{cur.get(top[0])}位・勝点{next(r["pts"] for r in table if r["name"] == top[0])}）。')
         sim_html = (f'<h3 class="sub">最終順位の確率（残り{sim["left"]}試合を{s:,}回くり返した）</h3><p>{esc(lead)}</p>'
                     '<div class="scroll"><table class="tbl season"><thead><tr><th class="num">予想</th><th>チーム</th><th class="num">今の順位</th>'
-                    '<th class="num">最終の勝点（平均）</th><th class="num">優勝</th><th class="num">3位以内</th><th class="num">6位以内</th>'
-                    f'<th class="num">下位3チーム</th><th class="num">いちばん多い順位</th></tr></thead><tbody>{rows}</tbody></table></div>')
+                    f'<th class="num">最終の勝点（平均）</th>{zhead}<th class="num">いちばん多い順位</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                    f'<p class="note">{esc(RULE_NOTE.get(league, ""))}昇格・降格には、クラブライセンスによる例外がある。'
+                    '「—」は、くり返しの中で一度も起きなかったこと（起きないと決まったわけではない）。</p>')
     else:
         sim_html = "<p>終わった試合がまだ少ないので、最終順位の確率は、試合がたまってから出す。</p>"
     return {"table": table, "sim": sim, "lead": lead,
@@ -275,7 +301,9 @@ HOW = ('<section class="sec"><h2>この確率の出し方</h2><ul>'
        'その見込みでスコアを抽選して、残りの全試合を1シーズン分くり返す。</li>'
        '<li>順位は勝点、得失点差、総得点の順に決めた（それでも並んだときは抽選）。</li>'
        '<li>けが人・移籍・監督の交代は入っていない。かわりに、くり返しの1回ごとに、チームの強さを少しずつ上下に揺らしている（残りの期間に調子が変わる分。揺らす幅は、今季の10〜12月の時点から出した予報が、その後の結果と合うように決めた）。</li>'
-       '<li>くじ（WINNER）の対象は1試合ごとの結果で、この順位予報は、くじの予想ではない。</li></ul>'
+       '<li>昇格・降格の枠は、Jリーグ規約（第19条〜第20条の2）による。くわしくは'
+       + sitekit.out_link(JLEAGUE_RULES_URL, "Jリーグ規約・規程集", "jleague", "season") + 'で確かめてほしい。</li>'
+       '<li>くじ（WINNER）の対象は1試合ごとの結果で、この順位予報は、くじの予想ではない。19歳未満の方はスポーツくじを購入できない。</li></ul>'
        '<p class="more"><a href="/about/">予報の方法</a><a href="/review/">シーズンの振り返り</a><a href="/data/">点差とスコアの出方</a></p></section>')
 
 
@@ -288,38 +316,52 @@ def league_page(league: str, data: dict, team_path=None) -> dict | None:
     resume = sitekit.soccer_break(data["games"], data["now"])
     brk = (f'<p class="note">Jリーグは冬の中断中です。再開は{sitekit.fmt_md(resume)}から。</p>' if resume else "")
     others = "".join(f'<a href="{path_of(lg)}">{esc(lg)}の順位予報</a>' for lg in LEAGUES if lg != league)
-    body = (f'<h1>{esc(league)} {SEASON} 順位予報：優勝・上位・下位の確率</h1>'
-            f'<p class="lead">{esc(league)}の今の順位表と、残りの試合を{SIMS:,}回くり返して出した最終順位の確率。'
+    body = (f'<h1>{esc(league)} {SEASON} 順位予報：{WORDS.get(league, '優勝・上位・下位')}の確率</h1>'
+            f'<p class="lead">{esc(league)}の今の順位表と、残りの試合を{SIMS:,}回くり返して出した最終順位（優勝・昇格・降格の圏内）の確率。'
             f'{esc(sec["lead"])}毎日、新しい結果を入れて計算し直す。</p>{brk}'
             f'<section class="sec"><h2>順位表と最終順位の確率</h2>{sec["html"]}</section>{pick}{HOW}'
-            f'{sitekit.share_html(path, f"{league} {SEASON} 順位予報（優勝・上位・下位の確率）", "season")}'
+            f'{sitekit.share_html(path, f"{league} {SEASON} 順位予報（{WORDS.get(league, '優勝・上位・下位')}の確率）", "season")}'
             f'<p class="more">{others}<a href="/season/">順位予報の一覧</a></p>')
-    return {"path": path, "title": f"{league} {SEASON} 順位予想：優勝・上位・下位の確率（毎日更新）｜{config.SITE_NAME}",
-            "desc": f"{league} {SEASON}シーズンの順位予想。今の順位表と、残りの試合を{SIMS:,}回くり返して出した優勝・3位以内・6位以内・下位3チームの確率。{sec['lead']}",
+    return {"path": path, "title": f"{league} {SEASON} 順位予想：{WORDS.get(league, '優勝・上位・下位')}の確率（毎日更新）｜{config.SITE_NAME}",
+            "desc": f"{league} {SEASON}シーズンの順位予想。今の順位表と、残りの試合を{SIMS:,}回くり返して出した{'・'.join(z[0] for z in zones(league))}の確率。{sec['lead']}",
             "body": body, "crumbs": [("順位予報", "/season/"), (league, path)], "banner": "", "ld": []}
 
 
-def index_page(data: dict, pages: list[dict], leads: dict[str, str]) -> dict:
+def index_page(data: dict, pages: list[dict], leads: dict[str, str], bleads: dict[str, str] | None = None) -> dict:
     items = "".join(f'<li><a href="{path_of(lg)}">{esc(lg)} {SEASON} 順位予報</a><span class="lr">{esc(leads.get(lg, ""))}</span></li>'
                     for lg in LEAGUES if any(p["path"] == path_of(lg) for p in pages))
     body = ('<h1>順位予報（シーズンの最終順位の確率）</h1>'
             '<p class="lead">試合の予報と同じ「データからの目安」で残りの試合を何千回もくり返し、最終順位の確率を出した。'
             '中断中やシーズンの合間にも、毎日の結果を入れて更新する。</p>'
             f'<section class="sec"><h2>Jリーグ</h2><ol class="daylist">{items or "<li>試合の記録がたまると、ここに出す。</li>"}</ol></section>'
-            '<section class="sec"><h2>Bリーグ</h2><p>Bリーグは対戦の数がチームごとに違うので、残りの日程を取り込んでから順位予報を出す。'
-            '今のところは<a href="/league/b-premier/">B.PREMIERの強さランキング</a>と<a href="/league/b-one/">B.ONEの強さランキング</a>で、'
-            '予報の式が見ているチームの強さを毎日出している。</p></section>'
+            f'<section class="sec"><h2>Bリーグ</h2>{_b_html(bleads or {})}</section>'
             '<p class="more"><a href="/review/">シーズンの振り返り</a><a href="/teams/">チームの一覧</a><a href="/calendar/">くじのある時期</a></p>')
-    return {"path": "/season/", "title": f"順位予想：Jリーグ（J1・J2・J3）{SEASON}の優勝・上位・下位の確率｜{config.SITE_NAME}",
-            "desc": f"Jリーグ（J1・J2・J3）{SEASON}シーズンの順位予想。残りの試合をくり返して出した、優勝・上位・下位の確率を毎日更新。",
+    title = "順位予想：Jリーグ（J1・J2・J3）とBリーグの優勝・昇格・プレーオフの確率" if bleads else f"順位予想：Jリーグ（J1・J2・J3）{SEASON}の優勝・上位・下位の確率"
+    desc = ("Jリーグ（J1・J2・J3）とBリーグ（B.PREMIER・B.ONE）の順位予想。残りの試合をくり返して出した、優勝・昇格・降格・プレーオフ出場の確率を毎日更新。"
+            if bleads else f"Jリーグ（J1・J2・J3）{SEASON}シーズンの順位予想。残りの試合をくり返して出した、優勝・上位・下位の確率を毎日更新。")
+    return {"path": "/season/", "title": f"{title}｜{config.SITE_NAME}",
+            "desc": desc,
             "body": body, "crumbs": [("順位予報", "/season/")], "banner": "", "ld": []}
 
 
-def pages(data: dict, team_path=None) -> list[dict]:
+def _b_html(bleads: dict[str, str]) -> str:
+    """一覧のページのBリーグの欄。くり返しのできたリーグは順位予報へ、まだのときは強さランキングへ案内する。"""
+    if not bleads:
+        return ('<p>Bリーグは対戦の数がチームごとに違うので、残りの日程を取り込んでから順位予報を出す。'
+                '今のところは<a href="/league/b-premier/">B.PREMIERの強さランキング</a>と<a href="/league/b-one/">B.ONEの強さランキング</a>で、'
+                '予報の式が見ているチームの強さを毎日出している。</p>')
+    slugs = {"B.PREMIER": "b-premier", "B.ONE": "b-one"}
+    items = "".join(f'<li><a href="/season/{slugs[lg]}/">{esc(lg)} 2026-27 順位予報</a><span class="lr">{esc(t)}</span></li>'
+                    for lg, t in bleads.items() if lg in slugs)
+    return (f'<ol class="daylist">{items}</ol><p class="note">Bリーグは2026-27季から成績による昇格・降格が無いので、'
+            '地区1位・プレーオフ出場・プレーオフ優勝の確率を出している。</p>')
+
+
+def pages(data: dict, team_path=None, bleads: dict[str, str] | None = None) -> list[dict]:
     out, leads = [], {}
     for lg in LEAGUES:
         p = league_page(lg, data, team_path)
         if p:
             out.append(p)
             leads[lg] = p["desc"].split("確率。", 1)[-1]
-    return [index_page(data, out, leads)] + out
+    return [index_page(data, out, leads, bleads)] + out
