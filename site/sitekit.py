@@ -209,6 +209,22 @@ def sports_word(games: list[dict]) -> str:
     return "・".join(words)
 
 
+def margin_pts(mu: float) -> int:
+    """点差の見込みを、文に出す整数の点に（四捨五入。どのページの文でも同じ丸め方にする）。0 は「ほぼ五分」。"""
+    return int(abs(float(mu)) + 0.5)
+
+
+def outlook_short(game: dict, pred: dict) -> str:
+    """一覧に出す見込みの短い文：バスケは「点差の見込み 宇都宮 +7」、サッカーは「得点の見込み 1.4-1.2」。無ければ空。
+    ◎は多くの試合で同じ帯（10～14点差）になるので、試合ごとの違いが分かるように添える。"""
+    if is_soccer(game) or is_soccer(pred):
+        return f"得点の見込み {pred['lh']:.1f}-{pred['la']:.1f}" if pred.get("lh") is not None and pred.get("la") is not None else ""
+    if pred.get("mu") is None:
+        return ""
+    pts = margin_pts(pred["mu"])
+    return f"点差の見込み {game['home'] if pred['mu'] > 0 else game['away']} +{pts}" if pts else "点差の見込み ほぼ五分"
+
+
 def pick_text(game: dict, pred: dict) -> str:
     """予報の見込みを1文で。バスケは「琉球が12点ほど上回る見込み。」、サッカーは「得点の見込みは G大阪 1.4、浦和 1.2。」。"""
     if is_soccer(game) or is_soccer(pred):
@@ -218,7 +234,7 @@ def pick_text(game: dict, pred: dict) -> str:
     mu = pred.get("mu")
     if mu is None:
         return ""
-    pts = int(abs(mu) + 0.5)
+    pts = margin_pts(mu)
     if pts < 1:
         return "ほぼ五分の見込み。"
     return f"{game['home'] if mu > 0 else game['away']}が{pts}点ほど上回る見込み。"
@@ -276,6 +292,11 @@ def next_day(games_by_date: dict[str, list[dict]], now: datetime) -> str | None:
 def forecast_days(games: dict, preds: dict) -> list[str]:
     """予報を1つでも出した日（YYYYMMDD）。古い順。"""
     return sorted(d for d, gs in games.items() if any(gid in preds for gid in gs))
+
+
+def upcoming_days(games: dict, now: datetime) -> list[str]:
+    """締切前の試合がある日（YYYYMMDD）。古い順。"""
+    return sorted(d for d, gs in games.items() if any(not deadline_passed(g, now) for g in gs.values()))
 
 
 def day_word(date: str, now: datetime) -> str:
@@ -394,8 +415,9 @@ def review_line(game: dict, pred: dict | None, row: dict | None, options: list[d
     else:
         h, a = win_pct(pred, options)
         mu = float(pred.get("mu", 0))
-        fav = home if mu >= 0 else away
-        head = f"予報は、{fav}が{abs(mu):.0f}点ほど上回る見込みで、勝つ確率は{home} {h}%・{away} {a}%だった。"
+        pts = margin_pts(mu)
+        look = f"{home if mu > 0 else away}が{pts}点ほど上回る見込みで" if pts else "ほぼ五分の見込みで"
+        head = f"予報は、{look}、勝つ確率は{home} {h}%・{away} {a}%だった。"
         what = f"実際は{row.get('home_score')}-{row.get('away_score')}（{row.get('label', '')}）。"
         kind = f"この点差は、{len(probs)}通りのうち{_nth(rank)}と見ていた（{p}%）。"
     return head + what + kind

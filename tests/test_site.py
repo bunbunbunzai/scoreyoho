@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,6 +13,7 @@ import pytest
 import build
 import preview_pages
 import config
+import forecast
 import sitekit
 from common import JST
 from samples import GAME, OPTS
@@ -114,7 +116,9 @@ def test_game_page_cancelled(site):
 
 def test_day_page_no_forecast(site):
     assert "予報なし" in (site / "day/20261204/index.html").read_text()
-    assert not (site / "game/0440-53").exists()
+    t = (site / "game/0440-53/index.html").read_text()              # 予報の出ないまま締切を過ぎた試合：ページは残し、検索からは外す（監査 L6）
+    assert "締切までに出せなかった" in t and 'name="robots" content="noindex"' in t and "21時台" not in t and "で買えます" not in t
+    assert "/game/0440-53/" not in (site / "sitemap.xml").read_text()
 
 
 def test_no_odds_or_votes_shown(site):         # fixtures の odds に入れた 26.1 と、投票率の「44 %」
@@ -371,18 +375,18 @@ def test_top_without_forecast_has_no_win_pct():
 
 def test_titles_use_yosou(site):
     game = (site / "game/0440-51/index.html").read_text()
-    assert "<title>横浜BC 対 島根の予想（12月4日・B.PREMIER）点差の確率｜スコア予報</title>" in game
+    assert "<title>横浜ビー・コルセアーズ 対 島根スサノオマジックの予想と結果 80-78（12月4日・B.PREMIER）｜スコア予報</title>" in game
     assert "<h2>スコア予報</h2>" in game                      # 見出しは「予報」のまま
     day = (site / "day/20261204/index.html").read_text()
-    assert "<title>12月4日のBリーグ予想（全3試合）｜スコア予報</title>" in day and "全3試合のAI予想と結果。" in day
+    assert "<title>2026年12月4日のBリーグ予想（全3試合）｜スコア予報</title>" in day and "全3試合のAI予想と結果。" in day
     assert "<title>スコア予報｜Bリーグ全試合の点差をAIが予想</title>" in (site / "index.html").read_text()
-    assert "<title>横浜BC 対 島根の予想（12月4日・B.PREMIER）点差の確率</title>" in (site / "feed.xml").read_text()
+    assert "<title>横浜ビー・コルセアーズ 対 島根スサノオマジックの予想（12月4日・B.PREMIER）点差の確率</title>" in (site / "feed.xml").read_text()
 
 
 def test_game_description_has_win_pct(site):
     t = (site / "game/0440-51/index.html").read_text()
     d = re.search(r'<meta name="description" content="([^"]*)"', t).group(1)
-    assert d == "12月4日 19:05、B.PREMIER 横浜BC vs 島根のAI予想。勝つ確率は横浜BC 59%・島根 41%。いちばん起きやすい点差は「横浜BC勝利1～3点差」（12%）。"
+    assert d == "12月4日 19:05、B.PREMIER 横浜BC vs 島根のAI予想と結果。結果は80-78（横浜BC勝利1～3点差）。予想では、横浜BCが3点ほど上回る見込み。勝つ確率は横浜BC 59%・島根 41%。いちばん起きやすい点差は「横浜BC勝利1～3点差」（12%）。"
 
 
 def test_game_page_recent_games(site):            # fixtures の bleague：横浜BC と島根の11月の5試合
@@ -583,9 +587,9 @@ def _play(site, gid):
 
 
 def test_play_section_on_game_pages(site):
-    """試合シミュレーションの欄：「1万回」の欄のすぐ下に、抽選の材料（予報と同じ mu・sigma・16通り・◎〇▲）を埋め込む。"""
+    """試合シミュレーションの欄：「見立て」と「1万回」の欄の下に、抽選の材料（予報と同じ mu・sigma・16通り・◎〇▲）を埋め込む。"""
     h = (site / "game/0440-51/index.html").read_text(encoding="utf-8")
-    assert h.index("この試合を1万回くり返したら") < h.index('class="sec play"') < h.index("<h2>見立て</h2>")
+    assert h.index("<h2>見立て</h2>") < h.index("この試合を1万回くり返したら") < h.index('class="sec play"')
     d = _play(site, "0440-51")
     pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
     assert (d["mu"], d["sigma"]) == (pred["mu"], pred["sigma"]) and [b["p"] for b in d["bands"]] == pred["probs"]
@@ -745,6 +749,46 @@ def test_days_page_month_headings_cross_the_year():
     h = build.days_body(["20261231", "20270102"], data)
     assert 0 < h.index("<h2>2027年1月</h2>") < h.index("<h2>2026年12月</h2>")
     assert 0 < h.index('href="/day/20270102/"') < h.index('href="/day/20261231/"')
+
+
+def test_days_ahead_are_reachable_and_indexed(tmp_path, monkeypatch):
+    """次の試合日より先の日にも、トップと日付の一覧から行ける。仮の予報がある日のページは検索に載せる（監査 サイト2）。"""
+    root = tmp_path / "root"
+    shutil.copytree(FIX, root)
+    games = root / "data/winner/games"
+    for d in ("20261212", "20261213"):
+        g = dict(GAME, gid=f"0445-{d[-2:]}", date=d, deadline=f"{d[:4]}-{d[4:6]}-{d[6:]}T18:55:00+09:00")
+        (games / f"{d}.json").write_text(json.dumps({g["gid"]: g}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setenv("NOW_JST", "2026-12-10T09:00")
+    out = tmp_path / "out"
+    assert build.main(root, out) == 0
+    top = (out / "index.html").read_text(encoding="utf-8")
+    sec = re.search(r"<h2>このあとの試合</h2>.*?</section>", top, re.S).group(0)
+    assert 'href="/day/20261213/"' in sec and 'href="/day/20261212/"' not in sec and "仮の予報" in sec
+    assert re.search(r"<h2>これからの試合</h2>.*?/day/20261212/.*?/day/20261213/", (out / "days/index.html").read_text(encoding="utf-8"), re.S)
+    day = (out / "day/20261213/index.html").read_text(encoding="utf-8")
+    assert 'content="noindex"' not in day and "/day/20261213/" in (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert re.search(r'<meta name="description" content="[^"]*勝つ確率は、横浜BC \d+%・島根 \d+%。', day)
+
+
+def test_margin_words_round_the_same_way():
+    """見込みの点は、どの文でも同じ丸め方（監査 L1。4.5 が「5点」と「4点」に分かれていた）。"""
+    g = {"home": "A", "away": "B"}
+    assert sitekit.pick_text(g, {"mu": 4.5}) == "Aが5点ほど上回る見込み。" and sitekit.outlook_short(g, {"mu": -4.5}) == "点差の見込み B +5"
+    assert sitekit.outlook_short(g, {"mu": 0.3}) == "点差の見込み ほぼ五分"
+    row = {"status": "当せん", "win_no": 1, "home_score": 80, "away_score": 78, "label": "x"}
+    p = dict(forecast.finalize({"mu": 4.5, "sigma": 14.0}, OPTS))
+    assert "Aが5点ほど" in sitekit.review_line(g, p, row, OPTS)
+    assert "ほぼ五分の見込みで" in sitekit.review_line(g, dict(p, mu=0.3), row, OPTS)
+
+
+def test_broken_forecast_does_not_stop_the_site(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    shutil.copytree(FIX, root)
+    (root / "predictions/20261204/0440-51.json").write_text('{"gid": "0440-51", "ma', encoding="utf-8")
+    monkeypatch.setenv("NOW_JST", "2026-12-06T09:00")
+    data = build.load(root)
+    assert "0440-51" not in data["preds"] and data["preds"]
 
 
 def test_day_page_links_to_previous_and_next_day(site):

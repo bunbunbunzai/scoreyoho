@@ -271,8 +271,14 @@ def team_page(t: dict, data: dict) -> dict:
             f'<section class="sec"><h2>{esc(t["league"])}のほかのチーム</h2><p class="teamlinks">{mates_html}</p>'
             f'<p class="more">{league_link}<a href="/teams/">チームの一覧</a><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a></p></section>')
     nxt_text = f"次の試合は{_md(nxt[0]['date'])}の{nxt[0]['away'] if nxt[0]['home'] == name else nxt[0]['home']}戦。" if nxt else ""
+    place = (f"いまの順位は{ss['n']}チーム中{ss['rank']}位。" if ss else f"順位は{bs['div']}{bs['rank']}位。" if bs else "")
+    if t["sport"] == "soccer":
+        res = ["勝" if g["gf"] > g["ga"] else "分" if g["gf"] == g["ga"] else "敗" for g in sform.team_games(data["shist"], name, _before(data))[:5]]
+    else:
+        res = ["勝" if g["margin"] > 0 else "敗" for g in form.team_games(data["bgames"].get(t["league"], []), name, _before(data))[:5]]
+    last5 = f"直近5試合は{''.join(f'{res.count(w)}{w}' for w in '勝分敗' if w in res)}。" if len(res) == 5 else ""
     return {"path": t["path"], "title": f"{disp}の試合予想と今季の成績（{t['league']}）｜{config.SITE_NAME}",
-            "desc": f"{disp}（{t['league']}）の試合のAI予想と結果。{record}{nxt_text}",
+            "desc": f"{disp}（{t['league']}）の試合のAI予想と結果。{record}{place}{last5}{nxt_text}",
             "body": body, "crumbs": [("チームの一覧", "/teams/"), (disp, t["path"])],
             "banner": "team-soccer" if t["sport"] == "soccer" else "team-basket",
             "ld": [{"@type": "SportsTeam", "name": disp, "alternateName": name, "sport": "Soccer" if t["sport"] == "soccer" else "Basketball",

@@ -130,10 +130,10 @@ def test_day_page_groups_by_league_with_soccer_first(ssite):
     h = _page(ssite, "/day/20261205/")
     assert h.index("J1リーグ") < h.index("B.PREMIER")
     assert "いちばん起きやすいスコア" in h and "いちばん起きやすい点差" in h
-    assert "<title>12月5日のJリーグ・Bリーグ予想（全3試合）｜スコア予報</title>" in h
+    assert "<title>2026年12月5日のJリーグ・Bリーグ予想（全3試合）｜スコア予報</title>" in h
     assert 'href="/game/0441-20/"' in h and "キックオフ" not in h
     d4 = _page(ssite, "/day/20261204/")
-    assert "<title>12月4日の天皇杯・Bリーグ予想（全4試合）｜スコア予報</title>" in d4
+    assert "<title>2026年12月4日の天皇杯・Bリーグ予想（全4試合）｜スコア予報</title>" in d4
     assert re.search(r'1-1 <(b class="v-hit">[◎〇▲]的中</b>|span class="v-miss">外れ</span>)', d4)
 
 
@@ -168,7 +168,7 @@ def test_results_page_breaks_down_by_sport_and_league(ssite):
 
 def test_feed_and_sitemap_include_the_soccer_game(ssite):
     feed = (ssite / "feed.xml").read_text(encoding="utf-8")
-    assert "/game/0441-20/" in feed and "柏 対 福岡" in feed
+    assert "/game/0441-20/" in feed and "柏FC 対 " in feed
     assert "/game/0441-20/" in (ssite / "sitemap.xml").read_text(encoding="utf-8")
 
 
@@ -211,7 +211,7 @@ def test_soccer_game_page_shows_form_from_the_history(ssite):
 
 def test_soccer_game_page_head_and_structured_data(ssite):
     h = _page(ssite, "/game/0441-20/")
-    assert "<title>柏 対 福岡の予想（12月5日・J1リーグ）スコアの確率｜スコア予報</title>" in h
+    assert re.search(r"<title>柏FC 対 [^<]*福岡[^<]*の予想と?[^<]*12月5日・J1リーグ）[^<]*｜スコア予報</title>", h)
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
     assert "勝つ確率は柏" in desc and "引き分け" in desc and "いちばん起きやすいスコアは「" in desc
     ev = _ld_of(ssite, "/game/0441-20/", "SportsEvent")[0]

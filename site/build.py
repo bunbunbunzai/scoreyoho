@@ -195,15 +195,17 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
+<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
 <script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
 </head><body>
+<a class="skip" href="#main">本文へ</a>
 <header class="site-head"><div class="wrap head-in">
 <a class="brand" href="/">{MARK_SVG}<span>{esc(config.SITE_NAME)}</span></a>
 <span class="brand-sub">{esc(config.HEADER_SUB)}</span>
 <nav class="site-nav" aria-label="メイン"><a href="/">今日の予報</a><a href="/results/">予報の答え合わせ</a><a href="/teams/">チーム</a><a href="/about/">予報の方法</a>{_vs_nav()}</nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 {body}
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -524,6 +526,30 @@ def buy_box(g: dict, row: dict | None, passed: bool) -> str:
             f'<div class="bb-after" hidden>{closed}</div></aside>')
 
 
+def full_names(g: dict, data: dict) -> dict[str, str]:
+    """両チームの正式名。くじの詳細を取るまで試合の記録に無いので、無ければチームの台帳（前の試合で分かった名前）から引く。"""
+    return {side: g.get(f"{side}_full") or entry_pages.full_name(data, g, side) for side in ("home", "away")}
+
+
+def match_h1(g: dict, data: dict) -> str:
+    """試合ページの見出し：くじの表記の対戦と、その下に小さく正式名（正式名で探す人にも、見出しで試合が分かるように）。"""
+    full = full_names(g, data)
+    return (f'<h1 class="match"><span class="t-home">{esc(g["home"])}</span><span class="vs">vs</span><span class="t-away">{esc(g["away"])}</span>'
+            f'<span class="fullnames">{esc(full["home"])}（ホーム）対 {esc(full["away"])}（アウェイ）</span></h1>')
+
+
+def _result_words(row: dict | None) -> tuple[str, str]:
+    """結果の出た試合の（題名に入れるスコア, 説明の先頭に置く文）。スコアの無いもの（結果待ち・不成立・特払い）は、題名は空。"""
+    if not row:
+        return "", ""
+    if row.get("status") == "不成立":
+        return "", "この試合は中止（くじは不成立）。"
+    if row.get("status") != "当せん":
+        return "", ""
+    s = f"{row['home_score']}-{row['away_score']}"
+    return s, f"結果は{s}（{sitekit.won_text(row)}）。"
+
+
 def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
@@ -545,8 +571,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
         form_html = _form_table(g, data) + recent_html(g, data["bgames"].get(g["league"], []))
     body = f"""<article class="game">
 <p class="crumb"><a href="/">トップ</a> › <a href="/day/{g['date']}/">{esc(sitekit.fmt_md(g['date']))}の試合</a>・{esc(league)}</p>
-<h1 class="match"><span class="t-home">{esc(g['home'])}</span><span class="vs">vs</span><span class="t-away">{esc(g['away'])}</span></h1>
-<p class="fullnames">{esc(g.get('home_full') or g['home'])}（ホーム）対 {esc(g.get('away_full') or g['away'])}（アウェイ）</p>
+{match_h1(g, data)}
 <p class="lead">{esc(sitekit.lead_text(g, pred, opts))}</p>
 {result_html if row else ""}
 <section class="sec"><h2>スコア予報</h2>
@@ -556,8 +581,8 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 {table_html}
 {buy_box(g, row, passed)}
 </section>
-{extra_html}
 <section class="sec"><h2>見立て</h2><p>{esc(pred.get('summary', ''))}{made}</p><ul class="points">{pts}</ul></section>
+{extra_html}
 <section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
 <section class="sec"><h2>予報の更新</h2><ol class="updates">{ups}</ol></section>
 {"" if row else result_html}
@@ -566,12 +591,13 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game")}）で買えます。締切は試合開始の10分前（ネット購入）です。</p>
 <p>{sitekit.pr_link(config.TOTO_AFF_URL, "楽天toto", "game")}でも、ネットで買えます（利用登録は無料。19歳未満の方は買えません）。</p></aside>
 </article>"""
-    title = f"{game_title(g)}｜{config.SITE_NAME}"
+    score_text, result_text = _result_words(row)
+    title = f"{game_title(g, data, score_text)}｜{config.SITE_NAME}"
     h, a = sitekit.win_pct(pred, opts)
     no = pred["marks"]["◎"]
     draw = f"・引き分け {sitekit.draw_pct(pred)}%" if soc else ""
-    desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}のAI予想。"
-            f"勝つ確率は{g['home']} {h}%{draw}・{g['away']} {a}%。"
+    desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}{'のAI予想と結果。' if score_text else 'のAI予想。'}"
+            f"{result_text}{'予想では、' if score_text else ''}{sitekit.pick_text(g, pred)}勝つ確率は{g['home']} {h}%{draw}・{g['away']} {a}%。"
             f"いちばん起きやすい{'スコア' if soc else '点差'}は「{sitekit.olabel(pred, no, opts, g['home'], g['away'])}」（{pred['probs'][no - 1]}%）。")
     path = f"/game/{g['gid']}/"
     url = f"{config.BASE_URL}{path}"
@@ -602,7 +628,7 @@ def _early_html(g: dict, data: dict) -> str:
         line = f'{esc(fav)}が勝つ確率は{fp}%、引き分けは{d}%。'
     else:
         mu = pred.get("mu", 0)
-        line = f'{esc(fav)}が勝つ確率は{fp}%。点差の見込みは{esc(fav)}の{abs(mu):.0f}点差前後。' if abs(mu) >= 1.5 else f'ほぼ互角（{esc(fav)} {fp}%）。点差の見込みは3点差以内。'
+        line = f'{esc(fav)}が勝つ確率は{fp}%。点差の見込みは{esc(fav)}の{sitekit.margin_pts(mu)}点差前後。' if abs(mu) >= 1.5 else f'ほぼ互角（{esc(fav)} {fp}%）。点差の見込みは3点差以内。'
     upd = data["now"].strftime("%-m/%-d %-H:%M")
     return (f'<section class="sec"><h2>スコア予報 <span class="early-tag">仮</span></h2>'
             f'<p class="early-lead">{line}</p>{bar}'
@@ -613,7 +639,7 @@ def _early_html(g: dict, data: dict) -> str:
 
 def build_game_wait(g: dict, data: dict) -> None:
     """予報の出る前の試合ページ（対戦・日時・両チームの調子）。検索に早く載るように、対戦が決まった時点で出す。
-    前日の夜に予報が出ると、同じ住所が予報つきのページ（build_game）に変わる。"""
+    前日の夜に予報が出ると、同じ住所が予報つきのページ（build_game）に変わる。予報の出ないまま締切を過ぎたら、そう書いて検索から外す。"""
     league = g["league"] + (f" {g['section']}" if g.get("section") else "")
     soc = sitekit.is_soccer(g)
     if soc:
@@ -622,25 +648,29 @@ def build_game_wait(g: dict, data: dict) -> None:
         form_html = _form_table(g, data) + recent_html(g, data["bgames"].get(g["league"], []))
     md = sitekit.fmt_md(g["date"])
     venue = f"、{g['venue']}" if g.get("venue") else ""
-    # 正式なチーム名は、くじの詳細を取るまで試合の記録に無いので、チームの台帳（前の試合で分かった名前）から引く
-    full = {side: g.get(f"{side}_full") or entry_pages.full_name(data, g, side) for side in ("home", "away")}
-    early = preview_pages.early(g, data)
+    full = full_names(g, data)
+    passed = sitekit.deadline_passed(g, data["now"])
+    early = None if passed else preview_pages.early(g, data)
+    buy = "" if passed else (
+        f'<aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game-wait")}）で買えます。'
+        '締切は試合開始の10分前（ネット購入）です。19歳未満の方は買えません。</p></aside>')
     body = f"""<article class="game">
 <p class="crumb"><a href="/">トップ</a> › <a href="/day/{g['date']}/">{esc(md)}の試合</a>・{esc(league)}</p>
-<h1 class="match"><span class="t-home">{esc(g['home'])}</span><span class="vs">vs</span><span class="t-away">{esc(g['away'])}</span></h1>
-<p class="fullnames">{esc(full["home"])}（ホーム）対 {esc(full["away"])}（アウェイ）</p>
+{match_h1(g, data)}
 <p class="lead">{esc(md)} {esc(g['tipoff'])}開始{esc(venue)}。{esc(league)}。</p>
-{_early_html(g, data)}
+{_none_html(g) if passed else _early_html(g, data)}
 <section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
-<aside class="buy"><p>くじは公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "game-wait")}）で買えます。締切は試合開始の10分前（ネット購入）です。19歳未満の方は買えません。</p></aside>
+{buy}
 </article>"""
-    title = f"{game_title(g)}｜{config.SITE_NAME}"
+    title = f"{game_title(g, data)}｜{config.SITE_NAME}"
     what = "スコア" if soc else "点差"
     if early:
         h, a = sitekit.win_pct(early, data["options"])
         draw = f"・引き分け {sitekit.draw_pct(early)}%" if soc else ""
         desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}。"
                 f"勝つ確率の仮の予想は{g['home']} {h}%{draw}・{g['away']} {a}%。{what}ごとの確率と◎〇▲は前日の夜に出る。")
+    elif passed:
+        desc = f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}。この試合の予報は出せなかった。"
     else:
         desc = (f"{sitekit.fmt_md_plain(g['date'])} {g['tipoff']}、{league} {g['home']} vs {g['away']}。両チームの今季の成績と直近の試合。"
                 f"AIの予想（勝つ確率と{what}の確率）は前日の夜に出る。")
@@ -649,7 +679,13 @@ def build_game_wait(g: dict, data: dict) -> None:
     crumbs = [(f"{md}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
     gl = dict(g, home_full=full["home"], away_full=full["away"])
     lds = [webpage_ld(url, title, desc, data["now"].isoformat(timespec="seconds"), about=f"{url}#event"), event_ld(gl, {}, None, desc)]
-    write(path, page(title, body, path, desc=desc, crumbs=crumbs, ld_items=lds, og_type="article"))
+    write(path, page(title, body, path, desc=desc, crumbs=crumbs, ld_items=lds, og_type="article", noindex=passed))
+
+
+def _none_html(g: dict) -> str:
+    """予報を出せないまま締切を過ぎた試合の欄。共有されたリンクや検索から来た人に「見つかりません」を出さないよう、ページは残す（検索には出さない）。"""
+    return (f'<section class="sec"><h2>スコア予報</h2><p>この試合の予報は、締切までに出せなかった。成績にも数えていない。</p>'
+            f'<p class="more"><a href="/day/{g["date"]}/">{esc(sitekit.fmt_md(g["date"]))}の全試合</a><a href="/results/">予報の答え合わせ</a></p></section>')
 
 
 def result_section(g: dict, row: dict | None, passed: bool, review: str = "") -> str:
@@ -668,10 +704,14 @@ def result_section(g: dict, row: dict | None, passed: bool, review: str = "") ->
     return f'<section class="sec result {rclass}"><h2>結果</h2><p><span>{text}</span>{face}</p>{more}</section>'
 
 
-def game_title(g: dict) -> str:
-    """試合ページの題名（サイト名の前まで）。検索する人の言葉に合わせて「予想」を入れる。見出しと本文は「予報」のまま。"""
+def game_title(g: dict, data: dict | None = None, result: str = "") -> str:
+    """試合ページの題名（サイト名の前まで）。検索する人の言葉に合わせて「予想」を入れる。見出しと本文は「予報」のまま。
+    data があればチームは正式名（略称はJリーグとBリーグで重なる）。result（「91-67」）があれば、終わった試合として結果も入れる。"""
     what = "スコア" if sitekit.is_soccer(g) else "点差"
-    return f"{g['home']} 対 {g['away']}の予想（{sitekit.fmt_md_plain(g['date'])}・{g['league']}）{what}の確率"
+    n = full_names(g, data) if data else g
+    if result:
+        return f"{n['home']} 対 {n['away']}の予想と結果 {result}（{sitekit.fmt_md_plain(g['date'])}・{g['league']}）"
+    return f"{n['home']} 対 {n['away']}の予想（{sitekit.fmt_md_plain(g['date'])}・{g['league']}）{what}の確率"
 
 
 def vs_section(g: dict, pred: dict, options: list[dict]) -> str:
@@ -767,7 +807,7 @@ def game_cells(g: dict, data: dict) -> str:
                 f'<td>{"—" if passed else res}</td>')
     no = pred["marks"]["◎"]
     pick = f'{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}（{pred["probs"][no - 1]}%）'
-    return (f'<td>{esc(g["tipoff"])}</td><td><a href="/game/{g["gid"]}/">{match}</a></td><td>◎ {pick}</td>'
+    return (f'<td>{esc(g["tipoff"])}</td><td><a href="/game/{g["gid"]}/">{match}</a></td><td>◎ {pick}<span class="ol">{esc(sitekit.outlook_short(g, pred))}</span></td>'
             f'<td>{twins.wx(pred.get("confidence")) or "—"}</td><td>{res}</td>')
 
 
@@ -776,8 +816,21 @@ CONF_PICK = ('<div class="confpick" data-confpick hidden><span>並べ方</span>'
              '<button type="button" data-conf-mode="time" aria-pressed="true">開始の早い順</button>'
              '<button type="button" data-conf-mode="conf" aria-pressed="false">読みやすい順</button>'
              '<button type="button" data-conf-mode="a" aria-pressed="false">晴れだけ</button>'
-             f'<p class="note">読みやすさは、◎〇▲がどのくらい当たりやすそうかの目安で、{sitekit.WX_ORDER}の順に読みやすい（<a href="/about/">決め方</a>）。'
-             'どの天気でも、外れることのほうが多い。</p></div>')
+             '</div>')
+CONF_NOTE = (f'<p class="note">読みやすさは、◎〇▲がどのくらい当たりやすそうかの目安で、{sitekit.WX_ORDER}の順に読みやすい（<a href="/about/">決め方</a>）。'
+             'どの天気でも、外れることのほうが多い。</p>')
+
+
+EARLY_NOTE = "「仮」は、今季の結果だけから式で出した勝つ確率で、本予報は前日の夜（21時台）に出す。"
+
+
+def _win_words(g: dict, data: dict) -> str:
+    """説明に出す1試合の勝つ確率：「宇都宮 78%・神戸 22%」。本予報が無ければ仮の予報の数。どちらも無ければ空。"""
+    pred = data["preds"].get(g["gid"]) or (None if sitekit.deadline_passed(g, data["now"]) else preview_pages.early(g, data))
+    if not pred:
+        return ""
+    h, a = sitekit.win_pct(pred, data["options"])
+    return f"{g['home']} {h}%・{g['away']} {a}%"
 
 
 def build_day(date: str, data: dict) -> None:
@@ -790,18 +843,22 @@ def build_day(date: str, data: dict) -> None:
                     f'<th>いちばん起きやすい{what}</th><th>読みやすさ</th><th>結果</th></tr></thead><tbody>{trs}</tbody></table></section>')
     day_games = list(data["games"].get(date, {}).values())
     has_pred = any(g["gid"] in data["preds"] for g in day_games)
-    note = _win_note(day_games, data)
+    early = [g for g in _day_order(date, data) if g["gid"] not in data["preds"] and not sitekit.deadline_passed(g, data["now"])
+             and preview_pages.early(g, data)]
+    note = _win_note(day_games, data) + (EARLY_NOTE if early else "")
     word = sitekit.sports_word(day_games) or "Bリーグ"
     body = (f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}の{esc(word)}の試合（くじの対象）の予報と結果。{note}</p>'
-            f'{CONF_PICK if has_pred else ""}{"".join(secs)}{day_nav(date, data)}')
+            f'{CONF_PICK if has_pred else ""}{"".join(secs)}{CONF_NOTE if has_pred else ""}{day_nav(date, data)}')
     n = len(data["games"].get(date, {}))
-    listed = [g for gs in day_rows(date, data).values() for g in gs if g["gid"] in data["preds"]]
+    listed = [g for gs in day_rows(date, data).values() for g in gs if g["gid"] in data["preds"] or g in early]
     lds = [{"@type": "ItemList", "name": f"{md}の予報",
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{config.BASE_URL}/game/{g['gid']}/",
                                  "name": f"{g['home']} vs {g['away']}"} for i, g in enumerate(listed)]}] if listed else []
     full = "Bリーグ（B.PREMIER・B.ONE）" if word == "Bリーグ" else word
-    write(f"/day/{date}/", page(f"{sitekit.fmt_md_plain(date)}の{word}予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
-                                desc=f"{md}の{full}全{n}試合のAI予想と結果。", noindex=not has_pred,
+    heads = [w for g in _day_order(date, data) if (w := _win_words(g, data))][:2]
+    more = f"勝つ確率は、{'、'.join(heads)}{'など' if n > len(heads) else ''}。" if heads else ""
+    write(f"/day/{date}/", page(f"{date[:4]}年{sitekit.fmt_md_plain(date)}の{word}予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
+                                desc=f"{md}の{full}全{n}試合のAI予想と結果。{more}", noindex=not (has_pred or early),
                                 crumbs=[DAYS_CRUMB, (f"{md}の予報", f"/day/{date}/")], ld_items=lds))
 
 
@@ -811,8 +868,8 @@ DAYS_CRUMB = ("日付の一覧", "/days/")
 
 
 def day_nav(date: str, data: dict) -> str:
-    """日付ページの下の、前の日・日付の一覧・次の日（予報のある日の中で）。"""
-    days = sitekit.forecast_days(data["games"], data["preds"])
+    """日付ページの下の、前の日・日付の一覧・次の日（予報のある日と、これからの試合のある日の中で）。"""
+    days = sorted(set(sitekit.forecast_days(data["games"], data["preds"])) | set(sitekit.upcoming_days(data["games"], data["now"])))
     prev = max((d for d in days if d < date), default=None)
     nxt = min((d for d in days if d > date), default=None)
     a = f'<a rel="prev" href="/day/{prev}/">前の日：{esc(sitekit.fmt_md(prev))}</a>' if prev else "<span></span>"
@@ -836,9 +893,25 @@ def _day_line(d: str, data: dict) -> str:
             f'<span class="dl-s">{esc(state)}</span></li>')
 
 
+def _ahead_list(days: list[str], data: dict) -> str:
+    """これからの試合の日の一覧（日付のページへのリンクと、試合の数、予報の出かた）。"""
+    lis = ""
+    for d in days:
+        gs = data["games"][d]
+        n_pred = sum(gid in data["preds"] for gid in gs)
+        state = ("予報あり" if n_pred == len(gs) else f"予報{n_pred}試合" if n_pred
+                 else "仮の予報" if any(preview_pages.early(g, data) for g in gs.values()) else "予報待ち")
+        lis += (f'<li><a href="/day/{d}/">{esc(sitekit.fmt_md(d))}</a><span class="dl-n">{esc(sitekit.sports_word(list(gs.values())))} {len(gs)}試合</span>'
+                f'<span class="dl-s">{state}</span></li>')
+    return f'<ul class="daylist">{lis}</ul>'
+
+
 def days_body(days: list[str], data: dict) -> str:
     """日付の一覧の本文。新しい順に、月ごとの見出しで。"""
     head = ('<h1>日付の一覧</h1>' + banner("days") + '<p class="lead">これまでに予報を出した日。日付から、その日の全試合の予報と結果へ行ける。</p>')
+    ahead = [d for d in sitekit.upcoming_days(data["games"], data["now"]) if d not in days]
+    if ahead:
+        head += f'<section class="sec"><h2>これからの試合</h2>{_ahead_list(ahead, data)}</section>'
     if not days:
         return head + "<p>まだ予報を出した日は無い。</p>"
     secs = []
@@ -883,7 +956,7 @@ def _next_row(g: dict, data: dict) -> str:
     if pred:
         no = pred["marks"]["◎"]
         fc = (f'{_spark(pred)}<span class="nx-pick"><b class="mk">◎</b>{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}'
-              f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence")) or "—"}</span>')
+              f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span><span class="nx-conf">{esc(sitekit.outlook_short(g, pred))}</span><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence")) or "—"}</span>')
         name = f'<a class="nx-match" href="/game/{g["gid"]}/">{match}</a>'
     else:
         fc = f'<span class="nx-wait">{"予報なし" if sitekit.deadline_passed(g, data["now"]) else preview_pages.early_short(g, data)}</span>'
@@ -917,7 +990,13 @@ def top_next(data: dict) -> str:
     md = esc(sitekit.fmt_md(d))
     pick = CONF_PICK if any(g["gid"] in data["preds"] for g in gs) else ""
     return (f'<section class="sec next"><h2>{sitekit.day_word(d, now)}の予報<span class="h-date">{md}・{len(gs)}試合</span></h2>'
-            f'{note}{pick}<ol class="nx-list">{rows}</ol><p class="more"><a href="/day/{d}/">{md}の試合を表で見る</a></p></section>')
+            f'{note}{pick}<ol class="nx-list">{rows}</ol>{CONF_NOTE if pick else ""}<p class="more"><a href="/day/{d}/">{md}の試合を表で見る</a></p></section>')
+
+
+def top_ahead(data: dict) -> str:
+    """トップの「このあとの試合」：次の試合日より先の日（週末の試合を先に見たい人が、日付のページへ行けるように）。無ければ空。"""
+    days = sitekit.upcoming_days(data["games"], data["now"])[1:]
+    return f'<section class="sec"><h2>このあとの試合</h2>{_ahead_list(days, data)}</section>' if days else ""
 
 
 def top_today(data: dict) -> str:
@@ -1065,8 +1144,10 @@ def build_top(data: dict) -> None:
     entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
     who = "Jリーグ・Bリーグ" if SOCCER_LIVE else "Bリーグ"
     today = top_today(data)
-    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>{banner("top")}{greet(data)}{entry}'
-            f"{today}{top_next(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}"
+    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>'
+            '<p class="top-about">スポーツくじ「WINNER」の対象試合を、AIが点差・スコアの確率で予報。外れも含めた<a href="/results/">成績</a>を公開。</p>'
+            f'{banner("top")}{greet(data)}{entry}'
+            f"{today}{top_next(data)}{top_ahead(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}"
             '<section class="sec"><h2>ほかの読みもの</h2><p class="more"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
             '<a href="/league/b-one/">B.ONEの強さランキング</a><a href="/season/j1/">J1の順位予報</a><a href="/review/">シーズンの振り返り</a>'
             '<a href="/preview/">先出し予報</a><a href="/dream/">夢の対戦</a><a href="/week/">週のまとめ</a><a href="/howto/">くじの買い方</a></p></section>')
@@ -1148,15 +1229,19 @@ def build_results(data: dict) -> None:
         months = sorted({r["date"][:6] for r in rows}, reverse=True)
         monthly = _breakdown("月別", [(f"{int(m[:4])}年{int(m[4:])}月", [r for r in rows if r["date"][:6] == m]) for m in months])
         wxs = [sitekit.wx_label(c) for c in "ABC"]
-        conf = "".join(_breakdown(f"読みやすさ別・{name}", _group(rs, lambda r: (("サッカー " if sitekit.is_soccer(r) else "バスケ ") if len(by_sport) > 1 else "")
+        conf = [_breakdown(f"読みやすさ別・{name}", _group(rs, lambda r: (("サッカー " if sitekit.is_soccer(r) else "バスケ ") if len(by_sport) > 1 else "")
                                                                            + (sitekit.wx_label(r.get("confidence")) or "—"),
                                                             [f"{sp}{w}" for sp in ("バスケ ", "サッカー ", "") for w in wxs]))
-                       for name, rs in sitekit.split_by_model(rows, data["preds"]))
-        conf += (f'<p class="note">読みやすさ（{sitekit.WX_ORDER}）の決め方は{sitekit.MODEL2_DAY}に変え、{sitekit.MODEL3_DAY}の試合から区切りを決め直した'
+                       for name, rs in sitekit.split_by_model(rows, data["preds"])]
+        old = f'<details class="fold"><summary>前の式の予報の成績を見る</summary>{"".join(conf[1:])}</details>' if conf[1:] else ""
+        conf = conf[0] + old + (f'<p class="note">読みやすさ（{sitekit.WX_ORDER}）の決め方は{sitekit.MODEL2_DAY}に変え、{sitekit.MODEL3_DAY}の試合から区切りを決め直した'
                  '（<a href="/about/">予報の方法</a>）。前の式の予報の成績は書き換えず、式ごとに分けて載せている。</p>')
-        recent = "".join(_recent_tr(r) for r in _by_time(rows, data)[:50])
-        table = ('<section class="sec"><h2>直近50試合</h2><table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th>'
-                 f'<th>結果</th><th class="num">購入</th><th class="num">払戻</th></tr></thead><tbody>{recent}</tbody></table>'
+        def recent(rs: list[dict]) -> str:
+            return ('<table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th><th>結果</th><th class="num">購入</th>'
+                    f'<th class="num">払戻</th></tr></thead><tbody>{"".join(_recent_tr(r) for r in rs)}</tbody></table>')
+        last = _by_time(rows, data)[:50]
+        rest = f'<details class="fold"><summary>その前の{len(last[20:])}試合を見る</summary>{recent(last[20:])}</details>' if last[20:] else ""
+        table = (f'<section class="sec"><h2>直近50試合</h2>{recent(last[:20])}{rest}'
                  '<p class="note">全試合の採点の記録は<a href="/results.csv">CSV</a>でも見られる。</p>'
                  '<p class="more"><a href="/week/">週のまとめ</a><a href="/strategy/">買い方別の回収率</a><a href="/accuracy/">予報の確かさ</a>'
                  '<a href="/data/">点差とスコアの出方</a><a href="/days/">日付の一覧</a></p></section>')
@@ -1317,11 +1402,11 @@ def build_info_pages() -> None:
     write("/about/", page(f"予報の方法｜{name}", about_body(), "/about/",
                           desc="スコア予報の作り方。材料、AIが決めること、16通りの確率の出し方、◎〇▲と読みやすさ、予報を出す時刻、採点の決まり。",
                           crumbs=[("予報の方法", "/about/")]))
-    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者、SNS、姉妹サイト、免責事項。",
+    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者情報。サイトの内容、予報の作り方（式とAIの役割）、SNS、姉妹サイト、免責事項、お問い合わせ先。",
                              crumbs=[("運営者情報", "/operator/")]))
-    write("/privacy/", page(f"プライバシーポリシー｜{name}", privacy_body(), "/privacy/", desc=f"{name}が扱う情報と、その使い方。",
+    write("/privacy/", page(f"プライバシーポリシー｜{name}", privacy_body(), "/privacy/", desc=f"{name}のプライバシーポリシー。個人情報、アクセス解析（Cookie）、画面の設定の保存、広告（アフィリエイト）の扱い。",
                             crumbs=[("プライバシーポリシー", "/privacy/")]))
-    write("/contact/", page(f"お問い合わせ｜{name}", contact_body(), "/contact/", desc=f"{name}へのお問い合わせの方法。",
+    write("/contact/", page(f"お問い合わせ｜{name}", contact_body(), "/contact/", desc=f"{name}へのお問い合わせの方法。予報や結果、データの誤りの連絡先と、いただいた情報の扱い。",
                             crumbs=[("お問い合わせ", "/contact/")]))
     write("/404.html", page(f"ページが見つかりません｜{name}", not_found_body(), "/404.html", noindex=True))
 
@@ -1362,7 +1447,7 @@ def lastmod_for(path: str, data: dict) -> str | None:
         return entry_pages.team_lastmod(t, data) if t else None
     if path == "/howto/":
         return "20261220"
-    if path.startswith("/league/") or path == "/week/":
+    if path == "/week/":
         return today
     m = re.fullmatch(r"/week/(\d{8})/", path)
     if m:
@@ -1494,7 +1579,7 @@ def build_feed(data: dict) -> None:
     for g in games[:30]:
         pred = data["preds"][g["gid"]]
         url = esc(f"{config.BASE_URL}/game/{g['gid']}/")
-        title = game_title(g)
+        title = game_title(g, data)
         items.append(f"<item><title>{esc(title)}</title><link>{url}</link><guid>{url}</guid><pubDate>{_pub_date(g, pred)}</pubDate>"
                      f"<description>{esc(sitekit.lead_text(g, pred, data['options']))}</description></item>")
     (OUT / "feed.xml").write_text(
@@ -1723,7 +1808,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
         for gid, g in gs.items():
             if gid in data["preds"]:
                 build_game(g, data["preds"][gid], data["ledger"].get(gid), data)
-            elif not sitekit.deadline_passed(g, data["now"]):
+            else:
                 build_game_wait(g, data)
         build_day(date, data)
     build_days(data)
