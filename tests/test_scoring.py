@@ -10,6 +10,7 @@ for _p in (ROOT / "scraper", ROOT / "tests"):
 
 import pytest  # noqa: E402
 
+import forecast  # noqa: E402
 import score  # noqa: E402
 from samples import GAME, OPTS, pred  # noqa: E402
 
@@ -57,7 +58,7 @@ def tmp_root(tmp_path):
     (w / "basket_options.json").write_text(json.dumps(OPTS), encoding="utf-8")
     p = tmp_path / "predictions" / "20261204"
     p.mkdir(parents=True)
-    (p / "0440-51.json").write_text(json.dumps(PRED, ensure_ascii=False), encoding="utf-8")
+    (p / "0440-51.json").write_text(json.dumps({**forecast.finalize(pred(), OPTS), **PRED}, ensure_ascii=False), encoding="utf-8")
     return tmp_path
 
 
@@ -65,6 +66,24 @@ def test_no_forecast_not_scored(tmp_root):   # 予報ファイルの無い試合
     rows = score.build_ledger(tmp_root)
     assert [r["gid"] for r in rows] == ["0440-51"]
     assert (rows[0]["win_no"], rows[0]["payout_yen"], rows[0]["honmei"], rows[0]["est"]) == (6, 760, 6, 0)
+
+
+def test_broken_forecast_skips_only_that_game(tmp_root, capsys):
+    """壊れた予報ファイルが1つあっても、ほかの試合の採点は止めない（監査 M1）。"""
+    p = tmp_root / "predictions" / "20261204"
+    good = (p / "0440-51.json").read_text(encoding="utf-8")
+    for broken in ('{"gid": "0440-52", "ma', "[]", '{"gid": "0440-52"}', good):          # 途中で切れた・形が違う・欄が無い・別の試合の中身
+        (p / "0440-52.json").write_text(broken, encoding="utf-8")
+        assert [r["gid"] for r in score.build_ledger(tmp_root)] == ["0440-51"]
+        assert "::error::" in capsys.readouterr().out
+
+
+def test_no_estimate_without_usable_odds():
+    """当たりの選択肢のオッズが 0（票が無い）・無いとき、同点のスコアのときは、推定で採点しない（監査 M5・L12）。"""
+    bg = {"state": "FINAL", "home_score": 91, "away_score": 67}
+    for o in (0.0, None):
+        assert score.score_game(PRED, GAME, None, bg, {"odds": [2.0] * 5 + [o] + [2.0] * 10}, OPTS, today="20261207") is None
+    assert score.score_game(PRED, GAME, None, dict(bg, away_score=91), {"odds": [2.0] * 16}, OPTS, today="20261207") is None
 
 
 def test_estimated_payout():

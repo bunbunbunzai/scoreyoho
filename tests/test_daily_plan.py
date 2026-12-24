@@ -121,6 +121,37 @@ def test_check_runs(tmp_path):
     assert check_runs.main(["--date", "20261204", "--root", str(tmp_path)]) == 1
 
 
+def test_check_runs_finds_games_without_a_forecast(tmp_path, capsys):
+    """予報の無いまま締切を過ぎた試合があれば、完了印がそろっていても知らせる（監査 H1）。"""
+    for d in ("data/winner/games", "data/runs", "predictions/20261204"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "data/winner/games/20261204.json").write_text('{"0440-51": {"home": "a", "away": "b"}, "0440-52": {"home": "c", "away": "d"}}')
+    for ph in check_runs.PHASES:
+        (tmp_path / f"data/runs/20261204-{ph}.done").write_text("x")
+    (tmp_path / "predictions/20261204/0440-51.json").write_text("{}")
+    args = ["--date", "20261204", "--root", str(tmp_path)]
+    assert check_runs.main(args) == 1
+    out = capsys.readouterr().out
+    assert "0440-52 c vs d" in out and "0440-51" not in out
+    (tmp_path / "predictions/20261204/0440-52.json").write_text("{}")
+    assert check_runs.main(args) == 0
+
+
+def test_check_runs_works_without_installed_packages(tmp_path):
+    """alert.yml は pip install をせずに動かす。標準ライブラリだけで動かないと、見張りが何も言わずに止まる。"""
+    r = subprocess.run([sys.executable, "-S", str(SCRIPTS / "check_runs.py"), "--date", "20261204", "--root", str(tmp_path)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "問題なし" in r.stdout, r.stderr
+
+
+def test_daily_missing_results_is_not_a_failed_run(tmp_path):
+    """前日の結果がそろっていないだけなら終了コード3（完了印は付けて、知らせだけ出す）。取得も失敗していれば1（監査 M11）。"""
+    (tmp_path / "a").mkdir(); (tmp_path / "b").mkdir()
+    rc, calls = run_daily(tmp_path / "a", "morn", "20270101", fail="check_runs.py")
+    assert rc == 3 and calls[-1] == "scraper/jschedule.py"
+    assert run_daily(tmp_path / "b", "morn", "20270101", fail=".py --")[0] == 1
+
+
 def test_check_results(tmp_path):
     """次の朝の見張り：前日の試合ごとに、くじの結果とBリーグ公式の最終スコアがあるか（取得が黙って0件になったのに気づくため。レビュー I2）。"""
     import json

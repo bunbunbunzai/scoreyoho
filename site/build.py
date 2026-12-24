@@ -233,8 +233,8 @@ def load(root: Path) -> dict:
     games = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((data_dir / "winner" / "games").glob("*.json"))}
     preds = {}
     for p in sorted(pred_dir.glob("*/*.json")):
-        pr = json.loads(p.read_text(encoding="utf-8"))
-        if "marks" in pr:
+        pr = forecast.read_pred(p)          # 壊れたファイルは、その1試合だけ飛ばす（pages の最後の手順で失敗にして知らせる）
+        if pr:
             preds[pr["gid"]] = pr
     now = common.now_jst()
     ledger = {r["gid"]: r for r in score.build_ledger(root, now.strftime("%Y%m%d"))}
@@ -1223,7 +1223,7 @@ def about_body() -> str:
 <li>くじの対象が発表された日から：仮の予報（勝つ確率と、バスケは点差の見込み）。今季の試合結果だけから式で計算し、毎日計算し直す。◎〇▲と見立ては付けず、成績にも数えない。リーグの違うチームが当たるカップ戦には出さない。</li>
 <li>前日の夜（21時台）：翌日の全試合の本予報。</li>
 <li>当日の朝（8時前）：まだ予報の無い試合。前の日の試合で材料が変わったときは見直し、理由を試合ページの「予報の更新」に書く。</li>
-<li>予備：締切の3時間前を過ぎても予報の無い試合は、予備の仕組みで予報を出し、試合ページにそう書く。</li>
+<li>予備：締切の3時間前を過ぎても予報の無い試合は、予備の仕組みで予報を出し、試合ページにそう書く。AIが使えないときは、目安の数字だけで作る。</li>
 <li>締切（ネット購入の締切。試合開始の10分前）の20分前より後は、予報を変えない。締切の後に書き換えた予報は公開しない。</li></ul></section>
 <section class="sec"><h2>採点の決まり</h2><ul>
 <li>◎〇▲を各200円（1試合600円）で買ったものとして、払戻の合計÷購入の合計を回収率とする。◎だけ、◎と〇で買ったときの成績は<a href="/strategy/">買い方別の回収率</a>に出す。</li>

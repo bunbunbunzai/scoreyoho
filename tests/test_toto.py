@@ -173,3 +173,47 @@ def test_results_fail_on_unexpected_page(tmp_data, monkeypatch):
     """くじ結果のページに週の切り替えが無い（メンテナンス・形の変更）ときは失敗で終え、何も書かない。"""
     _serve(monkeypatch, MAINT)
     assert toto.cmd_results(1) == 1 and not (tmp_data / "winner/results.json").exists()
+
+
+@pytest.mark.parametrize("sport, name, want", [
+    ("soccer", "明治安田J1リーグ", "J1リーグ"), ("soccer", "Ｊ２リーグ", "J2リーグ"), ("soccer", "J3", "J3リーグ"),
+    ("soccer", "J1昇格プレーオフ", "J1昇格プレーオフ"), ("soccer", "天皇杯", "天皇杯"),
+    ("basket", "Ｂ.PREMIER", "B.PREMIER"), ("basket", "B.ONEリーグ", "B.ONE"), ("basket", "男子日本代表", "男子日本代表")])
+def test_league_name(sport, name, want):
+    assert toto.league_name(name, sport) == want
+
+
+def test_unknown_league_is_a_failure(tmp_data, monkeypatch, capsys):
+    """知らないリーグの名前が出たら、ほかの試合は保存したうえで失敗にする（公式の表記が変わって対象が黙って0件にならないように。監査 H2）。"""
+    html = raw("toto_list.html").replace('id="gameAssortment">B.PREMIER</p>', 'id="gameAssortment">B.NEWNAME</p>', 1)
+    _serve(monkeypatch, html)
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    assert toto.cmd_list() == 1
+    assert "B.NEWNAME" in capsys.readouterr().out and list((tmp_data / "winner/games").glob("*.json"))
+
+
+def test_result_whose_number_does_not_fit_the_score_is_unknown():
+    """スコアと当たりの番号・文が合わないバスケの結果は「不明」にする（監査 L19）。"""
+    from samples import OPTS
+    a = '<a href="PGSPIN06701LnkBasketballMatchDetail.form?dateFrom=x&commodityId=5N&holdCntId=0439">{t}</a>'
+    ok, bad = "岡山 vs FE名古屋 岡山勝利7～9点差 72 - 63 3 当せん金：1,040円", "岡山 vs FE名古屋 岡山勝利7～9点差 72 - 63 4 当せん金：1,040円"
+    assert toto.parse_results(a.format(t=ok), OPTS)[0][0]["status"] == "当せん"
+    res, unknown = toto.parse_results(a.format(t=bad), OPTS)
+    assert res[0]["status"] == "不明" and "合わない" in unknown[0]
+
+
+def test_odds_go_on_after_a_network_error(tmp_data, monkeypatch):
+    """1試合の通信の失敗で、残りの試合を飛ばさない（監査 L3）。"""
+    import common
+    import requests
+    from samples import GAME
+    common.save_json("winner/games/20261204.json", {g: dict(GAME, gid=g, commodity=g[-2:]) for g in ("0440-51", "0440-52")})
+    monkeypatch.setenv("NOW_JST", "2026-12-04T07:10")
+    monkeypatch.setattr(toto, "_session", lambda: None)
+    tried = []
+
+    def follow(sess, url):
+        tried.append(url)
+        raise requests.ConnectionError("x")
+    monkeypatch.setattr(common, "follow", follow)
+    assert toto.cmd_odds("20261204") == 1 and len(tried) == 2

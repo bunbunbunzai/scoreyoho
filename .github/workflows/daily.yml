@@ -74,15 +74,22 @@ jobs:
         name: 取得と採点
         if: steps.chk.outputs.skip == '0'
         continue-on-error: true
-        run: bash scripts/daily.sh "${{ steps.p.outputs.phase }}" "${{ steps.p.outputs.date }}"
+        env:
+          PHASE: ${{ steps.p.outputs.phase }}
+          D: ${{ steps.p.outputs.date }}
+        run: |
+          rc=0
+          bash scripts/daily.sh "$PHASE" "$D" || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
       - name: 保存
         if: steps.chk.outputs.skip == '0'
         env:
           PHASE: ${{ steps.p.outputs.phase }}
           D: ${{ steps.p.outputs.date }}
-          OUTCOME: ${{ steps.get.outcome }}
+          RC: ${{ steps.get.outputs.rc }}
         run: |
-          if [ "$OUTCOME" = success ]; then mkdir -p data/runs; date -u +%FT%TZ > "data/runs/$D-$PHASE.done"; fi
+          if [ "$RC" = 0 ] || [ "$RC" = 3 ]; then mkdir -p data/runs; date -u +%FT%TZ > "data/runs/$D-$PHASE.done"; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
@@ -94,6 +101,12 @@ jobs:
           bash scripts/push_retry.sh -X theirs
       - name: 取得の失敗を表示
         if: steps.get.outcome == 'failure'
+        env:
+          RC: ${{ steps.get.outputs.rc }}
         run: |
+          if [ "$RC" = 3 ]; then
+            echo "::error::取得と採点は済んだが、前日の試合で結果のそろっていないものがある（上の「取得と採点」の記録に一覧。完了印は付けた）"
+            exit 1
+          fi
           echo "::error::取得か採点が失敗した（途中までのデータは保存済み。完了印は付けていないので、予備の回か手動でやり直す）"
           exit 1
