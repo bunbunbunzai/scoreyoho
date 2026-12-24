@@ -196,7 +196,8 @@ def test_feed_robots_and_build_stats(site):
 def test_info_pages_exist(site):
     for p in ("about", "strategy", "operator", "privacy", "contact"):
         assert (site / p / "index.html").exists()
-    assert "ダイレクトメッセージ" in (site / "contact/index.html").read_text()     # CONTACT_MAIL が空のとき
+    contact = (site / "contact/index.html").read_text()
+    assert "ダイレクトメッセージ" in contact and f'href="mailto:{config.CONTACT_MAIL}"' in contact and "@" in config.CONTACT_MAIL
 
 
 # ---- 共有画像・IndexNow・サイトの点検（Task 15） ----
