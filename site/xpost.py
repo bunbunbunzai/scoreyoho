@@ -240,7 +240,7 @@ def _save_token(refresh: str, keys: dict) -> None:
     if os.environ.get("X_COMMIT") == "1":
         subprocess.run(["git", "add", str(TOKEN_FILE)], check=True, cwd=ROOT)
         subprocess.run(["git", "commit", "-q", "-m", "x token"], check=True, cwd=ROOT)
-        subprocess.run(["bash", "scripts/push_retry.sh"], check=True, cwd=ROOT)
+        subprocess.run(["bash", "scripts/push_retry.sh", "-n", "8", "-s", "15"], check=True, cwd=ROOT)
 
 
 def access_token(keys: dict) -> str:

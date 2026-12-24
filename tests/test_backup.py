@@ -57,3 +57,41 @@ def test_make_returns_none_on_bad_json(monkeypatch):
 def test_system_prompt_uses_predict_md():
     s = backup.system_prompt()
     assert "mu" in s and "だ・である調" in s and '"sigma"' in s
+
+
+def _day(tmp_path, monkeypatch, games):
+    import common
+    from samples import BG, OPTS
+    monkeypatch.setenv("SCORE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("SCORE_PRED_DIR", str(tmp_path / "predictions"))
+    monkeypatch.setenv("NOW_JST", "2026-12-04T09:50")
+    common.save_json("winner/games/20261204.json", games)
+    common.save_json("winner/basket_options.json", OPTS)
+    common.save_json("bleague/2026/premier.json", {b["key"]: b for b in BG})
+
+
+def test_without_the_api_the_guide_is_used(tmp_path, monkeypatch):
+    """API の鍵が無い・返事が使えないときも、データからの目安で予報を作る（監査 H1。黙って「予報なし」にしない）。"""
+    import json
+    import form
+    from samples import BG
+    _day(tmp_path, monkeypatch, {GAME["gid"]: GAME})
+    f = tmp_path / "predictions/20261204/0440-51.json"
+    for key, reply in ((None, None), ("k", None), ("k", '{"mu": 4.0, "sigma": 99, "summary": "x", "points": []}'),
+                       ("k", '{"mu": "x", "sigma": null, "summary": "x", "points": []}')):
+        monkeypatch.setenv("ANTHROPIC_API_KEY", key) if key else monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.setattr(ai, "ask", lambda *a, reply=reply, **k: reply)
+        f.unlink(missing_ok=True)
+        assert backup.main(["--write", "--hours", "14"]) == 0
+        p = json.loads(f.read_text(encoding="utf-8"))
+        assert (p["made_by"], p["mu"]) == ("予備", form.rating_guide(BG, "横浜BC", "島根", "20261204"))
+        assert p["points"][0] == "横浜BCは今季3勝0敗、1試合平均の点差は6.7点のプラス" and len(p["marks"]) == 3
+
+
+def test_exit_code_when_a_game_is_left_without_a_forecast(tmp_path, monkeypatch):
+    _day(tmp_path, monkeypatch, {GAME["gid"]: GAME})
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(backup, "make_basket", lambda g, b, now: {"gid": g["gid"]})
+    monkeypatch.setattr(backup, "_finish", lambda p, o, g: (p, ["だめ"]))
+    assert backup.main(["--write", "--hours", "14"]) == 1
+    assert not (tmp_path / "predictions").exists()

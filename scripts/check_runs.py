@@ -2,6 +2,8 @@
 
 - `--date D`：試合のあった日に、daily の朝（morn）と夜（night）の完了印（data/runs/<日付>-<回>.done）があるか。
   起動そのものが落ちた回は、失敗の通知（alert.yml の workflow_run）に出ないので、翌日の未明にこれで見張る。
+  あわせて、くじの対象なのに予報ファイルの無い試合（「予報なし」のまま締切を過ぎた試合）が無いかも見る。
+  alert.yml は pip install をしないので、この使い方では標準ライブラリだけで動くようにする（bleague は使う所で読み込む）。
 - `--results --date D`：その日の試合ごとに、くじの結果と、Bリーグ公式の最終スコアがあるか（次の朝の daily で見る）。
   取得がページの変更などで黙って0件になっても、ここで気づける。
 """
@@ -14,7 +16,6 @@ from datetime import date as Date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
-import bleague  # noqa: E402
 import teams  # noqa: E402
 
 PHASES = ("morn", "night")
@@ -43,8 +44,16 @@ def missing(root: Path, date: str) -> list[str]:
     return [p for p in PHASES if not (root / "data" / "runs" / f"{date}-{p}.done").exists()]
 
 
+def missing_preds(root: Path, date: str) -> list[str]:
+    """くじの対象なのに、予報ファイルの無い試合。"""
+    games = _load(root / "data" / "winner" / "games" / f"{date}.json")
+    return [f"{gid} {g.get('home')} vs {g.get('away')}" for gid, g in sorted(games.items())
+            if not (root / "predictions" / date / f"{gid}.json").exists()]
+
+
 def missing_results(root: Path, date: str) -> list[str]:
     """その日の試合のうち、くじの結果か、Bリーグ公式の最終スコア（FINAL）が無いもの。不成立の試合はBリーグ側を見ない。"""
+    import bleague
     data = root / "data"
     games = _load(data / "winner" / "games" / f"{date}.json")
     results = _load(data / "winner" / "results.json")
@@ -80,8 +89,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{a.date}: 結果の欠け {len(m)} 件")
         return 1 if m else 0
     m = missing(Path(a.root), a.date)
+    p = missing_preds(Path(a.root), a.date)
     if m:
         print(f"{a.date} は試合のあった日だが、完了印の無い回がある: {' '.join(m)}")
+    if p:
+        print(f"{a.date} に、予報の無いまま締切を過ぎた試合が {len(p)} 件ある: {'、'.join(p)}")
+    if m or p:
         return 1
     print(f"{a.date}: 問題なし")
     return 0

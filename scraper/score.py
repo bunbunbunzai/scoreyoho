@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import sys
 from datetime import date, datetime
@@ -14,6 +15,8 @@ from pathlib import Path
 
 import bands
 import bleague
+import common
+import forecast
 import teams
 
 STRATEGIES = {"◎": ["◎"], "◎〇": ["◎", "〇"], "◎〇▲": ["◎", "〇", "▲"]}
@@ -54,7 +57,8 @@ def _days(a: str, b: str) -> int:
 
 def score_game(pred, game, res, bgame, odds_last, options, today: str) -> dict | None:
     """台帳の1行。結果が無ければ、2日たっていて最終スコアとオッズがあれば推定、それ以外は None（結果待ち）。
-    くじ結果の文が読めなかった試合（status「不明」）は、推定でも採点しない。"""
+    くじ結果の文が読めなかった試合（status「不明」）は、推定でも採点しない。
+    当たりの選択肢のオッズが無い・0（票が無い）試合も、払戻を推定できないので結果待ちのままにする。"""
     if res and res.get("status") == "不明":
         return None
     m = pred["marks"]
@@ -66,9 +70,12 @@ def score_game(pred, game, res, bgame, odds_last, options, today: str) -> dict |
                     "away_score": res["away_score"], "payout_yen": res["payout_yen"], "est": 0})
     elif (_days(game["date"], today) >= 2 and bgame and bgame.get("state") == "FINAL"
           and bgame.get("home_score") is not None and bgame.get("away_score") is not None and odds_last):
-        win = bands.option_for(bgame["home_score"], bgame["away_score"], options)
+        try:
+            win = bands.option_for(bgame["home_score"], bgame["away_score"], options)
+        except ValueError:          # 同点など、どの選択肢にもならないスコア
+            return None
         o = odds_last["odds"][win - 1] if len(odds_last.get("odds") or []) >= win else None
-        if o is None:
+        if not o:
             return None
         row.update({"status": "当せん", "win_no": win, "label": bands.label(win, options, game["home"], game["away"]),
                     "home_score": bgame["home_score"], "away_score": bgame["away_score"],
@@ -101,7 +108,7 @@ def _odds_last(path: Path, deadline: str) -> dict | None:
 def build_ledger(root: Path, today: str | None = None) -> list[dict]:
     """予報ファイルのある試合だけを採点する（日付・gid の順）。root は data/ と predictions/ のある所。"""
     data, preds = root / "data", root / "predictions"
-    today = today or datetime.now().strftime("%Y%m%d")
+    today = today or common.now_jst().strftime("%Y%m%d")
     options = _load(data / "winner" / "basket_options.json", [])
     results = _load(data / "winner" / "results.json", {})
     rows, bcache = [], {}
@@ -109,8 +116,8 @@ def build_ledger(root: Path, today: str | None = None) -> list[dict]:
         games = _load(data / "winner" / "games" / f"{day_dir.name}.json", {})
         for pf in sorted(day_dir.glob("*.json")):
             game = games.get(pf.stem)
-            pred = json.loads(pf.read_text(encoding="utf-8"))
-            if not game or "marks" not in pred:
+            pred = forecast.read_pred(pf) if game else None
+            if not pred:
                 continue
             res = results.get(game["gid"])
             bgame = odds = None
@@ -129,11 +136,12 @@ def build_ledger(root: Path, today: str | None = None) -> list[dict]:
 
 
 def write_ledger(rows: list[dict], path: Path) -> None:
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS)
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in COLUMNS})
+    f = io.StringIO(newline="")
+    w = csv.DictWriter(f, fieldnames=COLUMNS)
+    w.writeheader()
+    for r in rows:
+        w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in COLUMNS})
+    common.write_text(path, f.getvalue())
 
 
 def read_ledger(path: Path) -> list[dict]:
@@ -164,9 +172,8 @@ def summary(rows: list[dict], strategy: str, since: str) -> dict:
 
 
 def main() -> int:
-    from common import ROOT, now_jst
-    rows = build_ledger(ROOT, now_jst().strftime("%Y%m%d"))
-    write_ledger(rows, ROOT / "results_ledger.csv")
+    rows = build_ledger(common.ROOT, common.now_jst().strftime("%Y%m%d"))
+    write_ledger(rows, common.ROOT / "results_ledger.csv")
     s = summary(rows, DEFAULT, "00000000")
     print(f"台帳：{len(rows)} 行（{DEFAULT}：{s['games']}試合・購入{s['stake']}円・払戻{s['ret']}円・回収率{s['roi']}%）", flush=True)
     return 0

@@ -1,5 +1,7 @@
 """テストの共通の道具。scraper と site を import できるようにし、見本の読み込みと偽物を用意する。"""
+import os
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -10,6 +12,9 @@ for _sub in ("scraper", "site", "tests"):
     _p = str(ROOT / _sub)
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+# 画像の作り置きは、リポジトリの中でなく一時フォルダに（並べて走らせるときは、組ごとに分ける）
+os.environ.setdefault("IMG_CACHE", os.path.join(tempfile.gettempdir(), "scoreyoho-imgcache-" + os.environ.get("PYTEST_XDIST_WORKER", "main")))
 
 RAW = ROOT / "tests" / "fixtures" / "raw"
 

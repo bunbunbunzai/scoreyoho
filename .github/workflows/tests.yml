@@ -1,0 +1,29 @@
+name: tests (テスト)
+
+# プログラム・サイト・テストの変更が main に入ったときと、pull request で、テストを全部走らせる。
+# 毎日の取得や予報の保存（data・predictions だけの変更）では動かさない。
+on:
+  push:
+    branches: [main]
+    paths: ["scraper/**", "site/**", "scripts/**", "tests/**", "league/**", "requirements.txt", "PREDICT.md", ".github/workflows/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest-xdist
+      - run: python -m pytest -q -n auto

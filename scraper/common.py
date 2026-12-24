@@ -96,14 +96,19 @@ def follow(sess, url: str, max_hops: int = 3) -> tuple[str, str]:
     return final_url, html
 
 
-def save_json(rel: str, obj) -> Path:
-    """DATA_DIR からの相対パスに JSON を書く（日本語はそのまま）。"""
-    p = data_dir() / rel
+def write_text(p: Path, text: str) -> Path:
+    """別の名前で書いてから置き換える（途中で止まっても、欠けたファイルを残さない）。"""
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=False) + "\n", encoding="utf-8")
+    with tmp.open("w", encoding="utf-8", newline="") as f:      # 改行は text のまま（台帳の CSV は CRLF）
+        f.write(text)
     tmp.replace(p)
     return p
+
+
+def save_json(rel: str, obj) -> Path:
+    """DATA_DIR からの相対パスに JSON を書く（日本語はそのまま）。"""
+    return write_text(data_dir() / rel, json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=False) + "\n")
 
 
 def load_json(rel: str, default=None):

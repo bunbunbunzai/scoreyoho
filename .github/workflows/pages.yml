@@ -6,7 +6,7 @@ name: pages (サイトの生成と公開)
 on:
   push:
     branches: [main]
-    paths: ["predictions/**", "data/winner/**", "data/bleague/**", "results_ledger.csv", "site/**"]
+    paths: ["predictions/**", "data/winner/**", "data/bleague/**", "data/soccer/**", "data/fixtures/**", "data/schedule/**", "results_ledger.csv", "site/**", "scraper/**"]
   workflow_run:
     workflows: ["daily (毎日の取得と採点)", "予備の予報", "results (試合のあとの結果の取得)"]
     types: [completed]
@@ -104,3 +104,6 @@ jobs:
         run: |
           echo "::error::締切の後に書き換え・削除・追加された予報があった。公開と採点には締切の時点の内容を使った。「予報を締切の時点の内容にそろえる」の記録を見て、リポジトリの予報ファイルを締切の時点に戻す（daily の朝・夜の回も自動で戻して保存する）"
           exit 1
+      - name: 使えない予報ファイルを知らせる（その試合だけ飛ばして、公開は済んでいる）
+        if: success()
+        run: python scraper/validate.py --readable

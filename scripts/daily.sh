@@ -12,18 +12,19 @@
 #          scripts/watch_results.py が、試合が終わる見込みの時刻から10分おきに呼ぶ。Bリーグ公式の結果は night と morn に任せる）
 # 「そろえる」は、締切の後に書き換えた・消した・作った予報を見つけたら直して失敗にする（daily.yml が直したものを保存し、alert が知らせる）。
 # 途中で失敗しても残りは続け、1つでも失敗があれば最後に終了コード1（完了印は付かず、予備の回が取り直す）。
+# 取得と採点は済んだが、前日の結果がそろっていないだけのときは終了コード3（取り直しても変わらないので完了印は付け、知らせだけ出す）。
 set -u
 PHASE="${1:?phase}"; D="${2:?date}"
 cd "$(dirname "$0")/.."
 NEXT=$(TZ=Asia/Tokyo date -d "$D +1 day" +%Y%m%d)
 PREV=$(TZ=Asia/Tokyo date -d "$D -1 day" +%Y%m%d)
-rc=0
+rc=0; watch=0
 run() { echo "::group::$*"; python "$@" || { echo "::warning::失敗: $*"; rc=1; }; echo "::endgroup::"; }
 case "$PHASE" in
   morn)  run scraper/toto.py list; run scraper/toto.py odds --date "$D"; run scraper/toto.py odds --date "$NEXT"
          run scraper/bleague.py --league premier; run scraper/bleague.py --league one
          run scraper/toto.py results --weeks 2; run scraper/validate.py --freeze --strict; run scraper/score.py
-         run scripts/check_runs.py --results --date "$PREV"
+         python scripts/check_runs.py --results --date "$PREV" || watch=1
          run scraper/jschedule.py
          if [[ "$(TZ=Asia/Tokyo date -d "$D" +%u)" =~ ^[14]$ ]]; then run scraper/bschedule.py; fi ;;
   noon)  run scraper/toto.py list; run scraper/toto.py odds --date "$D" ;;
@@ -33,4 +34,5 @@ case "$PHASE" in
   res)   run scraper/toto.py results --weeks 1; run scraper/validate.py --freeze --strict; run scraper/score.py ;;
   *)     echo "::error::知らない回: $PHASE"; exit 1 ;;
 esac
+if [ "$rc" = 0 ] && [ "$watch" = 1 ]; then exit 3; fi
 exit $rc

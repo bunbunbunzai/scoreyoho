@@ -21,7 +21,9 @@ JLEAGUE_SCHEDULE_URL = "https://www.jleague.jp/match/"      # Jリーグ公式�
 # アクセス解析のタグの番号。"GTM-…" は Googleタグマネージャー、"G-…" は Googleアナリティクスを直接。空ならタグを入れない。
 # 環境変数 GA_ID があればそれを使う（"off" で止める）。番号はページに出るもので、秘密ではない。
 GA_ID = os.environ.get("GA_ID") or "GTM-NXS48XS9"
-GA_ID = "" if GA_ID == "off" else GA_ID; CONTACT_MAIL = os.environ.get("CONTACT_MAIL", "")
+GA_ID = "" if GA_ID == "off" else GA_ID
+# お問い合わせのページに載せるメールアドレス（公開するもの）。環境変数 CONTACT_MAIL があればそれを使う。
+CONTACT_MAIL = os.environ.get("CONTACT_MAIL") or "scoreyoho@gmail.com"
 
 
 def clean_vs_api(raw: str) -> str:

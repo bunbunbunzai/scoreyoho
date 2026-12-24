@@ -1,11 +1,11 @@
 name: alert (自動処理が失敗したら知らせる)
 
-# 毎日の取得と採点・予備の予報・試合のあとの結果の取得・サイトの公開・大きさの見張りのどれかが失敗で終わったら、
+# 毎日の取得と採点・予備の予報・試合のあとの結果の取得・サイトの公開・大きさの見張り・X への投稿・週報・テストのどれかが失敗で終わったら、
 # 「自動処理の失敗」という Issue に記録する（GitHub からメールで届く。開いている同じ Issue に追記していく）。
 # 取り消し（cancelled）は失敗に数えない。
 on:
   workflow_run:
-    workflows: ["daily (毎日の取得と採点)", "予備の予報", "results (試合のあとの結果の取得)", "pages (サイトの生成と公開)", "size (サイトの大きさの見張り)"]
+    workflows: ["daily (毎日の取得と採点)", "予備の予報", "results (試合のあとの結果の取得)", "pages (サイトの生成と公開)", "size (サイトの大きさの見張り)", "X への投稿", "weekly_numbers (先週の数字：GA4・サーチコンソール)", "tests (テスト)"]
     types: [completed]
   # 起動そのものが落ちた日（終わりの知らせが来ない）を見張る：毎日 1:23 JST に、前日の完了印と最後の公開の時刻を調べる
   schedule:
@@ -29,7 +29,7 @@ jobs:
         run: |
           D=$(TZ=Asia/Tokyo date -d yesterday +%Y%m%d)
           msg=""
-          python3 scripts/check_runs.py --date "$D" > out.txt || msg="$(cat out.txt)"
+          python3 scripts/check_runs.py --date "$D" > out.txt 2>&1 || msg="$(tail -n 5 out.txt)"   # 見張りそのもののエラーも知らせる
           last=$(gh run list -R "$REPO" -w pages.yml -s success -L 1 --json createdAt --jq '.[0].createdAt // empty')
           if [ -z "$last" ] || [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 21600 ]; then
             msg="$msg 最後に公開（pages）が成功したのは ${last:-不明}（6時間以上前）。"
@@ -40,7 +40,7 @@ jobs:
           if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "$body"; else gh issue create -R "$REPO" --title "自動処理の失敗" --body "$body"; fi
 
   alert:
-    if: ${{ github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out') }}
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request' && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out') }}
     runs-on: ubuntu-latest
     steps:
       - name: Issue に記録

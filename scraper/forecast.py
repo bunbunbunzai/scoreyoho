@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import sys
+from pathlib import Path
 
 import bands
 import common
@@ -136,6 +137,23 @@ def finalize(pred: dict, options: list[dict], game: dict | None = None) -> dict:
     return pred
 
 
+def read_pred(path: Path) -> dict | None:
+    """公開と採点に使える予報ファイルの中身。壊れた JSON や、要る欄（gid・確率・◎〇▲・見込みの数）の欠けたものは、
+    エラーを表示して None（呼ぶ側はその1試合だけ飛ばす。1つの壊れたファイルで、採点とサイトの全部を止めないため）。"""
+    try:
+        pred = json.loads(path.read_text(encoding="utf-8"))
+        nums = ("lh", "la") if is_soccer(pred) else ("mu", "sigma")
+        ok = (pred["gid"] == path.stem and all(isinstance(pred[k], (int, float)) for k in nums)
+              and len(pred["probs"]) == (18 if is_soccer(pred) else 16)
+              and all(1 <= pred["marks"][m] <= len(pred["probs"]) for m in MARKS))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        ok = False
+    if ok:
+        return pred
+    print(f"::error::予報ファイルが壊れているか、要る欄が無い（この試合だけ飛ばす）: {path.parent.name}/{path.name}", flush=True)
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="その日の予報ファイルに確率・印・自信度を書き込む")
     ap.add_argument("--date", required=True)
@@ -146,9 +164,9 @@ def main(argv: list[str] | None = None) -> int:
     d = common.pred_dir() / a.date
     n = bad = 0
     for p in sorted(d.glob("*.json")) if d.exists() else []:
-        pred = json.loads(p.read_text(encoding="utf-8"))
         game = games.get(p.stem)
         try:
+            pred = json.loads(p.read_text(encoding="utf-8"))
             if not is_soccer(pred, game) and options is None:
                 options = bands.load_options()
             pred = finalize(pred, options or [], game)
@@ -158,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         n += 1
         if a.write:
-            p.write_text(json.dumps(pred, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            common.write_text(p, json.dumps(pred, ensure_ascii=False, indent=1) + "\n")
         else:
             print(pred["gid"], pred["marks"], pred["confidence"])
     print(f"{a.date}：{n} 試合" + (f"（{bad} 件は計算できなかった）" if bad else ""), flush=True)

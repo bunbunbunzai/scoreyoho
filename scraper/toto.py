@@ -13,6 +13,7 @@ import sys
 import unicodedata
 from datetime import date, datetime, timedelta
 
+import requests
 from bs4 import BeautifulSoup
 
 import bands
@@ -102,7 +103,7 @@ def parse_list(html: str, today: date, sport: str = "basket") -> list[dict]:
     for el in soup.select('div.cp-game-list__ttl--cntr, a[onclick*="fwdVictoryForecast"]'):
         if el.name == "div":
             words = _text(el).split(" ")
-            league, section = words[0], " ".join(words[1:])
+            league, section = league_name(words[0], sport), " ".join(words[1:])
             continue
         hold, commodity = parse_onclick(el.get("onclick", ""))
         ymd = infer_date(_text(el.select_one(".ext-c-game-panel__detail__info__date, .c-game-panel__detail__info__date")), today)
@@ -181,6 +182,26 @@ TARGET_LEAGUES = ("B.PREMIER", "B.ONE")   # バスケで予報するのはBリ�
 SOCCER_LEAGUES = ("J1リーグ", "J2リーグ", "J3リーグ", "天皇杯", "リーグカップ戦")
 
 
+# 同じ一覧に並ぶが、予報しないと決めている大会（名前にこの言葉があるもの）。ここにも上の表にも無い名前が出たら、失敗にして知らせる
+# （公式の表記が変わったときに、対象の試合が黙って 0 件にならないように）。予報しない大会だと分かったら、ここに足す。
+NOT_TARGETS = ("代表", "親善", "オールスター", "ワールドカップ", "アジアカップ")
+
+
+def league_name(name: str, sport: str) -> str:
+    """リーグ名の表記のゆれ（「明治安田J1リーグ」「Ｊ１リーグ」など）を、このサイトの名前にそろえる。知らない形はそのまま。"""
+    t = han(name)
+    if sport == "soccer":
+        m = re.fullmatch(r"(?:明治安田(?:生命)?)?J([123])(?:リーグ)?", t)
+        return f"J{m.group(1)}リーグ" if m else name
+    m = re.fullmatch(r"B\.?(PREMIER|ONE)(?:リーグ)?", t.upper())
+    return f"B.{m.group(1)}" if m else name
+
+
+def is_known_other(g: dict) -> bool:
+    """予報しないと決めている大会の試合か（もう片方の競技のリーグが同じページに並ぶこともあるので、それも知っている名前に数える）。"""
+    return any(w in g["league"] for w in NOT_TARGETS) or g["league"] in TARGET_LEAGUES + SOCCER_LEAGUES
+
+
 def is_target(g: dict) -> bool:
     """予報する試合か（リーグ・大会で決める）。"""
     if sport_of(g) == "soccer":
@@ -214,6 +235,11 @@ def cmd_list() -> int:
         if len(keep) < len(every):
             others = sorted({g["league"] for g in every if not is_target(g)})
             print(f"{what}：対象でない試合 {len(every) - len(keep)} 件は扱わない（{'、'.join(others)}）", flush=True)
+            unknown = sorted({g["league"] for g in every if not is_target(g) and not is_known_other(g)})
+            if unknown:
+                print(f"::error::くじの一覧（{what}）に知らないリーグ・大会の名前がある：{'、'.join(unknown)}。"
+                      "表記が変わったのなら toto.py の league_name、予報しない大会なら NOT_TARGETS に足す", flush=True)
+                rc = 1
         games += keep
     by_date: dict[str, list[dict]] = {}
     for g in games:
@@ -272,7 +298,7 @@ def cmd_odds(ymd: str) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(line, ensure_ascii=False) + "\n")
-        except (RuntimeError, ValueError) as e:
+        except (RuntimeError, ValueError, requests.RequestException) as e:      # 通信の失敗も、その試合だけ飛ばして残りを続ける
             if isinstance(e, RuntimeError) and "区分" in str(e):
                 raise
             fails += 1
@@ -305,6 +331,20 @@ _CANCEL = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) 不成立(?: \S+)?$")
 _BEFORE = re.compile(r"^(?P<home>\S+) vs (?P<away>\S+) くじ結果発表前(?: .*)?$")
 
 
+def basket_mismatch(r: dict, options: list[dict]) -> str:
+    """バスケのくじ結果のスコアと、当たりの番号・選択肢の文が合わなければ、その説明（合えば空）。"""
+    if r.get("status") != "当せん" or not options:
+        return ""
+    try:
+        want = bands.option_for(r["home_score"], r["away_score"], options)
+        text = bands.normalize(bands.label(want, options, r["home"], r["away"]))
+    except ValueError as e:
+        return str(e)
+    if r["win_no"] != want or bands.normalize(r["label"]) != text:
+        return f"スコア {r['home_score']}-{r['away_score']} と、番号 {r['win_no']}・「{r['label']}」が合わない"
+    return ""
+
+
 def parse_result_text(text: str) -> dict:
     """くじ結果の1試合の文を読む。label はページの表示のまま。知らない形は ValueError（特払の形は見本が出てから足す）。"""
     t = re.sub(r"\s+", " ", text).strip()
@@ -323,8 +363,9 @@ def parse_result_text(text: str) -> dict:
     raise ValueError(f"くじ結果の形が分からない: {t}")
 
 
-def parse_results(html: str) -> tuple[list[dict], list[str]]:
-    """1週間分のくじ結果。（gid を付けた Result の並び, 読めなかった文の並び）。読めなかった試合は status「不明」で並びにも入れる。"""
+def parse_results(html: str, options: list[dict] | None = None) -> tuple[list[dict], list[str]]:
+    """1週間分のくじ結果。（gid を付けた Result の並び, 読めなかった文の並び）。読めなかった試合は status「不明」で並びにも入れる。
+    options（点差の16通り）があれば、スコアと当たりの番号・文が合うかも確かめる。"""
     soup = BeautifulSoup(html, "html.parser")
     out, unknown = [], []
     for a in soup.select('a[href*="LnkBasketballMatchDetail"]'):
@@ -336,7 +377,10 @@ def parse_results(html: str) -> tuple[list[dict], list[str]]:
         try:
             r = parse_result_text(text)
         except ValueError:
-            unknown.append(text)
+            r = None
+        bad = basket_mismatch(r, options or []) if r else ""
+        if r is None or bad:
+            unknown.append(f"{text}（{bad}）" if bad else text)
             if gid:   # 「不明」として残す：その試合を、あとで推定の払戻で採点しないため
                 out.append({"gid": gid, "status": "不明", "text": text})
             continue
@@ -425,7 +469,7 @@ def parse_soccer_results(html: str) -> tuple[list[dict], list[str]]:
             continue
         if el.name == "div":
             words = _text(el).split(" ")
-            league, section = words[0], " ".join(words[1:])
+            league, section = league_name(words[0], "soccer"), " ".join(words[1:])
             continue
         href = el.get("href", "")
         c = re.search(r"commodityId=([0-9A-Z]+)", href)
@@ -475,8 +519,9 @@ def cmd_results(weeks: int) -> int:
     sess = _session()
     cur = common.load_json("winner/results.json", default={})
     hist = common.load_json(HIST, default={})
+    options = common.load_json(bands.PATH, default=[])
     unknown_all, bad, read_any = [], False, False
-    for sport, start, parse, what in (("basket", RESULTS, parse_results, "バスケ"), ("soccer", S_RESULTS, parse_soccer_results, "サッカー")):
+    for sport, start, parse, what in (("basket", RESULTS, lambda h: parse_results(h, options), "バスケ"), ("soccer", S_RESULTS, parse_soccer_results, "サッカー")):
         n = FIRST_WEEKS if sport == "soccer" and not hist else weeks
         read, res, unknown, failed = _walk(sess, start, n, parse, what)
         bad = bad or failed

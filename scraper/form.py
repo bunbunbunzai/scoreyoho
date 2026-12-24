@@ -55,11 +55,12 @@ def _avg(xs: list[float]) -> float | None:
 def forfeits(bgames: list[dict], team: str, before: str) -> list[tuple[bool, bool]]:
     """不戦勝・不戦敗の試合：（ホームか, 勝ちか）の並び。公式は 20-0 で記録し、状態（state）は空のまま（2026-11-15 信州−茨城）。
     試合をしていないので、平均の得失点や強さには入れず、勝敗にだけ数える。"""
+    t = norm(team)
     out = []
     for b in bgames:
         if (b.get("state") == "" and {b.get("home_score"), b.get("away_score")} == {20, 0} and _ymd(b.get("date"))
-                and b["date"] < before and team in (b.get("home"), b.get("away"))):
-            home = b["home"] == team
+                and b["date"] < before and t in (norm(b.get("home") or ""), norm(b.get("away") or ""))):
+            home = norm(b["home"]) == t
             out.append((home, (b["home_score"] > b["away_score"]) == home))
     return out
 

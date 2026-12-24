@@ -12,7 +12,10 @@ from pathlib import Path
 
 import bands
 import common
+import digest
 import forecast
+import form
+import sform
 
 CUTOFF = timedelta(minutes=20)
 BANNED = ["絶対", "必ず", "確実", "儲か", "鉄板"]
@@ -69,10 +72,12 @@ def check(pred: dict, game: dict, options: list[dict]) -> list[str]:
             e.append(f"使わない言葉「{w}」がある")
     if updates and game.get("deadline"):
         try:
-            last = datetime.fromisoformat(updates[-1]["at"])
-            if last > datetime.fromisoformat(game["deadline"]) - CUTOFF:
+            ats = [datetime.fromisoformat(u["at"]) for u in updates]
+            if any(t.tzinfo is None for t in ats):
+                e.append("updates の時刻に「+09:00」が無い（例 2026-12-03T21:15:00+09:00）")
+            elif ats[-1] > datetime.fromisoformat(game["deadline"]) - CUTOFF:
                 e.append("最後の更新が締切の20分前を過ぎている")
-        except ValueError:
+        except (TypeError, ValueError):
             e.append("updates の時刻が読めない")
     if soccer_:
         if _num(lh) and _num(la) and lh > 0 and la > 0:
@@ -90,17 +95,45 @@ def _games(day: str) -> dict:
     return common.load_json(f"winner/games/{day}.json", default={})
 
 
+def guide_diff(pred: dict, game: dict, bgames: list[dict], hist: dict) -> str:
+    """見込みの数が、今のデータからの目安と違えばその説明（同じなら空）。版3からの予報は、目安の数を動かさない決まり（PREDICT.md 3節）。
+    夜に出したあと結果が入ると目安は動くので、エラーにはせず知らせるだけに使う。リーグの違うカップ戦は、動かしてよいので見ない。"""
+    if forecast.model_of(pred) < 3:
+        return ""
+    if game.get("sport") == "soccer":
+        gd = sform.guide(hist, game)
+        if "リーグが違う" in gd["note"]:
+            return ""
+        want = {"lh": gd["lh0"], "la": gd["la0"]}
+    else:
+        want = {"mu": form.rating_guide(bgames, game["home"], game["away"], game["date"]), "sigma": form.sigma_guide(bgames, game["date"])}
+    diff = [f"{k} {pred[k]}（目安 {v}）" for k, v in want.items() if _num(pred.get(k)) and abs(pred[k] - v) > 0.051]
+    return "・".join(diff)
+
+
 def cmd_date(day: str) -> int:
     d = common.pred_dir() / day
     games = _games(day)
     files = sorted(d.glob("*.json")) if d.exists() else []
     need = any((games.get(p.stem) or {}).get("sport") != "soccer" for p in files)     # バスケの予報があるときだけ、バスケの選択肢が要る
     options = bands.load_options() if need else []
+    hist = common.load_json("soccer/hist.json", default={})
     bad = 0
     for p in files:
-        pred = json.loads(p.read_text(encoding="utf-8"))
         game = games.get(p.stem)
+        try:
+            pred = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(pred, dict):
+                raise ValueError("中身が予報の形でない")
+        except ValueError as e:
+            print(f"::error::{p.stem}: JSON が読めない（{e}）", flush=True)
+            bad += 1
+            continue
         errs = ["試合が一覧に無い"] if game is None else check(pred, game, options)
+        if game is not None and not errs:
+            d = guide_diff(pred, game, [] if game.get("sport") == "soccer" else digest.load_bgames(game["league"], day), hist)
+            if d:
+                print(f"::warning::{p.stem}: 見込みの数が、今の目安と違う：{d}", flush=True)
         for err in errs:
             print(f"::error::{p.stem}: {err}", flush=True)
         bad += bool(errs)
@@ -202,9 +235,18 @@ def cmd_freeze(strict: bool) -> int:
     return 1 if strict and msgs else 0
 
 
+def cmd_readable() -> int:
+    """すべての予報ファイルが、公開と採点に使える形か。使えないものがあれば 1（公開を済ませてから知らせるのに使う）。"""
+    files = sorted(common.pred_dir().glob("*/*.json"))
+    bad = sum(forecast.read_pred(p) is None for p in files)
+    print(f"予報ファイル {len(files)} 件：使えないもの {bad} 件", flush=True)
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="予報ファイルの点検")
     ap.add_argument("--date")
+    ap.add_argument("--readable", action="store_true", help="すべての予報ファイルが、公開と採点に使える形かを見る")
     ap.add_argument("--freeze", action="store_true", help="締切を過ぎた試合の予報を、締切の時点の内容にそろえる")
     ap.add_argument("--strict", action="store_true", help="--freeze で直したファイルがあれば失敗にする")
     a = ap.parse_args(argv)
@@ -212,7 +254,9 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_freeze(a.strict)
     if a.date:
         return cmd_date(a.date)
-    ap.error("--date か --freeze を指定する")
+    if a.readable:
+        return cmd_readable()
+    ap.error("--date・--freeze・--readable のどれかを指定する")
     return 2
 
 

@@ -128,8 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(a.out)
     old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
     rows = merge(old, got)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    common.write_text(out, json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
     return rc
 
 

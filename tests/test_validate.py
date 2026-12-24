@@ -33,6 +33,35 @@ def test_update_after_cutoff():
     assert validate.check(p, GAME, OPTS)
 
 
+def test_update_time_needs_a_timezone():
+    """時刻に +09:00 が無い・文字でないときは、例外で落ちずにエラーにする（監査 M4）。"""
+    for at in ("2026-12-03T21:15:00", 20261203):
+        p = good(); p["updates"][0]["at"] = at
+        assert any("時刻" in e for e in validate.check(p, GAME, OPTS)), at
+
+
+def test_guide_diff():
+    """版3の予報の数が目安と違えば知らせる。版2までは、動かしてよかったので見ない。"""
+    p = dict(good(), mu=2.0, sigma=15.0)                       # 記録の無いリーグの目安は 2.0・15.0
+    assert validate.guide_diff(p, GAME, [], {}) == ""
+    assert "mu 3.0（目安 2.0）" in validate.guide_diff(dict(p, mu=3.0), GAME, [], {})
+    assert validate.guide_diff(dict(p, mu=3.0, model=2), GAME, [], {}) == ""
+
+
+def test_readable_and_date_report_a_broken_file(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SCORE_PRED_DIR", str(tmp_path / "predictions"))
+    monkeypatch.setenv("SCORE_DATA_DIR", str(tmp_path / "data"))
+    d = tmp_path / "predictions/20261204"
+    d.mkdir(parents=True)
+    validate.common.save_json("winner/games/20261204.json", {"0440-51": GAME})
+    validate.common.save_json("winner/basket_options.json", OPTS)
+    (d / "0440-51.json").write_text(json.dumps(good()), encoding="utf-8")
+    assert validate.main(["--readable"]) == 0 and validate.main(["--date", "20261204"]) == 0
+    (d / "0440-51.json").write_text('{"gid": "0440-5', encoding="utf-8")
+    assert validate.main(["--readable"]) == 1 and validate.main(["--date", "20261204"]) == 1
+    assert "0440-51" in capsys.readouterr().out
+
+
 def test_missing_and_out_of_range():
     p = good(); del p["points"]; p["sigma"] = 30
     errs = validate.check(p, GAME, OPTS)
