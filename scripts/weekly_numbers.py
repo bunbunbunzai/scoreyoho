@@ -1,12 +1,15 @@
 """スコア予報の「先週（月〜日、日本時間）の数字」を GA4 とサーチコンソールの API から読み、5行以内の週報を作る。
 
-読むだけで、どのサービスの設定も変えない（GA4 は Data API の runReport、サーチコンソールは searchAnalytics.query だけを使う）。
+GA4 とサーチコンソールは読むだけで、設定は変えない（Data API の runReport と searchAnalytics.query だけを使う）。
+結果は、非公開の Google スプレッドシートに1週1行で書く。このリポジトリは公開で、ファイル・Issue・Actions のログは誰でも読めるので、
+数字・検索された言葉・API の返事は、画面（ログ）にもファイルにも出さない。書き先が未設定なら、何も読まずに終わる。
 ログインは要らない。読めなかった数字は「読めなかった」と書き、推測で埋めない。
 
-  python scripts/weekly_numbers.py                  # 先週の分。data/access/weekly/<先週の月曜>.json と .md を書く
+  python scripts/weekly_numbers.py                  # 先週の分をシートに書く（同じ週がもうあれば書き直す）
   python scripts/weekly_numbers.py --today 20261228 # 日付を決めて動かす（確認用）
 
 鍵：GA_SA_KEY（Google のサービスアカウントの鍵。JSON の中身そのもの。競馬全頭ログと同じ鍵でよい）
+書き先：WEEKLY_SHEET_ID（スプレッドシートの ID。鍵のアドレスに「編集者」で共有しておく）
 設定：GA4_PROPERTY（GA4 のプロパティ ID の数字。必須）/ GSC_SITE（既定 sc-domain:scoreyoho.com）
      FORMULA_SWITCH（予報の式を切り替えた日 YYYYMMDD。既定 20261219）
 """
@@ -23,7 +26,6 @@ from urllib.parse import quote
 
 JST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "access"
 
 GA4_PROPERTY = (os.environ.get("GA4_PROPERTY") or "").strip()
 GSC_SITE = os.environ.get("GSC_SITE") or "sc-domain:scoreyoho.com"
@@ -133,20 +135,25 @@ def google_session():
         raise SourceError("GA_SA_KEY が JSON として読めない（鍵ファイルの中身をそのまま入れる）")
     creds = service_account.Credentials.from_service_account_info(
         info, scopes=["https://www.googleapis.com/auth/analytics.readonly",
-                      "https://www.googleapis.com/auth/webmasters.readonly"])
+                      "https://www.googleapis.com/auth/webmasters.readonly",
+                      "https://www.googleapis.com/auth/spreadsheets"])
     _session = AuthorizedSession(creds)
     return _session
 
 
-def _post(url: str, body: dict) -> dict:
+def _call(method: str, url: str, body: dict | None = None) -> dict:
     s = google_session()
     try:
-        r = s.post(url, json=body, timeout=60)
+        r = s.request(method, url, json=body, timeout=60)
     except Exception as e:  # 通信の失敗
         raise SourceError(f"通信に失敗（{type(e).__name__}）")
     if r.status_code != 200:
         raise SourceError(f"HTTP {r.status_code}: {r.text[:200]}")
     return r.json()
+
+
+def _post(url: str, body: dict) -> dict:
+    return _call("POST", url, body)
 
 
 def f_and(*fs: dict) -> dict:
@@ -279,24 +286,61 @@ def weekly(today: date, ledger: Path = ROOT / "results_ledger.csv") -> dict:
     }
 
 
+# ---------------------------------------------------------------- 書き先（非公開のスプレッドシート）
+
+HEAD = ["週の始まり", "来た人", "前の週", "Googleの表示", "Googleのクリック", "試合ページを見た人", "広告を押した人", "週報", "書いた日時"]
+
+
+def sheet_row(d: dict) -> list:
+    ga, gsc = d["ga4"], d["gsc"]
+    cells = [d["week"]["start"], ga["users"], ga["users_prev"], gsc["impressions"], gsc["clicks"], ga["game_users"], ga["ad_users"],
+             "\n".join(d["report"]), d["generated_at"]]
+    return ["" if c is None else c for c in cells]
+
+
+def write_sheet(d: dict, sheet_id: str) -> None:
+    """1枚目のシートに1週1行で書く。同じ週の行があれば書き直し、無ければ下に足す（空のシートには見出しも書く）。
+    検索された言葉は他人の書いた文字なので、RAW（式として読ませない）で入れる。"""
+    base = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(sheet_id, safe='')}/values/"
+    weeks = [(r[0] if r else "") for r in _call("GET", base + quote("A1:A")).get("values", [])]
+    row = sheet_row(d)
+    rows, at = [row], len(weeks) + 1
+    if not weeks:
+        rows, at = [HEAD, row], 1
+    elif row[0] in weeks:
+        at = weeks.index(row[0]) + 1
+    rng = f"A{at}:I{at + len(rows) - 1}"
+    _call("PUT", base + quote(rng) + "?valueInputOption=RAW", {"range": rng, "values": rows})
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--today", help="今日の日付 YYYYMMDD（空なら日本時間の今日）")
-    ap.add_argument("--out", help="書き出す場所（空なら data/access）")
+    ap.add_argument("--notice", help="数字の入らない知らせの文を書き出すファイル（書けたときだけ作る）")
     a = ap.parse_args(argv)
-    if not os.environ.get("GA_SA_KEY", "").strip():
-        print("鍵（GA_SA_KEY）が未設定なので、何も読まずに終わる。")
+    sheet = os.environ.get("WEEKLY_SHEET_ID", "").strip()
+    if not os.environ.get("GA_SA_KEY", "").strip() or not sheet:
+        print("鍵（GA_SA_KEY）か書き先（WEEKLY_SHEET_ID）が未設定なので、何も読まずに終わる。")
         return 0
-    today = parse_day(a.today) if a.today else datetime.now(JST).date()
-    out = Path(a.out) if a.out else OUT
-    d = weekly(today)
-    p = out / "weekly" / d["week"]["start"]
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.with_suffix(".json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    p.with_suffix(".md").write_text("\n".join(d["report"]) + "\n", encoding="utf-8")
-    print("\n".join(d["report"]))
-    all_failed = d["ga4"]["users"] is None and d["gsc"]["queries_top"] is None
-    return 1 if all_failed else 0
+    d = weekly(parse_day(a.today) if a.today else datetime.now(JST).date())
+    # ここから先に print する文は公開される。数字・言葉・API の返事を入れない
+    try:
+        write_sheet(d, sheet)
+    except SourceError as e:
+        code = str(e).split(":")[0] if str(e).startswith("HTTP ") else "通信か鍵"
+        print(f"::error::スプレッドシートに書けなかった（{code}）。シートの共有と、Google Sheets API が有効かを確かめる")
+        return 1
+    start, end = (date.fromisoformat(d["week"][k]) for k in ("start", "end"))
+    msg = f"先週（{md(start)}〜{md(end)}）の数字をスプレッドシートに書きました。"
+    if d["errors"]:
+        msg += f"読めなかったもの：{'・'.join(d['errors'])}（理由はシートにあります）。"
+    print(msg)
+    if d["ga4"]["users"] is None and d["gsc"]["queries_top"] is None:
+        print("::error::GA4 もサーチコンソールも読めなかった（鍵か権限を確かめる）")
+        return 1
+    if a.notice:
+        Path(a.notice).write_text(msg + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
