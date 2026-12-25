@@ -343,5 +343,37 @@
   "home_tid": "338",
   "away_tid": "710",
   "deadline": "2026-12-27T14:55:00+09:00"
+ },
+ "0449-20": {
+  "gid": "0449-20",
+  "hold": "0449",
+  "commodity": "20",
+  "league": "天皇杯",
+  "section": "",
+  "date": "20261227",
+  "tipoff": "13:10",
+  "venue": "埼玉",
+  "home": "柏",
+  "away": "G大阪",
+  "home_tid": "003",
+  "away_tid": "012",
+  "deadline": "2026-12-27T13:00:00+09:00",
+  "sport": "soccer"
+ },
+ "0449-21": {
+  "gid": "0449-21",
+  "hold": "0449",
+  "commodity": "21",
+  "league": "天皇杯",
+  "section": "",
+  "date": "20261227",
+  "tipoff": "15:05",
+  "venue": "フクアリ",
+  "home": "鹿島",
+  "away": "横浜FC",
+  "home_tid": "001",
+  "away_tid": "032",
+  "deadline": "2026-12-27T14:55:00+09:00",
+  "sport": "soccer"
  }
 }
