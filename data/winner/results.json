@@ -11119,5 +11119,38 @@
   "win_no": 3,
   "payout_yen": 1860,
   "sport": "soccer"
+ },
+ "0446-50": {
+  "gid": "0446-50",
+  "home": "宇都宮",
+  "away": "神戸",
+  "status": "当せん",
+  "label": "宇都宮勝利4～6点差",
+  "home_score": 84,
+  "away_score": 80,
+  "win_no": 2,
+  "payout_yen": 1000
+ },
+ "0446-51": {
+  "gid": "0446-51",
+  "home": "北海道",
+  "away": "群馬",
+  "status": "当せん",
+  "label": "北海道勝利1～3点差",
+  "home_score": 83,
+  "away_score": 81,
+  "win_no": 1,
+  "payout_yen": 1300
+ },
+ "0446-5Q": {
+  "gid": "0446-5Q",
+  "home": "福岡",
+  "away": "鹿児島",
+  "status": "当せん",
+  "label": "福岡勝利15～19点差",
+  "home_score": 89,
+  "away_score": 72,
+  "win_no": 5,
+  "payout_yen": 1140
  }
 }
