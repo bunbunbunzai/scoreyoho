@@ -57,7 +57,7 @@ def fit(d: ImageDraw.ImageDraw, text: str, size: int, maxw: float, bold: bool = 
 
 
 def _mark(d: ImageDraw.ImageDraw, x: float, y: float, s: float) -> None:
-    """サイトのマーク（site/build.py の MARK_SVG と同じ形）。s は一辺の大きさ。"""
+    """サイトのマーク（favicon.svg と同じ形）。s は一辺の大きさ。"""
     k = s / 24
     d.rounded_rectangle((x + 2 * k, y + 9 * k, x + 22 * k, y + 22 * k), radius=2 * k, fill=SKY)
     d.ellipse((x + 13 * k, y + 2 * k, x + 21 * k, y + 10 * k), fill=SUN)

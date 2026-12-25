@@ -359,12 +359,13 @@ def test_match_html_escapes_and_skips_without_forecast():
 
 def test_top_and_day_show_win_pct(site):
     top = (site / "index.html").read_text()
-    assert ('<span class="t-home">神戸</span><b class="wp h">23%</b><span class="vs">vs</span>'
-            '<b class="wp a">77%</b><span class="t-away">A千葉</span>') in top
+    assert '<span class="t-home">神戸</span>' in top and '<span class="t-away">A千葉</span>' in top     # トップは試合カード（名前の下に勝つ確率の帯）
+    assert '<b class="wp h">23<small>%</small></b><span>勝つ確率</span><b class="wp a">77<small>%</small></b>' in top
+    assert '<i class="h" style="flex:23"></i><i class="a" style="flex:77"></i>' in top
     day = (site / "day/20261204/index.html").read_text()
     assert '<b class="wp h">59%</b>' in day and '<b class="wp a">41%</b>' in day
     assert day.count('class="wp h"') == 2                 # 0440-53 は予報なし（名前だけ）
-    assert "チーム名の横の%は、予報での勝つ確率。" in top and "チーム名の横の%は、予報での勝つ確率。" in day
+    assert "チーム名の横の%は、予報での勝つ確率。" in day
 
 
 def test_top_without_forecast_has_no_win_pct():
@@ -486,7 +487,7 @@ def test_vs_page_and_entries(site_vs):
         assert words in v, words
     assert "data-vs-board" in v and "data-vs-me" in v
     top = (site_vs / "index.html").read_text()
-    assert "AIと点差で勝負する（無料・登録なし）" in top and 'href="/vs/"' in top and "vs.js" in top
+    assert "AIと点差予想で対決" in top and "無料・登録なし" in top and 'href="/vs/"' in top and "vs.js" in top
     assert "AI vs あなた" in (site_vs / "privacy/index.html").read_text()
 
 

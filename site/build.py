@@ -42,6 +42,7 @@ import soccer  # noqa: E402
 import soccer_pages  # noqa: E402
 import teams  # noqa: E402
 import twins  # noqa: E402
+import ui  # noqa: E402
 
 OUT = ROOT / "_site"
 ASSETS = SITE / "assets"
@@ -112,12 +113,6 @@ def _ga() -> str:
             f"gtag('js',new Date());gtag('config','{g}');</script>")
 
 
-MARK_SVG = ('<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-            '<rect x="2" y="9" width="20" height="13" rx="2" fill="currentColor"/>'
-            '<circle cx="17" cy="6" r="4" fill="#f26b1d"/>'
-            '<rect x="5" y="13" width="5" height="5" rx="1" fill="#fff"/><rect x="13" y="13" width="5" height="5" rx="1" fill="#fff"/></svg>')
-
-
 def ld(obj: dict) -> str:
     """構造化データ（JSON-LD）の script。文字列の中の「</」は「<\\/」にして、ページを壊さない。"""
     d = obj if "@context" in obj else {"@context": "https://schema.org", **obj}
@@ -167,6 +162,64 @@ def _modified_for(path: str) -> str:
     return _iso(d) if d else ""
 
 
+NAV = [("/", "試合予報", "home", ("/day/", "/days/", "/game/", "/preview/", "/week/")),
+       ("/results/", "答え合わせ", "check", ("/results/", "/strategy/", "/accuracy/")),
+       ("/teams/", "チーム", "teams", ("/teams/", "/team/", "/league/", "/season/")),
+       ("/vs/", "AIと対決", "play", ("/vs/",)),
+       ("/guide/", "予報の見方", "guide", ("/guide/", "/about/", "/howto/", "/glossary/", "/twins/", "/calendar/", "/data/"))]
+
+
+def _nav_links(path: str, icons: bool = False) -> str:
+    """メニューの項目（ヘッダーと、スマホの下のメニューで同じ並び）。今いるページの項目に aria-current を付ける。"""
+    out = []
+    for href, name, icon, under in NAV:
+        if href == "/vs/" and not config.VS_API:
+            continue
+        on = path == href or any(path.startswith(u) for u in under)
+        cur = ' aria-current="page"' if on else ""
+        out.append(f'<a href="{href}"{cur}>{ui.ic(icon, 22) if icons else ""}{name}</a>')
+    return "".join(out)
+
+
+def _brand_text() -> str:
+    n = config.SITE_NAME
+    return f"<span>{esc(n[:-2])}<b>{esc(n[-2:])}</b></span>" if n.endswith("予報") else f"<span>{esc(n)}</span>"
+
+
+def _tool_btn(attr: str, icon: str, label: str) -> str:
+    """ヘッダーの丸いボタン（検索・お気に入り）。スクリプトが動くまでは隠しておく（app.js が出す）。"""
+    return f'<button type="button" class="icon-btn" {attr} hidden title="{label}" aria-label="{label}">{ui.ic(icon, 21)}</button>'
+
+
+WIDE = ("/", "/teams/", "/days/", "/results/", "/vs/")
+
+
+def _is_wide(path: str) -> bool:
+    """カードを横に並べるページ（広い枠）。読みものと試合のページは、行が長くなりすぎないよう狭い枠のまま。"""
+    return path in WIDE
+
+
+_SUB_HERO = re.compile(r'(<h1[^>]*>.*?</h1>)\s*(<div class="banner">.*?</div>)', re.S)
+
+
+def _sub_hero(body: str) -> str:
+    """見出しのすぐ下に見出し画像があるページは、2つを1つの枠にまとめる（絵の左の空いたところに見出しを重ねる）。"""
+    return _SUB_HERO.sub(r'<div class="subhero">\1\2</div>', body, count=1)
+
+
+FOOT_COLS = [("関連データ", [("/league/b-premier/", "強さランキング"), ("/season/", "順位予報"), ("/data/", "点差とスコアの出方"),
+                          ("/days/", "日付の一覧"), ("/teams/", "チームの一覧")]),
+             ("読みもの", [("/review/", "シーズンの振り返り"), ("/week/", "週のまとめ"), ("/preview/", "先出し予報"), ("/dream/", "夢の対戦"),
+                         ("/calendar/", "くじのある時期"), ("/howto/", "買い方")]),
+             (f"{config.SITE_NAME}について", [("/guide/", "はじめての方へ"), ("/twins/", "キックとダンク"), ("/about/", "予報の方法"),
+                                           ("/accuracy/", "予報の確かさ"), ("/glossary/", "用語集")])]
+
+
+def _foot_cols() -> str:
+    return "".join(f'<div class="foot-col"><b>{esc(t)}</b><p class="foot-links">'
+                   + "".join(f'<a href="{h}">{esc(n)}</a>' for h, n in links) + "</p></div>" for t, links in FOOT_COLS)
+
+
 def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False, og_image: str = "/og/default.png",
          crumbs: list[tuple[str, str]] | None = None, ld_items: list[dict] | None = None, og_type: str = "website") -> str:
     """全ページ共通の枠（head・ヘッダー・フッター）。crumbs があればパンくずの構造化データを、ld_items があればその構造化データも head に入れる。
@@ -201,22 +254,26 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 </head><body>
 <a class="skip" href="#main">本文へ</a>
 <header class="site-head"><div class="wrap head-in">
-<a class="brand" href="/">{MARK_SVG}<span>{esc(config.SITE_NAME)}</span></a>
-<span class="brand-sub">{esc(config.HEADER_SUB)}</span>
-<nav class="site-nav" aria-label="メイン"><a href="/">今日の予報</a><a href="/results/">予報の答え合わせ</a><a href="/teams/">チーム</a><a href="/about/">予報の方法</a>{_vs_nav()}</nav>
+<a class="brand" href="/" aria-label="{esc(config.SITE_NAME)} トップ">{ui.logo_mark()}{_brand_text()}</a>
+<nav class="site-nav" aria-label="メイン">{_nav_links(path)}</nav>
+<div class="tools">{_tool_btn("data-open-search", "search", "チーム・試合を検索")}{_tool_btn("data-open-favs", "star", "お気に入り")}<i></i><button type="button" class="icon-btn" data-theme-toggle title="画面の明るさを切り替える" aria-label="画面の明るさを切り替える">{ui.ic("moon", 21)}{ui.ic("sun", 21)}</button></div>
 </div></header>
-<main class="wrap" id="main">
-{body}
+<main class="wrap{" wide" if _is_wide(path) else ""}" id="main">
+{_sub_hero(body)}
 </main>
 <footer class="site-foot"><div class="wrap">
-<p>{esc(config.FOOT_DISCLAIMER)}</p>
+<div class="foot-grid"><div class="foot-about"><a class="brand" href="/">{ui.logo_mark(34)}{_brand_text()}</a><p>{esc(config.HEADER_SUB)}</p><p><a class="foot-top" href="/">最新の予報を見る</a></p></div>
+{_foot_cols()}</div>
+<div class="foot-notice"><p>{esc(config.FOOT_DISCLAIMER)}</p>
 <p>{esc(config.FOOT_AGE)}{sitekit.out_link(config.HELP_URL, "困ったときの相談先（依存症対策全国センター）", "help", "footer")}</p>
 <p>{esc(config.FOOT_TM)}</p>
-<p>くじの購入と正式な結果は公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "footer")}）で確かめてください。</p>
-<p class="foot-links"><a href="/guide/">はじめての方へ</a><a href="/howto/">買い方</a><a href="/twins/">キックとダンク</a><a href="/days/">日付の一覧</a><a href="/teams/">チームの一覧</a><a href="/league/b-premier/">強さランキング</a><a href="/data/">点差とスコアの出方</a><a href="/season/">順位予報</a><a href="/review/">シーズンの振り返り</a><a href="/preview/">先出し予報</a><a href="/dream/">夢の対戦</a><a href="/calendar/">くじのある時期</a><a href="/glossary/">用語集</a><a href="/accuracy/">予報の確かさ</a><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
-<p><button type="button" class="theme-btn" data-theme-toggle>画面の明るさを切り替える</button></p>
+<p>くじの購入と正式な結果は公式サイト（{sitekit.out_link(config.OFFICIAL_URL, config.OFFICIAL_URL, "official", "footer")}）で確かめてください。</p></div>
+<p class="foot-links foot-end"><span class="copy">© 2026 {esc(config.SITE_NAME)}</span><a href="/operator/">運営者情報</a><a href="/privacy/">プライバシー</a><a href="/contact/">お問い合わせ</a>{sitekit.out_link(config.X_URL, "X（@scoreyoho）", "x", "footer")}<span>{sister}</span></p>
 </div></footer>
+<nav class="tabbar" aria-label="スマホ用メニュー">{_nav_links(path, icons=True)}</nav>
 <a class="to-top" href="#" hidden>上へ</a>
+<dialog class="sheet" id="sy-sheet" aria-labelledby="sy-sheet-title"><div class="sheet-head"><h2 id="sy-sheet-title"></h2><button type="button" class="icon-btn" data-sheet-close title="閉じる" aria-label="閉じる">{ui.ic("close", 22)}</button></div><div class="sheet-body"></div></dialog>
+<div class="toast" role="status" aria-live="polite"></div>
 </body></html>
 """
 
@@ -534,8 +591,10 @@ def full_names(g: dict, data: dict) -> dict[str, str]:
 def match_h1(g: dict, data: dict) -> str:
     """試合ページの見出し：くじの表記の対戦と、その下に小さく正式名（正式名で探す人にも、見出しで試合が分かるように）。"""
     full = full_names(g, data)
-    return (f'<h1 class="match"><span class="t-home">{esc(g["home"])}</span><span class="vs">vs</span><span class="t-away">{esc(g["away"])}</span>'
-            f'<span class="fullnames">{esc(full["home"])}（ホーム）対 {esc(full["away"])}（アウェイ）</span></h1>')
+    star = ui.fav_btn("game", g["gid"], f'{g["home"]} vs {g["away"]}', f'/game/{g["gid"]}/',
+                      f'{g["league"]}　{sitekit.fmt_md(g["date"])} {g["tipoff"]}')
+    return (f'<div class="h1-row"><h1 class="match"><span class="t-home">{esc(g["home"])}</span><span class="vs">vs</span><span class="t-away">{esc(g["away"])}</span>'
+            f'<span class="fullnames">{esc(full["home"])}（ホーム）対 {esc(full["away"])}（アウェイ）</span></h1>{star}</div>')
 
 
 def _result_words(row: dict | None) -> tuple[str, str]:
@@ -607,7 +666,6 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
            event_ld(g, pred, row, sitekit.lead_text(g, pred, opts), image=config.BASE_URL + og_path(g, data))]
     crumbs = [(f"{sitekit.fmt_md(g['date'])}の試合", f"/day/{g['date']}/"), (f"{g['home']} vs {g['away']}", path)]
     write(path, page(title, body, path, desc=desc, og_image=og_path(g, data), crumbs=crumbs, ld_items=lds, og_type="article"))
-
 
 
 def _early_html(g: dict, data: dict) -> str:
@@ -930,40 +988,71 @@ def build_days(data: dict) -> None:
 
 # ---- トップ ----
 
-def _spark(pred: dict) -> str:
-    """16通りの確率の小さな図。左端がホームの大差勝ち、真ん中が接戦、右端がアウェイの大差勝ち。◎〇▲は濃く。"""
-    probs, marked = pred["probs"], set(pred["marks"].values())
-    top = max(probs) or 1
+def _pair(g: dict, score_text: str = "", size: int = 54) -> str:
+    """ユニフォームの絵とチーム名を左右に並べたもの（左がホーム）。真ん中は「VS」か、終わった試合のスコア。"""
+    soc = sitekit.is_soccer(g)
+    mid = f'<strong class="score">{esc(score_text)}</strong>' if score_text else '<span class="vs">VS</span>'
+    return (f'<span class="pair"><span class="pt">{ui.jersey("h", soc, size)}<span class="t-home">{esc(g["home"])}</span></span>{mid}'
+            f'<span class="pt">{ui.jersey("a", soc, size)}<span class="t-away">{esc(g["away"])}</span></span></span>')
 
-    def bar(no: int, side: str) -> str:
-        on = " on" if no in marked else ""
-        return f'<i class="{side}{on}" style="--h:{round(probs[no - 1] / top * 100)}"></i>'
-    if sitekit.is_soccer(pred):       # 左からホームの勝ち（大きな勝ちが左端）・引き分け・アウェイの勝ち
-        bars = ("".join(bar(no, "h") for no in range(7, 0, -1)) + "<b></b>" + "".join(bar(no, "d") for no in range(15, 19))
-                + "<b></b>" + "".join(bar(no, "a") for no in range(8, 15)))
-        return ('<span class="spark s3" role="img" aria-label="スコアごとの確率の形（左がホームの勝ち、真ん中が引き分け、右がアウェイの勝ち。濃いのが◎〇▲）">'
-                f"{bars}</span>")
-    home = "".join(bar(no, "h") for no in range(8, 0, -1))
-    away = "".join(bar(no, "a") for no in range(9, 17))
-    return (f'<span class="spark" role="img" aria-label="点差ごとの確率の形（左がホームの勝ち、右がアウェイの勝ち。濃いのが◎〇▲）">'
-            f"{home}<b></b>{away}</span>")
+
+def _meter(g: dict, pred: dict, options: list[dict]) -> str:
+    """勝つ確率の数字と帯（左がホーム、右がアウェイ。サッカーは真ん中に引き分け）。"""
+    h, a = sitekit.win_pct(pred, options)
+    d = sitekit.draw_pct(pred)
+    mid = f"引き分け {d}%" if d is not None else "勝つ確率"
+    bar_d = f'<i class="d" style="flex:{d}"></i>' if d is not None else ""
+    return (f'<span class="prob"><span class="prob-nums"><b class="wp h">{h}<small>%</small></b><span>{mid}</span>'
+            f'<b class="wp a">{a}<small>%</small></b></span>'
+            f'<span class="meter" aria-hidden="true"><i class="h" style="flex:{h}"></i>{bar_d}<i class="a" style="flex:{a}"></i></span></span>')
 
 
 def _next_row(g: dict, data: dict) -> str:
+    """トップの試合カード。並べ替え・絞り込みに使う値（競技・開始時刻・高いほうの勝つ確率・読みやすさ）を data- に入れる。"""
     pred = data["preds"].get(g["gid"])
-    match = match_html(g, pred, data["options"])
-    lg = f'<span class="nx-lg">{esc(g["league"])}</span>'
+    soc = sitekit.is_soccer(g)
+    passed = sitekit.deadline_passed(g, data["now"])
+    href = f'/game/{g["gid"]}/'
+    title = f'{g["home"]} vs {g["away"]}'
+    sub = f"{g['league']}　{sitekit.fmt_md(g['date'])} {g['tipoff']}"
+    head = (f'<p class="nx-head"><span class="nx-lg">{ui.ic("football" if soc else "ball", 18)}{esc(g["league"])}</span>'
+            f'<span class="nx-time">{esc(g["tipoff"])} 開始</span>'
+            f'{ui.fav_btn("game", g["gid"], title, href, sub)}</p>')
+    top = 0
     if pred:
         no = pred["marks"]["◎"]
-        fc = (f'{_spark(pred)}<span class="nx-pick"><b class="mk">◎</b>{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}'
-              f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span><span class="nx-conf">{esc(sitekit.outlook_short(g, pred))}</span><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence")) or "—"}</span>')
-        name = f'<a class="nx-match" href="/game/{g["gid"]}/">{match}</a>'
+        top = max(sitekit.win_pct(pred, data["options"]) + ((sitekit.draw_pct(pred) or 0),))
+        main = (f'<a class="nx-match" href="{href}">{_pair(g)}{_meter(g, pred, data["options"])}'
+                f'<span class="nx-pick"><b class="honmei"><b class="mk">◎</b>本命</b>'
+                f'<span>{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}</span>'
+                f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span></a>')
+        foot = (f'<p class="nx-conf nx-out">{esc(sitekit.outlook_short(g, pred))}</p>'
+                f'<p class="nx-end"><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence"), 22) or "—"}</span>'
+                f'<a class="nx-more" href="{href}">予報の詳細</a></p>')
     else:
-        fc = f'<span class="nx-wait">{"予報なし" if sitekit.deadline_passed(g, data["now"]) else preview_pages.early_short(g, data)}</span>'
-        name = (f'<span class="nx-match">{match}</span>' if sitekit.deadline_passed(g, data["now"])
-                else f'<a class="nx-match" href="/game/{g["gid"]}/">{match}</a>')
-    return (f'<li class="nx" data-conf="{esc((pred or {}).get("confidence", ""))}"><span class="nx-time">{esc(g["tipoff"])}</span>'
-            f'<div class="nx-main"><p class="nx-head">{name}{lg}</p><div class="nx-fc">{fc}</div></div></li>')
+        wait = "予報なし" if passed else preview_pages.early_short(g, data)
+        inner = f'{_pair(g)}<span class="nx-wait">{wait}</span>'
+        main = f'<span class="nx-match">{inner}</span>' if passed else f'<a class="nx-match" href="{href}">{inner}</a>'
+        foot = "" if passed else f'<p class="nx-end"><span class="nx-conf"></span><a class="nx-more" href="{href}">試合のページ</a></p>'
+    return (f'<li class="nx panel" data-conf="{esc((pred or {}).get("confidence", ""))}" data-sport="{"soccer" if soc else "basket"}" '
+            f'data-time="{esc(g["tipoff"])}" data-top="{top}" data-id="game:{esc(g["gid"])}">{head}{main}{foot}</li>')
+
+
+def _card_bar(gs: list[dict], has_pred: bool) -> str:
+    """試合カードの上の操作：競技での絞り込み、並べ替え、カード・リストの切り替え。スクリプトが動くまでは隠しておく（app.js が出す）。"""
+    n_s = sum(1 for g in gs if sitekit.is_soccer(g))
+    pills = "".join(f'<button type="button" data-sport-pick="{k}" aria-pressed="{"true" if k == "all" else "false"}">{ico}{name}<span>{n}</span></button>'
+                    for k, name, ico, n in (("all", "すべて", "", len(gs)), ("basket", "バスケ", ui.ic("ball", 18), len(gs) - n_s),
+                                            ("soccer", "サッカー", ui.ic("football", 18), n_s)))
+    orders = [("time", "開始時刻順")] + ([("top", "勝つ確率の高い順"), ("conf", "読みやすい順")] if has_pred else []) + [("fav", "お気に入り順")]
+    opts = "".join(f'<option value="{k}">{name}</option>' for k, name in orders)
+    return (f'<div class="bar" data-cardbar hidden><div class="pills" role="group" aria-label="競技で絞り込み">{pills}</div>'
+            f'<div class="options"><label class="sort">{ui.ic("sort", 18)}<select aria-label="並べ替え" data-order>{opts}</select>{ui.ic("down", 16)}</label>'
+            f'<div class="switch" role="group" aria-label="表示方法">'
+            f'<button type="button" class="icon-btn" data-view="cards" aria-pressed="true" title="カード表示" aria-label="カード表示">{ui.ic("grid", 18)}</button>'
+            f'<button type="button" class="icon-btn" data-view="list" aria-pressed="false" title="リスト表示" aria-label="リスト表示">{ui.ic("list", 20)}</button>'
+            '</div></div></div>'
+            '<p class="cards-empty panel" data-cards-empty hidden>この競技の試合は、この日はありません。</p>')
 
 
 def _league_key(g: dict) -> int:
@@ -984,13 +1073,12 @@ def top_next(data: dict) -> str:
         has_early = any(g["gid"] not in data["preds"] and preview_pages.early(g, data) for g in gs)
         note = ('<p class="nx-note">「仮」は、今季の結果だけから式で出した勝つ確率。本予報は前日の夜（21時台）に出します。</p>' if has_early
                 else '<p class="nx-note">予報は前日の夜（21時台）に出します。</p>')
-    if any(g["gid"] in data["preds"] for g in gs):
-        note += f'<p class="nx-note">{_win_note(gs, data)}</p>'
     rows = "".join(_next_row(g, data) for g in gs)
     md = esc(sitekit.fmt_md(d))
-    pick = CONF_PICK if any(g["gid"] in data["preds"] for g in gs) else ""
-    return (f'<section class="sec next"><h2>{sitekit.day_word(d, now)}の予報<span class="h-date">{md}・{len(gs)}試合</span></h2>'
-            f'{note}{pick}<ol class="nx-list">{rows}</ol>{CONF_NOTE if pick else ""}<p class="more"><a href="/day/{d}/">{md}の試合を表で見る</a></p></section>')
+    has_pred = any(g["gid"] in data["preds"] for g in gs)
+    return (f'<section class="sec next"><h2 class="sr">{sitekit.day_word(d, now)}の予報<span class="h-date">{md}・{len(gs)}試合</span></h2>'
+            f'{_card_bar(gs, has_pred)}<ol class="nx-list cards">{rows}</ol>{note}{CONF_NOTE if has_pred else ""}'
+            f'<p class="more"><a href="/day/{d}/">{md}の試合を表で見る</a></p></section>')
 
 
 def top_ahead(data: dict) -> str:
@@ -1036,7 +1124,6 @@ def _by_time(rows: list[dict], data: dict) -> list[dict]:
         g = data["games"].get(r["date"], {}).get(r["gid"], {})
         return (r["date"], g.get("tipoff", ""), r["gid"])
     return sorted(rows, key=key, reverse=True)
-
 
 
 def top_recent(data: dict, skip_today: bool = False) -> str:
@@ -1140,15 +1227,33 @@ def greet(data: dict) -> str:
             '<p class="bubble-more"><a href="/guide/">はじめての方へ</a></p></div></div>')
 
 
+def hero(data: dict, who: str) -> str:
+    """トップのいちばん上：絵の上に、大きな見出し（今日・明日の試合予報）と日付・試合数。右にふたごとひとこと。
+    h1 はサイトが何かを言う文のまま（検索に出る文）で、小さく上に置く。"""
+    now = data["now"]
+    d = sitekit.next_day({k: list(v.values()) for k, v in data["games"].items()}, now)
+    if d:
+        big = f"{sitekit.day_word(d, now)}の試合予報"
+        meta = (f'<p class="hero-meta"><a class="date" href="/days/" aria-label="{esc(sitekit.fmt_md(d))}。日付の一覧へ">{ui.ic("cal", 19)}'
+                f'<span>{esc(sitekit.fmt_md(d))}</span>{ui.ic("right", 16)}</a><span>全{len(data["games"][d])}試合</span></p>')
+    else:
+        big = "試合予報"
+        meta = f'<p class="hero-meta"><a class="date" href="/days/">{ui.ic("cal", 19)}<span>日付の一覧</span>{ui.ic("right", 16)}</a></p>'
+    return (f'<div class="hero"><div class="hero-copy"><h1 class="top-title">{who}全試合のスコア予報</h1>'
+            f'<p class="hero-big">{big}</p>{meta}</div>{banner("top")}{greet(data)}</div>')
+
+
 def build_top(data: dict) -> None:
-    entry = ('<p class="vs-entry"><a href="/vs/">AIと点差で勝負する（無料・登録なし）</a></p>' if config.VS_API else "")
+    entry = (f'<section class="challenge">{twins.img("twin-basket", 78)}<div><h2>AIと点差予想で対決</h2>'
+             '<p>どちらが何点差で勝つ？ 試合ごとに予想して、AIの◎と勝負（無料・登録なし）。</p></div>'
+             '<p class="vs-entry"><a class="btn-primary" href="/vs/">予想する</a></p></section>' if config.VS_API else "")
     who = "Jリーグ・Bリーグ" if SOCCER_LIVE else "Bリーグ"
     today = top_today(data)
-    body = (f'<h1 class="top-title">{who}全試合のスコア予報</h1>'
+    body = (f'{hero(data, who)}'
             '<p class="top-about">スポーツくじ「WINNER」の対象試合を、AIが点差・スコアの確率で予報。外れも含めた<a href="/results/">成績</a>を公開。</p>'
-            f'{banner("top")}{greet(data)}{entry}'
-            f"{today}{top_next(data)}{top_ahead(data)}{top_recent(data, skip_today=bool(today))}{top_stats(data)}"
-            '<section class="sec"><h2>ほかの読みもの</h2><p class="more"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
+            f"{today}{top_next(data)}{top_ahead(data)}"
+            f'<div class="duo">{top_recent(data, skip_today=bool(today))}{top_stats(data)}</div>{entry}'
+            '<section class="sec"><h2>ほかの読みもの</h2><p class="more chips"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
             '<a href="/league/b-one/">B.ONEの強さランキング</a><a href="/season/j1/">J1の順位予報</a><a href="/review/">シーズンの振り返り</a>'
             '<a href="/preview/">先出し予報</a><a href="/dream/">夢の対戦</a><a href="/week/">週のまとめ</a><a href="/howto/">くじの買い方</a></p></section>')
     head = "Jリーグ・Bリーグ全試合のスコアをAIが予想" if SOCCER_LIVE else "Bリーグ全試合の点差をAIが予想"
@@ -1768,6 +1873,27 @@ def build_dream(data: dict) -> None:
                           crumbs=[("夢の対戦", "/dream/")]))
 
 
+def build_search(data: dict) -> None:
+    """検索の窓（app.js）が読む一覧：チームのページと、近い日の試合。t＝名前、s＝添える文、u＝行き先、k＝検索だけに使う別の呼び名、g＝試合（何も打っていないときに出す）。"""
+    now = data["now"]
+    items = []
+    days = sitekit.upcoming_days(data["games"], now)[:3]
+    past = [d for d in sitekit.forecast_days(data["games"], data["preds"]) if d not in days][-3:]
+    for d in days + past[::-1]:
+        for g in _day_order(d, data):
+            if g["gid"] not in data["preds"] and sitekit.deadline_passed(g, now):
+                continue
+            row = data["ledger"].get(g["gid"])
+            res = sitekit.result_short(row, True) if row else "予報"
+            names = full_names(g, data)
+            items.append({"t": f'{g["home"]} vs {g["away"]}', "s": f'{g["league"]}　{sitekit.fmt_md(d)} {g["tipoff"]}　{res}',
+                          "u": f'/game/{g["gid"]}/', "k": " ".join(names.values()) + (" サッカー" if sitekit.is_soccer(g) else " バスケ"), "g": 1})
+    for t in entry_pages.teams(data):
+        items.append({"t": t["full"] or t["name"], "s": f'{t["league"]}のチーム', "u": t["path"],
+                      "k": t["name"] + (" サッカー" if t["sport"] == "soccer" else " バスケ")})
+    (OUT / "search.json").write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def build_stats(data: dict) -> None:
     """サイト全体の大きさとファイル数（GitHub Pages の上限は1GB。size.yml が公開中のこれを読む）。必ず最後に書く。"""
     stats = sitekit.dir_stats(OUT)
@@ -1833,6 +1959,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
         imgutil.prune()  # 使われなくなった画像の作り置きを消す
     except OSError:
         pass
+    build_search(data)
     build_stats(data)
     print(f"サイトを作った：{OUT}", flush=True)
     return 0

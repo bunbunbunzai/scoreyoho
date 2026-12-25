@@ -23,6 +23,7 @@ import season_pages
 import bseason_pages
 import week_pages
 import twins
+import ui
 
 LEAGUE_ORDER = ["J1リーグ", "J2リーグ", "J3リーグ", "B.PREMIER", "B.ONE"]
 
@@ -261,7 +262,8 @@ def team_page(t: dict, data: dict) -> dict:
               else "<p>今季の試合の記録はまだ無い。</p>")
     mates = [x for x in teams(data) if x["sport"] == t["sport"] and x["league"] == t["league"] and x["key"] != t["key"]]
     mates_html = "".join(f'<a href="{x["path"]}">{esc(x["name"])}</a>' for x in mates)
-    body = (f'<h1>{esc(disp)}の予報と成績</h1><p class="lead">{lead}</p>'
+    star = ui.fav_btn("team", t["key"], disp, t["path"], f'{t["league"]}のチーム')
+    body = (f'<div class="h1-row"><h1>{esc(disp)}の予報と成績</h1>{star}</div><p class="lead">{lead}</p>'
             f'<section class="sec"><h2>次の試合</h2>{next_html}</section>'
             f'<section class="sec"><h2>今季の成績</h2><table class="tbl form"><tbody>{table}</tbody></table>'
             f'<h3 class="sub">直近の試合</h3>{recent}<p class="note">{esc(rec["src"])}</p></section>'
