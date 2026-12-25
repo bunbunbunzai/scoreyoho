@@ -4431,5 +4431,18 @@
   "state": "FINAL",
   "pref": "鹿児島県",
   "arena": "鹿児体"
+ },
+ "507519": {
+  "key": "507519",
+  "league": "B.ONE",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "home": "福岡",
+  "away": "鹿児島",
+  "home_score": 89,
+  "away_score": 72,
+  "state": "FINAL",
+  "pref": "福岡県",
+  "arena": "照葉積水"
  }
 }

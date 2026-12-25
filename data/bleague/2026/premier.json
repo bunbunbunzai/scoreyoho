@@ -4132,5 +4132,31 @@
   "state": "FINAL",
   "pref": "沖縄県",
   "arena": "沖アリ"
+ },
+ "506697": {
+  "key": "506697",
+  "league": "B.PREMIER",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "home": "北海道",
+  "away": "群馬",
+  "home_score": 83,
+  "away_score": 81,
+  "state": "FINAL",
+  "pref": "北海道",
+  "arena": "北海きた"
+ },
+ "506698": {
+  "key": "506698",
+  "league": "B.PREMIER",
+  "date": "20261225",
+  "tipoff": "19:05",
+  "home": "宇都宮",
+  "away": "神戸",
+  "home_score": 84,
+  "away_score": 80,
+  "state": "FINAL",
+  "pref": "栃木県",
+  "arena": "ブレアリ"
  }
 }
