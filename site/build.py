@@ -35,6 +35,7 @@ import bseason_pages  # noqa: E402
 import forecast  # noqa: E402
 import form  # noqa: E402
 import imgutil  # noqa: E402
+import injury  # noqa: E402
 import og  # noqa: E402
 import score  # noqa: E402
 import sitekit  # noqa: E402
@@ -636,7 +637,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <section class="sec"><h2>スコア予報</h2>
 {fc_html}
 {_marks_list(pred, opts, g)}
-<p class="conf">読みやすさ <b>{twins.wx(pred.get('confidence')) or '—'}</b>（{esc(sitekit.conf_note(pred))}）</p>
+<p class="conf">読みやすさ <b>{twins.wx(pred.get('confidence')) or '—'}</b>{sitekit.skip_tag(pred)}（{esc(sitekit.conf_note(pred))}）</p>{SKIP_NOTE if score.is_skip(pred) else ""}
 {table_html}
 {buy_box(g, row, passed)}
 </section>
@@ -866,7 +867,7 @@ def game_cells(g: dict, data: dict) -> str:
     no = pred["marks"]["◎"]
     pick = f'{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}（{pred["probs"][no - 1]}%）'
     return (f'<td>{esc(g["tipoff"])}</td><td><a href="/game/{g["gid"]}/">{match}</a></td><td>◎ {pick}<span class="ol">{esc(sitekit.outlook_short(g, pred))}</span></td>'
-            f'<td>{twins.wx(pred.get("confidence")) or "—"}</td><td>{res}</td>')
+            f'<td>{twins.wx(pred.get("confidence")) or "—"}{sitekit.skip_tag(pred)}</td><td>{res}</td>')
 
 
 # 読みやすさで並べ替え・絞り込みをする切り替え（app.js が動かす。JavaScript が無ければ出ない）。行の data-conf は自信度（A・B・C）のまま
@@ -876,7 +877,9 @@ CONF_PICK = ('<div class="confpick" data-confpick hidden><span>並べ方</span>'
              '<button type="button" data-conf-mode="a" aria-pressed="false">晴れだけ</button>'
              '</div>')
 CONF_NOTE = (f'<p class="note">読みやすさは、◎〇▲がどのくらい当たりやすそうかの目安で、{sitekit.WX_ORDER}の順に読みやすい（<a href="/about/">決め方</a>）。'
-             'どの天気でも、外れることのほうが多い。</p>')
+             'どの天気でも、外れることのほうが多い。'
+             f'{sitekit.MODEL4_DAY}の試合から、くもりの試合は「見送り」として成績を分けて数える（予報は出す）。</p>')
+SKIP_NOTE = ('<p class="note">くもりの試合は「見送り」。予報は出すが、成績は<a href="/results/#skip">見送りを除いた成績</a>と全試合の成績を分けて数える。</p>')
 
 
 EARLY_NOTE = "「仮」は、今季の結果だけから式で出した勝つ確率で、本予報は前日の夜（21時台）に出す。"
@@ -1027,7 +1030,7 @@ def _next_row(g: dict, data: dict) -> str:
                 f'<span>{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}</span>'
                 f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span></a>')
         foot = (f'<p class="nx-conf nx-out">{esc(sitekit.outlook_short(g, pred))}</p>'
-                f'<p class="nx-end"><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence"), 22) or "—"}</span>'
+                f'<p class="nx-end"><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence"), 22) or "—"}{sitekit.skip_tag(pred)}</span>'
                 f'<a class="nx-more" href="{href}">予報の詳細</a></p>')
     else:
         wait = "予報なし" if passed else preview_pages.early_short(g, data)
@@ -1112,7 +1115,7 @@ def top_today(data: dict) -> str:
     done = [data["ledger"][g["gid"]] for g in gs if g["gid"] in data["ledger"]]
     s = score.summary(done, score.DEFAULT, today)
     tally = (f'<p class="today-sum">ここまで{s["games"]}試合の結果：的中{s["hits"]}試合・購入{sitekit.yen(s["stake"])}・'
-             f'払戻{sitekit.yen(s["ret"])}（回収率{sitekit.roi_text(s["stake"], s["ret"])}）</p>' if s["games"] else "")
+             f'払戻{sitekit.yen(s["ret"])}（回収率{sitekit.roi_text(s["stake"], s["ret"])}）。{esc(sitekit.kept_text(done))}</p>' if s["games"] else "")
     return (f'<section class="sec today"><h2>今日の試合<span class="h-date">{md}・{len(gs)}試合</span></h2>'
             f'<p class="nx-note">締切を過ぎた今日の試合。結果は、取得でき次第ここに出す。</p>{tally}'
             f'<ul class="rc">{"".join(items)}</ul><p class="more"><a href="/day/{today}/">{md}の試合を表で見る</a></p></section>')
@@ -1146,6 +1149,7 @@ def top_recent(data: dict, skip_today: bool = False) -> str:
                 f'（回収率{sitekit.roi_text(s["stake"], s["ret"])}）。')
     else:
         line = f"{md}：採点できる試合は無かった。"
+    line += sitekit.kept_text(day)
     if s["cancelled"]:
         line += f'不成立は{s["cancelled"]}試合。'
     return (f'<section class="sec"><h2>直近の答え合わせ</h2><p>{esc(line)}</p><ul class="rc">{items}</ul>'
@@ -1171,6 +1175,16 @@ def _fav_note(fav: tuple[int, int]) -> str:
             "五分の予報は数えない）。")
 
 
+def skip_line(rows: list[dict]) -> str:
+    """トップの成績の下に出す、見送りを始めた日からの成績（見送りを除く・全試合を1行ずつ並べる）。"""
+    kept, _, every = (score.summary(rs, score.DEFAULT, "0") for _, rs in sitekit.skip_groups(rows))
+    if not every["games"]:
+        return f'<p class="note">{sitekit.MODEL4_DAY}の試合から、くもりの試合を「見送り」として、除いた成績と全試合の成績を並べて出す。</p>'
+    lis = "".join(f'<li>{name}：{s["games"]}試合・的中{s["hits"]}試合（{sitekit.rate(s["hits"], s["games"])}）・回収率{sitekit.roi_text(s["stake"], s["ret"])}</li>'
+                  for name, s in (("見送り（くもり）を除く", kept), ("全試合", every)) if s["games"])
+    return f'<p class="note">{sitekit.MODEL4_DAY}の試合から（くもりは見送り）：</p><ul class="note">{lis}</ul>'
+
+
 def top_stats(data: dict) -> str:
     """トップの「これまでの成績」：STATS_FROM 以降の ◎〇▲ の回収率・◎の的中率・試合数。"""
     since = config.STATS_FROM
@@ -1179,7 +1193,7 @@ def top_stats(data: dict) -> str:
     if s["games"]:
         fav = sitekit.fav_stats(rows, data["preds"], data["options"])
         body = (_stats_dl(s, fav) + f'<p class="note">{esc(sitekit.fmt_ymd(since))}から。◎〇▲を各200円で買ったときの回収率。'
-                f"不成立の試合は除く。{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p>")
+                f"不成立の試合は除く。{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p>" + skip_line(rows))
     else:
         body = f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。</p>"
     return (f'<section class="sec"><h2>これまでの成績</h2>{body}'
@@ -1315,6 +1329,17 @@ def dataset_ld(rows: list[dict], since: str) -> dict:
             "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{config.BASE_URL}/results.csv"}]}
 
 
+def skip_section(rows: list[dict]) -> str:
+    """答え合わせのページの、見送りを始めた日からの成績（見送りを除く・見送り・全試合を並べる）。"""
+    groups = sitekit.skip_groups(rows)
+    note = (f'<p class="note">{sitekit.MODEL4_DAY}の試合から、くもり（◎〇▲が当たりにくいと見込んだ試合）を「見送り」とし、成績を分けて数えている。'
+            '見送りの試合も予報を出し、結果もすべて載せる。見送りは予想を当てやすくするものではなく、当たりにくい試合を分ける数え方だ。'
+            'このページのほかの表は、見送りの試合も入れた全試合の数字。それより前の成績の数え方は変えていない（<a href="/about/#skip">決め方</a>）。</p>')
+    if not score.summary(groups[-1][1], score.DEFAULT, "0")["games"]:
+        return f'<section class="sec" id="skip"><h2>見送りを除いた成績</h2><p>{sitekit.MODEL4_DAY}の試合から数える。最初の試合が終わると、ここに出す。</p>{note}</section>'
+    return _breakdown(f"見送りを除いた成績（{sitekit.MODEL4_DAY}の試合から）", groups).replace('<section class="sec">', '<section class="sec" id="skip">', 1).replace("</section>", note + "</section>")
+
+
 def build_results(data: dict) -> None:
     since = config.STATS_FROM
     rows = [r for r in data["ledger"].values() if r["date"] >= since]
@@ -1329,6 +1354,7 @@ def build_results(data: dict) -> None:
                    f'（{sitekit.rate(s["hits"], s["games"])}）。購入{sitekit.yen(s["stake"])}・払戻{sitekit.yen(s["ret"])}。'
                    f'不成立（試合中止）は{s["cancelled"]}試合で、購入にも払戻にも入れていない。</p>'
                    f'<p class="note">{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p></section>')
+        overall += skip_section(rows)
         by_sport = _group(rows, lambda r: "サッカー" if sitekit.is_soccer(r) else "バスケ", ["サッカー", "バスケ"])
         leagues = (_breakdown("競技別", by_sport) if len(by_sport) > 1 else "") + _breakdown("リーグ別", _group(rows, lambda r: r["league"], LEAGUE_ORDER))
         months = sorted({r["date"][:6] for r in rows}, reverse=True)
@@ -1339,7 +1365,7 @@ def build_results(data: dict) -> None:
                                                             [f"{sp}{w}" for sp in ("バスケ ", "サッカー ", "") for w in wxs]))
                        for name, rs in sitekit.split_by_model(rows, data["preds"])]
         old = f'<details class="fold"><summary>前の式の予報の成績を見る</summary>{"".join(conf[1:])}</details>' if conf[1:] else ""
-        conf = conf[0] + old + (f'<p class="note">読みやすさ（{sitekit.WX_ORDER}）の決め方は{sitekit.MODEL2_DAY}に変え、{sitekit.MODEL3_DAY}の試合から区切りを決め直した'
+        conf = conf[0] + old + (f'<p class="note">読みやすさ（{sitekit.WX_ORDER}）の決め方は{sitekit.MODEL2_DAY}に変え、{sitekit.MODEL3_DAY}の試合から区切りを決め直した。{sitekit.MODEL4_DAY}の試合からは、バスケの点差の見込みにけが人の補正を入れた'
                  '（<a href="/about/">予報の方法</a>）。前の式の予報の成績は書き換えず、式ごとに分けて載せている。</p>')
         def recent(rs: list[dict]) -> str:
             return ('<table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th><th>結果</th><th class="num">購入</th>'
@@ -1376,7 +1402,7 @@ def build_strategy(data: dict) -> None:
             '<div class="scroll"><table class="tbl stat"><thead><tr><th>買い方</th><th class="num">回収率</th><th class="num">試合</th>'
             '<th class="num">的中率</th><th class="num">1試合の購入</th><th class="num">購入</th><th class="num">払戻</th></tr></thead>'
             f'<tbody>{trs}</tbody></table></div>'
-            '<p class="note">このサイトの成績（<a href="/results/">予報の答え合わせ</a>）は◎〇▲で出している。</p>')
+            '<p class="note">このサイトの成績（<a href="/results/">予報の答え合わせ</a>）は◎〇▲で出している。この表は、見送り（くもり）の試合も入れた全試合の数字。</p>')
     write("/strategy/", page(f"買い方別の回収率｜{config.SITE_NAME}", body, "/strategy/",
                              desc="スコア予報の◎だけ・◎と〇・◎〇▲の3つの買い方で比べた、的中率と回収率。",
                              crumbs=[RESULTS_CRUMB, ("買い方別の回収率", "/strategy/")]))
@@ -1391,10 +1417,11 @@ def about_body() -> str:
 <section class="sec"><h2>材料</h2><ul>
 <li>使うのは公式の記録だけだ。Bリーグ公式サイトの試合結果（今季の勝敗、得点と失点、ホームとアウェイの成績、前の試合からの日数、直接対決）と、くじの対象の試合と締切を使う。</li>
 <li>ほかのメディアの記事やSNS、Web検索は使わない。</li>
-<li>けが人や選手登録の変更（公示）は、まだ材料に入っていない。次の段階で入れる。</li></ul></section>
+<li>{sitekit.MODEL4_DAY}の試合から、Bリーグ公式の{sitekit.out_link(injury.URL, "インジュアリーリストの公示", "bleague", "about")}（長く離脱する選手の一覧）も使う。そこに載らない短い欠場や、選手の移籍は入っていない。</li></ul></section>
 <section class="sec"><h2>AIが決めること</h2>
 <p>AIが試合ごとに決めるのは、ホームから見た点差の見込み（どちらが何点ほど上回りそうか）と、点差のばらつき（どのくらい読みにくいか）の2つだけだ。点差の見込みは、今季の全試合の点差から決めた「強さの指標」の差に、ホームの有利さを足した目安をそのまま使う。強さの指標には対戦相手の強さが入り、最近の試合ほど重く見る。ばらつきも、今季のそれまでの試合でこの目安が実際の点差からどれだけ外れたかから出した目安をそのまま使う。AIは、その数字と材料をもとに、試合ページの「見立て」を書く。</p>
-<p>{sitekit.MODEL3_DAY}より前の試合では、AIが目安に入っていない事情（連戦、直接対決の相性など）を見て数字を動かしていた。公開した119試合で比べると、目安のままのほうが実際の点差に近く（外れの大きさ 13.8点 → 13.4点）、勝つチームの当たりも多かった（72% → 76%）ので、動かさないことにした。けが人などの公示が材料に入ったら、そのときに見直す。</p></section>
+<p>{sitekit.MODEL3_DAY}より前の試合では、AIが目安に入っていない事情（連戦、直接対決の相性など）を見て数字を動かしていた。公開した119試合で比べると、目安のままのほうが実際の点差に近く（外れの大きさ 13.8点 → 13.4点）、勝つチームの当たりも多かった（72% → 76%）ので、動かさないことにした。</p>
+<p>{sitekit.MODEL4_DAY}の試合から、目安にけが人の補正を足した。公式の離脱の一覧に載っている外国籍選手が、これまでの試合のときより1人増えると、そのチームの点差の見込みを{form.INJURY_PT}点下げる。強さの指標には、その選手が抜けたあとの試合ももう入っているので、離脱が続くほど補正は小さくなり、復帰したときは逆に上がる。今季の580試合で、離脱の増えたチームは見込みより1人あたり約3.7点（誤差は±1.3点ほど）悪い結果だった。どの試合もその日より前の記録だけで当てはめて比べると、点差の外れの大きさは 13.94点 → 13.86点、◎〇▲のどれかが当たった割合は 35.8% → 36.7%（469試合）だった。当たりの差は、偶然でも出る大きさだ。日本人選手の離脱は、点差への影響が見えなかったので使っていない。一覧を取れなかった日は、前に取れた一覧をそのまま使う。</p></section>
 <section class="sec"><h2>16通りの確率の出し方</h2>
 <p>くじの選択肢は、ホームの勝ちとアウェイの勝ちのそれぞれに「1～3点差」から「30点差以上」までの8つの点差がある16通りで、延長戦を含めた最終スコアで決まる。</p><ul>
 <li>最終的な点差が、AIの見込みを中心に正規分布（つりがね形）に散らばると考えて、16通りそれぞれに入る確率を計算する。</li>
@@ -1406,9 +1433,14 @@ def about_body() -> str:
 <li>読みやすさは、◎〇▲がどのくらい当たりやすそうかの目安で、{sitekit.WX_ORDER}の3つの天気で表す。晴れがいちばん読みやすい。</li>
 <li>読みやすさは◎〇▲の確率の合計で決める。晴れは{forecast.CONF_A}%以上、晴れときどきくもりは{forecast.CONF_B}～{forecast.CONF_A - 1}%、くもりは{forecast.CONF_B - 1}%以下。今季のそれまでの試合で3つがおよそ3分の1ずつになるように区切っている。今季の前半の試合で決めた区切りを後半の265試合で確かめると、◎〇▲のどれかが当たった割合は 晴れ 47%・晴れときどきくもり 40%・くもり 33% だった。区切りと補正は、月に1回ほど決め直す。</li>
 <li>目安の出し方、点差の帯ごとの補正、読みやすさの区切りは、{sitekit.MODEL2_DAY}に変えた。</li>
-<li>{sitekit.MODEL3_DAY}の試合から（12月18日の夜の予報から）、式をもう一度見直した。強さの指標を平均に寄せる度合いを弱め、点差の帯ごとの補正と読みやすさの区切りを今季の530試合で決め直し、AIが目安の数字を動かさないようにした。今季の試合に、どの試合もその日より前の記録だけで当てはめて比べると、◎〇▲のどれかが当たった割合は 38.8% → 39.6%（376試合）、点差の外れの大きさは 13.5点 → 13.4点だった。差は小さく、試合が増えると変わることがある。</li>
+<li>{sitekit.MODEL3_DAY}の試合から（12月18日の夜の予報から）、式をもう一度見直した。強さの指標を平均に寄せる度合いを弱め、点差の帯ごとの補正と読みやすさの区切りを今季の530試合で決め直し、AIが目安の数字を動かさないようにした。今季の試合に、どの試合もその日より前の記録だけで当てはめて比べると、◎〇▲のどれかが当たった割合は 38.8% → 39.6%（376試合）、点差の外れの大きさは 13.5点 → 13.4点だった。差は小さく、試合が増えると変わることがある（12月25日に確かめ直すと、いまの式の割合は 34〜36% ほどで、39.6% は高めに出た数字だった）。</li>
 <li>式を変える前に締め切った予報は書き換えていない。答え合わせでは、式ごとに分けて載せている。</li>
-<li>読みやすさは、{sitekit.WX_DAY}まで「自信度（A・B・C）」と書いていた。晴れがA、晴れときどきくもりがB、くもりがCにあたる。<a href="/results.csv">成績の記録（CSV）</a>の自信度（confidence）の欄は、いまもA・B・Cで書いている。</li></ul></section>
+<li>読みやすさは、{sitekit.WX_DAY}まで「自信度（A・B・C）」と書いていた。晴れがA、晴れときどきくもりがB、くもりがCにあたる。<a href="/results.csv">成績の記録（CSV）</a>の自信度（confidence）の欄は、いまもA・B・Cで書いている。{sitekit.MODEL4_DAY}からの試合でCのものが、見送りの試合だ。</li></ul></section>
+<section class="sec" id="skip"><h2>くもりの試合の「見送り」</h2>
+<p>{sitekit.MODEL4_DAY}の試合から、バスケもサッカーも、くもりの試合を「見送り」とし、成績を分けて数える。今季の861試合に、どの試合もその日より前の記録だけで予報を当てはめると、◎〇▲のどれかが当たった割合は、晴れと晴れときどきくもりが 37.5%（558試合）、くもりが 28.4%（303試合）だった。回収率は、サッカーでは 75% と 53% に分かれたが、バスケでは差が出なかった。</p><ul>
+<li>見送りの試合も、◎〇▲と確率を同じように出し、結果も載せる。</li>
+<li>成績は「見送りを除く」と「全試合」をいつも並べて出す。見送りは予想を当てやすくするものではなく、当たりにくい試合を分ける数え方だ。</li>
+<li>{sitekit.MODEL4_DAY}より前の成績の数え方は変えない。</li></ul></section>
 <section class="sec"><h2>予報を出す時刻</h2><ul>
 <li>くじの対象が発表された日から：仮の予報（勝つ確率と、バスケは点差の見込み）。今季の試合結果だけから式で計算し、毎日計算し直す。◎〇▲と見立ては付けず、成績にも数えない。リーグの違うチームが当たるカップ戦には出さない。</li>
 <li>前日の夜（21時台）：翌日の全試合の本予報。</li>
@@ -1760,6 +1792,10 @@ def llms_record(data: dict) -> list[str]:
                 f"（購入{sitekit.yen(s['stake'])}・払戻{sitekit.yen(s['ret'])}）",
                 f"- ◎（いちばん確率の高い選択肢）の的中率：{sitekit.rate(s['hit_honmei'], s['games'])}",
                 f"- {'勝敗' if SOCCER_LIVE else '勝つチーム'}の的中率：{sitekit.rate(fav[0], fav[1])}（{fav[1]}試合中{fav[0]}試合）"]
+        kept, _, every = (score.summary(rs, score.DEFAULT, "0") for _, rs in sitekit.skip_groups(rows))
+        if every["games"] and kept["games"]:
+            out.append(f"- うち{sitekit.MODEL4_DAY}からの{every['games']}試合の回収率：全試合 {sitekit.roi_text(every['stake'], every['ret'])}・"
+                       f"見送り（くもり）を除く{kept['games']}試合 {sitekit.roi_text(kept['stake'], kept['ret'])}")
     nxt = sitekit.next_day({d: list(gs.values()) for d, gs in data["games"].items()}, data["now"])
     if nxt:
         out.append(f"- 次の試合日の予報：{config.BASE_URL}/day/{nxt}/（{sitekit.fmt_ymd(nxt)}）")

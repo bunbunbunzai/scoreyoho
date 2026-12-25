@@ -25,6 +25,11 @@ MARK_COL = {"◎": "honmei", "〇": "taikou", "▲": "tanana"}
 COLUMNS = ["date", "gid", "league", "home", "away", "status", "win_no", "label", "home_score", "away_score", "payout_yen",
            "est", "honmei", "taikou", "tanana", "confidence", "made_by", "sport"]
 UNIT = 200
+# 見送り（2026-12-27 の試合から）：自信度 C（くもり）の試合は、予報は出すが、成績を分けて数える。
+# 今季の861試合に、その日より前の記録だけで予報を当てはめると、◎〇▲の的中は A・B が 37.5%、C が 28.4% だった。
+# それより前の試合の数え方は変えない。全試合の成績も、いつも並べて出す。
+SKIP_FROM = "20261227"
+SKIP_CONF = "C"
 
 
 def _int(v) -> int | None:
@@ -146,6 +151,11 @@ def write_ledger(rows: list[dict], path: Path) -> None:
 
 def read_ledger(path: Path) -> list[dict]:
     return list(csv.DictReader(path.open(encoding="utf-8"))) if path.exists() else []
+
+
+def is_skip(x: dict | None) -> bool:
+    """見送りの試合か（予報でも台帳の行でもよい。date と confidence の欄で決める）。"""
+    return bool(x) and str(x.get("date") or "") >= SKIP_FROM and x.get("confidence") == SKIP_CONF
 
 
 def summary(rows: list[dict], strategy: str, since: str) -> dict:

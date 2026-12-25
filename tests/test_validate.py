@@ -168,7 +168,7 @@ def test_a_forecast_made_with_the_old_formula_still_passes():
 
 
 def test_model_is_written_by_the_program():
-    p = good(); p["model"] = 4
+    p = good(); p["model"] = 5
     assert any("model" in e for e in validate.check(p, GAME, OPTS))
 
 

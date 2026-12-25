@@ -170,15 +170,47 @@ def ratings(bgames: list[dict], before: str) -> dict | None:
     return {"hca": beta[n], "teams": dict(zip(names, beta[:n]))}
 
 
-def rating_guide(bgames: list[dict], home: str, away: str, before: str) -> float:
+# けが人の補正（2026-12-27 の試合から）。Bリーグ公式の離脱の一覧（injury.py）に載っている外国籍選手の数で、点差の目安を動かす。
+# 強さの指標には、その選手が抜けたあとの試合も入っているので、動かすのは「今の離脱の人数 − これまでの試合での離脱の人数の平均
+# （強さの指標と同じ重み）」の分だけ。離脱が続くと補正は小さくなり、復帰したときは逆に上がる。
+# 値は、今季の580試合の点差の外れに当てはめて決めた（1人あたり −3.7±1.3点。前半と後半で同じ向き）。少し0に寄せて 3.4 にした。
+# どの試合もその日より前の記録だけで当てはめると、点差の外れ 13.94 → 13.86、◎〇▲の的中 35.8% → 36.7%（469試合。的中の差は誤差の範囲）。
+# 日本人選手の離脱には、点差への影響が見えなかったので使わない。
+INJURY_FROM = "20261227"
+INJURY_PT = 3.4
+
+
+def _out(injuries: list[dict], team: str, day: str) -> int:
+    """day の試合に出られない外国籍選手の数（公示日の次の日から、抹消日まで）。前の日の夜の予報で分かっていることだけを使う。"""
+    t = norm(team)
+    return sum(1 for r in injuries if r["foreign"] and norm(r["team"]) == t and r["from"] < day and (r["to"] is None or r["to"] >= day))
+
+
+def injury_shift(bgames: list[dict], injuries: list[dict], team: str, day: str) -> float:
+    """今の離脱の人数 − これまでの今季の試合での離脱の人数の平均（新しい試合ほど重く見る）。"""
+    now = _out(injuries, team, day)
+    d = _d(day)
+    ws = [(0.5 ** ((d - _d(g["date"])).days / RATING_HALF_LIFE), _out(injuries, team, g["date"])) for g in team_games(bgames, team, day)]
+    return now - sum(w * n for w, n in ws) / (sum(w for w, _ in ws) + RATING_LAMBDA)
+
+
+def injury_points(bgames: list[dict], injuries: list[dict] | None, home: str, away: str, day: str) -> float:
+    """けが人の補正（ホームから見た点差に足す点）。INJURY_FROM より前の試合と、一覧の無いときは 0。"""
+    if not injuries or day < INJURY_FROM:
+        return 0.0
+    return -INJURY_PT * (injury_shift(bgames, injuries, home, day) - injury_shift(bgames, injuries, away, day))
+
+
+def rating_guide(bgames: list[dict], home: str, away: str, before: str, injuries: list[dict] | None = None) -> float:
     """データからの点差の目安（ホームから見た点差。2026-12-13 から）。両チームとも3試合以上あり、リーグの試合が
-    RATING_MIN 以上あるときは、強さの指標から「ホームの有利さ＋ホームの強さ−アウェイの強さ」。それ以外はリーグのホームの平均点差。"""
+    RATING_MIN 以上あるときは、強さの指標から「ホームの有利さ＋ホームの強さ−アウェイの強さ」。それ以外はリーグのホームの平均点差。
+    injuries（injury.load の list）を渡すと、けが人の補正も足す。"""
     r = ratings(bgames, before)
     h, a = norm(home), norm(away)
     if r is None or min(len(team_games(bgames, home, before)), len(team_games(bgames, away, before))) < 3 \
             or h not in r["teams"] or a not in r["teams"]:
         return league_baseline(bgames, before)["hca"]
-    return round(r["hca"] + r["teams"][h] - r["teams"][a], 1)
+    return round(r["hca"] + r["teams"][h] - r["teams"][a] + injury_points(bgames, injuries, home, away, before), 1)
 
 
 def guide_errors(bgames: list[dict], before: str) -> list[tuple[dict, float]]:
