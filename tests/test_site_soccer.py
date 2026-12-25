@@ -118,12 +118,11 @@ def test_site_texts_name_both_sports_once_soccer_is_forecast(ssite, tmp_path_fac
 
 def test_top_lists_soccer_games_with_their_marks(ssite):
     m = _main(ssite, "/")
-    row = re.search(r'<li class="nx"[^>]*>(?:(?!</li>).)*?柏.*?</li>', m, re.S).group(0)
-    assert 'href="/game/0441-20/"' in row and "J1リーグ" in row and "◎" in row
-    assert row.count("<i ") == 18                                      # 小さな図は18本
+    row = re.search(r'<li class="nx panel"[^>]*>(?:(?!</li>).)*?柏.*?</li>', m, re.S).group(0)
+    assert 'href="/game/0441-20/"' in row and "J1リーグ" in row and "◎" in row and 'data-sport="soccer"' in row
+    assert row.count("<i ") == 3 and re.search(r"引き分け \d+%", row)      # 勝つ確率の帯は、ホーム・引き分け・アウェイの3本
     assert re.search(r"柏勝利 \d-\d|引き分け \d-\d", row)
     assert "町田" in m and ('class="early-tag">仮</span>' in m or "予報待ち" in m)     # 本予報の前は、仮の勝つ確率（出せなければ「予報待ち」）
-    assert "サッカーは、残りが引き分けの確率" in m
 
 
 def test_day_page_groups_by_league_with_soccer_first(ssite):

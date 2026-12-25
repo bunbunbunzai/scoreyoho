@@ -7,13 +7,14 @@
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
   } catch (e) {}
   document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.querySelector("[data-theme-toggle]");
-    if (btn) btn.addEventListener("click", function () {
-      var dark = root.getAttribute("data-theme") === "dark" ||
-        (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      var next = dark ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var dark = root.getAttribute("data-theme") === "dark" ||
+          (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var next = dark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
     });
     var top = document.querySelector(".to-top");
     if (top) {
@@ -90,6 +91,206 @@
   });
 })();
 
+// お気に入り（星）・検索・試合カードの絞り込みと並べ替え。どれも無くてもページは読める（ボタンは、ここが動いてから出す）。
+// お気に入りと表示方法は、この端末（ブラウザ）の localStorage にだけ覚える。サーバーへは送らない。
+(function () {
+  if (typeof document === "undefined") return;
+  var KEY = "sy-favs", VIEW = "sy-view";
+  function read() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function write(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {} }
+  function has(id) { return read().some(function (x) { return x.id === id; }); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function toast(msg) {
+    var t = document.querySelector(".toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove("show"); }, 2300);
+  }
+  function paint() {
+    var list = read();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function (b) {
+      var on = list.some(function (x) { return x.id === b.getAttribute("data-fav"); });
+      var title = b.getAttribute("data-fav-title") || "";
+      b.hidden = false;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.title = on ? "お気に入りから外す" : "お気に入りに追加";
+      b.setAttribute("aria-label", title + (on ? "をお気に入りから外す" : "をお気に入りに追加"));
+    });
+    var head = document.querySelector("[data-open-favs]");
+    if (head) head.classList.toggle("has-favs", list.length > 0);
+  }
+  function toggle(b) {
+    var id = b.getAttribute("data-fav"), list = read();
+    var on = list.some(function (x) { return x.id === id; });
+    if (on) list = list.filter(function (x) { return x.id !== id; });
+    else list.unshift({ id: id, t: b.getAttribute("data-fav-title") || "", u: b.getAttribute("data-fav-href") || "/", s: b.getAttribute("data-fav-sub") || "" });
+    write(list);
+    paint();
+    return !on;
+  }
+
+  // 下から出る窓
+  var sheet, body, titleEl;
+  function open(title) {
+    if (!sheet || typeof sheet.showModal !== "function") return false;
+    titleEl.textContent = title;
+    while (body.firstChild) body.removeChild(body.firstChild);
+    if (!sheet.open) sheet.showModal();
+    return true;
+  }
+  function safeHref(u) { return typeof u === "string" && u.charAt(0) === "/" && u.charAt(1) !== "/" ? u : "/"; }
+  function hit(item, withStar) {
+    var a = el("a", "hit");
+    a.href = safeHref(item.u);
+    var box = el("span");
+    box.appendChild(el("b", "", item.t));
+    if (item.s) box.appendChild(el("small", "", item.s));
+    a.appendChild(box);
+    if (withStar) {
+      var b = el("button", "icon-btn", "×");
+      b.type = "button";
+      b.title = "お気に入りから外す";
+      b.setAttribute("aria-label", item.t + "をお気に入りから外す");
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        write(read().filter(function (x) { return x.id !== item.id; }));
+        paint();
+        showFavs();
+      });
+      a.appendChild(b);
+    }
+    return a;
+  }
+  function showFavs() {
+    if (!open("お気に入り")) return;
+    var list = read();
+    var groups = [["お気に入りの試合", "game:", "試合カードの星を押すと、ここからすぐに試合を開けます。"],
+                  ["お気に入りのチーム", "team:", "チームのページの星を押すと、ここに並びます。"]];
+    groups.forEach(function (g) {
+      body.appendChild(el("h3", "", g[0]));
+      var mine = list.filter(function (x) { return String(x.id).indexOf(g[1]) === 0; });
+      if (!mine.length) body.appendChild(el("p", "", g[2]));
+      mine.forEach(function (x) { body.appendChild(hit(x, true)); });
+    });
+    body.appendChild(el("p", "note", "お気に入りは、この端末のこのブラウザにだけ保存されます。"));
+  }
+  var index = null;
+  function norm(q) { return String(q).normalize("NFKC").toLowerCase().replace(/\s+/g, ""); }
+  function showSearch() {
+    if (!open("チーム・試合を検索")) return;
+    var label = el("label", "search-box");
+    var input = el("input");
+    input.type = "search";
+    input.autocomplete = "off";
+    input.placeholder = "チーム名・リーグ名で検索";
+    input.setAttribute("aria-label", "チーム名・リーグ名で検索");
+    label.appendChild(input);
+    body.appendChild(label);
+    var out = el("div");
+    out.setAttribute("aria-live", "polite");
+    body.appendChild(out);
+    var draw = function () {
+      while (out.firstChild) out.removeChild(out.firstChild);
+      if (!index) { out.appendChild(el("p", "", "読み込み中…")); return; }
+      var q = norm(input.value);
+      var found = index.filter(function (x) { return !q ? x.g : norm(x.t + (x.s || "") + (x.k || "")).indexOf(q) >= 0; }).slice(0, 30);
+      if (!found.length) out.appendChild(el("p", "", "一致するチーム・試合はありません。別の名前で検索してください。"));
+      found.forEach(function (x) { out.appendChild(hit(x, false)); });
+    };
+    input.addEventListener("input", draw);
+    draw();
+    input.focus();
+    if (!index && typeof fetch === "function") {
+      fetch("/search.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (d) {
+        index = Array.isArray(d) ? d : [];
+        draw();
+      }, function () { index = []; draw(); });
+    }
+  }
+
+  // 試合カード：競技の絞り込み・並べ替え・カードとリストの切り替え
+  function cardBar(bar) {
+    var list = bar.parentNode.querySelector(".cards");
+    if (!list) return;
+    var rows = Array.prototype.slice.call(list.children);
+    var empty = bar.parentNode.querySelector("[data-cards-empty]");
+    var state = { sport: "all", order: "time", view: "cards" };
+    try { if (localStorage.getItem(VIEW) === "list") state.view = "list"; } catch (e) {}
+    var rank = { A: 0, B: 1, C: 2 };
+    var apply = function () {
+      var favs = read().map(function (x) { return x.id; });
+      var sorted = rows.slice();
+      var by = {
+        top: function (a, b) { return Number(b.getAttribute("data-top")) - Number(a.getAttribute("data-top")); },
+        conf: function (a, b) {
+          var x = rank[a.getAttribute("data-conf")], y = rank[b.getAttribute("data-conf")];
+          return (x === undefined ? 9 : x) - (y === undefined ? 9 : y);
+        },
+        fav: function (a, b) { return (favs.indexOf(b.getAttribute("data-id")) >= 0) - (favs.indexOf(a.getAttribute("data-id")) >= 0); }
+      }[state.order];
+      if (by) sorted.sort(function (a, b) { return by(a, b) || rows.indexOf(a) - rows.indexOf(b); });
+      var shown = 0;
+      sorted.forEach(function (r) {
+        r.hidden = state.sport !== "all" && r.getAttribute("data-sport") !== state.sport;
+        if (!r.hidden) shown++;
+        list.appendChild(r);
+      });
+      if (empty) empty.hidden = shown > 0;
+      list.classList.toggle("as-list", state.view === "list");
+      Array.prototype.forEach.call(bar.querySelectorAll("[data-sport-pick]"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-sport-pick") === state.sport ? "true" : "false");
+      });
+      Array.prototype.forEach.call(bar.querySelectorAll("[data-view]"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-view") === state.view ? "true" : "false");
+      });
+    };
+    bar.addEventListener("click", function (e) {
+      var s = e.target.closest("[data-sport-pick]"), v = e.target.closest("[data-view]");
+      if (s) state.sport = s.getAttribute("data-sport-pick");
+      if (v) { state.view = v.getAttribute("data-view"); try { localStorage.setItem(VIEW, state.view); } catch (err) {} }
+      if (s || v) apply();
+    });
+    var sel = bar.querySelector("[data-order]");
+    if (sel) sel.addEventListener("change", function () { state.order = sel.value; apply(); });
+    bar.hidden = false;
+    apply();
+    return apply;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    sheet = document.getElementById("sy-sheet");
+    if (sheet) {
+      body = sheet.querySelector(".sheet-body");
+      titleEl = sheet.querySelector("h2");
+      sheet.addEventListener("click", function (e) {
+        if (e.target === sheet || e.target.closest("[data-sheet-close]")) sheet.close();
+      });
+    }
+    var canSheet = sheet && typeof sheet.showModal === "function";
+    var s = document.querySelector("[data-open-search]"), f = document.querySelector("[data-open-favs]");
+    if (s && canSheet) { s.hidden = false; s.addEventListener("click", showSearch); }
+    if (f && canSheet) { f.hidden = false; f.addEventListener("click", showFavs); }
+    var applies = Array.prototype.map.call(document.querySelectorAll("[data-cardbar]"), cardBar);
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-fav]");
+      if (!b) return;
+      e.preventDefault();
+      toast(toggle(b) ? "お気に入りに追加しました" : "お気に入りから外しました");
+      applies.forEach(function (a) { if (a) a(); });
+    });
+    paint();
+  });
+})();
+
 // 計測：外へのリンク（広告・公式サイトなど）、試合シミュレーション、AI vs あなた、読みやすさの並べ替えが使われたことを、
 // GTM（dataLayer）へ送る。GTM のタグが GA4 に渡す（設定は docs/superpowers/specs/2026-12-18-measure-and-soccer-break-design.md）。
 // ページの動きは変えない。名前など入力した文字は送らない。送れなくても何もしない。
@@ -116,6 +317,10 @@
     }
     var c = el.closest("button[data-copy]");
     if (c) return { event: "sy_share", go: "copy", place: c.getAttribute("data-place") || "" };
+    var sp = el.closest("[data-sport-pick]");
+    if (sp) return { event: "sy_sort", mode: "sport-" + sp.getAttribute("data-sport-pick") };
+    var f = el.closest("[data-fav]");
+    if (f) return { event: "sy_fav", kind: String(f.getAttribute("data-fav")).split(":")[0] };
     var m = el.closest("[data-conf-mode]");
     if (m) return { event: "sy_sort", mode: m.getAttribute("data-conf-mode") };
     var v = el.closest(".vs-b");
