@@ -11,7 +11,7 @@ GA4 とサーチコンソールは読むだけで、設定は変えない（Data
 鍵：GA_SA_KEY（Google のサービスアカウントの鍵。JSON の中身そのもの。競馬全頭ログと同じ鍵でよい）
 書き先：WEEKLY_SHEET_ID（スプレッドシートの ID。鍵のアドレスに「編集者」で共有しておく）
 設定：GA4_PROPERTY（GA4 のプロパティ ID の数字。必須）/ GSC_SITE（既定 sc-domain:scoreyoho.com）
-     FORMULA_SWITCH（予報の式を切り替えた日 YYYYMMDD。既定 20261219）
+     FORMULA_SWITCH（予報の式を切り替えた日 YYYYMMDD。既定 20261227）
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 GA4_PROPERTY = (os.environ.get("GA4_PROPERTY") or "").strip()
 GSC_SITE = os.environ.get("GSC_SITE") or "sc-domain:scoreyoho.com"
-FORMULA_SWITCH = os.environ.get("FORMULA_SWITCH") or "20261219"
+FORMULA_SWITCH = os.environ.get("FORMULA_SWITCH") or "20261227"
 FORMULA_NEED = 100      # 切り替えのあと、結果が出た試合がこの数を超えたら比べる
 AD_EVENT = "sy_pr_click"  # 広告のリンクを押したときのイベント（site/assets/app.js が送る）
 
@@ -105,11 +105,11 @@ def formula_line(fc: dict) -> str:
         return f"式の見直し：{NA}（{fc['error']}）"
     n_a, hon_a, any_a = fc["after"]
     if fc["left"] > 0:
-        return f"式の見直し：あと{fc['left']}試合（切り替え後に結果が出たのは{n_a}試合）"
+        return f"式の見直し：あと{fc['left']}試合（切り替え後に結果が出たのは{n_a}試合。見送りのくもりも数える）"
     n_b, hon_b, any_b = fc["before"]
     r = lambda a, b: f"{a / b * 100:.1f}%" if b else "—"
     return (f"式の見直し：切り替え後{n_a}試合で ◎的中 {r(hon_a, n_a)}・◎〇▲のどれか {r(any_a, n_a)}"
-            f"（前は{n_b}試合で {r(hon_b, n_b)}・{r(any_b, n_b)}）。数がまだ少ないので言い切れない")
+            f"（前は{n_b}試合で {r(hon_b, n_b)}・{r(any_b, n_b)}）。見送りのくもりも入れた全試合。数がまだ少ないので言い切れない")
 
 
 # ---------------------------------------------------------------- Google

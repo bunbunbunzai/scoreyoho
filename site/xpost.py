@@ -101,7 +101,8 @@ def yoho_text(data: dict, date: str) -> str | None:
     if not open_games:
         return None
     sunny = [g for g in open_games if data["preds"][g["gid"]].get("confidence") == "A"]
-    pool, head = (sunny, "☀晴れ（読みやすい）の試合から") if sunny else (open_games, "◎の確率が高い試合から")
+    kept = [g for g in open_games if not score.is_skip(data["preds"][g["gid"]])] or open_games     # 見送り（くもり）は、ほかに無いときだけ
+    pool, head = (sunny, "☀晴れ（読みやすい）の試合から") if sunny else (kept, "◎の確率が高い試合から")
 
     def prob(g: dict) -> int:
         p = data["preds"][g["gid"]]
@@ -133,7 +134,11 @@ def kekka_text(data: dict, date: str) -> str | None:
              f"◎〇▲のどれかが当たり：{s['hits']}試合（◎は{s['hit_honmei']}試合）",
              f"回収率（◎〇▲を各200円）：{sitekit.roi_text(s['stake'], s['ret'])}"]
     sunny = [r for r in rows if r.get("confidence") == "A" and score.stake_return(r) is not None]
-    if sunny:
+    kept = [r for r in rows if not score.is_skip(r)]
+    k = score.summary(kept, score.DEFAULT, "0")
+    if len(kept) < len(rows) and k["games"]:      # 見送り（くもり）のある日は、全試合の数字のすぐ下に、見送りを除いた数字を並べる
+        lines.append(f"くもり（見送り）を除く{k['games']}試合：当たり{k['hits']}・回収率{sitekit.roi_text(k['stake'], k['ret'])}")
+    elif sunny:
         hit = sum(1 for r in sunny if r.get("status") == "当せん" and score._int(r["win_no"]) in score.picks(r))
         lines.append(f"晴れの試合：{len(sunny)}試合のうち{hit}試合が当たり")
     best = None
@@ -149,7 +154,7 @@ def kekka_text(data: dict, date: str) -> str | None:
         pay, mark, r = best
         lines.append(f"いちばんの当たり：{r['home']}-{r['away']} {mark}{r['label']}（200円が{pay:,}円に）")
     lines.append(_tags(games))
-    opt = [i for i in (len(lines) - 2, 3) if 0 <= i < len(lines) - 1]
+    opt = [i for i in (len(lines) - 2, 3) if 3 <= i < len(lines) - 1]
     return _fit(lines, opt)
 
 

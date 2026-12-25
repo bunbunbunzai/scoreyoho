@@ -37,7 +37,15 @@ def tie_prob(mu: float, sigma: float) -> float:
 # 予報の式の版。予報ファイルの "model" の欄に書く。この欄が無く、確率がもう書いてある予報は、前の式（1）で作ったものとして扱い、書き換えない。
 # 2：2026-12-13 から（バスケ：点差の帯ごとの補正と新しい区切り。サッカー：自信度を得点の見込みの差で決める）。
 # 3：2026-12-19 の試合から（バスケ：強さの指標の寄せ方を弱め、補正と区切りを530試合で決め直した。AIは目安の数を動かさない。サッカーの計算は2と同じ）。
-MODEL = 3
+# 4：2026-12-27 の試合から（バスケ：点差の目安に、けが人の補正（form.injury_points）を足す。確率・補正・区切りの計算は3と同じ。
+#    あわせて、くもり（自信度 C）の試合を「見送り」として成績を分けて数える（score.SKIP_FROM）。サッカーの計算は2・3と同じ）。
+MODEL = 4
+MODEL4_FROM = "20261227"
+
+
+def model_on(date: str | None) -> int:
+    """その日の試合に新しく作る予報の版。"""
+    return 3 if date and str(date) < MODEL4_FROM else MODEL
 
 # 点差の帯ごとの補正（1～3・4～6・7～9・10～14・15～19・20～24・25～29・30点差以上の順。ホームの勝ちとアウェイの勝ちに同じ値を掛ける）。
 # 正規分布のままだと 1～3点差を多く、7～9点差を少なく見積もる（終盤のファウルゲームなどで点差が開くため）ので、
@@ -106,10 +114,10 @@ def confidence(probs: list[int], marks: dict, model: int = MODEL) -> str:
 
 
 def model_of(pred: dict) -> int:
-    """その予報の式の版。"model" の欄があればその値。無ければ、確率がもう書いてある予報は 1（前の式）、まだの予報は MODEL。"""
+    """その予報の式の版。"model" の欄があればその値。無ければ、確率がもう書いてある予報は 1（前の式）、まだの予報は試合の日で決まる版。"""
     if pred.get("model") is not None:
         return int(pred["model"])
-    return 1 if "probs" in pred else MODEL
+    return 1 if "probs" in pred else model_on(pred.get("date"))
 
 
 def is_soccer(pred: dict, game: dict | None = None) -> bool:

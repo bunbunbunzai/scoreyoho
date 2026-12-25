@@ -1,0 +1,355 @@
+{
+ "checked": "20261225",
+ "list": [
+  {
+   "league": "B.ONE",
+   "team": "埼玉",
+   "from": "20260710",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "島根",
+   "from": "20260710",
+   "to": "20261210",
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "島根",
+   "from": "20260721",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "金沢",
+   "from": "20260723",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "新潟",
+   "from": "20260818",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "A千葉",
+   "from": "20260819",
+   "to": "20261130",
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "千葉J",
+   "from": "20260910",
+   "to": "20261105",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "琉球",
+   "from": "20260910",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "福岡",
+   "from": "20260916",
+   "to": "20261223",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "熊本",
+   "from": "20260918",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "大阪",
+   "from": "20260925",
+   "to": "20261109",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "秋田",
+   "from": "20260925",
+   "to": "20261105",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "福井",
+   "from": "20260928",
+   "to": "20261218",
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "福島",
+   "from": "20260928",
+   "to": "20261030",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "千葉J",
+   "from": "20260929",
+   "to": "20261109",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "長崎",
+   "from": "20260929",
+   "to": "20261110",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "横浜BC",
+   "from": "20261001",
+   "to": "20261225",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "A東京",
+   "from": "20261005",
+   "to": "20261203",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "岡山",
+   "from": "20261016",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "東京Z",
+   "from": "20261016",
+   "to": "20261120",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "佐賀",
+   "from": "20261020",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "山形",
+   "from": "20261021",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "福岡",
+   "from": "20261023",
+   "to": "20261126",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "静岡",
+   "from": "20261023",
+   "to": "20261127",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "愛媛",
+   "from": "20261026",
+   "to": "20261127",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "静岡",
+   "from": "20261028",
+   "to": "20261211",
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "越谷",
+   "from": "20261030",
+   "to": "20261211",
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "大阪",
+   "from": "20261030",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "秋田",
+   "from": "20261105",
+   "to": "20261214",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "FE名古屋",
+   "from": "20261106",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "福島",
+   "from": "20261106",
+   "to": "20261217",
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "千葉J",
+   "from": "20261109",
+   "to": "20261204",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "岐阜",
+   "from": "20261111",
+   "to": "20261204",
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "八王子",
+   "from": "20261112",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "金沢",
+   "from": "20261118",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "茨城",
+   "from": "20261118",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "熊本",
+   "from": "20261120",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "奈良",
+   "from": "20261204",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "福井",
+   "from": "20261208",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "A千葉",
+   "from": "20261208",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "三遠",
+   "from": "20261210",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "島根",
+   "from": "20261210",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "岐阜",
+   "from": "20261211",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "宇都宮",
+   "from": "20261211",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.ONE",
+   "team": "香川",
+   "from": "20261215",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "千葉J",
+   "from": "20261215",
+   "to": null,
+   "foreign": false
+  },
+  {
+   "league": "B.ONE",
+   "team": "立川",
+   "from": "20261217",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "宇都宮",
+   "from": "20261221",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "群馬",
+   "from": "20261221",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "大阪",
+   "from": "20261224",
+   "to": null,
+   "foreign": true
+  }
+ ]
+}

@@ -11,6 +11,7 @@ import bands
 import bleague
 import common
 import form
+import injury
 import sform
 import soccer
 
@@ -35,14 +36,28 @@ def _team_block(name: str, f: dict) -> list[str]:
     return lines
 
 
-def digest(game: dict, bgames: list[dict], options: list[dict]) -> str:
-    """1試合の材料の文。"""
+def _injury_line(same: list[dict], injuries: list[dict], game: dict) -> str:
+    """離脱中の外国籍選手の数と、目安に入れた補正の文（INJURY_FROM より前の試合は空）。"""
+    day = game["date"]
+    if day < form.INJURY_FROM:
+        return ""
+    if not injuries:
+        return "【離脱の一覧】取れていない（けが人の補正なし）"
+    n = {t: form._out(injuries, t, day) for t in (game["home"], game["away"])}
+    pts = form.injury_points(same, injuries, game["home"], game["away"], day)
+    who = "、".join(f"{t} {k}人" for t, k in n.items())
+    return (f"【離脱の一覧】公式の一覧に載っている外国籍選手：{who}。mu0 に入っているけが人の補正 {pts:+.1f}点"
+            "（強さに入っていない分だけ。長く抜けている選手の分は小さく、復帰したチームは上がる）")
+
+
+def digest(game: dict, bgames: list[dict], options: list[dict], injuries: list[dict] | None = None) -> str:
+    """1試合の材料の文。injuries は離脱の一覧（injury.load の list）。"""
     day = game["date"]
     same = [b for b in bgames if b.get("league") == game["league"]]
     hf = form.team_form(same, game["home"], day)
     af = form.team_form(same, game["away"], day)
     base = form.league_baseline(same, day)
-    mu0 = form.rating_guide(same, game["home"], game["away"], day)
+    mu0 = form.rating_guide(same, game["home"], game["away"], day, injuries)
     league = game["league"] + (f" {game['section']}" if game.get("section") else "")
     dl = datetime.fromisoformat(game["deadline"]).strftime("%H:%M")
     lines = [f"■ {game['gid']}　{league}　{common.md_jp(day)}{game['tipoff']}　{game.get('venue', '')}（締切 {dl}）",
@@ -54,6 +69,9 @@ def digest(game: dict, bgames: list[dict], options: list[dict]) -> str:
         f"{int(b['date'][4:6])}/{int(b['date'][6:])} {b['home']} {b['home_score']}-{b['away_score']} {b['away']}" for b in hh) or "なし"))
     note = "（試合が少ないので決めた値）" if base["n"] < 30 else ""
     lines.append(f"【リーグの目安】今季 {base['n']}試合・ホームの平均点差 {base['hca']:+.1f}・点差のばらつき {base['sigma']}{note}")
+    inj = _injury_line(same, injuries or [], game)
+    if inj:
+        lines.append(inj)
     lines.append(f"【データからの目安】mu0 = {mu0:+.1f}　sigma の目安 {form.sigma_guide(same, day)}")
     lines.append("【選択肢】")
     lines += [f"{o['no']} {bands.label(o['no'], options, game['home'], game['away'])}" for o in options]
@@ -149,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
         if is_soccer(g):
             print(digest_soccer(g, common.load_json("soccer/hist.json", default={})))
         else:
-            print(digest(g, load_bgames(g["league"], a.date), bands.load_options()))
+            print(digest(g, load_bgames(g["league"], a.date), bands.load_options(), injury.load(a.date)["list"]))
         return 0
     print(json.dumps(sorted(games), ensure_ascii=False))
     return 0

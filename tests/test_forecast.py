@@ -32,10 +32,10 @@ def test_confidence_thirds():
 
 
 def test_finalize_fills_fields():
-    """新しい予報は、いまの式（点差の帯ごとの補正つき）で計算し、model に 3 を書く。"""
+    """新しい予報は、いまの式（点差の帯ごとの補正つき）で計算し、model に 4 を書く（12/26 までの試合は 3）。"""
     p = forecast.finalize({"mu": 3.0, "sigma": 12.0}, OPTS)
     assert p["probs"] == [9, 11, 11, 12, 8, 5, 3, 1, 8, 9, 8, 8, 4, 2, 1, 0] and sum(p["probs"]) == 100
-    assert p["marks"] == {"◎": 4, "〇": 2, "▲": 3} and p["confidence"] == "B" and p["model"] == 3     # 合計 34
+    assert p["marks"] == {"◎": 4, "〇": 2, "▲": 3} and p["confidence"] == "B" and p["model"] == 4     # 合計 34
 
 
 def test_a_model2_forecast_keeps_its_correction_and_cuts():
@@ -60,7 +60,7 @@ def test_a_forecast_made_with_the_old_formula_is_not_rewritten():
     assert p["probs"] == [12, 10, 9, 12, 8, 5, 2, 1, 11, 8, 7, 8, 4, 2, 1, 0] and p["marks"] == {"◎": 1, "〇": 4, "▲": 9}
     assert p["confidence"] == "A" and "model" not in p                                                 # 合計 35。前の区切りで A
     again = forecast.finalize(forecast.finalize({"mu": 3.0, "sigma": 12.0}, OPTS), OPTS)               # いまの式の予報は、計算し直してもいまの式
-    assert again["model"] == 3 and again["probs"][0] == 9
+    assert again["model"] == 4 and again["probs"][0] == 9
 
 
 def test_cli_writes_day(tmp_path, monkeypatch):

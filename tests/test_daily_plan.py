@@ -82,7 +82,7 @@ def test_daily_morn_steps(tmp_path):
     """採点の前に予報を締切の時点の内容にそろえ（レビュー I1）、最後に前日の試合の結果がそろったかを見る（レビュー I2）。"""
     assert run_daily(tmp_path, "morn", "20270101") == (0, [
         "scraper/toto.py list", "scraper/toto.py odds --date 20270101", "scraper/toto.py odds --date 20270102",
-        "scraper/bleague.py --league premier", "scraper/bleague.py --league one",
+        "scraper/bleague.py --league premier", "scraper/bleague.py --league one", "scraper/injury.py",
         "scraper/toto.py results --weeks 2", "scraper/validate.py --freeze --strict", "scraper/score.py",
         "scripts/check_runs.py --results --date 20261231", "scraper/jschedule.py"])
 
@@ -108,7 +108,8 @@ def test_daily_res_steps(tmp_path):
 
 def test_daily_keeps_going_after_a_failure(tmp_path):
     rc, calls = run_daily(tmp_path, "eve", "20261204", fail="odds --date 20261205")
-    assert rc == 1 and calls == ["scraper/toto.py list", "scraper/toto.py odds --date 20261205", "scraper/toto.py odds --date 20261204"]
+    assert rc == 1 and calls == ["scraper/toto.py list", "scraper/toto.py odds --date 20261205", "scraper/toto.py odds --date 20261204",
+                                "scraper/injury.py"]
 
 
 def test_check_runs(tmp_path):

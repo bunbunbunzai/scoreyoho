@@ -40,7 +40,7 @@ def test_formula_check_counts_and_left(tmp_path):
     ])
     fc = wn.formula_check(p, "20261219", 100)
     assert fc["before"] == [1, 1, 1] and fc["after"] == [2, 0, 1] and fc["left"] == 99
-    assert wn.formula_line(fc) == "式の見直し：あと99試合（切り替え後に結果が出たのは2試合）"
+    assert wn.formula_line(fc) == "式の見直し：あと99試合（切り替え後に結果が出たのは2試合。見送りのくもりも数える）"
     done = wn.formula_check(p, "20261219", 1)
     assert done["left"] == 0 and "言い切れない" in wn.formula_line(done)
     assert "読めなかった" in wn.formula_line(wn.formula_check(tmp_path / "none.csv"))

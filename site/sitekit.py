@@ -137,7 +137,8 @@ def is_soccer(x: dict | None) -> bool:
 
 
 MODEL2_DAY = "2026年12月13日"     # 版2の式（予報ファイルの model が 2）の予報を出し始めた日
-MODEL3_DAY = "2026年12月19日"     # いまの式（model が 3）で予報した最初の試合の日（12月18日の夜の予報から）
+MODEL3_DAY = "2026年12月19日"     # 版3の式（model が 3）で予報した最初の試合の日（12月18日の夜の予報から）
+MODEL4_DAY = "2026年12月27日"     # いまの式（model が 4。けが人の補正）で予報した最初の試合の日。くもりの見送りもこの日の試合から
 
 
 def is_model2(pred: dict | None) -> bool:
@@ -172,7 +173,8 @@ def conf_note(pred: dict | None) -> str:
 
 def split_by_model(rows: list[dict], preds: dict) -> list[tuple[str, list[dict]]]:
     """採点の行を、式の版ごとに分ける（新しい式から。行の無い版は出さない）。"""
-    groups = ((f"いまの式（{MODEL3_DAY}の試合から）", lambda m: m >= 3),
+    groups = ((f"いまの式（{MODEL4_DAY}の試合から）", lambda m: m >= 4),
+              (f"{MODEL3_DAY}の試合からの式（{MODEL4_DAY}の前の試合まで）", lambda m: m == 3),
               (f"{MODEL2_DAY}からの式（{MODEL3_DAY}の前の試合まで）", lambda m: m == 2),
               (f"前の式（{MODEL2_DAY}まで）", lambda m: m <= 1))
     out = []
@@ -181,6 +183,33 @@ def split_by_model(rows: list[dict], preds: dict) -> list[tuple[str, list[dict]]
         if v:
             out.append((name, v))
     return out
+
+
+SKIP_TAG = '<span class="skip-tag">見送り</span>'
+
+
+def skip_tag(pred: dict | None) -> str:
+    """見送りの試合（くもり。MODEL4_DAY の試合から）に付ける札（HTML）。それ以外は空。"""
+    return SKIP_TAG if score.is_skip(pred) else ""
+
+
+def kept_text(rows: list[dict]) -> str:
+    """その試合の中に見送りがあるとき、見送りを除いた成績の文。無ければ空（その前の全試合の数字だけでよい）。"""
+    done = [r for r in rows if score.stake_return(r) is not None]
+    n = sum(score.is_skip(r) for r in done)
+    if not n:
+        return ""
+    s = score.summary([r for r in done if not score.is_skip(r)], score.DEFAULT, "0")
+    if not s["games"]:
+        return f"{n}試合とも見送り（くもり）だった。"
+    return (f"見送り（くもり）の{n}試合を除くと、{s['games']}試合のうち的中{s['hits']}試合・回収率{roi_text(s['stake'], s['ret'])}。")
+
+
+def skip_groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
+    """見送りを始めた日からの成績を並べる組：見送りを除く・見送り・全試合。"""
+    rs = [r for r in rows if str(r.get("date", "")) >= score.SKIP_FROM]
+    return [("見送りを除く（晴れ・晴れときどきくもり）", [r for r in rs if not score.is_skip(r)]),
+            ("見送り（くもり）", [r for r in rs if score.is_skip(r)]), ("全試合", rs)]
 
 
 def olabel(pred: dict, no: int, options: list[dict], home: str, away: str) -> str:

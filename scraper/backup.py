@@ -19,6 +19,7 @@ import common
 import digest
 import forecast
 import form
+import injury
 import sform
 import soccer
 import validate
@@ -80,10 +81,10 @@ def make(game: dict, digest_text: str, now: datetime) -> dict | None:
             "made_by": "予備"}
 
 
-def make_basket(game: dict, bgames: list[dict], now: datetime) -> dict:
+def make_basket(game: dict, bgames: list[dict], now: datetime, injuries: list[dict] | None = None) -> dict:
     """バスケの予備の予報：API を使わず、データからの目安の数と、今季の成績の決まった文だけで作る。"""
     home, away, day = game["home"], game["away"], game["date"]
-    mu, sigma = form.rating_guide(bgames, home, away, day), form.sigma_guide(bgames, day)
+    mu, sigma = form.rating_guide(bgames, home, away, day, injuries), form.sigma_guide(bgames, day)
 
     def line(name: str) -> str:
         f = form.team_form(bgames, name, day)
@@ -95,7 +96,7 @@ def make_basket(game: dict, bgames: list[dict], now: datetime) -> dict:
     look = f"{home if mu > 0 else away}が{pts}点ほど上回る見込みだ。" if pts else "ほぼ五分の見込みだ。"
     return {"gid": game["gid"], "date": day, "league": game["league"], "home": home, "away": away,
             "phase": "予備", "mu": mu, "sigma": sigma,
-            "summary": f"{look}予備の予報なので、今季の試合の点差から出した強さとホームの有利さだけで計算している。",
+            "summary": f"{look}予備の予報なので、今季の試合の点差から出した強さとホームの有利さ{'、けが人の補正' if injuries and day >= form.INJURY_FROM else ''}だけで計算している。",
             "points": [line(home), line(away)],
             "updates": [{"at": now.isoformat(timespec="seconds"), "text": "予備の予報（定期の予報が間に合わなかったため）"}],
             "made_by": "予備"}
@@ -163,18 +164,18 @@ def main(argv: list[str] | None = None) -> int:
         if digest.is_soccer(g):
             p, errs = _finish(make_soccer(g, hist, now), options, g)
         else:
-            bgames = digest.load_bgames(g["league"], day)
+            bgames, injuries = digest.load_bgames(g["league"], day), injury.load(day)["list"]
             p, errs = None, []
             if ai.enabled() and not stop_api and room > 0:
                 room -= 1
-                p = make(g, digest.digest(g, bgames, options), now)
+                p = make(g, digest.digest(g, bgames, options, injuries), now)
                 if p is None:
                     stop_api = ai.too_many_failures()
                 else:
                     p, errs = _finish(p, options, g)
             if p is None or errs:
                 print(f"::warning::{g['gid']} は API で作れなかったので、目安の数だけで作る{'：' + ' / '.join(errs) if errs else ''}", flush=True)
-                p, errs = _finish(make_basket(g, bgames, now), options, g)
+                p, errs = _finish(make_basket(g, bgames, now, injuries), options, g)
         if errs:
             print(f"::warning::{g['gid']} の予備の予報が点検を通らない: {' / '.join(errs)}", flush=True)
             continue

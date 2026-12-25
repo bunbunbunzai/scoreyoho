@@ -91,7 +91,7 @@ def test_without_the_api_the_guide_is_used(tmp_path, monkeypatch):
 def test_exit_code_when_a_game_is_left_without_a_forecast(tmp_path, monkeypatch):
     _day(tmp_path, monkeypatch, {GAME["gid"]: GAME})
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setattr(backup, "make_basket", lambda g, b, now: {"gid": g["gid"]})
+    monkeypatch.setattr(backup, "make_basket", lambda g, b, now, inj=None: {"gid": g["gid"]})
     monkeypatch.setattr(backup, "_finish", lambda p, o, g: (p, ["だめ"]))
     assert backup.main(["--write", "--hours", "14"]) == 1
     assert not (tmp_path / "predictions").exists()

@@ -15,6 +15,7 @@ import common
 import digest
 import forecast
 import form
+import injury
 import sform
 
 CUTOFF = timedelta(minutes=20)
@@ -95,7 +96,7 @@ def _games(day: str) -> dict:
     return common.load_json(f"winner/games/{day}.json", default={})
 
 
-def guide_diff(pred: dict, game: dict, bgames: list[dict], hist: dict) -> str:
+def guide_diff(pred: dict, game: dict, bgames: list[dict], hist: dict, injuries: list[dict] | None = None) -> str:
     """見込みの数が、今のデータからの目安と違えばその説明（同じなら空）。版3からの予報は、目安の数を動かさない決まり（PREDICT.md 3節）。
     夜に出したあと結果が入ると目安は動くので、エラーにはせず知らせるだけに使う。リーグの違うカップ戦は、動かしてよいので見ない。"""
     if forecast.model_of(pred) < 3:
@@ -106,7 +107,7 @@ def guide_diff(pred: dict, game: dict, bgames: list[dict], hist: dict) -> str:
             return ""
         want = {"lh": gd["lh0"], "la": gd["la0"]}
     else:
-        want = {"mu": form.rating_guide(bgames, game["home"], game["away"], game["date"]), "sigma": form.sigma_guide(bgames, game["date"])}
+        want = {"mu": form.rating_guide(bgames, game["home"], game["away"], game["date"], injuries), "sigma": form.sigma_guide(bgames, game["date"])}
     diff = [f"{k} {pred[k]}（目安 {v}）" for k, v in want.items() if _num(pred.get(k)) and abs(pred[k] - v) > 0.051]
     return "・".join(diff)
 
@@ -131,7 +132,8 @@ def cmd_date(day: str) -> int:
             continue
         errs = ["試合が一覧に無い"] if game is None else check(pred, game, options)
         if game is not None and not errs:
-            d = guide_diff(pred, game, [] if game.get("sport") == "soccer" else digest.load_bgames(game["league"], day), hist)
+            d = guide_diff(pred, game, [] if game.get("sport") == "soccer" else digest.load_bgames(game["league"], day), hist,
+                           injury.load(day)["list"])
             if d:
                 print(f"::warning::{p.stem}: 見込みの数が、今の目安と違う：{d}", flush=True)
         for err in errs:

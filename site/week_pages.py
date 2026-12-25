@@ -63,7 +63,7 @@ def _body(mon: str, data: dict, current: bool) -> tuple[str, str]:
         up = (f'<section class="sec"><h2>これからの試合</h2><p>いま予報を出している・出す予定の試合は{n}試合。'
               '<a href="/">今日の予報</a>から見られる。</p></section>' if n else "")
     lead = (f'{_span(mon)}の{s["games"]}試合で、◎〇▲のどれかが当たったのは{s["hits"]}試合（{sitekit.rate(s["hits"], s["games"])}）、'
-            f'◎は{s["hit_honmei"]}試合。◎〇▲を各200円で買ったとすると、回収率は{sitekit.roi_text(s["stake"], s["ret"])}。')
+            f'◎は{s["hit_honmei"]}試合。◎〇▲を各200円で買ったとすると、回収率は{sitekit.roi_text(s["stake"], s["ret"])}。{sitekit.kept_text(rows)}')
     body = (f'<section class="sec"><h2>リーグごとの成績</h2>'
             f'<div class="scroll"><table class="tbl"><thead><tr><th>リーグ</th><th class="num">試合</th><th class="num">当たり</th>'
             f'<th class="num">回収率</th></tr></thead><tbody>{trs}</tbody></table></div>'
