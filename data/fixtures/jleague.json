@@ -2077,5 +2077,93 @@
   "venue": "MUFG国立",
   "src": "jleague",
   "id": "2027032101"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J2リーグ",
+  "section": "第29節",
+  "home": "新潟",
+  "away": "いわき",
+  "venue": "デンカS",
+  "src": "jleague",
+  "id": "2027032707"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J2リーグ",
+  "section": "第29節",
+  "home": "栃木C",
+  "away": "富山",
+  "venue": "CFS",
+  "src": "jleague",
+  "id": "2027032727"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J2リーグ",
+  "section": "第29節",
+  "home": "湘南",
+  "away": "札幌",
+  "venue": "レモンS",
+  "src": "jleague",
+  "id": "2027032705"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J2リーグ",
+  "section": "第29節",
+  "home": "藤枝",
+  "away": "横浜FC",
+  "venue": "藤枝サ",
+  "src": "jleague",
+  "id": "2027032708"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J2リーグ",
+  "section": "第29節",
+  "home": "鳥栖",
+  "away": "磐田",
+  "venue": "駅スタ",
+  "src": "jleague",
+  "id": "2027032709"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J3リーグ",
+  "section": "第29節",
+  "home": "北九州",
+  "away": "山口",
+  "venue": "ミクスタ",
+  "src": "jleague",
+  "id": "2027032719"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J3リーグ",
+  "section": "第29節",
+  "home": "岐阜",
+  "away": "琉球",
+  "venue": "ヒマスタ",
+  "src": "jleague",
+  "id": "2027032714"
+ },
+ {
+  "date": "20270327",
+  "tipoff": "14:00",
+  "league": "J3リーグ",
+  "section": "第29節",
+  "home": "長野",
+  "away": "熊本",
+  "venue": "富山",
+  "src": "jleague",
+  "id": "2027032713"
  }
 ]
