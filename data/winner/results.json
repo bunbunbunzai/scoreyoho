@@ -11142,6 +11142,28 @@
   "win_no": 1,
   "payout_yen": 1300
  },
+ "0446-52": {
+  "gid": "0446-52",
+  "home": "信州",
+  "away": "長崎",
+  "status": "当せん",
+  "label": "長崎勝利15～19点差",
+  "home_score": 75,
+  "away_score": 93,
+  "win_no": 13,
+  "payout_yen": 960
+ },
+ "0446-53": {
+  "gid": "0446-53",
+  "home": "島根",
+  "away": "佐賀",
+  "status": "当せん",
+  "label": "島根勝利25～29点差",
+  "home_score": 76,
+  "away_score": 48,
+  "win_no": 7,
+  "payout_yen": 1580
+ },
  "0446-5Q": {
   "gid": "0446-5Q",
   "home": "福岡",
@@ -11152,5 +11174,27 @@
   "away_score": 72,
   "win_no": 5,
   "payout_yen": 1140
+ },
+ "0446-5R": {
+  "gid": "0446-5R",
+  "home": "東京Z",
+  "away": "東京U",
+  "status": "当せん",
+  "label": "東京U勝利10～14点差",
+  "home_score": 62,
+  "away_score": 72,
+  "win_no": 12,
+  "payout_yen": 640
+ },
+ "0446-5S": {
+  "gid": "0446-5S",
+  "home": "新潟",
+  "away": "八王子",
+  "status": "当せん",
+  "label": "八王子勝利7～9点差",
+  "home_score": 75,
+  "away_score": 82,
+  "win_no": 11,
+  "payout_yen": 1840
  }
 }
