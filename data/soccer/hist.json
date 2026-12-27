@@ -7478,5 +7478,15 @@
   "home_score": 2,
   "away_score": 1,
   "status": "当せん"
+ },
+ "0449-20": {
+  "date": "20261227",
+  "league": "天皇杯",
+  "section": "",
+  "home": "柏",
+  "away": "G大阪",
+  "home_score": 1,
+  "away_score": 3,
+  "status": "当せん"
  }
 }

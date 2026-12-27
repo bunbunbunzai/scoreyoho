@@ -11416,5 +11416,17 @@
   "away_score": 57,
   "win_no": 5,
   "payout_yen": 1180
+ },
+ "0449-20": {
+  "gid": "0449-20",
+  "home": "柏",
+  "away": "G大阪",
+  "status": "当せん",
+  "label": "G大阪勝利 1-3",
+  "home_score": 1,
+  "away_score": 3,
+  "win_no": 12,
+  "payout_yen": 2820,
+  "sport": "soccer"
  }
 }
