@@ -11394,5 +11394,27 @@
   "away_score": 106,
   "win_no": 14,
   "payout_yen": 1040
+ },
+ "0446-62": {
+  "gid": "0446-62",
+  "home": "熊本",
+  "away": "埼玉",
+  "status": "当せん",
+  "label": "埼玉勝利15～19点差",
+  "home_score": 83,
+  "away_score": 98,
+  "win_no": 13,
+  "payout_yen": 3920
+ },
+ "0446-63": {
+  "gid": "0446-63",
+  "home": "新潟",
+  "away": "八王子",
+  "status": "当せん",
+  "label": "新潟勝利15～19点差",
+  "home_score": 73,
+  "away_score": 57,
+  "win_no": 5,
+  "payout_yen": 1180
  }
 }
