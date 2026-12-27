@@ -11274,6 +11274,39 @@
   "win_no": 4,
   "payout_yen": 860
  },
+ "0446-5E": {
+  "gid": "0446-5E",
+  "home": "A千葉",
+  "away": "A東京",
+  "status": "当せん",
+  "label": "A東京勝利7～9点差",
+  "home_score": 81,
+  "away_score": 88,
+  "win_no": 11,
+  "payout_yen": 1240
+ },
+ "0446-5F": {
+  "gid": "0446-5F",
+  "home": "東京SR",
+  "away": "茨城",
+  "status": "当せん",
+  "label": "東京SR勝利25～29点差",
+  "home_score": 101,
+  "away_score": 74,
+  "win_no": 7,
+  "payout_yen": 1520
+ },
+ "0446-5G": {
+  "gid": "0446-5G",
+  "home": "秋田",
+  "away": "富山",
+  "status": "当せん",
+  "label": "富山勝利10～14点差",
+  "home_score": 69,
+  "away_score": 79,
+  "win_no": 12,
+  "payout_yen": 960
+ },
  "0446-5H": {
   "gid": "0446-5H",
   "home": "北海道",
@@ -11284,6 +11317,28 @@
   "away_score": 107,
   "win_no": 12,
   "payout_yen": 1020
+ },
+ "0446-5I": {
+  "gid": "0446-5I",
+  "home": "名古屋D",
+  "away": "大阪",
+  "status": "当せん",
+  "label": "名古屋D勝利10～14点差",
+  "home_score": 81,
+  "away_score": 71,
+  "win_no": 4,
+  "payout_yen": 1180
+ },
+ "0446-5J": {
+  "gid": "0446-5J",
+  "home": "滋賀",
+  "away": "広島",
+  "status": "当せん",
+  "label": "広島勝利4～6点差",
+  "home_score": 95,
+  "away_score": 99,
+  "win_no": 10,
+  "payout_yen": 1380
  },
  "0446-5Q": {
   "gid": "0446-5Q",
@@ -11450,6 +11505,17 @@
   "win_no": 3,
   "payout_yen": 1020
  },
+ "0446-65": {
+  "gid": "0446-65",
+  "home": "岩手",
+  "away": "奈良",
+  "status": "当せん",
+  "label": "岩手勝利15～19点差",
+  "home_score": 94,
+  "away_score": 78,
+  "win_no": 5,
+  "payout_yen": 940
+ },
  "0446-66": {
   "gid": "0446-66",
   "home": "香川",
@@ -11460,6 +11526,28 @@
   "away_score": 81,
   "win_no": 13,
   "payout_yen": 1680
+ },
+ "0446-67": {
+  "gid": "0446-67",
+  "home": "徳島",
+  "away": "岡山",
+  "status": "当せん",
+  "label": "徳島勝利10～14点差",
+  "home_score": 78,
+  "away_score": 68,
+  "win_no": 4,
+  "payout_yen": 1320
+ },
+ "0446-68": {
+  "gid": "0446-68",
+  "home": "金沢",
+  "away": "横浜EX",
+  "status": "当せん",
+  "label": "横浜EX勝利1～3点差",
+  "home_score": 78,
+  "away_score": 80,
+  "win_no": 9,
+  "payout_yen": 1820
  },
  "0446-69": {
   "gid": "0446-69",
