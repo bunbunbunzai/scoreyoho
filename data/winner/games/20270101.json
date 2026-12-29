@@ -43,5 +43,21 @@
   "home_tid": "331",
   "away_tid": "336",
   "deadline": "2027-01-01T16:55:00+09:00"
+ },
+ "0450-20": {
+  "gid": "0450-20",
+  "hold": "0450",
+  "commodity": "20",
+  "league": "天皇杯",
+  "section": "",
+  "date": "20270101",
+  "tipoff": "13:45",
+  "venue": "MUFG国立",
+  "home": "鹿島",
+  "away": "G大阪",
+  "home_tid": "001",
+  "away_tid": "012",
+  "deadline": "2027-01-01T13:35:00+09:00",
+  "sport": "soccer"
  }
 }
