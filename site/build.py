@@ -257,7 +257,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <header class="site-head"><div class="wrap head-in">
 <a class="brand" href="/" aria-label="{esc(config.SITE_NAME)} トップ">{ui.logo_mark()}{_brand_text()}</a>
 <nav class="site-nav" aria-label="メイン">{_nav_links(path)}</nav>
-<div class="tools">{_tool_btn("data-open-search", "search", "チーム・試合を検索")}{_tool_btn("data-open-favs", "star", "お気に入り")}<i></i><button type="button" class="icon-btn" data-theme-toggle title="画面の明るさを切り替える" aria-label="画面の明るさを切り替える">{ui.ic("moon", 21)}{ui.ic("sun", 21)}</button></div>
+<div class="tools">{_tool_btn("data-open-search", "search", "チーム・試合を検索")}{_tool_btn("data-open-favs", "star", "応援するチーム・お気に入りの試合")}<i></i><button type="button" class="icon-btn" data-theme-toggle title="画面の明るさを切り替える" aria-label="画面の明るさを切り替える">{ui.ic("moon", 21)}{ui.ic("sun", 21)}</button></div>
 </div></header>
 <main class="wrap{" wide" if _is_wide(path) else ""}" id="main">
 {_sub_hero(body)}

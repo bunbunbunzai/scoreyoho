@@ -122,8 +122,9 @@
       var title = b.getAttribute("data-fav-title") || "";
       b.hidden = false;
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.title = on ? "お気に入りから外す" : "お気に入りに追加";
-      b.setAttribute("aria-label", title + (on ? "をお気に入りから外す" : "をお気に入りに追加"));
+      var team = String(b.getAttribute("data-fav")).indexOf("team:") === 0;      // チームは「応援するチーム」、試合は「お気に入り」と呼ぶ
+      b.title = team ? (on ? "応援するチームから外す" : "応援するチームに登録") : (on ? "お気に入りから外す" : "お気に入りに追加");
+      b.setAttribute("aria-label", title + (team ? (on ? "を応援するチームから外す" : "を応援するチームに登録") : (on ? "をお気に入りから外す" : "をお気に入りに追加")));
       var lab = b.getAttribute(on ? "data-fav-on" : "data-fav-off"), span = b.querySelector("span");
       if (lab && span) span.textContent = lab;
       var wrap = b.closest ? b.closest("[data-follow]") : null;
@@ -162,8 +163,9 @@
     if (withStar) {
       var b = el("button", "icon-btn", "×");
       b.type = "button";
-      b.title = "お気に入りから外す";
-      b.setAttribute("aria-label", item.t + "をお気に入りから外す");
+      var out = String(item.id).indexOf("team:") === 0 ? "応援するチームから外す" : "お気に入りから外す";
+      b.title = out;
+      b.setAttribute("aria-label", item.t + "を" + out);
       b.addEventListener("click", function (e) {
         e.preventDefault();
         write(read().filter(function (x) { return x.id !== item.id; }));
@@ -175,10 +177,10 @@
     return a;
   }
   function showFavs() {
-    if (!open("お気に入り")) return;
+    if (!open("応援するチーム・お気に入りの試合")) return;
     var list = read();
-    var groups = [["お気に入りの試合", "game:", "試合カードの星を押すと、ここからすぐに試合を開けます。"],
-                  ["応援するチーム", "team:", "チームのページの「応援するチームに登録」を押すと、ここに並びます。"]];
+    var groups = [["応援するチーム", "team:", "チームのページの「応援するチームに登録」か、チームの一覧の星を押すと、ここに並びます。"],
+                  ["お気に入りの試合", "game:", "試合カードの星を押すと、ここからすぐに試合を開けます。"]];
     groups.forEach(function (g) {
       body.appendChild(el("h3", "", g[0]));
       var mine = list.filter(function (x) { return String(x.id).indexOf(g[1]) === 0; });
@@ -194,7 +196,7 @@
         }
       });
     });
-    body.appendChild(el("p", "note", "お気に入りは、この端末のこのブラウザにだけ保存されます。"));
+    body.appendChild(el("p", "note", "応援するチームとお気に入りの試合は、この端末のこのブラウザにだけ保存されます。"));
   }
   // 応援するチーム：登録したチームの次の試合と最新の結果（/myteam.json）
   var feed = null, feedWait = null;
@@ -346,7 +348,7 @@
       });
       if (empty) {
         empty.hidden = shown > 0;
-        empty.textContent = shown ? "" : state.pick === "fav" && !state.q ? "お気に入りのチームは、まだありません。チームの星を押すと、ここに出ます。"
+        empty.textContent = shown ? "" : state.pick === "fav" && !state.q ? "応援するチームは、まだありません。チームの星を押すと、ここに出ます。"
           : "当てはまるチームはありません。別の名前や、別のリーグで試してください。";
       }
       Array.prototype.forEach.call(bar.querySelectorAll("[data-league-pick]"), function (b) {
