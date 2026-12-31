@@ -266,6 +266,50 @@
     return apply;
   }
 
+  // チームの一覧：リーグ・お気に入り・名前での絞り込み。リーグの見出しは、出すチームが無ければ隠す
+  function teamBar(bar) {
+    var root = bar.parentNode;
+    var groups = Array.prototype.slice.call(root.querySelectorAll("[data-league]"));
+    if (!groups.length) return;
+    var empty = root.querySelector("[data-teams-empty]"), input = bar.querySelector("[data-team-find]");
+    var jump = root.querySelector("[data-team-jump]");
+    var state = { pick: "all", q: "" };
+    var apply = function () {
+      var favs = read().map(function (x) { return x.id; }), shown = 0;
+      groups.forEach(function (g) {
+        var n = 0, off = state.pick !== "all" && state.pick !== "fav" && g.getAttribute("data-league") !== state.pick;
+        Array.prototype.forEach.call(g.querySelectorAll(".tcard"), function (c) {
+          c.hidden = off || (state.pick === "fav" && favs.indexOf(c.getAttribute("data-id")) < 0) ||
+            (state.q && norm(c.getAttribute("data-name") || "").indexOf(state.q) < 0);
+          if (!c.hidden) n++;
+        });
+        g.hidden = n === 0;
+        var count = g.querySelector("[data-team-count]");
+        if (count) count.textContent = n + "チーム";
+        shown += n;
+      });
+      if (empty) {
+        empty.hidden = shown > 0;
+        empty.textContent = shown ? "" : state.pick === "fav" && !state.q ? "お気に入りのチームは、まだありません。チームの星を押すと、ここに出ます。"
+          : "当てはまるチームはありません。別の名前や、別のリーグで試してください。";
+      }
+      Array.prototype.forEach.call(bar.querySelectorAll("[data-league-pick]"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-league-pick") === state.pick ? "true" : "false");
+      });
+    };
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-league-pick]");
+      if (b) { state.pick = b.getAttribute("data-league-pick"); apply(); }
+    });
+    if (input) input.addEventListener("input", function () { state.q = norm(input.value); apply(); });
+    var m = /^#lg-(\d+)$/.exec(location.hash || "");       // 古いリンク（#lg-0 など）は、そのリーグに絞って開く
+    if (m && bar.querySelector('[data-league-pick="' + m[1] + '"]')) state.pick = m[1];
+    if (jump) jump.hidden = true;
+    bar.hidden = false;
+    apply();
+    return apply;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     sheet = document.getElementById("sy-sheet");
     if (sheet) {
@@ -279,7 +323,8 @@
     var s = document.querySelector("[data-open-search]"), f = document.querySelector("[data-open-favs]");
     if (s && canSheet) { s.hidden = false; s.addEventListener("click", showSearch); }
     if (f && canSheet) { f.hidden = false; f.addEventListener("click", showFavs); }
-    var applies = Array.prototype.map.call(document.querySelectorAll("[data-cardbar]"), cardBar);
+    var applies = Array.prototype.map.call(document.querySelectorAll("[data-cardbar]"), cardBar)
+      .concat(Array.prototype.map.call(document.querySelectorAll("[data-teambar]"), teamBar));
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-fav]");
       if (!b) return;

@@ -110,11 +110,27 @@ def test_team_page_counts_the_forecasts_for_its_games(ssite):
 def test_teams_index_lists_every_team_by_league(ssite):
     m = _main(ssite, "/teams/")
     assert "<h1>チームの一覧</h1>" in m
-    j1 = re.search(r'<h2>J1リーグ</h2>.*?</table>', m, re.S).group(0)
+    j1 = re.search(r'<h2>J1リーグ<.*?</section>', m, re.S).group(0)
     assert 'href="/team/s003/"' in j1 and "柏" in j1 and "1勝1分0敗" in j1
-    bp = re.search(r'<h2>B\.PREMIER</h2>.*?</table>', m, re.S).group(0)
+    bp = re.search(r'<h2>B\.PREMIER<.*?</section>', m, re.S).group(0)
     assert 'href="/team/b340/"' in bp and 'href="/team/b303/"' in bp
-    assert m.index("<h2>J1リーグ</h2>") < m.index("<h2>B.PREMIER</h2>")
+    assert m.index("<h2>J1リーグ<") < m.index("<h2>B.PREMIER<")
+
+
+def test_teams_index_is_cards_with_a_league_filter_that_waits_for_the_script(ssite):
+    m = _main(ssite, "/teams/")
+    assert "<table" not in m                                                    # 表ではなくカード
+    n = m.count('<li class="tcard panel"')
+    assert n > 4 and m.count('data-fav="team:') == n and m.count('class="tc-name" href="/team/') == n
+    bar = re.search(r'<div class="bar teambar" data-teambar hidden>.*?</label></div>', m, re.S).group(0)   # 動くまでは隠す
+    assert f'data-league-pick="all" aria-pressed="true">すべて<span>{n}</span>' in bar
+    picks = re.findall(r'data-league-pick="(\d+)" aria-pressed="false">([^<]+)<span>(\d+)</span>', bar)
+    groups = re.findall(r'<section class="tgroup" id="lg-(\d+)" data-league="(\d+)"><h2>([^<]+)<span data-team-count>(\d+)チーム', m)
+    assert picks and picks == [(i, lg, c) for i, j, lg, c in groups if i == j] and sum(int(c) for _, _, c in picks) == n
+    assert 'data-league-pick="fav"' in bar and "data-team-find" in bar
+    assert '<nav class="jump" aria-label="リーグ" data-team-jump>' in m        # スクリプトの無い環境では、リーグへ飛ぶリンクが残る
+    card = re.search(r'<li class="tcard panel" data-id="team:s003"[^>]*>.*?</li>', m, re.S).group(0)
+    assert 'data-name="柏 柏FC"' in card and "<dt>今季の成績</dt><dd>1勝1分0敗</dd>" in card and "<dt>次の試合</dt>" in card
     assert "<title>チームの一覧（Jリーグ・Bリーグ）｜スコア予報</title>" in _page(ssite, "/teams/")
 
 

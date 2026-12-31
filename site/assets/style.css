@@ -637,6 +637,60 @@ main > .sec.next { background: none; border: 0; box-shadow: none; padding: 0; }
   .options { width: 100%; justify-content: space-between; }
 }
 
+/* チームの一覧（リーグ・名前での絞り込みとカード） */
+.teambar { align-items: flex-start; margin-top: 16px; }
+.teambar .pills { flex-wrap: wrap; gap: 8px; }
+.teambar .pills button { padding: 0 14px; }
+.teambar .pills .ico { margin-right: -2px; }
+.teambar .pills button[aria-pressed="true"] .i-star { fill: #ffbf2f; color: #ffbf2f; }
+.team-find { position: relative; display: flex; align-items: center; flex: 0 1 220px; color: var(--muted); }
+.team-find .ico { position: absolute; left: 13px; pointer-events: none; }
+.team-find input { width: 100%; height: 41px; padding: 0 12px 0 38px; border: 1px solid var(--mist); border-radius: 25px; background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; }
+.team-find input::placeholder { color: var(--muted); font-size: .93rem; }
+.team-find input:focus { outline: 2px solid var(--sky); outline-offset: 1px; border-color: var(--sky); }
+.tgroup { margin: 0 0 26px; scroll-margin-top: 80px; }
+.tgroup > h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+.tgroup > h2 span { font-size: .85rem; font-weight: 400; color: var(--muted); }
+.tgroup > .note { margin: -4px 0 12px; }
+.tcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.tcard { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; transition: box-shadow .2s, border-color .2s, transform .2s; }
+.tcard[hidden] { display: none; }
+@media (hover: hover) { .tcard:has(.tc-name:hover) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(21, 69, 113, .07); border-color: #9cc8f3; } }
+.tc-head { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.tc-name { flex: 1; min-width: 0; color: var(--ink); font-size: 1.08rem; font-weight: 700; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+.tc-name::after { content: ""; position: absolute; inset: 0; border-radius: var(--round); }      /* カードのどこを押しても、チームのページへ */
+.tc-name:hover { color: var(--sky); }
+.tc-full { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+.tcard .fav { position: relative; z-index: 1; margin: -4px -9px -4px 0; color: #8798aa; }
+.tc-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: .9rem; }
+.tc-facts > div { display: contents; }
+.tc-facts dt { color: var(--muted); font-size: .8rem; align-self: center; white-space: nowrap; }
+.tc-facts dd { margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
+.tc-facts small { display: inline-block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+@media (max-width: 1000px) { .tcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .teambar { flex-wrap: wrap; } .team-find { flex: 1 0 100%; } }
+@media (max-width: 760px) { .tcards { grid-template-columns: 1fr 1fr; gap: 10px; } }
+@media (max-width: 690px) {
+  .teambar .pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }
+  .teambar .pills::-webkit-scrollbar { display: none; }
+  .teambar .pills { flex: 1 0 calc(100% + 32px); }
+  .teambar .pills button { flex: none; padding: 0 14px; }
+}
+@media (max-width: 480px) {
+  .tcards { grid-template-columns: 1fr; gap: 8px; }
+  .tcard { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; }
+  .tc-head { flex: 1; min-width: 0; gap: 10px; }
+  .tc-head .jersey { width: 32px; height: 32px; }
+  .tc-name { font-size: 1rem; }
+  .tcard .fav { order: 3; margin: -4px -8px -4px -4px; }
+  .tc-head { display: contents; }
+  .tc-facts { flex: none; display: block; padding: 0; background: none; text-align: right; font-size: .85rem; }
+  .tc-facts > div { display: block; }
+  .tc-facts dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tc-facts dd { font-size: .86rem; }
+  .tc-facts > div + div dd { font-weight: 400; color: var(--text); }
+  .tc-facts small { display: none; }
+}
+
 /* 試合カード */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0 0 14px; }
 .cards .nx { display: flex; flex-direction: column; padding: 14px 20px 12px; border-top: 1px solid var(--mist); transition: box-shadow .2s, border-color .2s, transform .2s; }
