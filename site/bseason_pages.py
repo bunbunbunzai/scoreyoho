@@ -492,7 +492,19 @@ def league_page(league: str, data: dict, team_path=None) -> dict | None:
     return {"path": path, "title": f"{league} {SEASON} 順位予想：地区優勝・プレーオフ進出の確率（毎日更新）｜{config.SITE_NAME}",
             "desc": f"{league} {SEASON}シーズンの順位予想。地区ごとの順位表と、残りの試合を{SIMS:,}回くり返して出した地区1位・プレーオフ出場・"
                     f"プレーオフ優勝の確率。{sec['lead']}",
-            "body": body, "crumbs": [("順位予報", "/season/"), (league, path)], "banner": "", "ld": []}
+            "body": body, "crumbs": [("順位予報", "/season/"), (league, path)], "banner": "", "ld": [], "og": _og(league, sec)}
+
+
+def _og(league: str, sec: dict) -> dict:
+    """共有画像に描くもの：プレーオフ優勝の確率の高い5チーム（build.page_og に渡す）。"""
+    kw = {"head": f"{league} {SEASON} 順位予報"}
+    sim = sec.get("sim")
+    if sim:
+        names = {r["key"]: r["name"] for r in sec["table"]}
+        top = sorted(sim["teams"].items(), key=lambda kv: (-kv[1]["champ"], kv[0]))[:5]
+        kw.update(sub=f"残りの試合を{sim['sims']:,}回くり返した確率（毎日更新）", bars_head="プレーオフ優勝の確率",
+                  bars=[(names.get(k, k), t["champ"] / sim["sims"] * 100) for k, t in top])
+    return kw
 
 
 def pages(data: dict, team_path=None) -> list[dict]:

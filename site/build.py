@@ -822,6 +822,29 @@ def build_default_image() -> None:
                   ["B.PREMIER・B.ONEの点差を、16通りの確率で予報", "外れも含めた的中率と回収率を公開"])
 
 
+def page_og(path: str, title: str, label: str = "", **kw) -> str:
+    """ページ専用の共有画像（/og/page/…png）を作って、そのパスを返す。title は「｜サイト名」の付いたページの題でよい。
+    題の終わりの（…）は、題の下のひとことに回す。kw は og.page_image の sub・bars・stats・games などと、題を替える head。"""
+    t = kw.pop("head", "") or title.split("｜")[0]
+    m = re.fullmatch(r"(.+?)（([^（）]+)）", t)
+    if m and not kw.get("sub"):
+        t, kw["sub"] = m.group(1), m.group(2)
+    rel = f"/og/page/{path.strip('/').replace('/', '-').removesuffix('.html') or 'index'}.png"
+    og.page_image(OUT / rel.lstrip("/"), label, t, **kw)
+    return rel
+
+
+def _day_og(date: str, data: dict, n: int, word: str) -> str:
+    """日付ページの共有画像：その日の試合と勝つ確率（本予報が無ければ仮の予報の数。どちらも無ければ対戦だけ）。"""
+    rows = []
+    for g in _day_order(date, data):
+        pred = data["preds"].get(g["gid"]) or (None if sitekit.deadline_passed(g, data["now"]) else preview_pages.early(g, data))
+        h, a = sitekit.win_pct(pred, data["options"]) if pred else (None, None)
+        rows.append((g["home"], h, g["away"], a))
+    return page_og(f"/day/{date}/", f"{sitekit.fmt_md(date)}の予報", "試合予報", sub=f"{word} 全{n}試合の勝つ確率",
+                   games=rows[:4], more=max(0, len(rows) - 4))
+
+
 # ---- 日付ページ ----
 
 def day_rows(date: str, data: dict) -> dict[str, list[dict]]:
@@ -920,6 +943,7 @@ def build_day(date: str, data: dict) -> None:
     more = f"勝つ確率は、{'、'.join(heads)}{'など' if n > len(heads) else ''}。" if heads else ""
     write(f"/day/{date}/", page(f"{date[:4]}年{sitekit.fmt_md_plain(date)}の{word}予想（全{n}試合）｜{config.SITE_NAME}", body, f"/day/{date}/",
                                 desc=f"{md}の{full}全{n}試合のAI予想と結果。{more}", noindex=not (has_pred or early),
+                                og_image=_day_og(date, data, n, word) if has_pred or early else "/og/default.png",
                                 crumbs=[DAYS_CRUMB, (f"{md}の予報", f"/day/{date}/")], ld_items=lds))
 
 
@@ -1377,7 +1401,14 @@ def build_results(data: dict) -> None:
                  '<p class="more"><a href="/week/">週のまとめ</a><a href="/strategy/">買い方別の回収率</a><a href="/accuracy/">予報の確かさ</a>'
                  '<a href="/data/">点差とスコアの出方</a><a href="/days/">日付の一覧</a></p></section>')
         body = head + overall + leagues + monthly + conf + table + sitekit.share_html("/results/", "スコア予報の答え合わせ（外れも含めた的中率と回収率）", "results")
-    write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/",
+    og_image = "/og/default.png"
+    if rows:
+        fav = sitekit.fav_stats(rows, data["preds"], data["options"])
+        og_image = page_og("/results/", "予報の答え合わせ", "答え合わせ", sub=f"{sitekit.fmt_ymd(since)}からの全試合を、外れも含めて採点",
+                           stats=([("勝敗の的中" if SOCCER_LIVE else "勝つチームの的中", sitekit.rate(fav[0], fav[1]))] if fav[1] else [])
+                           + [("回収率", sitekit.roi_text(s["stake"], s["ret"])), ("◎の的中率", sitekit.rate(s["hit_honmei"], s["games"])),
+                              ("試合数", f'{s["games"]:,}')])
+    write("/results/", page(f"予報の答え合わせ（的中率・回収率）｜{config.SITE_NAME}", body, "/results/", og_image=og_image,
                             desc=f"{'Jリーグ・Bリーグ' if SOCCER_LIVE else 'Bリーグ'}全試合のスコア予報を外れも含めて採点した、的中率と回収率。リーグ別・月別・読みやすさ別と、直近の試合の結果。",
                             crumbs=[RESULTS_CRUMB], ld_items=[dataset_ld(rows, since)] if rows else None))
     score.write_ledger(sorted(rows, key=lambda r: (r["date"], r["gid"])), OUT / "results.csv")
@@ -1860,7 +1891,9 @@ def build_entry(data: dict) -> None:
         body = p["body"]
         if p.get("banner"):                                   # 見出しのすぐ下に見出し画像
             body = body.replace("</h1>", "</h1>" + banner(p["banner"]), 1)
-        write(p["path"], page(p["title"], body, p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None))
+        label = p["crumbs"][0][0] if p.get("crumbs") else ""
+        write(p["path"], page(p["title"], body, p["path"], desc=p["desc"], crumbs=p["crumbs"], ld_items=p.get("ld") or None,
+                              og_image=page_og(p["path"], p["title"], label, **(p.get("og") or {}))))
 
 
 def _dream_body(item: dict, data: dict) -> str:

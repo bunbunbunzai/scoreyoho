@@ -212,6 +212,27 @@ def test_og_image_size(site):
     assert 'content="https://www.scoreyoho.com/og/game/0441-51.png"' in (site / "game/0441-51/index.html").read_text()
 
 
+def test_page_og_images(site):       # 主なページには専用の共有画像。トップはサイト共通の画像
+    from PIL import Image
+    assert 'property="og:image" content="https://www.scoreyoho.com/og/default.png"' in (site / "index.html").read_text()
+    for page_path, img in (("results", "og/page/results.png"), ("teams", "og/page/teams.png")):
+        assert f'property="og:image" content="https://www.scoreyoho.com/{img}"' in (site / page_path / "index.html").read_text()
+        assert Image.open(site / img).size == (1200, 630)
+    for f in (site / "og" / "page").glob("*.png"):
+        assert Image.open(f).size == (1200, 630), f
+
+
+def test_page_og_title_and_file(tmp_path, monkeypatch):      # 題の終わりの（…）はひとことへ。ファイル名はパスから
+    monkeypatch.setattr(build, "OUT", tmp_path)
+    seen = {}
+    monkeypatch.setattr(build.og, "page_image", lambda out, label, title, **kw: seen.update(out=out, label=label, title=title, **kw))
+    assert build.page_og("/season/b-premier/", "順位予想（毎日更新）｜スコア予報", "順位予報") == "/og/page/season-b-premier.png"
+    assert seen["title"] == "順位予想" and seen["sub"] == "毎日更新" and seen["label"] == "順位予報"
+    assert seen["out"] == tmp_path / "og/page/season-b-premier.png"
+    build.page_og("/x/", "長い題｜スコア予報", head="短い題", sub="ひとこと")
+    assert seen["title"] == "短い題" and seen["sub"] == "ひとこと"
+
+
 def test_old_game_uses_site_image(tmp_path, monkeypatch):     # 試合日から OG_DAYS 日を過ぎた試合はサイト共通の画像
     monkeypatch.setattr(build, "OUT", tmp_path)
     pred = json.loads((FIX / "predictions/20261204/0440-51.json").read_text(encoding="utf-8"))
