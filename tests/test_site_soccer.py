@@ -133,7 +133,8 @@ def test_day_page_groups_by_league_with_soccer_first(ssite):
     assert 'href="/game/0441-20/"' in h and "キックオフ" not in h
     d4 = _page(ssite, "/day/20261204/")
     assert "<title>2026年12月4日の天皇杯・Bリーグ予想（全4試合）｜スコア予報</title>" in d4
-    assert re.search(r'1-1 <(b class="v-hit">[◎〇▲]的中</b>|span class="v-miss">外れ</span>)', d4)
+    assert re.search(r'<span class="vd-s">1-1</span><span class="vd"><span class="vd-k">スコア</span><(b class="v-hit">[◎〇▲]的中</b>|span class="v-miss">外れ</span>)', d4)
+    assert '<span class="vd-k">勝敗</span>' in d4          # 勝敗と、スコア（◎〇▲）の当たり外れを分けて出す
 
 
 def test_basket_game_page_links_to_soccer_games_of_the_same_day(ssite):

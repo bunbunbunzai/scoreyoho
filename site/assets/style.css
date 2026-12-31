@@ -536,6 +536,15 @@ main > .sec.next { background: none; border: 0; box-shadow: none; padding: 0; }
 .more.chips a:hover { border-color: var(--sky); text-decoration: none; }
 .v-hit { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 6px; background: var(--tint); color: var(--sky); font-size: .82rem; font-weight: 700; }
 .v-miss { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: .82rem; }
+/* 結果を「勝敗」と「点差（スコア）」に分けた札：見出し（勝敗・点差）＋当たり外れ。狭いところでは札ごとに折り返す */
+.vds { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; vertical-align: middle; }
+.vd { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.vd-k { color: var(--muted); font-size: .78rem; font-weight: 600; }
+.vd .v-hit, .vd .v-miss { margin-left: 0; }
+.vd-s { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl .vds { justify-content: flex-start; }
+@media (max-width: 560px) { .tbl.recent td:nth-child(2), .tbl.recent td:nth-child(3) { grid-column: 2 / 4; grid-row: auto; } }   /* 札が2つになったので、対戦の下の行に置く */
+@media (max-width: 560px) { .rc li > span:has(.vds) { flex-basis: 100%; } .rc .vds { justify-content: flex-start; } }
 .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 22px; border-radius: 10px; background: #1067ce; color: #fff; font-weight: 700; text-decoration: none; }
 .btn-primary:hover { background: #0755ac; }
 @media (max-width: 690px) {
