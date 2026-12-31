@@ -83,9 +83,9 @@ def test_simulate_skips_played_fixtures_and_needs_schedule():
 def test_bracket_and_series():
     assert B._bracket(8) == [0, 7, 3, 4, 1, 6, 2, 5]
     assert sorted(B._bracket(16)) == list(range(16)) and B._bracket(16)[:4] == [0, 15, 7, 8]
-    sure = [[1.0, 1.0], [1.0, 1.0]]
-    assert B._series(0, 1, 2, (True, True, True), sure, random.random) == 0                # 上位のホームで必ず勝つ
-    assert B._series(0, 1, 3, (True, True, False, False, True), [[1.0, 1.0], [1.0, 1.0]], lambda: 0.5) == 0
+    assert B._series(0, 1, 2, (True, True, True), 1.0, 1.0, random.random) == 0            # 上位のホームで必ず勝つ
+    assert B._series(0, 1, 3, (True, True, False, False, True), 1.0, 1.0, lambda: 0.5) == 0   # ホームが必ず勝てば3勝2敗で上位
+    assert B._series(0, 1, 2, (True, True, True), 0.0, 1.0, random.random) == 1            # 上位のホームでも必ず負ける
 
 
 def test_page_and_team_summary():
@@ -169,3 +169,17 @@ def test_bschedule_check_and_merge():
     old = [{"league": "B.ONE", "date": "20270101", "home": "x"}, {"league": "B.PREMIER", "date": "20270101", "home": "y"}]
     new = bschedule.merge(old, {"B.PREMIER": [{"league": "B.PREMIER", "date": "20270102", "home": "z"}]})
     assert [r["home"] for r in new] == ["x", "z"]                                # 取れなかったリーグは前の分を残す
+
+
+def test_strength_wobble_makes_the_forecast_less_certain():
+    # 強さを揺らすと、プレーオフ出場の確率が 0% や 100% から離れる（言い切りすぎを抑える）。数はどちらも合う。
+    games, fx = _league()
+    flat = B.simulate("B.PREMIER", games, fx, "20261224", sims=600, sd=0.0)
+    wob = B.simulate("B.PREMIER", games, fx, "20261224", sims=600, sd=8.0)
+    dflt = B.simulate("B.PREMIER", games, fx, "20261224", sims=600)
+    assert flat["sd"] == 0.0 and dflt["sd"] == B.STRENGTH_SD > 0
+    sharp = lambda s: sum((t["po"] / 600 - 0.5) ** 2 for t in s["teams"].values())   # noqa: E731
+    assert sharp(wob) < sharp(dflt) < sharp(flat)
+    for s in (wob, dflt):
+        assert sum(t["po"] for t in s["teams"].values()) == 8 * 600 and sum(t["champ"] for t in s["teams"].values()) == 600
+    assert max(t["champ"] for t in wob["teams"].values()) < max(t["champ"] for t in flat["teams"].values())

@@ -5,7 +5,9 @@
 - 残りの試合は、Bリーグ公式の日程（scraper/bschedule.py が書く data/schedule/bleague.json）のうち、結果の入っていない試合。
   Bリーグはチームごとに対戦の組み方が違う（他地区との対戦は一部だけ）ので、総当たりではなく、公式の日程そのものを使う。
 - 1試合の点差の見込みは、試合の予報と同じ「データからの目安」（強さの指標から「ホームの有利さ＋ホームの強さ−アウェイの強さ」）、
-  ばらつきは試合の予報と同じ「sigma の目安」。点差を正規分布で抽選する（0点差は延長として半々）。見込みは今日の時点のまま動かさない。
+  ばらつきは試合の予報と同じ「sigma の目安」。点差を正規分布で抽選する（0点差は延長として半々）。
+  くり返しの1回ごとに、チームの強さを少し揺らす（STRENGTH_SD。残りの期間に調子が変わる分と、強さの指標そのものの誤差。
+  揺らさないと、80%の幅に実際は70%しか入らず、言い切りすぎになる）。揺らした強さは、その回のプレーオフにもそのまま使う。
 - 順位の決め方・プレーオフの出場枠・試合方式は、2026-27 リーグ戦試合実施要項（第2条・第9条第3項）と、
   B.PREMIER／B.ONE プレーオフ試合実施要項（第2条・第3条）による（2026-12-24 に公式の PDF で確かめた）。
   同率のときの「当該クラブ間の1試合平均得点」「全試合の1試合平均得点」は、得点をくり返していないので使わず、抽選にしている。
@@ -32,6 +34,12 @@ from teams import norm
 SEASON = "2026-27"
 SIMS = 10000
 MIN_DONE = 30                  # リーグの終わった試合がこれより少ないうちは、くり返しをしない
+# 強さの揺れ（点。くり返しの1回ごとに、チームごとに正規分布で引いて、その回の全試合の点差の見込みに足す）。
+# 今季の 10/20〜12/8 の毎週火曜の時点の記録だけで、その後 12/30 までの各チームの勝数を当てて決めた（B.PREMIER と B.ONE の
+# のべ361チーム、1チーム平均13.6試合）。勝数の80%の幅に実際が入った割合：揺らさない 70% → 2点 74% → 3点 77% → 4点 80.5% → 5点 84%。
+# リーグ別では B.PREMIER は5点で79%、B.ONE は3点で83%と分かれるが、チーム数が少なく差は誤差の範囲なので、1つの値にした。
+# 強さの差を一律に縮める方法（0.85倍）も試したが、幅の当たりは変わらなかった（70% → 71%）ので使わない。
+STRENGTH_SD = 4.0
 
 # 地区分け（2025-10-31 発表の 2026-27 季の地区分け。チーム名は試合結果の表記）
 DIVISIONS = {
@@ -196,11 +204,13 @@ def _phi(x: float) -> float:
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
 
 
-def simulate(league: str, bgames: list[dict], fixtures: list[dict], before: str, sims: int = SIMS) -> dict | None:
-    """残りの試合とプレーオフをくり返す。
+def simulate(league: str, bgames: list[dict], fixtures: list[dict], before: str, sims: int = SIMS,
+             sd: float | None = None) -> dict | None:
+    """残りの試合とプレーオフをくり返す。sd は強さの揺れ（点。None なら STRENGTH_SD）。
     {"sims", "left", "teams": {key: {"name", "div", "divpos": [地区の順位ごとの回数], "div_win", "div_top", "po", "seed1", "final", "champ",
      "wins": 最終の勝数の平均}}}。終わった試合が少ないとき・残りの日程が無いときは None。"""
     rule = RULES[league]
+    sd = STRENGTH_SD if sd is None else sd
     div = division_of(league)
     done = played(bgames, before)
     left = remaining(league, bgames, fixtures, before)
@@ -255,21 +265,23 @@ def simulate(league: str, bgames: list[dict], fixtures: list[dict], before: str,
         base_hd[i][j] += m
         base_hd[j][i] -= m
     divs = [[ix[k] for k in keys if div[k] == d] for d in DIVISIONS[league]]
-    # プレーオフ：上位（出場順位が上）のホームで勝つ確率
-    pwin = [[_phi(mu_of(keys[i], keys[j]) / sigma) if i != j else 0.5 for j in range(n)] for i in range(n)]
+    # プレーオフ：i のホームで j と当たるときの点差の見込み（勝つ確率は、その回の強さの揺れを足してから出す）
+    pmu = [[mu_of(keys[i], keys[j]) if i != j else 0.0 for j in range(n)] for i in range(n)]
 
     rng = random.Random(int(before) * 7 + (1 if league == "B.ONE" else 0))
     st = {k: {"divpos": [0] * max(len(d) for d in divs), "div_win": 0, "div_top": 0, "po": 0, "seed1": 0, "final": 0, "champ": 0,
               "wins": 0} for k in keys}
     gauss, rnd = rng.gauss, rng.random
+    zero = [0.0] * n
     for _ in range(sims):
         w = base_w[:]
         gp = base_gp[:]
         pd = base_pd[:]
         hw = [row[:] for row in base_hw]
         hd = [row[:] for row in base_hd]
+        off = [gauss(0.0, sd) for _ in range(n)] if sd else zero      # この回の、チームごとの強さの揺れ
         for i, j, mu in games:
-            m = round(gauss(mu, sigma))
+            m = round(gauss(mu + off[i] - off[j], sigma))
             if m == 0:
                 m = 1 if rnd() < 0.5 else -1
             gp[i] += 1
@@ -313,7 +325,8 @@ def simulate(league: str, bgames: list[dict], fixtures: list[dict], before: str,
             for a in range(0, len(alive), 2):
                 x, y = alive[a], alive[a + 1]
                 hi, lo = (x, y) if seeds.index(x) < seeds.index(y) else (y, x)
-                nxt.append(_series(hi, lo, need, homes, pwin, rnd))
+                d = off[hi] - off[lo]
+                nxt.append(_series(hi, lo, need, homes, _phi((pmu[hi][lo] + d) / sigma), _phi((pmu[lo][hi] - d) / sigma), rnd))
             if len(nxt) == 1:
                 st[keys[alive[0]]]["final"] += 1
                 st[keys[alive[1]]]["final"] += 1
@@ -326,7 +339,7 @@ def simulate(league: str, bgames: list[dict], fixtures: list[dict], before: str,
         s["name"] = names[k]
         s["div"] = div[k]
         out[k] = s
-    return {"sims": sims, "left": len(games), "sigma": sigma, "teams": out}
+    return {"sims": sims, "left": len(games), "sigma": sigma, "sd": sd, "teams": out}
 
 
 def _bracket(n: int) -> list[int]:
@@ -339,11 +352,12 @@ def _bracket(n: int) -> list[int]:
     return order
 
 
-def _series(hi: int, lo: int, need: int, homes: tuple, pwin, rnd) -> int:
-    """hi（出場順位が上）と lo の勝ち抜け（need 勝で勝ち）。homes は試合ごとに hi のホームかどうか。"""
+def _series(hi: int, lo: int, need: int, homes: tuple, p_hi_home: float, p_lo_home: float, rnd) -> int:
+    """hi（出場順位が上）と lo の勝ち抜け（need 勝で勝ち）。homes は試合ごとに hi のホームかどうか。
+    p_hi_home は hi のホームで hi が勝つ確率、p_lo_home は lo のホームで lo が勝つ確率。"""
     a = b = 0
     for home_hi in homes:
-        p = pwin[hi][lo] if home_hi else 1.0 - pwin[lo][hi]
+        p = p_hi_home if home_hi else 1.0 - p_lo_home
         if rnd() < p:
             a += 1
         else:
@@ -465,12 +479,16 @@ def _how(league: str) -> str:
             '延期などで公式の日程に出ていない試合は入っていないので、最終の勝数が少なめに出るチームがある。</li>'
             '<li>1試合ごとの点差の見込みは、試合の予報と同じ「データからの目安」（今季の全試合の点差から決めた強さの指標の差に、ホームの有利さを足した数）。'
             'ばらつきも試合の予報と同じ値で点差を抽選し、残りの全試合を1シーズン分くり返す（0点差は延長として半々に分けた）。</li>'
+            f'<li>くり返しの1回ごとに、チームの強さを少しずつ上下に揺らしている（目安は{STRENGTH_SD:g}点。残りの期間に調子が変わる分と、'
+            '強さの指標そのものの誤差）。揺らした強さは、その回のプレーオフにも使う。揺らす幅は、今季の10〜12月の時点から出した勝数の見込みが、'
+            'その後の結果と合うように決めた（揺らさないと、80%の幅に実際は70%しか入らなかった。揺らすと80%）。'
+            '2026年12月の末から入れたので、それより前と比べると、上位の確率は低め、下位の確率は高めに出る。</li>'
             '<li>順位は勝率、同率なら当該クラブ間の勝率、当該クラブ間の得失点差、全試合の得失点差の順で決め、それでも並んだら抽選した'
             '（公式の決め方にある平均得点は、得点をくり返していないので使っていない）。</li>'
             f'<li>プレーオフは、各地区の{rule["div_top"]}位以内とワイルドカード{rule["wc"]}チーム。{fmt}。'
             f'組み合わせは公式の図を読み取れなかったので、出場順位の{pairs}と仮定した。</li>'
             '<li>2026-27季から、成績による昇格・降格は無い（どのリーグに入るかは、入場者数や売上などの審査で決まる）。</li>'
-            '<li>けが人・移籍・ヘッドコーチの交代は入っていない。見込みは今日の時点のまま動かさないので、調子の波は入らない。</li>'
+            '<li>けが人・移籍・ヘッドコーチの交代は、1つずつは入れていない（上の強さの揺れに、まとめて含めている）。</li>'
             '<li>くじ（WINNER）の対象は1試合ごとの結果で、この順位予報は、くじの予想ではない。19歳未満の方はスポーツくじを購入できない。</li></ul>'
             f'<h3 class="sub">決まりの出どころ（Bリーグ公式）</h3><ul>{src}</ul>'
             '<p class="more"><a href="/about/">予報の方法</a><a href="/review/">シーズンの振り返り</a><a href="/data/">点差とスコアの出方</a></p></section>')
