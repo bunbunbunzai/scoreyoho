@@ -81,7 +81,7 @@ def test_basket_team_page(ssite):
     assert 'href="/game/0441-51/"' in nxt and "A千葉" in nxt and "12月5日" in nxt and "ホーム" in nxt
     assert "<h2>今季の成績</h2>" in m and "の試合で当たっているか</h2>" in m
     h = _page(ssite, "/team/b340/")
-    assert "<title>ストークス神戸の試合予想と今季の成績（B.PREMIER）｜スコア予報</title>" in h
+    assert "<title>ストークス神戸の試合日程・順位と試合予想（B.PREMIER）｜スコア予報</title>" in h
     t = _ld_of(ssite, "/team/b340/", "SportsTeam")[0]
     assert (t["name"], t["sport"], t["memberOf"]["name"]) == ("ストークス神戸", "Basketball", "B.PREMIER")
     crumb = _ld_of(ssite, "/team/b340/", "BreadcrumbList")[0]["itemListElement"]
@@ -520,6 +520,7 @@ def test_schedule_games_do_not_repeat_the_games_the_lottery_already_names():
     t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
     assert [x["date"] for x in entry_pages._sched_games(t, data)] == ["20261219"]
     b = entry_pages.team_page(t, data)["body"]
+    b = b.split('id="schedule"')[0]                                        # 「次の試合」の枠だけを見る（下の試合日程の表は別）
     assert 'class="tn-card" href="/game/0443-61/"' in b and b.count("12/12") == 0 and "12/19 15:05　山形戦" in b   # 次の試合はくじの対象のカード、その先に日程の試合
     assert entry_pages.next_short(t, data) == "次は12/12 山形戦"
 
@@ -529,3 +530,55 @@ def test_soccer_teams_and_missing_schedules_keep_the_old_words():
     t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
     assert entry_pages._sched_games(t, data) == [] and "くじの対象の試合が発表されると、ここに出す" in entry_pages.team_page(t, data)["body"]
     assert entry_pages.next_short(t, data) == "" and "nx" not in entry_pages.team_feed(data)["b360"]
+
+
+# ---- チームのページの試合日程と、順位表の抜き出し ----
+
+def test_team_schedule_lists_lottery_games_and_official_fixtures_in_order():
+    data = _data([_g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370", venue="ロートA")])
+    data["bschedule"] = [_sched("20261219", "山形", "奈良"), _sched("20261212", "奈良", "山形")]
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    rows = entry_pages._schedule_rows(t, data)
+    assert [(r["date"], r["home"], r["gid"]) for r in rows] == [("20261212", True, "0443-61"), ("20261219", False, None)]   # 同じ試合は1回だけ
+    p = entry_pages.team_page(t, data)
+    sec = re.search(r'<section class="sec" id="schedule">.*?</section>', p["body"], re.S).group(0)
+    assert "奈良の試合日程" in sec and '<a href="/game/0443-61/">12/12（土）</a>' in sec and "12/19（土）" in sec
+    assert '<a href="/team/b370/">山形</a>' in sec and "アウェイ<small>盛岡</small>" in sec and "Bリーグ公式の日程から" in sec
+    assert p["title"] == "奈良の試合日程・順位と試合予想（B.ONE）｜スコア予報" and "試合日程と順位" in p["desc"] and "次の試合は12/12の山形戦。" in p["desc"]
+
+
+def test_team_schedule_folds_the_games_after_the_first_ten():
+    data = _data([_g("0441-60", "20261128", "B.ONE", "奈良", "360", "山形", "370")])
+    data["bschedule"] = [_sched(f"202612{d:02d}", "奈良", "山形") for d in range(6, 19)]       # 13試合
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    sec = entry_pages._schedule_section(t, data)
+    assert "この先の13試合" in sec and "このあとの3試合も見る" in sec and sec.count("<tr><td>") == 13
+    assert entry_pages._schedule_section(t, {**data, "bschedule": []}) == ""                   # 日程が無ければ、見出しごと出さない
+
+
+def test_soccer_team_schedule_comes_from_the_league_fixtures(ssite):
+    h = _main(ssite, "/team/s001/") if (ssite / "team" / "s001").exists() else ""
+    data = _data([_g("0441-20", "20261128", "J1リーグ", "鹿島", "1", "浦和", "3", sport="soccer")])
+    data["fixtures"] = [{"date": "20270213", "tipoff": "13:00", "league": "J1リーグ", "section": "第21節", "home": "浦和", "away": "鹿島", "venue": "埼玉"},
+                        {"date": "20270213", "tipoff": "13:00", "league": "J2リーグ", "section": "第21節", "home": "鹿島", "away": "浦和", "venue": "x"}]
+    t = next(t for t in entry_pages.teams(data) if t["name"] == "鹿島")
+    sec = entry_pages._schedule_section(t, data)
+    assert sec.count("<tr><td>") == 1 and "2/13（土）<small>第21節</small>" in sec and "アウェイ<small>埼玉</small>" in sec and "Jリーグ公式サイトの日程" in sec
+    assert "予想" not in h and "予想" not in sec                                              # 本文は「予報」
+
+
+def test_window_keeps_five_rows_at_the_ends():
+    rows = [{"i": i} for i in range(13)]
+    assert [r["i"] for r in entry_pages._window(rows, 0)] == [0, 1, 2, 3, 4]
+    assert [r["i"] for r in entry_pages._window(rows, 6)] == [4, 5, 6, 7, 8]
+    assert [r["i"] for r in entry_pages._window(rows, 12)] == [8, 9, 10, 11, 12]
+    assert [r["i"] for r in entry_pages._window(rows[:3], 1)] == [0, 1, 2]
+
+
+def test_team_pages_show_the_standing_around_the_team(ssite):
+    pages = [p for p in (ssite / "team").glob("*/index.html")]
+    with_table = [p for p in pages if 'id="standing"' in p.read_text(encoding="utf-8")]
+    assert with_table                                                                          # 記録のあるチームには順位表が出る
+    for p in with_table:
+        sec = re.search(r'<section class="sec" id="standing">.*?</section>', p.read_text(encoding="utf-8"), re.S).group(0)
+        assert sec.count("<tr class=me>") == 1 and "の順位表" in sec and 1 <= sec.count("<tr") - 1 <= 5
