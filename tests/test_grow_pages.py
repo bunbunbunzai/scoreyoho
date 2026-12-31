@@ -33,7 +33,8 @@ def test_buy_box_is_not_shown_after_result(site):
 
 
 def test_share_box_on_game_pages(site):
-    t = next(t for t in _games(site) if "<h2>スコア予報</h2>" in t)
+    # 予報の出ている試合ページで確かめる（予報待ちのページにも「スコア予報」の見出しはあるが、共有の欄は無い。ファイルの並び順に頼らない）
+    t = next(t for t in _games(site) if "<h2>スコア予報</h2>" in t and "<h2>見立て</h2>" in t)
     assert 'data-go="share-x"' in t and "https://x.com/intent/post?" in t and 'data-go="share-line"' in t
     assert "data-copy=\"https://www.scoreyoho.com/game/" in t
 
