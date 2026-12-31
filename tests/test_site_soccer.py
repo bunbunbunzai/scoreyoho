@@ -337,11 +337,11 @@ def test_jleague_team_pages_say_when_the_league_resumes(ssite_break, ssite):
 def test_teams_index_says_jleague_is_on_winter_break(ssite_break, ssite):
     m = _main(ssite_break, "/teams/")
     assert m.count("Jリーグは冬の中断中です") == 1
-    assert m.index("Jリーグは冬の中断中です") < m.index("<h2>J1リーグ</h2>")
+    assert m.index("<h2>J1リーグ<") < m.index("Jリーグは冬の中断中です") < m.index('<ul class="tcards">', m.index("<h2>J1リーグ<"))  # J1 の見出しのすぐ下（J1 を隠すと一緒に隠れる）
     assert "冬の中断" not in _main(ssite, "/teams/")
-    assert m.index("<h2>B.PREMIER</h2>") < m.index("<h2>J1リーグ</h2>")        # 中断中は、いま試合のあるBリーグを先に
+    assert m.index("<h2>B.PREMIER<") < m.index("<h2>J1リーグ<")        # 中断中は、いま試合のあるBリーグを先に
     normal = _main(ssite, "/teams/")
-    assert normal.index("<h2>J1リーグ</h2>") < normal.index("<h2>B.PREMIER</h2>")
+    assert normal.index("<h2>J1リーグ<") < normal.index("<h2>B.PREMIER<")
     assert '<nav class="jump"' in normal and 'href="#lg-0"' in normal
 
 

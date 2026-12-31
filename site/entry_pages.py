@@ -287,6 +287,40 @@ def team_page(t: dict, data: dict) -> dict:
                     "memberOf": {"@type": "SportsOrganization", "name": t["league"]}, "url": f"{config.BASE_URL}{t['path']}"}]}
 
 
+def _team_card(t: dict, data: dict) -> str:
+    """チームの一覧のカード：ユニフォームの絵、くじでの表記と正式名、今季の成績、次の試合、お気に入りの星。
+    data-name は、名前での絞り込みに使う（app.js。くじでの表記と正式名をつなげたもの）。"""
+    rec = _record(t, data)
+    nxt = _next_games(t, data)
+    if nxt:
+        g = nxt[0]
+        home = g["home"] == t["name"]
+        n = f'{_md(g["date"])} {esc(g["away"] if home else g["home"])}戦<small>（{"ホーム" if home else "アウェイ"}）</small>'
+    else:
+        n = "—"
+    full = f'<span class="tc-full">{esc(t["full"])}</span>' if t["full"] and t["full"] != t["name"] else ""
+    star = ui.fav_btn("team", t["key"], _display(t), t["path"], f'{t["league"]}のチーム')
+    return (f'<li class="tcard panel" data-id="team:{esc(t["key"])}" data-name="{esc(t["name"])} {esc(t["full"])}">'
+            f'<div class="tc-head">{ui.jersey("h", t["sport"] == "soccer", 40)}'
+            f'<a class="tc-name" href="{t["path"]}">{esc(t["name"])}{full}</a>{star}</div>'
+            f'<dl class="tc-facts"><div><dt>今季の成績</dt><dd>{esc(rec["text"] or "—")}</dd></div>'
+            f'<div><dt>次の試合</dt><dd>{n}</dd></div></dl></li>')
+
+
+def _team_bar(leagues: list[tuple[str, int]]) -> str:
+    """チームの一覧の上の操作：リーグでの絞り込み、お気に入りだけ、名前での絞り込み。スクリプトが動くまでは隠しておく（app.js が出す）。
+    動かない環境では、リーグへ飛ぶリンク（.jump）がそのまま残る。"""
+    total = sum(n for _, n in leagues)
+    pills = (f'<button type="button" data-league-pick="all" aria-pressed="true">すべて<span>{total}</span></button>'
+             + "".join(f'<button type="button" data-league-pick="{i}" aria-pressed="false">{esc(lg)}<span>{n}</span></button>'
+                       for i, (lg, n) in enumerate(leagues))
+             + f'<button type="button" data-league-pick="fav" aria-pressed="false">{ui.ic("star", 17)}お気に入り</button>')
+    return (f'<div class="bar teambar" data-teambar hidden><div class="pills" role="group" aria-label="リーグで絞り込み">{pills}</div>'
+            f'<label class="team-find">{ui.ic("search", 18)}<input type="search" autocomplete="off" placeholder="チーム名で絞り込み" '
+            'aria-label="チーム名で絞り込み" data-team-find></label></div>'
+            '<p class="cards-empty panel" data-teams-empty aria-live="polite" hidden></p>')
+
+
 def teams_index(data: dict) -> dict:
     by: dict[str, list[dict]] = {}
     for t in teams(data):
@@ -298,23 +332,19 @@ def teams_index(data: dict) -> dict:
     order = sorted(by, key=lambda lg: ((by[lg][0]["sport"] == "soccer") != soccer_first, _league_key(lg)))
     jump = "".join(f'<a href="#lg-{i}">{esc(lg)}</a>' for i, lg in enumerate(order))
     for i, league in enumerate(order):
+        note = ""
         if resume and league in sitekit.J_LEAGUES:
-            secs.append(f'<p class="note">Jリーグは冬の中断中です（再開は{sitekit.fmt_md(resume)}から）。</p>')
+            note = f'<p class="note">Jリーグは冬の中断中です（再開は{sitekit.fmt_md(resume)}から）。</p>'
             resume = None                               # 一覧には1回だけ
-        trs = []
-        for t in sorted(by[league], key=lambda x: x["name"]):
-            rec = _record(t, data)
-            nxt = _next_games(t, data)
-            n = (f'{_md(nxt[0]["date"])} {esc(nxt[0]["away"] if nxt[0]["home"] == t["name"] else nxt[0]["home"])}戦' if nxt else "—")
-            full = f'<span class="sub-name">{esc(t["full"])}</span>' if t["full"] and t["full"] != t["name"] else ""
-            trs.append(f'<tr><td><a href="{t["path"]}">{esc(t["name"])}</a>{full}</td><td>{esc(rec["text"] or "—")}</td><td>{n}</td></tr>')
-        secs.append(f'<section class="sec" id="lg-{i}"><h2>{esc(league)}</h2><div class="scroll"><table class="tbl teams"><thead><tr><th>チーム</th>'
-                    f'<th>今季の成績</th><th>次の試合</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>')
+        cards = "".join(_team_card(t, data) for t in sorted(by[league], key=lambda x: x["name"]))
+        secs.append(f'<section class="tgroup" id="lg-{i}" data-league="{i}"><h2>{esc(league)}<span data-team-count>{len(by[league])}チーム</span></h2>{note}'
+                    f'<ul class="tcards">{cards}</ul></section>')
     ranks = "".join(f'<a href="{league_pages.path_of(lg)}">{esc(lg)}の強さランキング</a>' for lg in league_pages.LEAGUES)
     body = ('<h1>チームの一覧</h1><p class="lead">くじの対象の試合に出ているチーム。チームごとに、今季の成績、次の試合の予報、'
             'そのチームの試合の予報がどのくらい当たったかをまとめている。</p>'
             f'<p class="more">{ranks}</p>'
-            + (f'<nav class="jump" aria-label="リーグ">{jump}</nav>' if len(order) > 1 else "") + "".join(secs))
+            + (f'<nav class="jump" aria-label="リーグ" data-team-jump>{jump}</nav>' if len(order) > 1 else "")
+            + _team_bar([(lg, len(by[lg])) for lg in order]) + "".join(secs))
     return {"path": "/teams/", "title": f"チームの一覧（Jリーグ・Bリーグ）｜{config.SITE_NAME}",
             "desc": "Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）のチームごとに、今季の成績と試合のAI予想・結果をまとめたページの一覧。",
             "body": body, "crumbs": [("チームの一覧", "/teams/")], "ld": [], "banner": "teams"}
