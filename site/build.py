@@ -1973,6 +1973,12 @@ def build_search(data: dict) -> None:
         items.append({"t": t["full"] or t["name"], "s": f'{t["league"]}のチーム' + (f"　{nx}" if nx else ""), "u": t["path"],
                       "k": t["name"] + (" サッカー" if t["sport"] == "soccer" else " バスケ")})
     (OUT / "search.json").write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for t in entry_pages.teams(data):
+        ics = entry_pages.team_ics(t, data)
+        if ics:
+            d = OUT / t["path"].strip("/")
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "schedule.ics").write_text(ics, encoding="utf-8", newline="")
     (OUT / "myteam.json").write_text(json.dumps(entry_pages.team_feed(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 

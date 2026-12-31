@@ -547,6 +547,21 @@ def test_team_schedule_lists_lottery_games_and_official_fixtures_in_order():
     assert p["title"] == "奈良の試合日程・順位と試合予想（B.ONE）｜スコア予報" and "試合日程と順位" in p["desc"] and "次の試合は12/12の山形戦。" in p["desc"]
 
 
+def test_team_calendar_file_lists_the_same_games_as_the_schedule():
+    data = _data([_g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370", venue="ロートA")])
+    data["bschedule"] = [_sched("20261219", "山形", "奈良"), {**_sched("20261226", "奈良", "山形"), "tipoff": "未定"}]
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    ics = entry_pages.team_ics(t, data)
+    assert ics.startswith("BEGIN:VCALENDAR\r\n") and ics.endswith("END:VCALENDAR\r\n") and ics.count("BEGIN:VEVENT") == 3
+    assert "SUMMARY:奈良 vs 山形（B.ONE）" in ics and "SUMMARY:山形 vs 奈良（B.ONE）" in ics
+    assert "URL:https://www.scoreyoho.com/game/0443-61/" in ics and "LOCATION:ロートA" in ics
+    assert "DTSTART;VALUE=DATE:20261226\r\nDTEND;VALUE=DATE:20261227" in ics             # 開始が決まっていない試合は終日
+    assert len(set(re.findall(r"UID:(\S+)", ics))) == 3
+    sec = entry_pages._schedule_section(t, data)
+    assert 'href="webcal://www.scoreyoho.com/team/b360/schedule.ics"' in sec and 'href="/team/b360/schedule.ics" download' in sec
+    assert entry_pages.team_ics(t, {**data, "games": {}, "bschedule": []}) == ""
+
+
 def test_team_schedule_folds_the_games_after_the_first_ten():
     data = _data([_g("0441-60", "20261128", "B.ONE", "奈良", "360", "山形", "370")])
     data["bschedule"] = [_sched(f"202612{d:02d}", "奈良", "山形") for d in range(6, 19)]       # 13試合

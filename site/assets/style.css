@@ -876,6 +876,9 @@ div.tn-card:hover { border-color: var(--mist); }   /* 試合のページがま�
 .tbl.stand tr.me td { background: var(--soft); }
 .tbl .num { text-align: right; }
 @media (max-width: 560px) { .tbl.sched, .tbl.stand { font-size: .86rem; } .tbl.sched td small { display: block; margin-left: 0; } .tbl.sched th, .tbl.sched td, .tbl.stand th, .tbl.stand td { padding: 7px 5px; } }
+.sched-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 0; }
+.sched-cal > a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--sky); border-radius: 999px; background: var(--card); font-weight: 700; text-decoration: none; }
+.sched-cal small { color: var(--muted); font-size: .8rem; flex: 1; min-width: 14em; }
 .sched-more { margin-top: 8px; }
 .sched-more summary { cursor: pointer; color: var(--sky); font-weight: 700; padding: 8px 0; }
 .tn-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }
