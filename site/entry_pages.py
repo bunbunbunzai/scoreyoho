@@ -127,7 +127,8 @@ def next_short(t: dict, data: dict) -> str:
     """検索やお気に入りに出す、次の試合の短い文：「次は1/2 京都戦」。無ければ空。"""
     nxt = _next_games(t, data)
     if not nxt:
-        return ""
+        sc = _sched_games(t, data)
+        return f'次は{_md(sc[0]["date"])} {sched_info(t, sc[0], data)["opp"]}戦' if sc else ""
     g = nxt[0]
     return f'次は{_md(g["date"])} {g["away"] if g["home"] == t["name"] else g["home"]}戦'
 
@@ -143,6 +144,13 @@ def team_feed(data: dict) -> dict:
             g = nxt[0]
             pct = f'{"仮の予報 " if x["early"] else ""}勝つ確率 {x["pct"][0]}%' if x["pct"] else "予報は前日の夜"
             item["nx"] = {"u": x["href"], "w": f'{_md(g["date"])} {g["tipoff"]}', "o": f'{x["opp"]}戦（{"ホーム" if x["home"] else "アウェイ"}）', "p": pct}
+        else:
+            sc = _sched_games(t, data)
+            if sc:      # くじの対象の発表の前：試合のページはまだ無いので、チームのページへ
+                i = sched_info(t, sc[0], data)
+                item["nx"] = {"u": t["path"], "w": f'{_md(sc[0]["date"])} {sc[0].get("tipoff", "")}'.strip(),
+                              "o": f'{i["opp"]}戦（{"ホーム" if i["home"] else "アウェイ"}）',
+                              "p": f'仮の予報 勝つ確率 {i["pct"][0]}%' if i["pct"] else "予報は前日の夜"}
         rec = _record(t, data)
         if rec["recent"]:
             gid = _game_index(t, data).get((rec["keys"][0][0], form.norm(rec["keys"][0][1])))
@@ -217,6 +225,64 @@ def team_lastmod(t: dict, data: dict) -> str | None:
 
 def _next_games(t: dict, data: dict) -> list[dict]:
     return [g for g in _team_games(t, data) if not sitekit.deadline_passed(g, data["now"])]
+
+
+def _sched_games(t: dict, data: dict) -> list[dict]:
+    """Bリーグ公式の日程にある、そのチームのこの先の試合のうち、まだくじの対象として発表されていないもの（古い順）。
+    くじの対象になった試合は _next_games が出すので、ここには入れない（同じ試合を2回出さない）。"""
+    if t["sport"] != "basket":
+        return []
+    today = data["now"].strftime("%Y%m%d")
+    me = form.norm(t["name"])
+    known = {(g["date"], form.norm(g["home"]), form.norm(g["away"])) for g in _team_games(t, data)}
+    out = [x for x in data.get("bschedule", []) if x.get("league") == t["league"] and x["date"] >= today
+           and me in (form.norm(x["home"]), form.norm(x["away"]))
+           and (x["date"], form.norm(x["home"]), form.norm(x["away"])) not in known]
+    return sorted(out, key=lambda x: (x["date"], x.get("tipoff", "")))
+
+
+def sched_info(t: dict, x: dict, data: dict) -> dict:
+    """日程だけが分かっている試合のまとめ（くじの対象の発表の前）。pct は仮の予報の（自分の勝ち%, 相手の勝ち%）。出せなければ None。"""
+    home = form.norm(x["home"]) == form.norm(t["name"])
+    memo = data.setdefault("_sched_early", {})
+    k = (x["league"], x["home"], x["away"])
+    if k not in memo:
+        try:
+            pred = preview_pages.predict({"league": x["league"], "date": data["now"].strftime("%Y%m%d"), "home": x["home"], "away": x["away"]}, data)
+            memo[k] = sitekit.win_pct(pred, data["options"]) if pred else None
+        except (KeyError, ValueError, ZeroDivisionError):       # 記録が足りない
+            memo[k] = None
+    hp = memo[k]
+    return {"x": x, "home": home, "opp": x["away"] if home else x["home"], "pct": (hp if home else hp[::-1]) if hp else None}
+
+
+def _sched_where(i: dict) -> str:
+    v = i["x"].get("venue")
+    return ("ホーム" if i["home"] else "アウェイ") + (f"・{v}" if v else "")
+
+
+def _sched_line(t: dict, x: dict, data: dict) -> str:
+    i = sched_info(t, x, data)
+    head = f'{_md(x["date"])} {esc(x.get("tipoff", ""))}　{esc(i["opp"])}戦（{esc(_sched_where(i))}）'
+    tail = f'<span class="early-tag">仮</span> {esc(t["name"])}の勝ち {i["pct"][0]}%' if i["pct"] else "日程のみ"
+    return f'<li><span class="sc-game">{head}</span><span class="lr">{tail}</span></li>'
+
+
+def _sched_card(t: dict, x: dict, data: dict) -> str:
+    """くじの対象の発表の前に出す、次の試合のカード（試合のページはまだ無いので、リンクにしない）。"""
+    i = sched_info(t, x, data)
+    when = (f'<span class="tn-when">{esc(sitekit.fmt_md(x["date"]))} {esc(x.get("tipoff", ""))}<b>{"ホーム" if i["home"] else "アウェイ"}</b>'
+            f'<span>{esc(x["league"])}{"・" + esc(x["venue"]) if x.get("venue") else ""}</span></span>')
+    opp = f'<span class="tn-opp"><small>次の試合</small>{esc(i["opp"])}戦</span>'
+    if i["pct"]:
+        me, other = i["pct"]
+        mid = (f'<span class="tn-prob"><span class="tn-lab"><span class="early-tag">仮</span> {esc(t["name"])}が勝つ確率</span>'
+               f'<b class="wp h">{me}<small>%</small></b><span class="tn-other">{esc(i["opp"])} {other}%</span></span>'
+               f'<span class="meter" aria-hidden="true"><i class="h" style="flex:{me}"></i><i class="a" style="flex:{other}"></i></span>'
+               '<span class="tn-pick">仮の予報（式だけの目安）。くじの対象として発表されると試合のページができ、本予報は前日の夜に出ます。</span>')
+    else:
+        mid = '<span class="tn-wait">くじの対象として発表されると、予報を出します</span>'
+    return f'<div class="tn-card">{when}{opp}{mid}</div>'
 
 
 def _next_line(t: dict, g: dict, data: dict) -> str:
@@ -427,8 +493,14 @@ def team_page(t: dict, data: dict) -> dict:
     lead = (f'{esc(t["league"])}の{esc(disp)}{alias}。{record}'
             f'今季の成績と、このサイトが出した{esc(name)}の試合の予報・結果をまとめている。')
     rest = nxt[1:5]
-    next_html = ((_next_card(t, nxt[0], data) + (f'<h3 class="sub">その先の試合</h3><ol class="daylist">{"".join(_next_line(t, g, data) for g in rest)}</ol>' if rest else ""))
-                 if nxt else "<p>くじの対象の試合が発表されると、ここに出す。</p>")
+    sched = _sched_games(t, data)                    # 公式の日程にある、くじの対象の発表の前の試合
+    later = (sched if nxt else sched[1:])[:max(0, 5 - len(rest))]
+    lines = [_next_line(t, g, data) for g in rest] + [_sched_line(t, x, data) for x in later]
+    first = _next_card(t, nxt[0], data) if nxt else _sched_card(t, sched[0], data) if sched else ""
+    sched_note = ('<p class="note">くじの対象の発表の前の試合は、Bリーグ公式の日程から出している（日時・会場は変わることがある）。'
+                  '「仮」は式だけの目安で、成績には数えない。</p>' if sched and (later or not nxt) else "")
+    next_html = ((first + (f'<h3 class="sub">その先の試合</h3><ol class="daylist">{"".join(lines)}</ol>' if lines else "") + sched_note)
+                 if first else "<p>くじの対象の試合が発表されると、ここに出す。</p>")
     resume = sitekit.soccer_break(data["games"], data["now"]) if t["league"] in sitekit.J_LEAGUES else None
     if resume:
         jl = sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")

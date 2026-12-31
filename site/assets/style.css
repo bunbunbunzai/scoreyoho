@@ -860,6 +860,8 @@ main > article > .crumb, main > .crumb { margin-bottom: 6px; }
 .follow-btn[aria-pressed="true"] svg { fill: currentColor; }
 .tn-card { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--mist); border-radius: 16px; background: var(--soft); color: var(--text); text-decoration: none; }
 .tn-card:hover { border-color: var(--sky); }
+div.tn-card:hover { border-color: var(--mist); }   /* 試合のページがまだ無い（日程だけの）試合は、押せない */
+.daylist .sc-game { font-weight: 700; }
 .tn-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }
 .tn-when b { padding: 1px 9px; border-radius: 999px; background: var(--tint); color: var(--sky); font-size: .78rem; }
 .tn-opp { color: var(--ink); font-size: 1.35rem; font-weight: 800; line-height: 1.3; }

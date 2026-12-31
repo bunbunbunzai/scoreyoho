@@ -1815,29 +1815,10 @@ def build_robots() -> None:
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {config.BASE_URL}/sitemap.xml\n", encoding="utf-8")
 
 
-def _mark_image(size: int, bg: tuple | None = None, pad: float = 0.0):
-    """サイトの印（favicon.svg と同じ形）を size×size の画像にする。bg が None なら背景は透明。pad は余白の割合。"""
-    from PIL import Image, ImageDraw
-    k = 8                                        # 大きく描いてから縮める（縁をなめらかにする）
-    n = size * k
-    im = Image.new("RGBA", (n, n), bg + (255,) if bg else (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    u = n * (1 - 2 * pad) / 24                   # favicon.svg は 24×24 の中に描いてある
-    o = n * pad
-
-    def box(x, y, w, h):
-        return [o + x * u, o + y * u, o + (x + w) * u, o + (y + h) * u]
-    d.rounded_rectangle(box(2, 9, 20, 13), radius=2 * u, fill=(11, 92, 173, 255))
-    d.ellipse(box(13, 2, 8, 8), fill=(242, 107, 29, 255))
-    d.rounded_rectangle(box(5, 13, 5, 5), radius=u, fill=(255, 255, 255, 255))
-    d.rounded_rectangle(box(13, 13, 5, 5), radius=u, fill=(255, 255, 255, 255))
-    return im.resize((size, size), Image.LANCZOS)
-
-
 def build_icons() -> None:
-    """favicon.ico（16・32・48）と、スマホのホーム画面用のアイコン（180×180。白地）。"""
-    _mark_image(48).save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
-    _mark_image(180, bg=(255, 255, 255), pad=0.14).convert("RGB").save(OUT / "apple-touch-icon.png", optimize=True)
+    """favicon.ico（16・32・48）と、スマホのホーム画面用のアイコン（180×180。白地）。形はヘッダーのロゴの天気マーク（og.mark_image）。"""
+    og.mark_image(48).save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    og.mark_image(180, bg=(255, 255, 255), pad=0.14).convert("RGB").save(OUT / "apple-touch-icon.png", optimize=True)
 
 
 def llms_record(data: dict) -> list[str]:

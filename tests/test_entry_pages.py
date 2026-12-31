@@ -491,3 +491,41 @@ def test_back_returns_by_confidence_use_the_real_payouts():
     html = entry_pages._ret_table(out)
     assert "75.0%" in html and "100.0%" in html
     assert entry_pages.back_returns(rows, preds, {}) == []
+
+
+# ---- くじの対象の発表の前の試合（Bリーグ公式の日程から） ----
+
+def _sched(date, home, away, league="B.ONE", **kw):
+    return {"date": date, "tipoff": "15:05", "league": league, "home": home, "away": away, "venue": "盛岡", "src": "bleague", **kw}
+
+
+def test_team_page_shows_the_next_games_from_the_official_schedule_before_the_lottery_names_them():
+    data = _data([_g("0441-60", "20261128", "B.ONE", "奈良", "360", "山形", "370")])      # くじの対象の試合はもう済んだ
+    data["bschedule"] = [_sched("20261220", "山形", "奈良"), _sched("20261212", "奈良", "山形"), _sched("20261204", "奈良", "山形"),
+                         _sched("20261213", "福岡", "熊本"), _sched("20261212", "奈良", "山形", league="B.PREMIER")]
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    assert [x["date"] for x in entry_pages._sched_games(t, data)] == ["20261212", "20261220"]   # 今日より先の、自分のリーグの自分の試合だけ（古い順）
+    b = entry_pages.team_page(t, data)["body"]
+    assert "くじの対象の試合が発表されると、ここに出す" not in b
+    assert '<div class="tn-card">' in b and "山形戦" in b and "12月12日" in b and "盛岡" in b          # 試合のページはまだ無いので、リンクにしない
+    assert "12/20 15:05　山形戦（アウェイ・盛岡）" in b and "Bリーグ公式の日程から" in b
+    assert entry_pages.next_short(t, data) == "次は12/12 山形戦"
+    nx = entry_pages.team_feed(data)["b360"]["nx"]
+    assert nx["u"] == t["path"] and nx["w"] == "12/12 15:05" and nx["o"] == "山形戦（ホーム）"
+
+
+def test_schedule_games_do_not_repeat_the_games_the_lottery_already_names():
+    data = _data([_g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370")])
+    data["bschedule"] = [_sched("20261212", "奈良", "山形"), _sched("20261219", "山形", "奈良")]
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    assert [x["date"] for x in entry_pages._sched_games(t, data)] == ["20261219"]
+    b = entry_pages.team_page(t, data)["body"]
+    assert 'class="tn-card" href="/game/0443-61/"' in b and b.count("12/12") == 0 and "12/19 15:05　山形戦" in b   # 次の試合はくじの対象のカード、その先に日程の試合
+    assert entry_pages.next_short(t, data) == "次は12/12 山形戦"
+
+
+def test_soccer_teams_and_missing_schedules_keep_the_old_words():
+    data = _data([_g("0441-60", "20261128", "B.ONE", "奈良", "360", "山形", "370")])
+    t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
+    assert entry_pages._sched_games(t, data) == [] and "くじの対象の試合が発表されると、ここに出す" in entry_pages.team_page(t, data)["body"]
+    assert entry_pages.next_short(t, data) == "" and "nx" not in entry_pages.team_feed(data)["b360"]

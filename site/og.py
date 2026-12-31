@@ -119,6 +119,18 @@ def _mark(c: Canvas, x: float, y: float, s: float) -> None:
         c.box(p(13, 24) + p(29.1, 30 + grow), fill=col)
 
 
+def mark_image(size: int, bg: tuple | None = None, pad: float = 0.0):
+    """ロゴの天気マークだけの、size×size の画像（タブやホーム画面のアイコン用）。bg が None なら背景は透明。pad は余白の割合。"""
+    k = 8                                        # 大きく描いてから縮める（縁をなめらかにする）
+    c = Canvas.__new__(Canvas)
+    c.im = Image.new("RGBA", (size * k, size * k), bg + (255,) if bg else (0, 0, 0, 0))
+    c.d = ImageDraw.Draw(c.im)
+    n = size * k / S                             # Canvas の座標での一辺
+    s = n * (1 - 2 * pad)
+    _mark(c, n * pad, n * pad + s * 2.3 / 36, s)     # マークは 36×36 の上から 31 ほどに描いてあるので、少し下げて真ん中に
+    return c.im.resize((size, size), Image.LANCZOS)
+
+
 def _name(c: Canvas, x: float, y: float, size: float) -> float:
     """サイト名（「予報」だけ青。画面のロゴと同じ）。y は字の真ん中。右端の位置を返す。"""
     n = config.SITE_NAME
