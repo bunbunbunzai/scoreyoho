@@ -862,6 +862,14 @@ main > article > .crumb, main > .crumb { margin-bottom: 6px; }
 .tn-card:hover { border-color: var(--sky); }
 div.tn-card:hover { border-color: var(--mist); }   /* 試合のページがまだ無い（日程だけの）試合は、押せない */
 .daylist .sc-game { font-weight: 700; }
+/* チームのページの試合日程と、順位表の抜き出し */
+.tbl.sched td, .tbl.stand td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl.sched td small { margin-left: 6px; color: var(--muted); }
+.tbl.stand tr.me td { background: var(--soft); }
+.tbl .num { text-align: right; }
+@media (max-width: 560px) { .tbl.sched, .tbl.stand { font-size: .86rem; } .tbl.sched td small { display: block; margin-left: 0; } .tbl.sched th, .tbl.sched td, .tbl.stand th, .tbl.stand td { padding: 7px 5px; } }
+.sched-more { margin-top: 8px; }
+.sched-more summary { cursor: pointer; color: var(--sky); font-weight: 700; padding: 8px 0; }
 .tn-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }
 .tn-when b { padding: 1px 9px; border-radius: 999px; background: var(--tint); color: var(--sky); font-size: .78rem; }
 .tn-opp { color: var(--ink); font-size: 1.35rem; font-weight: 800; line-height: 1.3; }

@@ -464,6 +464,113 @@ def _forecast_record(t: dict, data: dict) -> str:
             f'<ol class="daylist tm-rec">{"".join(lis)}</ol>')
 
 
+def _schedule_rows(t: dict, data: dict) -> list[dict]:
+    """この先の試合を古い順に：くじの対象になった試合（試合のページあり）と、公式の日程だけが分かっている試合。
+    {"date", "tipoff", "opp", "home", "venue", "section", "gid"}。gid は試合のページがあるときだけ。"""
+    name, today = t["name"], data["now"].strftime("%Y%m%d")
+    rows = [{"date": g["date"], "tipoff": g.get("tipoff", ""), "opp": g["away"] if g["home"] == name else g["home"], "home": g["home"] == name,
+             "venue": g.get("venue", ""), "section": g.get("section", ""), "gid": g["gid"], "league": g["league"]} for g in _next_games(t, data)]
+    if t["sport"] == "basket":
+        extra = _sched_games(t, data)
+    else:
+        known = {(g["date"], g["home"], g["away"]) for g in _team_games(t, data)}
+        extra = [x for x in data.get("fixtures", []) if x.get("league") == t["league"] and x["date"] >= today
+                 and name in (x["home"], x["away"]) and (x["date"], x["home"], x["away"]) not in known]
+    me = form.norm(name)
+    for x in extra:
+        home = form.norm(x["home"]) == me
+        rows.append({"date": x["date"], "tipoff": x.get("tipoff", ""), "opp": x["away"] if home else x["home"], "home": home,
+                     "venue": x.get("venue", ""), "section": x.get("section", ""), "gid": None, "league": x["league"]})
+    return sorted(rows, key=lambda r: (r["date"], r["tipoff"]))
+
+
+SCHEDULE_OPEN = 10       # 試合日程の表で、はじめから見せておく試合の数（残りは「すべて見る」の中）
+
+
+def _schedule_section(t: dict, data: dict) -> str:
+    """チームのページの「試合日程」：この先の試合の表（日付・開始・相手・ホーム／アウェイ・会場）。無ければ空。"""
+    rows = _schedule_rows(t, data)
+    if not rows:
+        return ""
+    by = _by_name(data)
+
+    def tr(r: dict) -> str:
+        day = esc(re.sub(r"(\d+)月(\d+)日", r"\1/\2", sitekit.fmt_md(r["date"])))     # 「1/20（水）」：スマホの幅に収める
+        day = f'<a href="/game/{r["gid"]}/">{day}</a>' if r["gid"] else day
+        o = by.get((t["sport"], r["opp"]))
+        opp = f'<a href="{o["path"]}">{esc(r["opp"])}</a>' if o else esc(r["opp"])
+        cup = "" if r["league"] == t["league"] else f'<small>（{esc(r["league"])}）</small>'
+        sec = f'<small>{esc(r["section"])}</small>' if r["section"] and t["sport"] == "soccer" else ""
+        return (f'<tr><td>{day}{sec}</td><td class="num">{esc(r["tipoff"])}</td><td>{opp}{cup}</td>'
+                f'<td>{"ホーム" if r["home"] else "アウェイ"}{"<small>" + esc(r["venue"]) + "</small>" if r["venue"] else ""}</td></tr>')
+
+    def table(rs: list[dict]) -> str:
+        return ('<div class="scroll"><table class="tbl sched"><thead><tr><th>日付</th><th class="num">開始</th><th>相手</th><th>場所・会場</th></tr></thead>'
+                f'<tbody>{"".join(tr(r) for r in rs)}</tbody></table></div>')
+    head, rest = rows[:SCHEDULE_OPEN], rows[SCHEDULE_OPEN:]
+    more = f'<details class="sched-more"><summary>このあとの{len(rest)}試合も見る</summary>{table(rest)}</details>' if rest else ""
+    last = sitekit.fmt_md(rows[-1]["date"])
+    if t["sport"] == "basket":
+        src = "Bリーグ公式の日程から。"
+    else:
+        src = f'{sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")}から（発表されている節まで）。'
+    return (f'<section class="sec" id="schedule"><h2>{esc(t["name"])}の試合日程</h2>'
+            f'<p>この先の{len(rows)}試合（{esc(last)}まで）。日付にリンクのある試合は、予報のページがある。</p>{table(head)}{more}'
+            f'<p class="note">{src}日時・会場は変わることがある。</p></section>')
+
+
+STANDING_AROUND = 2      # 順位表の抜き出しで、そのチームの上と下に見せるチームの数
+
+
+def _window(rows: list[dict], i: int) -> list[dict]:
+    """i 番目の行の前後 STANDING_AROUND 行（端では、同じ行数になるようにずらす）。"""
+    n = 2 * STANDING_AROUND + 1
+    lo = max(0, min(i - STANDING_AROUND, len(rows) - n))
+    return rows[lo:lo + n]
+
+
+def _standing_section(t: dict, data: dict) -> str:
+    """チームのページの「順位表」：そのチームの前後だけを抜き出した今の順位表（全部は順位予報のページ）。無ければ空。"""
+    by = _by_name(data)
+
+    def link(n: str, me: bool) -> str:
+        o = by.get((t["sport"], n))
+        return f'<b>{esc(n)}</b>' if me else f'<a href="{o["path"]}">{esc(n)}</a>' if o else esc(n)
+    if t["sport"] == "soccer":
+        if t["league"] not in season_pages.LEAGUES:
+            return ""
+        full = season_pages.standings(data["shist"], t["league"], season_pages._before(data))
+        i = next((k for k, r in enumerate(full) if r["name"] == t["name"]), None)
+        if i is None or not full[i]["p"]:
+            return ""
+        title, path = f'{t["league"]}の順位表', season_pages.path_of(t["league"])
+        head = '<th class="num">順位</th><th>チーム</th><th class="num">勝点</th><th class="num">試合</th><th class="num">勝</th><th class="num">分</th><th class="num">敗</th><th class="num">得失点</th>'
+        trs = "".join(f'<tr{" class=me" if r is full[i] else ""}><td class="num">{r["rank"]}</td><td>{link(r["name"], r is full[i])}</td>'
+                      f'<td class="num"><b>{r["pts"]}</b></td><td class="num">{r["p"]}</td><td class="num">{r["w"]}</td><td class="num">{r["d"]}</td>'
+                      f'<td class="num">{r["l"]}</td><td class="num">{r["gd"]:+d}</td></tr>' for r in _window(full, i))
+        n, how = len(full), "勝点・得失点差・総得点の順。くじ公式のくじ結果（90分のスコア）から数えた。"
+    else:
+        if t["league"] not in bseason_pages.RULES:
+            return ""
+        allrows = bseason_pages.standings(t["league"], data["bgames"].get(t["league"], []), bseason_pages._before(data))
+        mine = next((r for r in allrows if r["key"] == form.norm(t["name"])), None)
+        if not mine or not (mine["w"] + mine["l"]):
+            return ""
+        full = [r for r in allrows if r["div"] == mine["div"]]
+        i = full.index(mine)
+        title, path = f'{t["league"]} {mine["div"]}の順位表', bseason_pages.path_of(t["league"])
+        head = '<th class="num">順位</th><th>チーム</th><th class="num">勝</th><th class="num">敗</th><th class="num">勝率</th><th class="num">得失点</th>'
+        trs = "".join(f'<tr{" class=me" if r is mine else ""}><td class="num">{r["div_rank"]}</td><td>{link(r["name"], r is mine)}</td>'
+                      f'<td class="num"><b>{r["w"]}</b></td><td class="num">{r["l"]}</td><td class="num">{r["pct"]:.3f}</td>'
+                      f'<td class="num">{r["pd"]:+d}</td></tr>' for r in _window(full, i))
+        n, how = len(full), "地区の中の順位。Bリーグ公式の試合結果から数えた。"
+    part = f'{esc(t["name"])}の前後を抜き出した（{n}チーム中）。' if n > 2 * STANDING_AROUND + 1 else ""
+    more = f'<p class="more"><a href="{path}">{esc(t["league"])}の順位表のすべてと順位予報</a></p>' if path else ""
+    return (f'<section class="sec" id="standing"><h2>{esc(title)}</h2>'
+            f'<div class="scroll"><table class="tbl stand"><thead><tr>{head}</tr></thead><tbody>{trs}</tbody></table></div>'
+            f'<p class="note">{part}{how}</p>{more}</section>')
+
+
 MARGIN_BANDS = [(1, 3), (4, 6), (7, 9), (10, 14), (15, 19), (20, None)]
 
 
@@ -539,19 +646,21 @@ def team_page(t: dict, data: dict) -> dict:
     place_short = (f"{ss['rank']}位（{ss['n']}チーム中）" if ss else f"{bs['div']} {bs['rank']}位" if bs else "")
     body = (f'<h1>{esc(disp)}の予報と成績</h1><p class="lead">{lead}</p>{_facts(t, rec, place_short, data)}{follow_btn(t)}'
             f'<section class="sec"><h2>次の試合</h2>{next_html}</section>'
+            f'{_schedule_section(t, data)}{_standing_section(t, data)}'
             f'<section class="sec"><h2>AIの予報は{esc(name)}の試合で当たっているか</h2>{_forecast_record(t, data)}</section>'
             f'<section class="sec"><h2>今季の成績</h2><table class="tbl form"><tbody>{table}</tbody></table>'
             f'<h3 class="sub">直近の試合</h3>{recent}<p class="note">{esc(rec["src"])}</p></section>'
             f'{dist}{season_html}'
-            f'{sitekit.share_html(t["path"], f"{disp}の試合予想と今季の成績", "team")}'
+            f'{sitekit.share_html(t["path"], f"{disp}の試合日程・順位と試合予想", "team")}'
             f'<section class="sec"><h2>{esc(t["league"])}のほかのチーム</h2><p class="teamlinks">{mates_html}</p>'
             f'<p class="more">{league_link}<a href="/teams/">チームの一覧</a><a href="/about/">予報の方法</a><a href="/results/">予報の答え合わせ</a></p></section>')
-    nxt_text = f"次の試合は{_md(nxt[0]['date'])}の{nxt[0]['away'] if nxt[0]['home'] == name else nxt[0]['home']}戦。" if nxt else ""
+    sch = _schedule_rows(t, data)
+    nxt_text = f"次の試合は{_md(sch[0]['date'])}の{sch[0]['opp']}戦。" if sch else ""
     place = (f"いまの順位は{ss['n']}チーム中{ss['rank']}位。" if ss else f"順位は{bs['div']}{bs['rank']}位。" if bs else "")
     res = _results5(t, data)
     last5 = f"直近5試合は{''.join(f'{res.count(w)}{w}' for w in '勝分敗' if w in res)}。" if len(res) == 5 else ""
-    return {"path": t["path"], "title": f"{disp}の試合予想と今季の成績（{t['league']}）｜{config.SITE_NAME}",
-            "desc": f"{disp}（{t['league']}）の試合のAI予想と結果。{record}{place}{last5}{nxt_text}",
+    return {"path": t["path"], "title": f"{disp}の試合日程・順位と試合予想（{t['league']}）｜{config.SITE_NAME}",
+            "desc": f"{disp}（{t['league']}）の試合日程と順位、試合のAI予想と結果。{record}{place}{last5}{nxt_text}",
             "body": body, "crumbs": [("チームの一覧", "/teams/"), (disp, t["path"])],
             "banner": "team-soccer" if t["sport"] == "soccer" else "team-basket",
             "ld": [{"@type": "SportsTeam", "name": disp, "alternateName": name, "sport": "Soccer" if t["sport"] == "soccer" else "Basketball",
