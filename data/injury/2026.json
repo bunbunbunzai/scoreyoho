@@ -33,7 +33,7 @@
    "league": "B.PREMIER",
    "team": "島根",
    "from": "20260721",
-   "to": null,
+   "to": "20261231",
    "foreign": true
   },
   {
@@ -369,6 +369,13 @@
    "league": "B.PREMIER",
    "team": "千葉J",
    "from": "20261229",
+   "to": null,
+   "foreign": true
+  },
+  {
+   "league": "B.PREMIER",
+   "team": "横浜BC",
+   "from": "20261231",
    "to": null,
    "foreign": true
   }
