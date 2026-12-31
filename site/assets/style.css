@@ -838,3 +838,6 @@ main.wide .daylist.tm-rec, .daylist.tm-rec { display: block; }
 .mt-card small { color: var(--muted); font-size: .75rem; font-weight: 600; }
 .mt-none { margin: 0; color: var(--muted); font-size: .88rem; }
 .team-chips { margin: 0 0 16px; }
+/* 暗い画面の「的中」の札：地色を薄い青に変えたあとも字が濃い色のままで読めなかったので、明るい画面と同じ青にする */
+:root[data-theme="dark"] .v-hit { color: var(--sky); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v-hit { color: var(--sky); } }
