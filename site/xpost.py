@@ -297,6 +297,26 @@ def whoami(token: str) -> str:
     return f"@{d['username']}（{d.get('name', '')}）"
 
 
+class XLocked(RuntimeError):
+    """X がアカウントをロックしている（持ち主が x.com にログインして解くまで、何度試しても投稿できない）。"""
+
+
+LOCK_FILE = LOG / "locked.txt"      # ロックと分かった時刻（1行目）と X の返事。投稿の記録（*.json）とは別の名前にして、投稿数に数えない
+
+
+def is_locked_reply(status: int, body: str) -> bool:
+    b = body.lower()
+    return status == 403 and "locked" in b and "account" in b
+
+
+def locked_today(now: datetime) -> bool:
+    """今日（日本時間）すでに、ロックで投稿できないと分かっているか。日付が変わったら、もう一度だけ試す。"""
+    try:
+        return LOCK_FILE.read_text(encoding="utf-8").split("\n", 1)[0].startswith(now.strftime("%Y-%m-%d"))
+    except OSError:
+        return False
+
+
 def post(text: str, token: str) -> str:
     """投稿して、投稿のIDを返す。"""
     import requests
@@ -304,6 +324,8 @@ def post(text: str, token: str) -> str:
         raise ValueError("URLらしい文が入っている（リンク入りは0.20ドルになるので投稿しない）")
     r = requests.post(API, json={"text": text}, timeout=30,
                       headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    if is_locked_reply(r.status_code, r.text):
+        raise XLocked(f"X のアカウントがロックされている。x.com にログインして解除する（{r.status_code}）：{r.text[:300]}")
     if r.status_code >= 300:
         raise RuntimeError(f"X の投稿に失敗した（{r.status_code}）：{r.text[:300]}")
     return r.json()["data"]["id"]
@@ -375,9 +397,18 @@ def main(argv: list[str] | None = None) -> int:
         if _posted_today(data["now"]) >= cap:
             print(f"今日はもう {cap} 件投稿したので止める")
             break
+        if locked_today(data["now"]):     # 起動のたびに試して失敗を重ねない。知らせは、ロックと分かった最初の1回だけ
+            print("今日はアカウントのロックで投稿できないと分かっているので、試さない（x.com にログインして解除する。明日また1回試す）")
+            break
         if token is None:
             token = access_token(oauth2_env())
-        pid = post(text, token)
+        try:
+            pid = post(text, token)
+        except XLocked as e:
+            LOG.mkdir(parents=True, exist_ok=True)
+            LOCK_FILE.write_text(f'{data["now"].isoformat(timespec="seconds")}\n{e}\n', encoding="utf-8")
+            raise                         # この回だけ失敗にして知らせる（記録は「投稿の記録を保存」の手順が残す）
+        LOCK_FILE.unlink(missing_ok=True)   # 投稿できたら、ロックの記録を消す
         LOG.mkdir(parents=True, exist_ok=True)
         _log_path(d, kind).write_text(json.dumps({"id": pid, "at": data["now"].isoformat(timespec="seconds"), "text": text},
                                                  ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

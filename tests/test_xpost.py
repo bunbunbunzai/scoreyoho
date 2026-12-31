@@ -199,3 +199,53 @@ def test_old_names_unknown_client_id_tries_both_orders(monkeypatch):
     monkeypatch.setattr(xpost, "access_token", fake)
     assert real(k) == "tok"
     assert tried == [("AAAA", "BBBB"), ("BBBB", "AAAA")]
+
+
+# ---- アカウントのロック：最初の1回だけ失敗にして、その日はもう試さない ----
+
+def _locked_setup(monkeypatch, tmp_path, now, post):
+    import build
+    monkeypatch.setattr(xpost, "LOG", tmp_path)
+    monkeypatch.setattr(xpost, "LOCK_FILE", tmp_path / "locked.txt")
+    monkeypatch.setattr(build, "load", lambda root: {"now": now})
+    monkeypatch.setattr(xpost, "plan", lambda data, kind, date: [("20261230", "yoho", "予報です")])
+    monkeypatch.setattr(xpost, "oauth2_env", lambda: {})
+    calls = []
+    monkeypatch.setattr(xpost, "access_token", lambda keys: calls.append("token") or "tok")
+    monkeypatch.setattr(xpost, "post", lambda text, tok: calls.append("post") or post())
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    return calls
+
+
+def test_locked_reply_is_told_apart_from_other_refusals():
+    body = '{"detail":"Your account is temporarily locked. Please log in to https://x.com to unlock your account.","status":403}'
+    assert xpost.is_locked_reply(403, body)
+    assert not xpost.is_locked_reply(403, '{"detail":"You are not permitted to perform this action."}')
+    assert not xpost.is_locked_reply(429, body)
+
+
+def test_a_lock_fails_once_and_is_not_tried_again_that_day(monkeypatch, tmp_path, capsys):
+    from datetime import datetime
+    from common import JST
+
+    def locked():
+        raise xpost.XLocked("X のアカウントがロックされている")
+    calls = _locked_setup(monkeypatch, tmp_path, datetime(2026, 12, 30, 9, 50, tzinfo=JST), locked)
+    with pytest.raises(xpost.XLocked):                       # 最初の1回は失敗にして知らせる
+        xpost.main(["--post"])
+    assert calls == ["token", "post"] and (tmp_path / "locked.txt").read_text(encoding="utf-8").startswith("2026-12-30T09:50")
+    assert xpost._posted_today(datetime(2026, 12, 30, 12, tzinfo=JST)) == 0     # ロックの記録は投稿に数えない
+    del calls[:]
+    _locked_setup(monkeypatch, tmp_path, datetime(2026, 12, 30, 21, 0, tzinfo=JST), locked)
+    assert xpost.main(["--post"]) == 0                       # 同じ日は、鍵も取りに行かず、失敗にもしない
+    assert "試さない" in capsys.readouterr().out
+
+
+def test_the_next_day_tries_once_and_a_post_clears_the_lock(monkeypatch, tmp_path):
+    from datetime import datetime
+    from common import JST
+    (tmp_path / "locked.txt").write_text("2026-12-30T09:50:00+09:00\nlocked\n", encoding="utf-8")
+    calls = _locked_setup(monkeypatch, tmp_path, datetime(2026, 12, 31, 9, 50, tzinfo=JST), lambda: "123")
+    assert xpost.main(["--post"]) == 0
+    assert calls == ["token", "post"] and not (tmp_path / "locked.txt").exists()
+    assert json.loads((tmp_path / "20261230-yoho.json").read_text(encoding="utf-8"))["id"] == "123"
