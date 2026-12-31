@@ -538,7 +538,7 @@ def game_nav(g: dict, data: dict) -> str:
         name = f'{esc(o["home"])} vs {esc(o["away"])}'
         if pred:
             no = pred["marks"]["◎"]
-            state = (sitekit.verdict_html(sitekit.result_short(data["ledger"].get(o["gid"]), True)) if passed
+            state = (sitekit.split_html(data["ledger"].get(o["gid"]), pred, data["options"]) if passed
                      else esc(f'◎ {sitekit.olabel(pred, no, data["options"], o["home"], o["away"])}（{pred["probs"][no - 1]}%）'))
             items.append(f'<li><a href="/game/{o["gid"]}/">{name}</a><span>{esc(o["tipoff"])}・{state}</span></li>')
         else:
@@ -857,7 +857,8 @@ def game_cells(g: dict, data: dict) -> str:
     pred = data["preds"].get(g["gid"])
     row = data["ledger"].get(g["gid"])
     passed = sitekit.deadline_passed(g, data["now"])
-    res = sitekit.verdict_html(sitekit.result_short(row, passed))
+    res = (sitekit.split_html(row, pred, data["options"]) if row and pred
+           else sitekit.verdict_html(sitekit.result_short(row, passed)))
     match = match_html(g, pred, data["options"])
     if not pred:   # 締切前は「予報待ち」。締切を過ぎたら「予報なし」で、採点もしないので結果の欄は「—」
         if not passed:
@@ -1106,15 +1107,15 @@ def top_today(data: dict) -> str:
         name = f'{esc(g["home"])} vs {esc(g["away"])}'
         if pred:
             no = pred["marks"]["◎"]
-            res = sitekit.result_short(data["ledger"].get(g["gid"]), True)
+            res = sitekit.split_html(data["ledger"].get(g["gid"]), pred, data["options"])
             items.append(f'<li><a href="/game/{g["gid"]}/">{name}</a><span>{esc(g["tipoff"])}・◎ '
-                         f'{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}・{sitekit.verdict_html(res)}</span></li>')
+                         f'{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}・{res}</span></li>')
         else:
             items.append(f'<li><span>{name}</span><span>{esc(g["tipoff"])}・予報なし</span></li>')
     md = esc(sitekit.fmt_md(today))
     done = [data["ledger"][g["gid"]] for g in gs if g["gid"] in data["ledger"]]
     s = score.summary(done, score.DEFAULT, today)
-    tally = (f'<p class="today-sum">ここまで{s["games"]}試合の結果：的中{s["hits"]}試合・購入{sitekit.yen(s["stake"])}・'
+    tally = (f'<p class="today-sum">ここまで{s["games"]}試合の結果：{esc(_fav_line(done, data))}◎〇▲の的中{s["hits"]}試合・購入{sitekit.yen(s["stake"])}・'
              f'払戻{sitekit.yen(s["ret"])}（回収率{sitekit.roi_text(s["stake"], s["ret"])}）。{esc(sitekit.kept_text(done))}</p>' if s["games"] else "")
     return (f'<section class="sec today"><h2>今日の試合<span class="h-date">{md}・{len(gs)}試合</span></h2>'
             f'<p class="nx-note">締切を過ぎた今日の試合。結果は、取得でき次第ここに出す。</p>{tally}'
@@ -1127,6 +1128,12 @@ def _by_time(rows: list[dict], data: dict) -> list[dict]:
         g = data["games"].get(r["date"], {}).get(r["gid"], {})
         return (r["date"], g.get("tipoff", ""), r["gid"])
     return sorted(rows, key=key, reverse=True)
+
+
+def _fav_line(rows: list[dict], data: dict) -> str:
+    """その日の勝敗の予報の当たり：「勝敗の予報は4試合中3試合で的中。」。数える試合が無ければ空。"""
+    hit, n = sitekit.fav_stats(rows, data.get("preds", {}), data.get("options", []))
+    return f"勝敗の予報は{n}試合中{hit}試合で的中。" if n else ""
 
 
 def top_recent(data: dict, skip_today: bool = False) -> str:
@@ -1142,10 +1149,10 @@ def top_recent(data: dict, skip_today: bool = False) -> str:
     day = _by_time([r for r in rows if r["date"] == d], data)[::-1]   # その日の中は開始の早い順
     s = score.summary(day, score.DEFAULT, d)
     items = "".join(f'<li><a href="/game/{r["gid"]}/">{esc(r["home"])} vs {esc(r["away"])}</a>'
-                    f'<span>{sitekit.verdict_html(sitekit.result_short(r, True))}</span></li>' for r in day)
+                    f'<span>{sitekit.split_html(r, data.get("preds", {}).get(r["gid"]), data.get("options", []))}</span></li>' for r in day)
     md = sitekit.fmt_md(d)
     if s["games"]:
-        line = (f'{md}：◎〇▲を各200円で{s["games"]}試合、購入{sitekit.yen(s["stake"])}・払戻{sitekit.yen(s["ret"])}'
+        line = (f'{md}：{_fav_line(day, data)}◎〇▲を各200円で{s["games"]}試合、購入{sitekit.yen(s["stake"])}・払戻{sitekit.yen(s["ret"])}'
                 f'（回収率{sitekit.roi_text(s["stake"], s["ret"])}）。')
     else:
         line = f"{md}：採点できる試合は無かった。"
@@ -1159,10 +1166,15 @@ def top_recent(data: dict, skip_today: bool = False) -> str:
 PAYOUT_NOTE = "このくじは売上の50%を払戻にあてるので、買った人全体の平均の回収率は50%になる。"
 
 
+def _fav_name() -> str:
+    return "勝敗の的中" if SOCCER_LIVE else "勝つチームの的中"
+
+
 def _stats_dl(s: dict, fav: tuple[int, int]) -> str:
-    return (f'<dl class="stats"><div><dt>回収率</dt><dd>{sitekit.roi_text(s["stake"], s["ret"])}</dd></div>'
+    # 勝敗の的中をいちばん前に。回収率と◎の的中率も隠さず並べる
+    return (f'<dl class="stats"><div><dt>{_fav_name()}</dt><dd>{sitekit.rate(fav[0], fav[1])}</dd></div>'
+            f'<div><dt>回収率</dt><dd>{sitekit.roi_text(s["stake"], s["ret"])}</dd></div>'
             f'<div><dt>◎の的中率</dt><dd>{sitekit.rate(s["hit_honmei"], s["games"])}</dd></div>'
-            f'<div><dt>{"勝敗の的中" if SOCCER_LIVE else "勝つチームの的中"}</dt><dd>{sitekit.rate(fav[0], fav[1])}</dd></div>'
             f'<div><dt>試合数</dt><dd>{s["games"]}</dd></div></dl>')
 
 
@@ -1186,14 +1198,14 @@ def skip_line(rows: list[dict]) -> str:
 
 
 def top_stats(data: dict) -> str:
-    """トップの「これまでの成績」：STATS_FROM 以降の ◎〇▲ の回収率・◎の的中率・試合数。"""
+    """トップの「これまでの成績」：STATS_FROM 以降の勝敗の的中・◎〇▲ の回収率・◎の的中率・試合数。"""
     since = config.STATS_FROM
     rows = [r for r in data["ledger"].values() if str(r.get("date", "")) >= since]
     s = score.summary(rows, score.DEFAULT, since)
     if s["games"]:
         fav = sitekit.fav_stats(rows, data["preds"], data["options"])
-        body = (_stats_dl(s, fav) + f'<p class="note">{esc(sitekit.fmt_ymd(since))}から。◎〇▲を各200円で買ったときの回収率。'
-                f"不成立の試合は除く。{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p>" + skip_line(rows))
+        body = (_stats_dl(s, fav) + f'<p class="note">{esc(sitekit.fmt_ymd(since))}から。{esc(_fav_note(fav))}'
+                f"回収率は、◎〇▲を各200円で買ったときのもの。不成立の試合は除く。{esc(PAYOUT_NOTE)}</p>" + skip_line(rows))
     else:
         body = f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。</p>"
     return (f'<section class="sec"><h2>これまでの成績</h2>{body}'
@@ -1276,7 +1288,7 @@ def build_top(data: dict) -> None:
 
 # ---- 予報の答え合わせ・買い方別 ----
 
-# 回収率をいちばん前に（スマホで表を横に送らなくても見えるように）
+# 勝敗の的中と回収率を前に（スマホで表を横に送らなくても見えるように）
 STAT_HEAD = ('<th class="num">回収率</th><th class="num">試合</th><th class="num">的中率</th><th class="num">◎の的中率</th>'
              '<th class="num">購入</th><th class="num">払戻</th>')
 
@@ -1287,9 +1299,16 @@ def _stat_cells(s: dict) -> str:
             f'<td class="num">{sitekit.yen(s["stake"])}</td><td class="num">{sitekit.yen(s["ret"])}</td>')
 
 
-def _breakdown(title: str, groups: list[tuple[str, list[dict]]]) -> str:
-    trs = "".join(f"<tr><th>{esc(k)}</th>{_stat_cells(score.summary(rs, score.DEFAULT, '0'))}</tr>" for k, rs in groups if rs)
-    return (f'<section class="sec"><h2>{esc(title)}</h2><div class="scroll"><table class="tbl stat"><thead><tr><th></th>{STAT_HEAD}'
+def _breakdown(title: str, groups: list[tuple[str, list[dict]]], data: dict | None = None) -> str:
+    """成績の内訳の表。data を渡すと、いちばん前に勝敗の的中の列を出す。"""
+    def fav(rs: list[dict]) -> str:
+        if not data:
+            return ""
+        hit, n = sitekit.fav_stats(rs, data["preds"], data["options"])
+        return f'<td class="num">{sitekit.rate(hit, n)}</td>'
+    trs = "".join(f"<tr><th>{esc(k)}</th>{fav(rs)}{_stat_cells(score.summary(rs, score.DEFAULT, '0'))}</tr>" for k, rs in groups if rs)
+    head = f'<th class="num">{_fav_name()}</th>' if data else ""
+    return (f'<section class="sec"><h2>{esc(title)}</h2><div class="scroll"><table class="tbl stat"><thead><tr><th></th>{head}{STAT_HEAD}'
             f"</tr></thead><tbody>{trs}</tbody></table></div></section>")
 
 
@@ -1300,7 +1319,7 @@ def _group(rows: list[dict], key, order: list[str]) -> list[tuple[str, list[dict
     return [(k, by[k]) for k in order + sorted(set(by) - set(order)) if k in by]
 
 
-def _recent_tr(r: dict) -> str:
+def _recent_tr(r: dict, data: dict) -> str:
     md = f'{int(r["date"][4:6])}/{int(r["date"][6:8])}'
     match = f'<a href="/game/{r["gid"]}/">{esc(r["home"])} vs {esc(r["away"])}</a>'
     sr = score.stake_return(r)
@@ -1313,7 +1332,9 @@ def _recent_tr(r: dict) -> str:
     stake, ret = (sitekit.yen(sr[0]), sitekit.yen(sr[1])) if sr else ("—", "—")
     if sr and str(r.get("est")) == "1":
         ret += "（推定）"
-    return (f'<tr><td>{md}</td><td>{match}</td><td>{sitekit.verdict_html(sitekit.hit_text(r))}</td><td>{esc(res)}</td>'
+    verdict = (sitekit.split_html(r, data["preds"].get(r["gid"]), data["options"], score_text=False) if r.get("status") == "当せん"
+               else sitekit.verdict_html(sitekit.hit_text(r)))
+    return (f'<tr><td>{md}</td><td>{match}</td><td>{verdict}</td><td>{esc(res)}</td>'
             f'<td class="num">{stake}</td><td class="num">{ret}</td></tr>')
 
 
@@ -1329,7 +1350,7 @@ def dataset_ld(rows: list[dict], since: str) -> dict:
             "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{config.BASE_URL}/results.csv"}]}
 
 
-def skip_section(rows: list[dict]) -> str:
+def skip_section(rows: list[dict], data: dict | None = None) -> str:
     """答え合わせのページの、見送りを始めた日からの成績（見送りを除く・見送り・全試合を並べる）。"""
     groups = sitekit.skip_groups(rows)
     note = (f'<p class="note">{sitekit.MODEL4_DAY}の試合から、くもり（◎〇▲が当たりにくいと見込んだ試合）を「見送り」とし、成績を分けて数えている。'
@@ -1337,7 +1358,7 @@ def skip_section(rows: list[dict]) -> str:
             'このページのほかの表は、見送りの試合も入れた全試合の数字。それより前の成績の数え方は変えていない（<a href="/about/#skip">決め方</a>）。</p>')
     if not score.summary(groups[-1][1], score.DEFAULT, "0")["games"]:
         return f'<section class="sec" id="skip"><h2>見送りを除いた成績</h2><p>{sitekit.MODEL4_DAY}の試合から数える。最初の試合が終わると、ここに出す。</p>{note}</section>'
-    return _breakdown(f"見送りを除いた成績（{sitekit.MODEL4_DAY}の試合から）", groups).replace('<section class="sec">', '<section class="sec" id="skip">', 1).replace("</section>", note + "</section>")
+    return _breakdown(f"見送りを除いた成績（{sitekit.MODEL4_DAY}の試合から）", groups, data).replace('<section class="sec">', '<section class="sec" id="skip">', 1).replace("</section>", note + "</section>")
 
 
 def build_results(data: dict) -> None:
@@ -1350,26 +1371,26 @@ def build_results(data: dict) -> None:
         body = head + f"<p>成績は{esc(sitekit.fmt_ymd(since))}の試合から数える。最初の試合が終わると、ここに出す。</p>"
     else:
         fav = sitekit.fav_stats(rows, data["preds"], data["options"])
-        overall = (f'<section class="sec"><h2>全体</h2>{_stats_dl(s, fav)}<p>的中（◎〇▲のどれか）は{s["hits"]}試合'
+        overall = (f'<section class="sec"><h2>全体</h2>{_stats_dl(s, fav)}<p>{_fav_name()}は{fav[1]}試合中{fav[0]}試合。◎〇▲のどれかが当たったのは{s["hits"]}試合'
                    f'（{sitekit.rate(s["hits"], s["games"])}）。購入{sitekit.yen(s["stake"])}・払戻{sitekit.yen(s["ret"])}。'
                    f'不成立（試合中止）は{s["cancelled"]}試合で、購入にも払戻にも入れていない。</p>'
                    f'<p class="note">{esc(PAYOUT_NOTE)}{esc(_fav_note(fav))}</p></section>')
-        overall += skip_section(rows)
+        overall += skip_section(rows, data)
         by_sport = _group(rows, lambda r: "サッカー" if sitekit.is_soccer(r) else "バスケ", ["サッカー", "バスケ"])
-        leagues = (_breakdown("競技別", by_sport) if len(by_sport) > 1 else "") + _breakdown("リーグ別", _group(rows, lambda r: r["league"], LEAGUE_ORDER))
+        leagues = (_breakdown("競技別", by_sport, data) if len(by_sport) > 1 else "") + _breakdown("リーグ別", _group(rows, lambda r: r["league"], LEAGUE_ORDER), data)
         months = sorted({r["date"][:6] for r in rows}, reverse=True)
-        monthly = _breakdown("月別", [(f"{int(m[:4])}年{int(m[4:])}月", [r for r in rows if r["date"][:6] == m]) for m in months])
+        monthly = _breakdown("月別", [(f"{int(m[:4])}年{int(m[4:])}月", [r for r in rows if r["date"][:6] == m]) for m in months], data)
         wxs = [sitekit.wx_label(c) for c in "ABC"]
         conf = [_breakdown(f"読みやすさ別・{name}", _group(rs, lambda r: (("サッカー " if sitekit.is_soccer(r) else "バスケ ") if len(by_sport) > 1 else "")
                                                                            + (sitekit.wx_label(r.get("confidence")) or "—"),
-                                                            [f"{sp}{w}" for sp in ("バスケ ", "サッカー ", "") for w in wxs]))
+                                                            [f"{sp}{w}" for sp in ("バスケ ", "サッカー ", "") for w in wxs]), data)
                        for name, rs in sitekit.split_by_model(rows, data["preds"])]
         old = f'<details class="fold"><summary>前の式の予報の成績を見る</summary>{"".join(conf[1:])}</details>' if conf[1:] else ""
         conf = conf[0] + old + (f'<p class="note">読みやすさ（{sitekit.WX_ORDER}）の決め方は{sitekit.MODEL2_DAY}に変え、{sitekit.MODEL3_DAY}の試合から区切りを決め直した。{sitekit.MODEL4_DAY}の試合からは、バスケの点差の見込みにけが人の補正を入れた'
                  '（<a href="/about/">予報の方法</a>）。前の式の予報の成績は書き換えず、式ごとに分けて載せている。</p>')
         def recent(rs: list[dict]) -> str:
-            return ('<table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>◎〇▲</th><th>結果</th><th class="num">購入</th>'
-                    f'<th class="num">払戻</th></tr></thead><tbody>{"".join(_recent_tr(r) for r in rs)}</tbody></table>')
+            return ('<table class="tbl recent"><thead><tr><th>日付</th><th>対戦</th><th>勝敗と◎〇▲</th><th>結果</th><th class="num">購入</th>'
+                    f'<th class="num">払戻</th></tr></thead><tbody>{"".join(_recent_tr(r, data) for r in rs)}</tbody></table>')
         last = _by_time(rows, data)[:50]
         rest = f'<details class="fold"><summary>その前の{len(last[20:])}試合を見る</summary>{recent(last[20:])}</details>' if last[20:] else ""
         table = (f'<section class="sec"><h2>直近50試合</h2>{recent(last[:20])}{rest}'
@@ -1788,10 +1809,10 @@ def llms_record(data: dict) -> list[str]:
     out = ["## いまの成績", "", f"- {sitekit.fmt_ymd(today)}の時点。{sitekit.fmt_ymd(since)}からの{s['games']}試合（不成立の試合は除く）。"]
     if s["games"]:
         fav = sitekit.fav_stats(rows, data["preds"], data["options"])
-        out += [f"- ◎〇▲を各200円で買ったときの回収率：{sitekit.roi_text(s['stake'], s['ret'])}"
+        out += [f"- {'勝敗' if SOCCER_LIVE else '勝つチーム'}の的中率：{sitekit.rate(fav[0], fav[1])}（{fav[1]}試合中{fav[0]}試合）",
+                f"- ◎〇▲を各200円で買ったときの回収率：{sitekit.roi_text(s['stake'], s['ret'])}"
                 f"（購入{sitekit.yen(s['stake'])}・払戻{sitekit.yen(s['ret'])}）",
-                f"- ◎（いちばん確率の高い選択肢）の的中率：{sitekit.rate(s['hit_honmei'], s['games'])}",
-                f"- {'勝敗' if SOCCER_LIVE else '勝つチーム'}の的中率：{sitekit.rate(fav[0], fav[1])}（{fav[1]}試合中{fav[0]}試合）"]
+                f"- ◎（いちばん確率の高い選択肢）の的中率：{sitekit.rate(s['hit_honmei'], s['games'])}"]
         kept, _, every = (score.summary(rs, score.DEFAULT, "0") for _, rs in sitekit.skip_groups(rows))
         if every["games"] and kept["games"]:
             out.append(f"- うち{sitekit.MODEL4_DAY}からの{every['games']}試合の回収率：全試合 {sitekit.roi_text(every['stake'], every['ret'])}・"

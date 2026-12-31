@@ -1218,3 +1218,36 @@ def test_early_forecast_on_top_and_day_and_wait_page_has_no_marks():
     passed = dict(data, now=datetime(2026, 12, 5, 9, 0, tzinfo=JST))
     passed.pop("_early", None)
     assert "予報なし" in build.game_cells(GAME, passed) and "early-tag" not in build.game_cells(GAME, passed)
+
+
+# ---- 勝敗の的中を前に出す（2026-12-31）：成績の並びと、勝敗・点差に分けた札 ----
+
+def test_split_html_shows_winner_and_band_separately():
+    """勝つチームは当てたが点差は外した試合を、ただの「外れ」にしない。「外れ」が2つ並んでも何の外れか分かるよう見出しを付ける。"""
+    fav_home = {"probs": [10, 10, 10, 10, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0], "marks": {"◎": 1, "〇": 2, "▲": 3}}     # ホーム70%
+    even = {"probs": [7, 7, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6], "marks": {"◎": 1, "〇": 2, "▲": 9}}
+    won_missed = dict(ROW, win_no=6)                    # ホームが勝ったが、◎〇▲のどれでもない点差
+    h = sitekit.split_html(won_missed, fav_home, OPTS)
+    assert h.index("勝敗") < h.index("80-78") < h.index("点差")
+    assert '<span class="vd-k">勝敗</span><b class="v-hit">的中</b>' in h
+    assert '<span class="vd-k">点差</span><span class="v-miss">外れ</span>' in h
+    lost = sitekit.split_html(dict(ROW, home_score=70, away_score=78, win_no=9), fav_home, OPTS)
+    assert '<span class="vd-k">勝敗</span><span class="v-miss">外れ</span>' in lost
+    assert '<span class="vd-k">点差</span><b class="v-hit">◎的中</b>' in sitekit.split_html(ROW, fav_home, OPTS)
+    assert "勝敗" not in sitekit.split_html(ROW, even, OPTS) and "点差" in sitekit.split_html(ROW, even, OPTS)   # 五分の予報は勝敗を数えない
+    assert "80-78" not in sitekit.split_html(ROW, fav_home, OPTS, score_text=False)
+    assert sitekit.split_html(dict(ROW, status="不成立"), fav_home, OPTS) == "不成立（試合中止）"
+    assert sitekit.split_html(None, fav_home, OPTS) == "結果待ち"
+
+
+def test_top_and_results_lead_with_winner_accuracy_and_keep_roi(site):
+    """成績は勝敗の的中をいちばん前に。回収率と◎の的中率は隠さず後ろに並べる。"""
+    for f in ("index.html", "results/index.html"):
+        m = re.search(r'<dl class="stats">.*?</dl>', (site / f).read_text(encoding="utf-8"), re.S).group(0)
+        assert m.index("勝つチームの的中") < m.index("回収率") < m.index("◎の的中率"), f
+    top = (site / "index.html").read_text(encoding="utf-8")
+    recent = top[top.index("直近の答え合わせ"):]
+    assert recent.index("勝敗の予報は") < recent.index("回収率")
+    res = (site / "results/index.html").read_text(encoding="utf-8")
+    assert "<th>勝敗と◎〇▲</th>" in res and '<span class="vd-k">勝敗</span>' in res
+    assert re.search(r'<th></th><th class="num">勝つチームの的中</th><th class="num">回収率</th>', res)

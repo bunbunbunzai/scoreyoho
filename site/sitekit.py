@@ -392,29 +392,53 @@ def draw_pct(pred: dict) -> int | None:
     return soccer.wdl(pred["probs"])[1] if is_soccer(pred) else None
 
 
-def fav_items(rows: list[dict], preds: dict, options: list[dict]) -> list[tuple[int, bool]]:
-    """勝敗の予報を1試合ずつ：（いちばん確率の高かった結果の確率%, それが実際に起きたか）。
+def fav_hit(row: dict | None, pred: dict | None, options: list[dict]) -> tuple[int, bool] | None:
+    """1試合の勝敗の予報：（いちばん確率の高かった結果の確率%, それが実際に起きたか）。数えない試合は None。
     数えるのは、結果が決まっていて（当せん）、予報があり、ホームとアウェイの勝つ確率が違う試合。有利と出した側が実際に勝てば当たり。
     サッカーは、ホームの勝ち・引き分け・アウェイの勝ちの3つのうち、確率のいちばん高かったもの（同じ値が並ぶ試合は数えない）が当たったか。"""
-    out = []
-    for r in rows:
-        pred = preds.get(r.get("gid"))
-        hs, as_ = score._int(r.get("home_score")), score._int(r.get("away_score"))
-        if r.get("status") != "当せん" or not pred or hs is None or as_ is None:
-            continue
-        if is_soccer(pred):
-            w = soccer.wdl(pred["probs"])
-            if sorted(w)[-1] == sorted(w)[-2]:
-                continue
-            out.append((max(w), w.index(max(w)) == (0 if hs > as_ else 1 if hs == as_ else 2)))
-            continue
-        if hs == as_:
-            continue
-        h, a = win_pct(pred, options)
-        if h == a:
-            continue
-        out.append((max(h, a), (h > a) == (hs > as_)))
-    return out
+    if not row or not pred or row.get("status") != "当せん":
+        return None
+    hs, as_ = score._int(row.get("home_score")), score._int(row.get("away_score"))
+    if hs is None or as_ is None:
+        return None
+    if is_soccer(pred):
+        w = soccer.wdl(pred["probs"])
+        if sorted(w)[-1] == sorted(w)[-2]:
+            return None
+        return max(w), w.index(max(w)) == (0 if hs > as_ else 1 if hs == as_ else 2)
+    if hs == as_:
+        return None
+    h, a = win_pct(pred, options)
+    if h == a:
+        return None
+    return max(h, a), (h > a) == (hs > as_)
+
+
+def fav_items(rows: list[dict], preds: dict, options: list[dict]) -> list[tuple[int, bool]]:
+    """勝敗の予報を1試合ずつ：（いちばん確率の高かった結果の確率%, それが実際に起きたか）。数える試合の決まりは fav_hit に書いてある。"""
+    return [x for r in rows if (x := fav_hit(r, preds.get(r.get("gid")), options))]
+
+
+def band_word(x: dict | None) -> str:
+    """◎〇▲が当てるもの：バスケは点差の帯、サッカーはスコア。"""
+    return "スコア" if is_soccer(x) else "点差"
+
+
+def split_html(row: dict | None, pred: dict | None, options: list[dict], score_text: bool = True) -> str:
+    """終わった試合の結果を、「勝敗」と「点差（サッカーはスコア）」の2つの当たり外れに分けた札。
+    「外れ」が2つ並んでも何の外れか分かるよう、それぞれに見出しを付ける。勝敗を数えない試合（五分の予報など）は点差だけ。
+    結果がまだ無い・不成立・特払いは、result_short の文のまま。"""
+    if not row or row.get("status") != "当せん":
+        return verdict_html(result_short(row, True))
+    def chip(key: str, text: str, hit: bool) -> str:
+        v = f'<b class="v-hit">{text}</b>' if hit else f'<span class="v-miss">{text}</span>'
+        return f'<span class="vd"><span class="vd-k">{key}</span>{v}</span>'
+    fav = fav_hit(row, pred, options)
+    m = _win_mark(row)
+    out = chip("勝敗", "的中" if fav[1] else "外れ", fav[1]) if fav else ""
+    if score_text:
+        out += f'<span class="vd-s">{html.escape(str(row["home_score"]))}-{html.escape(str(row["away_score"]))}</span>'
+    return f'<span class="vds">{out}{chip(band_word(row), m + "的中" if m else "外れ", bool(m))}</span>'
 
 
 def fav_stats(rows: list[dict], preds: dict, options: list[dict]) -> tuple[int, int]:
