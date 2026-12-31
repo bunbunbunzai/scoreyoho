@@ -6,6 +6,8 @@ name: X への投稿
 # 鍵はリポジトリの secrets：X_CLIENT_ID・X_CLIENT_SECRET・X_REFRESH_TOKEN（OAuth 2.0）。リフレッシュトークンは使うたびに
 # 新しくなるので、新しいものを暗号化して data/x/token.enc に保存し、すぐに push する（site/xpost.py）。
 # 投稿したものは data/x/ に記録し、同じものは二度と投稿しない。1日の投稿は X_MAX_PER_DAY（既定 4）まで。
+# X がアカウントをロックしているときは、最初の1回だけ失敗にして知らせ（data/x/locked.txt に記録）、その日はもう試さない。
+# 日付が変わったら1回だけ試し、投稿できたら記録を消す。ロックは持ち主が x.com にログインして解く。
 on:
   workflow_run:
     workflows: ["予備の予報", "daily (毎日の取得と採点)", "results (試合のあとの結果の取得)"]
