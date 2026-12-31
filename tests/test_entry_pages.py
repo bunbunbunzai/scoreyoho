@@ -78,14 +78,50 @@ def test_basket_team_page(ssite):
     m = _main(ssite, "/team/b340/")
     assert "<h1>ストークス神戸の予報と成績</h1>" in m and "B.PREMIER" in m
     nxt = re.search(r'<section class="sec"><h2>次の試合</h2>.*?</section>', m, re.S).group(0)
-    assert 'href="/game/0441-51/"' in nxt and "A千葉" in nxt and "12/5" in nxt and "ホーム" in nxt
-    assert "<h2>今季の成績</h2>" in m and "<h2>このチームの試合の予報</h2>" in m
+    assert 'href="/game/0441-51/"' in nxt and "A千葉" in nxt and "12月5日" in nxt and "ホーム" in nxt
+    assert "<h2>今季の成績</h2>" in m and "の試合で当たっているか</h2>" in m
     h = _page(ssite, "/team/b340/")
     assert "<title>ストークス神戸の試合予想と今季の成績（B.PREMIER）｜スコア予報</title>" in h
     t = _ld_of(ssite, "/team/b340/", "SportsTeam")[0]
     assert (t["name"], t["sport"], t["memberOf"]["name"]) == ("ストークス神戸", "Basketball", "B.PREMIER")
     crumb = _ld_of(ssite, "/team/b340/", "BreadcrumbList")[0]["itemListElement"]
     assert [c["name"] for c in crumb] == ["トップ", "チームの一覧", "ストークス神戸"]
+
+
+def test_team_page_is_built_for_a_fan(ssite):
+    """ファンがまず見るもの：次の試合のカード（そのチームから見た勝つ確率）、ひと目の帯、応援するボタン。"""
+    m = _main(ssite, "/team/s003/")
+    card = re.search(r'<a class="tn-card".*?</a>', m, re.S).group(0)
+    assert 'href="/game/0441-20/"' in card and "福岡戦" in card and "柏が勝つ確率" in card and "引き分け" in card
+    assert 'class="tm-facts"' in m and "直近5試合" in m
+    assert 'data-fav="team:s003"' in m and "応援するチームに登録" in m and "data-follow hidden" in m   # スクリプトが動くまで隠す
+    assert m.index("<h2>次の試合</h2>") < m.index("の試合で当たっているか</h2>") < m.index("<h2>今季の成績</h2>")
+
+
+def test_my_pct_is_seen_from_the_team():
+    data = _data([_g("0441-51", "20261205", "B.PREMIER", "神戸", "340", "A千葉", "311")])
+    data["options"] = [{"no": 1, "side": "home"}, {"no": 2, "side": "away"}]
+    g = data["games"]["20261205"]["0441-51"]
+    home, away = entry_pages.teams(data)[1], entry_pages.teams(data)[0]
+    assert (home["name"], away["name"]) == ("神戸", "A千葉")
+    pred = {"probs": [70, 30]}
+    assert entry_pages.my_pct(home, g, pred, data) == (70, 30, None)
+    assert entry_pages.my_pct(away, g, pred, data) == (30, 70, None)
+
+
+def test_team_feed_and_links_to_team_pages(ssite):
+    feed = json.loads((ssite / "myteam.json").read_text(encoding="utf-8"))
+    assert feed["s003"]["n"] == "柏" and feed["s003"]["nx"]["u"] == "/game/0441-20/" and "福岡戦" in feed["s003"]["nx"]["o"]
+    assert "ls" in feed["s003"] and "<" not in json.dumps(feed, ensure_ascii=False)        # HTML は入れない
+    game = _main(ssite, "/game/0441-20/")
+    assert 'class="more chips team-chips"' in game and 'href="/team/s003/">柏の成績と次の試合</a>' in game
+    assert game.index("team-chips") < game.index("<h2>")                                  # 見出しのすぐ下
+    day = _main(ssite, "/day/20261205/")
+    assert "この日に試合のあるチーム" in day and 'href="/team/s003/"' in day and 'href="/team/b340/"' in day
+    top = _main(ssite, "/")
+    assert "data-myteams hidden" in top and 'href="/teams/">チームを選ぶ</a>' in top
+    hits = json.loads((ssite / "search.json").read_text(encoding="utf-8"))
+    assert any(x["u"] == "/team/s003/" and "次は" in x["s"] for x in hits)
 
 
 def test_soccer_team_page(ssite):
@@ -101,8 +137,8 @@ def test_soccer_team_page(ssite):
 
 def test_team_page_counts_the_forecasts_for_its_games(ssite):
     m = _main(ssite, "/team/s012/")                                  # G大阪：天皇杯 1-1（◎が当たり）
-    sec = re.search(r'<section class="sec"><h2>このチームの試合の予報</h2>.*?</section>', m, re.S).group(0)
-    assert "予報した1試合のうち、◎〇▲のどれかが当たったのは1試合" in sec and 'href="/game/0440-2A/"' in sec and "浦和" in sec
+    sec = re.search(r'<section class="sec"><h2>AIの予報は[^<]*</h2>.*?</section>', m, re.S).group(0)
+    assert "◎〇▲の予報は、1試合のうち1試合で当たった" in sec and 'href="/game/0440-2A/"' in sec and "浦和" in sec
     none = _main(ssite, "/team/s045/")                               # 町田：予報がまだ無い
     assert "このチームの試合の予報は、まだ採点したものが無い" in none
 
@@ -413,7 +449,7 @@ def test_team_page_without_any_record_or_forecast_still_reads_well():
     data = _data([_g("0443-61", "20261212", "B.ONE", "奈良", "360", "山形", "370")])
     t = next(t for t in entry_pages.teams(data) if t["key"] == "b360")
     b = entry_pages.team_page(t, data)["body"]
-    assert "試合なし" in b and "今季の試合の記録はまだ無い" in b and "まだ採点したものが無い" in b and "予報待ち" in b
+    assert "試合なし" in b and "今季の試合の記録はまだ無い" in b and "まだ採点したものが無い" in b and "予報は前日の夜に出ます" in b
 
 
 def test_team_forecast_record_counts_a_hit_only_when_a_mark_won():
@@ -424,7 +460,7 @@ def test_team_forecast_record_counts_a_hit_only_when_a_mark_won():
     data["ledger"] = {"a": dict(base, gid="a", status="当せん", win_no=2), "b": dict(base, gid="b", status="当せん", win_no=9),
                       "c": dict(base, gid="c", status="特払", win_no=""), "d": dict(base, gid="d", status="不成立", win_no="")}
     b = entry_pages.team_page(t, data)["body"]
-    assert "予報した3試合のうち、◎〇▲のどれかが当たったのは1試合" in b          # 特払いは採点するが、当たりには数えない。不成立は数えない
+    assert "◎〇▲の予報は、3試合のうち1試合で当たった" in b          # 特払いは採点するが、当たりには数えない。不成立は数えない
 
 
 def test_back_returns_by_confidence_use_the_real_payouts():

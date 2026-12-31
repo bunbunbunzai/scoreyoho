@@ -124,6 +124,10 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.title = on ? "お気に入りから外す" : "お気に入りに追加";
       b.setAttribute("aria-label", title + (on ? "をお気に入りから外す" : "をお気に入りに追加"));
+      var lab = b.getAttribute(on ? "data-fav-on" : "data-fav-off"), span = b.querySelector("span");
+      if (lab && span) span.textContent = lab;
+      var wrap = b.closest ? b.closest("[data-follow]") : null;
+      if (wrap) wrap.hidden = false;
     });
     var head = document.querySelector("[data-open-favs]");
     if (head) head.classList.toggle("has-favs", list.length > 0);
@@ -174,14 +178,66 @@
     if (!open("お気に入り")) return;
     var list = read();
     var groups = [["お気に入りの試合", "game:", "試合カードの星を押すと、ここからすぐに試合を開けます。"],
-                  ["お気に入りのチーム", "team:", "チームのページの星を押すと、ここに並びます。"]];
+                  ["応援するチーム", "team:", "チームのページの「応援するチームに登録」を押すと、ここに並びます。"]];
     groups.forEach(function (g) {
       body.appendChild(el("h3", "", g[0]));
       var mine = list.filter(function (x) { return String(x.id).indexOf(g[1]) === 0; });
       if (!mine.length) body.appendChild(el("p", "", g[2]));
       mine.forEach(function (x) { body.appendChild(hit(x, true)); });
     });
+    loadFeed().then(function (d) {       // チームには、次の試合を書き足す
+      Array.prototype.forEach.call(body.querySelectorAll("a.hit"), function (a, i) {
+        var m = /^\/team\/([^/]+)\/$/.exec(a.getAttribute("href") || ""), f = m && d[m[1]], sm = a.querySelector("small");
+        if (f && f.nx && sm && !sm.getAttribute("data-nx")) {
+          sm.setAttribute("data-nx", "1");
+          sm.textContent += "　次は" + f.nx.w + " " + f.nx.o;
+        }
+      });
+    });
     body.appendChild(el("p", "note", "お気に入りは、この端末のこのブラウザにだけ保存されます。"));
+  }
+  // 応援するチーム：登録したチームの次の試合と最新の結果（/myteam.json）
+  var feed = null, feedWait = null;
+  function loadFeed() {
+    if (feed) return Promise.resolve(feed);
+    if (typeof fetch !== "function") return Promise.resolve({});
+    if (!feedWait) {
+      feedWait = fetch("/myteam.json").then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (d) { feed = d && typeof d === "object" ? d : {}; return feed; }, function () { return {}; });
+    }
+    return feedWait;
+  }
+  function teamFavs() { return read().filter(function (x) { return String(x.id).indexOf("team:") === 0; }); }
+  function line(cls, label, href, text) {
+    var a = el("a", cls);
+    a.href = safeHref(href);
+    a.appendChild(el("small", "", label));
+    a.appendChild(el("span", "", text));
+    return a;
+  }
+  function myTeams() {
+    var box = document.querySelector("[data-myteams]");
+    if (!box) return;
+    var list = box.querySelector("[data-myteams-list]"), empty = box.querySelector("[data-myteams-empty]");
+    var mine = teamFavs();
+    box.hidden = false;
+    box.classList.toggle("is-empty", !mine.length);
+    if (empty) empty.hidden = mine.length > 0;
+    if (!mine.length || !list) return;
+    loadFeed().then(function (d) {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      mine.slice(0, 6).forEach(function (x) {
+        var f = d[String(x.id).slice(5)] || {};
+        var card = el("div", "mt-card");
+        var head = el("a", "mt-name", x.t);
+        head.href = safeHref(x.u);
+        card.appendChild(head);
+        if (f.nx) card.appendChild(line("mt-next", "次の試合", f.nx.u, f.nx.w + "　" + f.nx.o + "　" + f.nx.p));
+        else card.appendChild(el("p", "mt-none", "次の試合は、くじの対象が発表されると出ます。"));
+        if (f.ls) card.appendChild(line("mt-last", "最新の結果", f.ls.u, f.ls.t));
+        list.appendChild(card);
+      });
+    });
   }
   var index = null;
   function norm(q) { return String(q).normalize("NFKC").toLowerCase().replace(/\s+/g, ""); }
@@ -284,10 +340,13 @@
       var b = e.target.closest && e.target.closest("[data-fav]");
       if (!b) return;
       e.preventDefault();
-      toast(toggle(b) ? "お気に入りに追加しました" : "お気に入りから外しました");
+      var team = String(b.getAttribute("data-fav")).indexOf("team:") === 0;
+      toast(toggle(b) ? (team ? "応援するチームに登録しました" : "お気に入りに追加しました") : (team ? "応援するチームから外しました" : "お気に入りから外しました"));
+      myTeams();
       applies.forEach(function (a) { if (a) a(); });
     });
     paint();
+    myTeams();
   });
 })();
 
