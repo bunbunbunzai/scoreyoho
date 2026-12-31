@@ -249,7 +249,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
-<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
 <script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
 </head><body>
@@ -1296,7 +1296,7 @@ def hero(data: dict, who: str) -> str:
 
 
 # 応援するチーム（チームのページで登録したチーム）の次の試合と最新の結果。app.js が /myteam.json から作る。JavaScript が無ければ出ない
-MY_TEAMS = ('<section class="myteams" data-myteams hidden><h2>応援するチーム</h2><div class="mt-list" data-myteams-list></div>'
+MY_TEAMS = ('<section class="myteams is-empty" data-myteams hidden><h2>応援するチーム</h2><div class="mt-list" data-myteams-list></div>'
             '<p class="mt-empty" data-myteams-empty>応援するチームを登録すると、次の試合の予報と最新の結果がここに出ます。'
             '<a href="/teams/">チームを選ぶ</a></p></section>')
 

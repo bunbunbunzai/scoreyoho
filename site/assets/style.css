@@ -34,6 +34,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 a { color: var(--sky); }
 a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #348fff; outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* スクリプトがあとから出す枠は、スクリプトが動く画面でははじめから場所を取る（出た瞬間に下がずれないように） */
+.js .myteams[hidden] { display: block !important; }
+.js .follow[hidden], .js .teambar[hidden], .js .bar[data-cardbar][hidden] { display: flex !important; }
+.js [data-team-jump] { display: none; }   /* スクリプトが動けば絞り込みに替わる */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrap { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
 main.wrap { max-width: 860px; padding-top: 24px; min-height: 60vh; }
@@ -146,6 +150,9 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
   .tbl.day tr { display: grid; grid-template-columns: 3.5em 1fr; border-bottom: 1px solid var(--mist); padding: 6px 0; }
   .tbl.day td { border: 0; padding: 2px 6px; }
   .tbl.day td:nth-child(n+3) { grid-column: 2; font-size: .85rem; }
+  .tbl.day.pv tr { grid-template-columns: 1fr; }   /* 先出し予報：1列目に時刻と対戦が入るので、1列に積む */
+  .tbl.day.pv td:first-child { font-weight: 700; }
+  .tbl.day.pv td:nth-child(n+3) { grid-column: 1; }
 }
 
 /* 結果 */
