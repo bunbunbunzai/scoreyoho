@@ -513,7 +513,7 @@ def _team_bar(leagues: list[tuple[str, int]]) -> str:
     pills = (f'<button type="button" data-league-pick="all" aria-pressed="true">すべて<span>{total}</span></button>'
              + "".join(f'<button type="button" data-league-pick="{i}" aria-pressed="false">{esc(lg)}<span>{n}</span></button>'
                        for i, (lg, n) in enumerate(leagues))
-             + f'<button type="button" data-league-pick="fav" aria-pressed="false">{ui.ic("star", 17)}お気に入り</button>')
+             + f'<button type="button" data-league-pick="fav" aria-pressed="false">{ui.ic("star", 17)}応援するチーム</button>')
     return (f'<div class="bar teambar" data-teambar hidden><div class="pills" role="group" aria-label="リーグで絞り込み">{pills}</div>'
             f'<label class="team-find">{ui.ic("search", 18)}<input type="search" autocomplete="off" placeholder="チーム名で絞り込み" '
             'aria-label="チーム名で絞り込み" data-team-find></label></div>'

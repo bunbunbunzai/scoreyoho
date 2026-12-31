@@ -71,6 +71,7 @@ def fav_btn(kind: str, key: str, title: str, href: str, sub: str = "") -> str:
     """お気に入りの星のボタン。kind は "game" か "team"。押すと、この端末（ブラウザ）にだけ覚える（app.js）。
     スクリプトが動くまでは隠しておく（動かない環境では、押せないボタンを見せない）。"""
     e = lambda x: html.escape(str(x), quote=True)   # noqa: E731
+    word = "応援するチームに登録" if kind == "team" else "お気に入りに追加"        # チームは「応援するチーム」、試合は「お気に入り」と呼ぶ
     return (f'<button type="button" class="icon-btn fav" hidden data-fav="{e(kind)}:{e(key)}" data-fav-title="{e(title)}" '
-            f'data-fav-href="{e(href)}" data-fav-sub="{e(sub)}" aria-pressed="false" title="お気に入りに追加" '
-            f'aria-label="{e(title)}をお気に入りに追加">{ic("star", 21)}</button>')
+            f'data-fav-href="{e(href)}" data-fav-sub="{e(sub)}" aria-pressed="false" title="{word}" '
+            f'aria-label="{e(title)}を{word}">{ic("star", 21)}</button>')
