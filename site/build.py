@@ -633,6 +633,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
 <p class="crumb"><a href="/">トップ</a> › <a href="/day/{g['date']}/">{esc(sitekit.fmt_md(g['date']))}の試合</a>・{esc(league)}</p>
 {match_h1(g, data)}
 <p class="lead">{esc(sitekit.lead_text(g, pred, opts))}</p>
+{entry_pages.team_chips(data, g)}
 {result_html if row else ""}
 <section class="sec"><h2>スコア予報</h2>
 {fc_html}
@@ -717,6 +718,7 @@ def build_game_wait(g: dict, data: dict) -> None:
 <p class="crumb"><a href="/">トップ</a> › <a href="/day/{g['date']}/">{esc(md)}の試合</a>・{esc(league)}</p>
 {match_h1(g, data)}
 <p class="lead">{esc(md)} {esc(g['tipoff'])}開始{esc(venue)}。{esc(league)}。</p>
+{entry_pages.team_chips(data, g)}
 {_none_html(g) if passed else _early_html(g, data)}
 <section class="sec"><h2>チームの調子</h2>{form_html}{entry_pages.team_links(data, g)}</section>
 {buy}
@@ -933,7 +935,7 @@ def build_day(date: str, data: dict) -> None:
     note = _win_note(day_games, data) + (EARLY_NOTE if early else "")
     word = sitekit.sports_word(day_games) or "Bリーグ"
     body = (f'<h1>{esc(md)}の予報</h1>{banner("games")}<p class="lead">{esc(md)}の{esc(word)}の試合（くじの対象）の予報と結果。{note}</p>'
-            f'{CONF_PICK if has_pred else ""}{"".join(secs)}{CONF_NOTE if has_pred else ""}{day_nav(date, data)}')
+            f'{CONF_PICK if has_pred else ""}{"".join(secs)}{CONF_NOTE if has_pred else ""}{entry_pages.day_teams(data, _day_order(date, data))}{day_nav(date, data)}')
     n = len(data["games"].get(date, {}))
     listed = [g for gs in day_rows(date, data).values() for g in gs if g["gid"] in data["preds"] or g in early]
     lds = [{"@type": "ItemList", "name": f"{md}の予報",
@@ -1293,6 +1295,12 @@ def hero(data: dict, who: str) -> str:
             f'<p class="hero-big">{big}</p>{meta}</div>{banner("top")}{greet(data)}</div>')
 
 
+# 応援するチーム（チームのページで登録したチーム）の次の試合と最新の結果。app.js が /myteam.json から作る。JavaScript が無ければ出ない
+MY_TEAMS = ('<section class="myteams" data-myteams hidden><h2>応援するチーム</h2><div class="mt-list" data-myteams-list></div>'
+            '<p class="mt-empty" data-myteams-empty>応援するチームを登録すると、次の試合の予報と最新の結果がここに出ます。'
+            '<a href="/teams/">チームを選ぶ</a></p></section>')
+
+
 def build_top(data: dict) -> None:
     entry = (f'<section class="challenge">{twins.img("twin-basket", 78)}<div><h2>AIと点差予想で対決</h2>'
              '<p>どちらが何点差で勝つ？ 試合ごとに予想して、AIの◎と勝負（無料・登録なし）。</p></div>'
@@ -1301,6 +1309,7 @@ def build_top(data: dict) -> None:
     today = top_today(data)
     body = (f'{hero(data, who)}'
             '<p class="top-about">スポーツくじ「WINNER」の対象試合を、AIが点差・スコアの確率で予報。外れも含めた<a href="/results/">成績</a>を公開。</p>'
+            f'{MY_TEAMS}'
             f"{today}{top_next(data)}{top_ahead(data)}"
             f'<div class="duo">{top_recent(data, skip_today=bool(today))}{top_stats(data)}</div>{entry}'
             '<section class="sec"><h2>ほかの読みもの</h2><p class="more chips"><a href="/league/b-premier/">B.PREMIERの強さランキング</a>'
@@ -1979,9 +1988,11 @@ def build_search(data: dict) -> None:
             items.append({"t": f'{g["home"]} vs {g["away"]}', "s": f'{g["league"]}　{sitekit.fmt_md(d)} {g["tipoff"]}　{res}',
                           "u": f'/game/{g["gid"]}/', "k": " ".join(names.values()) + (" サッカー" if sitekit.is_soccer(g) else " バスケ"), "g": 1})
     for t in entry_pages.teams(data):
-        items.append({"t": t["full"] or t["name"], "s": f'{t["league"]}のチーム', "u": t["path"],
+        nx = entry_pages.next_short(t, data)
+        items.append({"t": t["full"] or t["name"], "s": f'{t["league"]}のチーム' + (f"　{nx}" if nx else ""), "u": t["path"],
                       "k": t["name"] + (" サッカー" if t["sport"] == "soccer" else " バスケ")})
     (OUT / "search.json").write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUT / "myteam.json").write_text(json.dumps(entry_pages.team_feed(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def build_stats(data: dict) -> None:

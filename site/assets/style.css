@@ -841,3 +841,66 @@ main > article > .crumb, main > .crumb { margin-bottom: 6px; }
 
 /* 見送り（くもりの試合。2026-12-27 の試合から）の札 */
 .skip-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--muted); border-radius: 4px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+
+/* ---- チームのページ：ひと目の帯・応援するボタン・次の試合のカード・予報の成績 ---- */
+.tm-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 12px; }
+.tm-facts div { padding: 10px 12px; border: 1px solid var(--mist); border-radius: 14px; background: var(--card); }
+.tm-facts dt { color: var(--muted); font-size: .78rem; font-weight: 600; }
+.tm-facts dd { margin: 2px 0 0; color: var(--ink); font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.formdots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.fd { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-style: normal; font-size: .82em; font-weight: 700; line-height: 1; }
+.fd.w { background: var(--sky); color: var(--card); }
+.fd.d { background: var(--soft); color: var(--muted); border: 1px solid var(--draw); }
+.fd.l { background: var(--card); color: var(--muted); border: 1px solid var(--draw); }
+.follow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 18px; }
+.follow small { color: var(--muted); font-size: .8rem; flex: 1; min-width: 14em; }
+.follow-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--sky); border-radius: 999px; background: var(--card); color: var(--sky); font: 700 .95rem/1.2 var(--font); cursor: pointer; }
+.follow-btn svg { fill: none; }
+.follow-btn[aria-pressed="true"] { background: var(--sky); color: var(--card); }
+.follow-btn[aria-pressed="true"] svg { fill: currentColor; }
+.tn-card { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--mist); border-radius: 16px; background: var(--soft); color: var(--text); text-decoration: none; }
+.tn-card:hover { border-color: var(--sky); }
+.tn-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }
+.tn-when b { padding: 1px 9px; border-radius: 999px; background: var(--tint); color: var(--sky); font-size: .78rem; }
+.tn-opp { color: var(--ink); font-size: 1.35rem; font-weight: 800; line-height: 1.3; }
+.tn-opp small { display: block; color: var(--muted); font-size: .78rem; font-weight: 600; }
+.tn-prob { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 12px; }
+.tn-lab { color: var(--text); font-size: .9rem; font-weight: 700; }
+.tn-prob .wp { grid-row: span 2; margin: 0; font: 800 2.4rem/1 var(--fig); letter-spacing: -.035em; }
+.tn-prob .wp small { margin-left: 2px; font-size: .5em; }
+.tn-other { color: var(--muted); font-size: .82rem; }
+.tn-pick, .tn-wait { color: var(--text); font-size: .9rem; }
+.tn-pick .mk { margin-right: 4px; color: var(--sun-ink); }
+.tn-go { display: inline-flex; align-items: center; gap: 2px; color: var(--sky); font-weight: 700; font-size: .92rem; }
+.tm-side { padding: 12px 14px; border-radius: 12px; background: var(--tint); color: var(--ink); }
+.daylist.tm-rec li { align-items: center; }
+.tm-rec .tr-res { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-rec .tr-said { color: var(--muted); font-size: .88rem; }
+main.wide .daylist.tm-rec, .daylist.tm-rec { display: block; }
+.rg a { text-decoration: none; }
+.rg a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px) {
+  .tm-facts { gap: 6px; }
+  .tm-facts div { padding: 8px 9px; }
+  .tm-facts dd { font-size: .92rem; }
+  .tm-rec .lr { margin-left: 0; padding-left: 0; }
+}
+
+/* ---- 応援するチーム（トップ）・試合ページのチームへの入口 ---- */
+.myteams { margin: 0 0 22px; }
+.myteams h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.myteams.is-empty h2 { display: none; }
+.mt-empty { margin: 0; padding: 10px 14px; border: 1px dashed var(--draw); border-radius: 12px; color: var(--muted); font-size: .9rem; }
+.mt-empty a { margin-left: 8px; font-weight: 700; white-space: nowrap; }
+.mt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.mt-card { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--mist); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.mt-name { color: var(--ink); font-size: 1.05rem; font-weight: 800; text-decoration: none; }
+.mt-card a:hover span, .mt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mt-next, .mt-last { display: grid; gap: 1px; text-decoration: none; font-size: .92rem; font-weight: 700; }
+.mt-last { font-weight: 400; color: var(--text); }
+.mt-card small { color: var(--muted); font-size: .75rem; font-weight: 600; }
+.mt-none { margin: 0; color: var(--muted); font-size: .88rem; }
+.team-chips { margin: 0 0 16px; }
+/* 暗い画面の「的中」の札：地色を薄い青に変えたあとも字が濃い色のままで読めなかったので、明るい画面と同じ青にする */
+:root[data-theme="dark"] .v-hit { color: var(--sky); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v-hit { color: var(--sky); } }
