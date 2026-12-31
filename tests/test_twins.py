@@ -176,7 +176,7 @@ def test_only_the_pictures_on_the_pages_are_published(ssite):
         used |= set(re.findall(r"/img/(twins?-[a-z-]+-\d+\.webp)", f.read_text(encoding="utf-8")))
     have = {p.name for p in (ssite / "img").glob("twin*")}
     assert used and used == have
-    assert not list(ssite.rglob("twin*.png"))
+    assert not [p for p in ssite.rglob("twin*.png") if "og" not in p.relative_to(ssite).parts]    # /og/page/twins.png は共有画像
 
 
 # ---- 見た目 ----
