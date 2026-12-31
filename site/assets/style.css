@@ -36,6 +36,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 [hidden] { display: none !important; }
 /* スクリプトがあとから出す枠は、スクリプトが動く画面でははじめから場所を取る（出た瞬間に下がずれないように） */
 .js .myteams[hidden] { display: block !important; }
+.js .myteams { min-height: var(--mth, 0); }   /* 応援するチームを登録した人：前に出した高さをはじめから取る */
 .js .follow[hidden], .js .teambar[hidden], .js .bar[data-cardbar][hidden] { display: flex !important; }
 .js [data-team-jump] { display: none; }   /* スクリプトが動けば絞り込みに替わる */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -289,7 +290,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .vs-name[hidden] { display: none; }
 .vs-name label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
 .vs-name input { font: inherit; padding: 6px 8px; border: 1px solid var(--mist); border-radius: 6px; background: var(--card); color: var(--ink); }
-.vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: #fff; cursor: pointer; }
+.vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: var(--card); cursor: pointer; }
 .vs-month { font-weight: 700; margin: 0 0 4px; }
 .vs-rules li { margin: 4px 0; }
 @media (max-width: 560px) {
@@ -335,8 +336,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .play-log li { flex: none; padding: 2px 0; border-bottom: 1px dotted var(--mist); }
 .play-ctrl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .play-ctrl button { font: inherit; font-size: .9rem; padding: 6px 12px; border: 1px solid var(--sky); border-radius: 6px; background: var(--card); color: var(--sky); cursor: pointer; }
-.play-ctrl button[data-act="start"] { background: var(--sky); color: #fff; }
-.play-ctrl button[aria-pressed="true"] { background: var(--sky); color: #fff; }
+.play-ctrl button[data-act="start"] { background: var(--sky); color: var(--card); }
+.play-ctrl button[aria-pressed="true"] { background: var(--sky); color: var(--card); }
 .play-end { background: var(--card); border: 1px solid var(--mist); border-left: 4px solid var(--sky); border-radius: 6px; padding: 8px 12px; margin-top: 6px; }
 .play-end p { margin: 2px 0; }
 .pe-score { font-weight: 700; }

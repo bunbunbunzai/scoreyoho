@@ -249,7 +249,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
-<script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var m=(localStorage.getItem("sy-mth")||"").split(":");if(m[1]&&+m[0]===window.innerWidth)document.documentElement.style.setProperty("--mth",(+m[1]||0)+"px")}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
 <script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
 </head><body>
