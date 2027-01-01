@@ -3,7 +3,8 @@
 くじの結果は試合終了の1時間ほどあとに出るので、それまでのあいだ、Bリーグ公式の最終スコアを「速報」としてサイトに出す。
 - 使うのは表示だけ。採点・成績・台帳・予報の材料には使わない（どれも、これまでどおりくじの結果と夜と朝の取得で決まる）。
 - 取るのは、終わる見込みを過ぎて、くじの結果も速報もまだ無い試合のあるリーグだけ。無ければ何も取りに行かない。
-- 公式の一覧は終わった試合だけを返す（fb=2）。最終（FINAL）になったものだけを、日付を公式の試合ページで確かめてから保存する。
+- 公式の一覧は終わった試合だけを返す（fb=2）。状態は試合の直後が「試合終了」で、しばらくすると「FINAL」に変わる
+  （2027-01-01 に確認。くじの結果が出たあとに FINAL になることもある）。どちらかになったものだけを、日付を公式の試合ページで確かめてから保存する。
 保存の形：{"<gid>": {"home_score": 84, "away_score": 81, "at": "2027-01-01T16:10+09:00"}}
 使い方：python scraper/quick.py --date YYYYMMDD（scripts/daily.sh の res から呼ぶ）
 """
@@ -20,6 +21,7 @@ from common import JST
 
 END_MIN = 105                                # 開始から、早ければ試合が終わっている分（取りに行くのは watch_results の時刻から）
 FINAL = ("当せん", "不成立", "特払")
+ENDED = ("試合終了", "FINAL")                # 公式の一覧で、試合が終わったことを表す状態
 
 
 def waiting(games: dict, results: dict, quick: dict, now: datetime) -> list[dict]:
@@ -43,7 +45,7 @@ def finals(games: list[dict], bgames: list[dict]) -> dict[str, tuple[int, int]]:
     out = {}
     for g in games:
         b = teams.match(g, bgames)
-        if not b or b.get("state") != "FINAL":
+        if not b or b.get("state") not in ENDED:
             continue
         h, a = b.get("home_score"), b.get("away_score")
         if h is not None and a is not None and h != a:
