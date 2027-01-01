@@ -1,0 +1,18 @@
+{
+ "dunk": {
+  "candidates": [
+   "voice_lf7fi8wzxea9",
+   "voice_fxbxzv6uhos0",
+   "voice_0ozce10p8zvz"
+  ],
+  "use": "voice_0ozce10p8zvz"
+ },
+ "kick": {
+  "candidates": [
+   "voice_7k5aohzaam0y",
+   "voice_x5ksdt3qebma",
+   "voice_malaqowbp57m"
+  ],
+  "use": "voice_malaqowbp57m"
+ }
+}

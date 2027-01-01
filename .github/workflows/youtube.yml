@@ -1,0 +1,81 @@
+name: YouTube への投稿
+
+# 予報がそろった試合の動画を作り、YouTube のチャンネル「スコア予報」に1試合1本ずつ公開する（video/publish.py）。
+# 自動で動くのは、リポジトリの変数 YT_POST_ON が 1 のときだけ。止めたいときは 0 にする。
+# 鍵はリポジトリの secrets：YT_CLIENT_ID・YT_CLIENT_SECRET・GEMINI_API_KEY（声）。
+# 最初の1回は、手で起動して login を選び、記録に出たコードを google.com/device に入れてつなぐ。
+# 出したものは data/youtube/ に記録し、同じ試合は二度と出さない。
+on:
+  push:
+    branches: [main]
+    paths: ["predictions/**"]   # 前日夜（21時台）と当日朝の予報が入ったとき
+  schedule:
+    - cron: "10 13 * * *"   # JST 22:10：出しそびれの予備
+    - cron: "20 23 * * *"   # JST 8:20：出しそびれの予備
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "すること（login＝YouTube につなぐ / check＝つながりの確認 / plan＝出す試合の一覧だけ / post＝投稿）"
+        required: true
+        default: plan
+        type: choice
+        options: [plan, login, check, post]
+      privacy:
+        description: "post のときの公開の設定"
+        default: private
+        type: choice
+        options: [private, unlisted, public]
+      limit:
+        description: "post のときの本数（0＝全部）"
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube
+  cancel-in-progress: false
+
+jobs:
+  video:
+    if: vars.YT_POST_ON == '1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_COMMIT: "1"
+      KIND: ${{ inputs.kind || 'post' }}
+      PRIVACY: ${{ inputs.privacy || 'public' }}
+      LIMIT: ${{ inputs.limit || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt numpy
+      - name: つなぐ・確かめる
+        if: env.KIND == 'login' || env.KIND == 'check'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python video/publish.py "--$KIND"
+      - name: 出す試合を調べる
+        id: plan
+        if: env.KIND == 'plan' || env.KIND == 'post'
+        run: python video/publish.py --plan
+      - name: 動画を作る道具を入れる
+        if: env.KIND == 'post' && steps.plan.outputs.todo != '0'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          cd video && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: 作って投稿する
+        if: env.KIND == 'post' && steps.plan.outputs.todo != '0'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python video/publish.py --post --privacy "$PRIVACY" --limit "$LIMIT"

@@ -4,3 +4,5 @@ _site/
 __pycache__/
 .pytest_cache/
 .superpowers/
+.video/
+video/node_modules/
