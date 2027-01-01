@@ -265,7 +265,7 @@ def index_page(items: list[dict]) -> dict:
             f'<section class="sec"><h2>読みもの</h2><ol class="daylist">{lis or "<li>試合の記録がたまると、ここに出す。</li>"}</ol></section>'
             '<section class="sec"><h2>あわせて読む</h2><ul><li><a href="/season/">順位予報（最終順位の確率）</a></li>'
             '<li><a href="/data/">点差とスコアの出方</a>・<a href="/data/home/">ホームはどれだけ有利か</a>・'
-            '<a href="/data/draw/">引き分けの出方</a>・<a href="/data/payout/">払戻の傾向</a></li>'
+            '<a href="/data/draw/">引き分けの出方</a>・<a href="/data/payout/">払戻の傾向</a>・<a href="/data/votes/">みんなの投票とAI</a></li>'
             '<li><a href="/results/">予報の答え合わせ</a>・<a href="/accuracy/">予報の確かさ</a></li></ul></section>')
     return {"path": "/review/", "title": f"シーズンの振り返り（Jリーグ・Bリーグ）｜{config.SITE_NAME}",
             "desc": "Jリーグ・Bリーグのシーズンを、公式のスコアとAI予報の答え合わせで振り返る読みものの一覧。",

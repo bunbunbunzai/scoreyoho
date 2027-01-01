@@ -41,6 +41,7 @@ import score  # noqa: E402
 import sitekit  # noqa: E402
 import soccer  # noqa: E402
 import soccer_pages  # noqa: E402
+import vote_pages  # noqa: E402
 import teams  # noqa: E402
 import twins  # noqa: E402
 import ui  # noqa: E402
@@ -287,6 +288,14 @@ def write(path: str, html_text: str) -> None:
     p.write_text(html_text, encoding="utf-8")
 
 
+def load_quick(data_dir: Path) -> dict:
+    """Bリーグ公式の速報スコア（scraper/quick.py）：{gid: {"home_score", "away_score", "at"}}。表示だけに使う。"""
+    out = {}
+    for p in sorted((data_dir / "quick").glob("*.json")):
+        out.update(json.loads(p.read_text(encoding="utf-8")))
+    return out
+
+
 def load(root: Path) -> dict:
     """Game・予報・台帳・Options・BGame をまとめて読む。"""
     data_dir, pred_dir = root / "data", root / "predictions"
@@ -310,7 +319,8 @@ def load(root: Path) -> dict:
     wresults = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
     payouts = {gid: r["payout_yen"] for gid, r in wresults.items() if r.get("payout_yen")}
     return {"games": games, "preds": preds, "ledger": ledger, "options": options, "bgames": bgames, "shist": shist, "now": now,
-            "payouts": payouts, "wresults": wresults, "fixtures": preview_pages.load(root), "bschedule": bseason_pages.load(root)}
+            "payouts": payouts, "wresults": wresults, "fixtures": preview_pages.load(root), "bschedule": bseason_pages.load(root),
+            "quick": load_quick(data_dir), "votes": vote_pages.load(root, games)}
 
 
 # ---- 試合ページ ----
@@ -614,7 +624,7 @@ def build_game(g: dict, pred: dict, row: dict | None, data: dict) -> None:
     opts = data["options"]
     passed = sitekit.deadline_passed(g, data["now"])
     league = g["league"] + (f" {g['section']}" if g.get("section") else "")
-    result_html = result_section(g, row, passed, sitekit.review_line(g, pred, row, data["options"]))
+    result_html = result_section(g, row, passed, sitekit.review_line(g, pred, row, data["options"]), sitekit.quick_of(data, g, row))
     ups = "".join(f"<li><time>{esc(_fmt_at(u.get('at', '')))}</time>{esc(u.get('text', ''))}</li>" for u in pred.get("updates", []))
     pts = "".join(f"<li>{esc(p)}</li>" for p in pred.get("points", []))
     made = "（定期の予報が間に合わなかったため、予備の仕組みで作った予報）" if pred.get("made_by") == "予備" else ""
@@ -749,9 +759,12 @@ def _none_html(g: dict) -> str:
             f'<p class="more"><a href="/day/{g["date"]}/">{esc(sitekit.fmt_md(g["date"]))}の全試合</a><a href="/results/">予報の答え合わせ</a></p></section>')
 
 
-def result_section(g: dict, row: dict | None, passed: bool, review: str = "") -> str:
+def result_section(g: dict, row: dict | None, passed: bool, review: str = "", quick: dict | None = None) -> str:
     """試合ページの「結果」。的中ならよろこぶ顔、外れならしょんぼり顔の、ふたご（その試合の競技の子）を添える。
     review は答え合わせのひとこと（予報の見込みと実際。sitekit.review_line）。"""
+    if quick and not row:
+        return (f'<section class="sec result"><h2>結果</h2><p><span>{esc(sitekit.quick_line(g, quick))}</span></p>'
+                f'<div class="review">{sitekit.QUICK_NOTE}</div></section>')
     result = sitekit.result_line(row, passed)
     rclass = "hit" if "的中" in result else "miss" if "外れ" in result else ""
     face = twins.img(twins.face(g, rclass == "hit"), 80) if rclass else ""
@@ -883,6 +896,7 @@ def game_cells(g: dict, data: dict) -> str:
     row = data["ledger"].get(g["gid"])
     passed = sitekit.deadline_passed(g, data["now"])
     res = (sitekit.split_html(row, pred, data["options"]) if row and pred
+           else esc(sitekit.quick_short(q)) if (q := sitekit.quick_of(data, g, row))
            else sitekit.verdict_html(sitekit.result_short(row, passed)))
     match = match_html(g, pred, data["options"])
     if not pred:   # 締切前は「予報待ち」。締切を過ぎたら「予報なし」で、採点もしないので結果の欄は「—」
@@ -1056,7 +1070,9 @@ def _next_row(g: dict, data: dict) -> str:
                 f'<span class="nx-pick"><b class="honmei"><b class="mk">◎</b>本命</b>'
                 f'<span>{esc(sitekit.olabel(pred, no, data["options"], g["home"], g["away"]))}</span>'
                 f'<b class="nx-pct">{pred["probs"][no - 1]}%</b></span></a>')
-        foot = (f'<p class="nx-conf nx-out">{esc(sitekit.outlook_short(g, pred))}</p>'
+        sp = sitekit.win_split(pred, data["options"])
+        split = (f'<p class="nx-conf nx-out">{esc(g[sp[0]])}勝利の内訳：9点差以内 {sp[1]}%・10点差以上 {sp[2]}%</p>' if sp else "")
+        foot = (f'{split}<p class="nx-conf nx-out">{esc(sitekit.outlook_short(g, pred))}</p>'
                 f'<p class="nx-end"><span class="nx-conf">読みやすさ {twins.wx(pred.get("confidence"), 22) or "—"}{sitekit.skip_tag(pred)}</span>'
                 f'<a class="nx-more" href="{href}">予報の詳細</a></p>')
     else:
@@ -1866,7 +1882,7 @@ def build_llms(data: dict | None = None) -> None:
         f"- [はじめての方へ]({b}/guide/): くじの仕組みと、予報の読み方、よくある質問",
         f"- [順位予想]({b}/season/): Jリーグ（J1〜J3）とBリーグ（B.PREMIER・B.ONE）の今の順位表と、残りの試合を1万回くり返して出した最終順位・昇格・プレーオフ・優勝の確率（毎日更新）",
         f"- [シーズンの振り返り]({b}/review/): 番狂わせ、予報の式で読みやすかったチーム、公開した予報の成績",
-        f"- [ホームの有利さ]({b}/data/home/)・[引き分けの出方]({b}/data/draw/)・[払戻の傾向]({b}/data/payout/): 今季の試合とくじの結果をまとめた数",
+        f"- [ホームの有利さ]({b}/data/home/)・[引き分けの出方]({b}/data/draw/)・[払戻の傾向]({b}/data/payout/)・[みんなの投票とAI]({b}/data/votes/): 今季の試合とくじの結果をまとめた数",
         f"- [先出し予報]({b}/preview/): くじの対象として発表される前の試合を、予報と同じ式の数で先に出したもの",
         f"- [夢の対戦]({b}/dream/): 実際には組まれていない対戦を、予報と同じ式で計算したもの（くじの対象ではない）",
         f"- [くじのある時期]({b}/calendar/)・[用語集]({b}/glossary/)",

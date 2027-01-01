@@ -101,9 +101,16 @@ def test_daily_night_steps(tmp_path):
 
 
 def test_daily_res_steps(tmp_path):
-    """試合のあとの結果の取得（watch_results.py が呼ぶ）：くじの結果（今週の分）→ 締切の時点にそろえる → 採点。Bリーグ公式は夜と朝に任せる。"""
+    """試合のあとの結果の取得（watch_results.py が呼ぶ）：くじの結果（今週の分）→ 締切の時点にそろえる → 採点。Bリーグ公式は速報スコアだけ先に取る（残りは夜と朝に任せる）。"""
     rc, calls = run_daily(tmp_path, "res", "20261212")
-    assert rc == 0 and calls == ["scraper/toto.py results --weeks 1", "scraper/validate.py --freeze --strict", "scraper/score.py"]
+    steps = ["scraper/quick.py --date 20261212", "scraper/toto.py results --weeks 1", "scraper/validate.py --freeze --strict", "scraper/score.py"]
+    assert rc == 0 and calls == steps
+
+
+def test_daily_res_goes_on_without_the_quick_scores(tmp_path):
+    """速報スコアが取れなくても、くじの結果は取り、その回を失敗にしない（表示だけの材料のため）。"""
+    rc, calls = run_daily(tmp_path, "res", "20261212", fail="quick.py")
+    assert rc == 0 and calls[-1] == "scraper/score.py" and len(calls) == 4
 
 
 def test_daily_keeps_going_after_a_failure(tmp_path):
