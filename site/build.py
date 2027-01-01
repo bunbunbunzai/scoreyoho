@@ -115,6 +115,14 @@ def _ga() -> str:
             f"gtag('js',new Date());gtag('config','{g}');</script>")
 
 
+def _adsense() -> str:
+    """Google AdSense のコード（AdSense の画面が出すものと同じ形）。番号が空なら入れない。"""
+    if not config.ADSENSE_CLIENT:
+        return ""
+    return ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+            f'?client={esc(config.ADSENSE_CLIENT)}" crossorigin="anonymous"></script>')
+
+
 def ld(obj: dict) -> str:
     """構造化データ（JSON-LD）の script。文字列の中の「</」は「<\\/」にして、ページを壊さない。"""
     d = obj if "@context" in obj else {"@context": "https://schema.org", **obj}
@@ -252,7 +260,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
 <script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var m=(localStorage.getItem("sy-mth")||"").split(":");if(m[1]&&+m[0]===window.innerWidth)document.documentElement.style.setProperty("--mth",(+m[1]||0)+"px")}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
-<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
+<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{_adsense()}{lds}
 </head><body>
 <a class="skip" href="#main">本文へ</a>
 <header class="site-head"><div class="wrap head-in">
@@ -1567,6 +1575,17 @@ def vs_privacy() -> str:
             "メールアドレスは集めない。登録が続くのを防ぐため、接続元のIPアドレスから作った目印を持つが、1時間ほどで消す（IPアドレスそのものは保存しない）。</p></section>")
 
 
+def adsense_privacy() -> str:
+    """Google AdSense を使うときにプライバシーのページへ書くこと（AdSense の決まりで必要）。番号が空なら書かない。"""
+    if not config.ADSENSE_CLIENT:
+        return ""
+    return ('<p>このサイトは、Googleの広告サービス「Google AdSense」も使っている。Googleなどの第三者の配信事業者は、Cookieを使って、'
+            "見ている人がこのサイトやほかのサイトを過去に見た情報をもとに広告を出す。"
+            "Googleは広告Cookieを使うことで、このサイトやほかのサイトを見た情報をもとに、Googleとそのパートナーが合った広告を出せるようにしている。"
+            f'見ている人に合わせた広告は、{sitekit.out_link("https://adssettings.google.com/?hl=ja", "Googleの広告設定", "google", "privacy")}で止められる。'
+            f'データの扱いは{sitekit.out_link("https://policies.google.com/technologies/partner-sites?hl=ja", "Googleのサービスを使用するサイトやアプリから収集した情報のGoogleによる使用", "google", "privacy")}にある。</p>')
+
+
 def privacy_body() -> str:
     if config.GA_ID:
         ga = ('<p>このサイトは、Google LLCのアクセス解析ツール「Googleアナリティクス」を使っている（タグの管理には「Googleタグマネージャー」を使う）。Googleアナリティクスはデータを集めるためにCookieを使い、'
@@ -1588,7 +1607,7 @@ def privacy_body() -> str:
 <section class="sec"><h2>個人情報</h2><p>{personal}お問い合わせでいただいた情報は返事のためだけに使い、法令に基づく場合を除いて第三者に渡さない。</p></section>
 <section class="sec"><h2>アクセス解析</h2>{ga}</section>
 {vs_privacy()}<section class="sec"><h2>画面の明るさの設定</h2><p>「画面の明るさを切り替える」で選んだ設定は、次に開いたときのために、その端末のブラウザの中（ローカルストレージ）に保存する。サーバーには送らない。</p></section>
-<section class="sec"><h2>広告</h2><p>このサイトは、{esc(config.AD_ASP)}のアフィリエイトプログラムを使い、くじを買えるサービス（楽天toto）へのリンクを載せている。広告のリンクには「PR」と書いている。リンクから利用登録などがあると、このサイトに報酬が支払われることがある。予報と成績の中身は、広告があってもなくても変えない。リンクを押したときに、広告の会社がCookieを使って、どのサイトから来たかを記録することがある。</p></section>
+<section class="sec"><h2>広告</h2><p>このサイトは、{esc(config.AD_ASP)}のアフィリエイトプログラムを使い、くじを買えるサービス（楽天toto）へのリンクを載せている。広告のリンクには「PR」と書いている。リンクから利用登録などがあると、このサイトに報酬が支払われることがある。予報と成績の中身は、広告があってもなくても変えない。リンクを押したときに、広告の会社がCookieを使って、どのサイトから来たかを記録することがある。</p>{adsense_privacy()}</section>
 <p class="note">2026年12月に制定。必要に応じて変えることがある。</p>"""
 
 
@@ -1831,6 +1850,13 @@ def build_robots() -> None:
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {config.BASE_URL}/sitemap.xml\n", encoding="utf-8")
 
 
+def build_ads_txt() -> None:
+    """ads.txt：このサイトの広告枠を売ってよい相手（Google AdSense）を書く。番号が空なら置かない。"""
+    if config.ADSENSE_CLIENT:
+        pub = config.ADSENSE_CLIENT.removeprefix("ca-")
+        (OUT / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
+
+
 def build_icons() -> None:
     """favicon.ico（16・32・48）と、スマホのホーム画面用のアイコン（180×180。白地）。形はヘッダーのロゴの天気マーク（og.mark_image）。"""
     og.mark_image(48).save(OUT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
@@ -2054,6 +2080,7 @@ def main(root: Path | None = None, out: Path | None = None) -> int:
     build_default_image()
     build_feed(data)
     build_robots()
+    build_ads_txt()
     build_icons()
     build_llms(data)
     paths = site_paths()

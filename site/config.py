@@ -22,6 +22,10 @@ JLEAGUE_SCHEDULE_URL = "https://www.jleague.jp/match/"      # Jリーグ公式�
 # 環境変数 GA_ID があればそれを使う（"off" で止める）。番号はページに出るもので、秘密ではない。
 GA_ID = os.environ.get("GA_ID") or "GTM-NXS48XS9"
 GA_ID = "" if GA_ID == "off" else GA_ID
+# Google AdSense の番号（"ca-pub-…"）。全ページの head に AdSense のコードを入れ、ads.txt を置く。空なら入れない。
+# 環境変数 ADSENSE_CLIENT があればそれを使う（"off" で止める）。番号はページに出るもので、秘密ではない。
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT") or "ca-pub-2715397557499691"
+ADSENSE_CLIENT = "" if ADSENSE_CLIENT == "off" else ADSENSE_CLIENT
 # お問い合わせのページに載せるメールアドレス（公開するもの）。環境変数 CONTACT_MAIL があればそれを使う。
 CONTACT_MAIL = os.environ.get("CONTACT_MAIL") or "scoreyoho@gmail.com"
 

@@ -1098,6 +1098,26 @@ def test_analytics_tag(site):
         config.GA_ID = old
 
 
+def test_adsense_tag(site):
+    """Google AdSense：全ページの head にコードを1つ入れ、ads.txt を置き、プライバシーのページに使っていることを書く。空なら入れない。"""
+    tag = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+           f'?client={config.ADSENSE_CLIENT}" crossorigin="anonymous"></script>')
+    assert config.ADSENSE_CLIENT.startswith("ca-pub-")
+    pages = [p for p in site.rglob("*.html") if "<head>" in p.read_text()]
+    assert len(pages) > 10
+    for p in pages:
+        t = p.read_text()
+        assert t.count(tag) == 1 and t.index(tag) < t.index("</head>"), p
+    assert (site / "ads.txt").read_text() == f"google.com, {config.ADSENSE_CLIENT[3:]}, DIRECT, f08c47fec0942fa0\n"
+    assert "Google AdSense" in (site / "privacy/index.html").read_text()
+    old = config.ADSENSE_CLIENT
+    try:
+        config.ADSENSE_CLIENT = ""
+        assert build._adsense() == "" and "AdSense" not in build.privacy_body()
+    finally:
+        config.ADSENSE_CLIENT = old
+
+
 # ---- 計測（2026-12-18）：外へのリンクに、行き先の種類（data-go）と置き場所（data-place・class）を付ける ----
 
 def _starts(t: str, url: str) -> list[str]:
