@@ -70,6 +70,37 @@ def _win_mark(row: dict) -> str | None:
     return None
 
 
+def quick_of(data: dict, g: dict, row: dict | None) -> dict | None:
+    """くじの結果が出る前に出す、Bリーグ公式の最終スコア（scraper/quick.py）。くじの結果が出たら使わない。"""
+    return None if row else (data.get("quick") or {}).get(g["gid"])
+
+
+def quick_short(q: dict) -> str:
+    return f"速報 {q['home_score']}-{q['away_score']}"
+
+
+def quick_line(g: dict, q: dict) -> str:
+    """試合ページの「結果」に出す速報の1行（勝ったチームと点差）。"""
+    d = q["home_score"] - q["away_score"]
+    return f"{quick_short(q)}（{g['home'] if d > 0 else g['away']}の{abs(d)}点差勝ち）"
+
+
+QUICK_NOTE = "Bリーグ公式の試合結果から。◎〇▲の当たり外れと払戻は、くじの正式な結果が出てから載せる。"
+
+
+def win_split(pred: dict, options: list[dict]) -> tuple[str, int, int] | None:
+    """◎の側が勝つ確率の内訳：（"home" か "away", 9点差以内の%, 10点差以上の%）。バスケだけ。
+    ◎は幅の広い「10〜14点差」になりやすく、点差の見込み（+3 など）と食い違って見えるので、カードに添える。"""
+    if is_soccer(pred) or len(pred.get("probs") or []) != len(options):
+        return None
+    side = next((o["side"] for o in options if o["no"] == pred["marks"]["◎"]), None)
+    if not side:
+        return None
+    mine = [o for o in options if o["side"] == side]
+    near = sum(pred["probs"][o["no"] - 1] for o in mine if o["hi"] is not None and o["hi"] <= 9)
+    return side, near, sum(pred["probs"][o["no"] - 1] for o in mine) - near
+
+
 def result_line(row: dict | None, deadline_passed: bool) -> str:
     """試合ページの「結果」の1行。購入・払戻は score.stake_return で出す。"""
     if not row:

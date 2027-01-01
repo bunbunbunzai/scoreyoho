@@ -1,7 +1,7 @@
 """データの読みもの（/data/ の下）：ホームはどれだけ有利か・引き分けの出方・払戻の傾向。
 
 どれも、公式に発表された今季の試合のスコアと、くじの結果（当たりの選択肢と払戻金）を、このサイトがまとめた数。
-試合ごとの払戻金の表は載せない（選択肢ごとの中央値・平均など、まとめた数だけ）。オッズ・投票率は使わない。
+試合ごとの払戻金の表は載せない（選択肢ごとの中央値・平均など、まとめた数だけ）。オッズ・試合ごとの投票率は載せない（投票は /data/votes/ で当たりの数だけを数える）。
 試合の少ない時期にも読まれる「ずっと使える」ページとして、毎日の結果で数字だけを入れ直す。
 ここは中身を作って返すだけ。ページの枠と書き出しは build.py がする。
 """
@@ -18,6 +18,7 @@ import form
 import sitekit
 import soccer
 import sform
+import vote_pages
 from teams import norm
 
 MIN_TEAM = 6      # チームごとの数を出すのに要る、ホーム・アウェイそれぞれの試合の数
@@ -51,7 +52,7 @@ def _tbl(head: list[str], rows: list[list[str]], cls: str = "stat") -> str:
 
 def _more() -> str:
     return ('<p class="more"><a href="/data/">点差とスコアの出方</a><a href="/data/home/">ホームの有利さ</a><a href="/data/draw/">引き分けの出方</a>'
-            '<a href="/data/payout/">払戻の傾向</a><a href="/review/">シーズンの振り返り</a></p>')
+            '<a href="/data/payout/">払戻の傾向</a><a href="/data/votes/">みんなの投票とAI</a><a href="/review/">シーズンの振り返り</a></p>')
 
 
 def _page(path: str, h1: str, lead: str, secs: str, title: str, desc: str, crumb: str) -> dict:
@@ -283,4 +284,4 @@ def payout_page(data: dict) -> dict:
 
 
 def pages(data: dict) -> list[dict]:
-    return [home_page(data), draw_page(data), payout_page(data)]
+    return [home_page(data), draw_page(data), payout_page(data), vote_pages.page(data, _page, _tbl)]

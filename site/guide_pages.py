@@ -50,7 +50,7 @@ def calendar_page(data: dict) -> dict:
             '<li><a href="/season/">順位予報</a>：残りの試合をくり返して出した、最終順位の確率。毎日更新。</li>'
             '<li><a href="/review/">シーズンの振り返り</a>：番狂わせや、予報の式で読みやすかったチーム。</li>'
             '<li><a href="/dream/">夢の対戦</a>：実際には組まれていない対戦を、予報の式でシミュレーション。</li>'
-            '<li><a href="/data/">点差とスコアの出方</a>・<a href="/data/payout/">払戻の傾向</a>：くじの選択肢ごとの数字。</li></ul></section>'
+            '<li><a href="/data/">点差とスコアの出方</a>・<a href="/data/payout/">払戻の傾向</a>：くじの選択肢ごとの数字。</li><li><a href="/data/votes/">みんなの投票とAI</a>：勝敗をよく当てているのはどちらか。</li></ul></section>'
             '<p class="note">日程は変わることがある。正式な日程は、各リーグの公式サイトと、くじの公式サイトで確かめてほしい。</p>'
             '<p class="more"><a href="/guide/">はじめての方へ</a><a href="/howto/">買い方</a><a href="/glossary/">用語集</a></p>')
     return {"path": "/calendar/", "title": f"WINNERはいつ買える？対象の試合がある時期（Jリーグ・Bリーグ・天皇杯）｜{config.SITE_NAME}",

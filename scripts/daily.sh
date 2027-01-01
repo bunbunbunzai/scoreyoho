@@ -9,7 +9,7 @@
 #   noon ：試合の一覧 → 今日のオッズ
 #   eve  ：試合の一覧 → 明日と今日のオッズ → Bリーグ公式の離脱の一覧（21時台の前日夜の予報で使う）
 #   night：くじの結果（2週分）→ Bリーグの結果 → 予報を締切の時点の内容にそろえる → 採点
-#   res  ：くじの結果（今週の分）→ 予報を締切の時点の内容にそろえる → 採点（試合のあとの結果の取得。
+#   res  ：Bリーグ公式の速報スコア（表示だけに使う。取れなくても失敗にしない）→ くじの結果（今週の分）→ 予報を締切の時点の内容にそろえる → 採点（試合のあとの結果の取得。
 #          scripts/watch_results.py が、試合が終わる見込みの時刻から10分おきに呼ぶ。Bリーグ公式の結果は night と morn に任せる）
 # 「そろえる」は、締切の後に書き換えた・消した・作った予報を見つけたら直して失敗にする（daily.yml が直したものを保存し、alert が知らせる）。
 # 途中で失敗しても残りは続け、1つでも失敗があれば最後に終了コード1（完了印は付かず、予備の回が取り直す）。
@@ -32,7 +32,8 @@ case "$PHASE" in
   eve)   run scraper/toto.py list; run scraper/toto.py odds --date "$NEXT"; run scraper/toto.py odds --date "$D"; run scraper/injury.py ;;
   night) run scraper/toto.py results --weeks 2; run scraper/bleague.py --league premier; run scraper/bleague.py --league one
          run scraper/validate.py --freeze --strict; run scraper/score.py ;;
-  res)   run scraper/toto.py results --weeks 1; run scraper/validate.py --freeze --strict; run scraper/score.py ;;
+  res)   python scraper/quick.py --date "$D" || echo "::warning::速報スコアを取れなかった（くじの結果は続けて取る）"
+         run scraper/toto.py results --weeks 1; run scraper/validate.py --freeze --strict; run scraper/score.py ;;
   *)     echo "::error::知らない回: $PHASE"; exit 1 ;;
 esac
 if [ "$rc" = 0 ] && [ "$watch" = 1 ]; then exit 3; fi

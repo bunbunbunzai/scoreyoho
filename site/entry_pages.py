@@ -884,7 +884,7 @@ def data_page(data: dict) -> dict:
             '予報がどのくらい当たっているかは<a href="/accuracy/">予報の確かさ</a>に載せている。</li>'
             '<li>チームごとの成績は<a href="/teams/">チームの一覧</a>から見られる。</li></ul></section>'
             '<section class="sec"><h2>ほかのデータの読みもの</h2><p class="more"><a href="/data/home/">ホームはどれだけ有利か</a>'
-            '<a href="/data/draw/">引き分けの出方</a><a href="/data/payout/">払戻の傾向</a><a href="/review/">シーズンの振り返り</a>'
+            '<a href="/data/draw/">引き分けの出方</a><a href="/data/payout/">払戻の傾向</a><a href="/data/votes/">みんなの投票とAI</a><a href="/review/">シーズンの振り返り</a>'
             '<a href="/season/">順位予報</a></p></section>')
     return {"path": "/data/", "title": f"点差とスコアの出方（今季のBリーグ・Jリーグ）｜{config.SITE_NAME}",
             "desc": "Bリーグの点差16通りとJリーグのスコア18通りが、今季の試合でそれぞれ何回出たかの集計。ホームの勝率、引き分けの割合、平均得点も載せている。",
