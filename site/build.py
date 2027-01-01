@@ -115,9 +115,21 @@ def _ga() -> str:
             f"gtag('js',new Date());gtag('config','{g}');</script>")
 
 
-def _adsense() -> str:
-    """Google AdSense のコード（AdSense の画面が出すものと同じ形）。番号が空なら入れない。"""
+_NOT_TEXT = re.compile(r"<(script|style|svg|template)\b.*?</\1>|<[^>]+>|\s+", re.S)
+
+
+def text_len(body: str) -> int:
+    """本文の字数（タグ・スクリプト・空白は数えない）。"""
+    return len(html.unescape(_NOT_TEXT.sub("", body)))
+
+
+def _adsense(path: str, body: str, noindex: bool = False) -> str:
+    """Google AdSense のコード（AdSense の画面が出すものと同じ形）。番号が空なら入れない。
+    Google は内容のほとんどないページに広告のコードを置かないよう求めているので、本文が config.ADSENSE_MIN_TEXT 字に
+    満たないページと、検索に出さないページ（404 など）には入れない。トップには、サイトの確認に使われるのでいつも入れる。"""
     if not config.ADSENSE_CLIENT:
+        return ""
+    if path != "/" and (noindex or text_len(body) < config.ADSENSE_MIN_TEXT):
         return ""
     return ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
             f'?client={esc(config.ADSENSE_CLIENT)}" crossorigin="anonymous"></script>')
@@ -260,7 +272,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
 <script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var m=(localStorage.getItem("sy-mth")||"").split(":");if(m[1]&&+m[0]===window.innerWidth)document.documentElement.style.setProperty("--mth",(+m[1]||0)+"px")}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
-<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{_adsense()}{lds}
+<script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{_adsense(path, body, noindex)}{lds}
 </head><body>
 <a class="skip" href="#main">本文へ</a>
 <header class="site-head"><div class="wrap head-in">
@@ -1552,6 +1564,7 @@ def about_body() -> str:
 
 
 def operator_body() -> str:
+    since = esc(sitekit.fmt_ymd(config.STATS_FROM))
     sister_name, sister_url = config.SISTER
     return f"""<h1>運営者情報</h1>{banner("about")}
 <table class="tbl info"><tbody>
@@ -1564,6 +1577,26 @@ def operator_body() -> str:
 <tr><th>姉妹サイト</th><td>{sitekit.out_link(sister_url, sister_name, "sister", "operator")}（AIによる競馬予想）</td></tr>
 <tr><th>お問い合わせ</th><td><a href="/contact/">お問い合わせ</a></td></tr>
 </tbody></table>
+<section class="sec"><h2>運営の方針</h2><ul>
+<li>くじの対象になったBリーグとサッカーの試合を、選ばずに全試合予報する。</li>
+<li>成績は{since}の試合から数え、外れた試合も消さずに<a href="/results/">予報の答え合わせ</a>に載せる。</li>
+<li>締切を過ぎてから予報を書き換えない。締切の後に変わった予報は、締切の時点の内容に戻してから公開し、採点する。</li>
+<li>「必ず当たる」「儲かる」といった書き方はしない。当たりにくいと見た試合は「見送り」と書く。</li>
+<li>広告のリンクには「PR」と書く。広告があってもなくても、予報と成績の中身は変えない（<a href="/privacy/">広告の扱い</a>）。</li>
+<li>このサイトは個人が運営している。くじを運営するJSC（日本スポーツ振興センター）、各リーグ、各クラブとは関係がない。</li></ul></section>
+<section class="sec"><h2>予報の作り方</h2><ol>
+<li>Bリーグの公式サイトと、くじの公式サイトから、試合の結果、公示された離脱の一覧、くじの対象の試合、締切を集める。ほかのメディアの記事やSNSは材料にしない。</li>
+<li>今季の結果から、式で両チームの強さを出し、バスケは点差、サッカーは得点の見込みを計算する。</li>
+<li>その見込みから、くじの選択肢（バスケは16通り、サッカーは18通り）それぞれの確率を計算し、高い順に◎〇▲を付ける。</li>
+<li>AI（Claude）が、数字と材料を読んで試合ごとの「見立て」を書く。リーグの違うチームが当たるサッカーのカップ戦だけは、AIが得点の見込みも調整する。</li>
+<li>試合が終わったら、くじの公式の結果と払戻金で採点する。</li></ol>
+<p>予報は前日の夜に出し、材料が変わった試合は当日の朝に見直す。見直した理由は試合ページの「予報の更新」に書く。式の中身と、これまでに式を変えた記録は<a href="/about/">予報の方法</a>に、確率が実際の結果と合っているかは<a href="/accuracy/">予報の確かさ</a>に載せている。</p></section>
+<section class="sec" id="teisei"><h2>訂正のしかた</h2><ul>
+<li>試合の結果、払戻金、チームの情報などの誤りは、<a href="/contact/">お問い合わせ</a>から知らせてほしい。公式の記録と見比べて、誤りなら直す。</li>
+<li>結果や払戻金を直したときは、的中率と回収率も計算し直す。</li>
+<li>外れた予報は誤りとして扱わない。締め切った予報の◎〇▲と確率は、あとから直さない。</li>
+<li>予報の式を変えたときは、変えた日と理由を<a href="/about/">予報の方法</a>に書く。前の式で出した予報は書き換えず、成績も式ごとに分けて載せる。</li>
+<li>予報と結果のデータを変えた履歴は、{sitekit.out_link(config.REPO, "GitHub", "github", "operator")}で誰でも見られる。</li></ul></section>
 <section class="sec"><h2>免責事項</h2><p>このサイトの予報と情報は、正確さや完全さを保証するものではない。この情報を使って生じた損害について、運営者は責任を負わない。</p></section>"""
 
 
@@ -1635,7 +1668,7 @@ def build_info_pages() -> None:
     write("/about/", page(f"予報の方法｜{name}", about_body(), "/about/",
                           desc="スコア予報の作り方。材料、AIが決めること、16通りの確率の出し方、◎〇▲と読みやすさ、予報を出す時刻、採点の決まり。",
                           crumbs=[("予報の方法", "/about/")]))
-    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者情報。サイトの内容、予報の作り方（式とAIの役割）、SNS、姉妹サイト、免責事項、お問い合わせ先。",
+    write("/operator/", page(f"運営者情報｜{name}", operator_body(), "/operator/", desc=f"{name}の運営者情報。運営の方針、予報の作り方（式とAIの役割）、誤りの訂正のしかた、免責事項、お問い合わせ先。",
                              crumbs=[("運営者情報", "/operator/")]))
     write("/privacy/", page(f"プライバシーポリシー｜{name}", privacy_body(), "/privacy/", desc=f"{name}のプライバシーポリシー。個人情報、アクセス解析（Cookie）、画面の設定の保存、広告（アフィリエイト）の扱い。",
                             crumbs=[("プライバシーポリシー", "/privacy/")]))

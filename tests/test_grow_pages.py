@@ -62,6 +62,8 @@ def test_week_page(site):
 def test_operator_page_says_how_forecasts_are_made(site):
     t = (site / "operator" / "index.html").read_text()
     assert "Jリーグ・Bリーグ" in t and "式で計算" in t
+    for h in ("運営の方針", "予報の作り方", "訂正のしかた", "免責事項"):
+        assert f"<h2>{h}</h2>" in t, h
 
 
 def test_new_pages_in_sitemap(site):
