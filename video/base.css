@@ -1,0 +1,55 @@
+
+@font-face { font-family: "NSJ"; src: url(NotoSansJP-Regular.otf); font-weight: 400; }
+@font-face { font-family: "NSJ"; src: url(NotoSansJP-Bold.otf); font-weight: 700; }
+html, body { margin: 0; padding: 0; width: 450px; height: 800px; overflow: hidden; background: #0b5cad; font-family: "NSJ", sans-serif; color: #14202e; }
+* { box-sizing: border-box; }
+h1, h2, p { margin: 0; }
+#stage { position: relative; width: 450px; height: 800px; overflow: hidden; }
+#bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0a4f9a 0%, #1f78cf 38%, #7fc0f2 78%, #d8ecfb 100%); }
+#iso { position: absolute; left: -100px; top: -100px; width: 700px; height: 1000px; background: url(bg-isobar.png) 0 0 / 420px; opacity: .12; }
+.wf { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
+/* 番組の枠 */
+#top { position: absolute; left: 14px; right: 14px; top: 42px; height: 38px; display: flex; align-items: center; justify-content: space-between; }
+#top .logo { background: #fff; border-radius: 8px; padding: 3px 10px 3px 6px; font-weight: 700; font-size: 17px; display: flex; align-items: center; box-shadow: 0 2px 6px rgba(10,30,60,.3); }
+#top .logo img { width: 24px; height: 24px; margin-right: 5px; }
+#top .logo b { color: #f26b1d; }
+#top .clk { background: rgba(20,32,46,.72); color: #fff; border-radius: 8px; padding: 4px 10px; font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+#top .clk b { color: #ffd84a; font-size: 16px; margin-left: 4px; }
+#tag { position: absolute; left: 0; top: 92px; height: 34px; padding: 0 18px 0 14px; background: #ffd84a; color: #14202e; font-weight: 700; font-size: 18px; line-height: 34px; border-radius: 0 17px 17px 0; box-shadow: 0 3px 8px rgba(10,30,60,.3); white-space: nowrap; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.pn { position: absolute; left: 14px; right: 14px; background: #fff; border-radius: 12px; box-shadow: 0 8px 22px rgba(10,30,60,.28); overflow: hidden; }
+.pn .ph { background: #14202e; color: #fff; font-weight: 700; font-size: 14px; padding: 5px 12px; display: flex; justify-content: space-between; }
+.pn .ph small { font-weight: 400; font-size: 11px; opacity: .85; align-self: center; }
+/* 字幕の帯とキャスター */
+#telop { position: absolute; left: 0; right: 0; top: 548px; height: 92px; }
+#telop .band { position: absolute; left: 92px; right: 12px; top: 8px; bottom: 6px; background: linear-gradient(180deg, rgba(13,33,64,.94), rgba(9,24,48,.94)); border-radius: 10px; border-left: 6px solid #ffd84a; box-shadow: 0 6px 16px rgba(5,20,45,.4); display: flex; align-items: center; padding: 0 12px; }
+#telop .tx { color: #fff; font-weight: 700; font-size: 19.5px; line-height: 1.42; letter-spacing: .01em; }
+#telop .tx em { font-style: normal; color: #ffd84a; }
+#telop .nm { position: absolute; z-index: 2; left: 104px; top: -7px; line-height: 18px; white-space: nowrap; background: #f26b1d; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 9px; }
+#caster { position: absolute; left: -6px; top: 532px; width: 112px; transform-origin: 50% 100%; }
+
+/* 1 はじまり */
+#s1 .sun { position: absolute; right: 26px; top: 108px; width: 96px; }
+#s1 .a { position: absolute; left: 28px; top: 142px; color: #fff; font-weight: 700; font-size: 26px; text-shadow: 0 2px 0 rgba(20,32,46,.35); }
+#s1 .b { position: absolute; left: 24px; top: 172px; color: #fff; font-weight: 700; font-size: 68px; letter-spacing: .02em; text-shadow: 0 4px 0 rgba(20,32,46,.35); white-space: nowrap; }
+#s1 .b i { font-style: normal; color: #ffd84a; }
+#s1 .pn { top: 282px; text-align: center; padding-bottom: 12px; }
+#s1 .vs { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 12px; }
+#s1 .team { font-size: 40px; font-weight: 700; } #s1 .team.h { color: #0b5cad; } #s1 .team.aw { color: #d9530a; }
+#s1 .tai { font-size: 18px; color: #5a6b7d; font-weight: 700; }
+#s1 .sub { font-size: 14px; font-weight: 700; color: #3b4a5c; margin-top: 2px; }
+#s1 .tw { position: absolute; left: 148px; top: 392px; width: 158px; }
+
+/* 4 シミュレーション */
+#s5 .simbox { top: 136px; background: #f6f8fb; padding: 0 0 6px; }
+#s5 .sb { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px 6px; font-weight: 700; }
+#s5 .sb .n { font-size: 17px; width: 74px; } #s5 .sb .h { color: #0b5cad; } #s5 .sb .aw { color: #d9530a; text-align: right; }
+#s5 .sb b { font-size: 48px; line-height: 1; width: 66px; text-align: center; font-variant-numeric: tabular-nums; display: inline-block; }
+#s5 .sb .md { text-align: center; font-size: 13px; color: #5a6b7d; width: 70px; } #s5 .sb .md i { display: block; font-style: normal; font-size: 20px; color: #14202e; font-variant-numeric: tabular-nums; line-height: 1.15; }
+#s5 .cw { padding: 0 6px; } #s5 canvas { display: block; width: 410px; height: 262px; border-radius: 6px; }
+#s5 .rd { display: flex; align-items: center; gap: 8px; padding: 8px 12px 2px; font-size: 11px; font-weight: 700; color: #3b4a5c; }
+#s5 .rd .trk { flex: 1; height: 8px; border-radius: 4px; background: #d9e2ec; position: relative; }
+#s5 .rd .trk i { position: absolute; left: 0; top: 0; bottom: 0; background: #0b5cad; border-radius: 4px; width: 0; }
+#s5 .rd .trk u { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 3px solid #f26b1d; left: 0; }
+#s5 .rd .ff { color: #f26b1d; width: 84px; text-align: right; white-space: nowrap; }
+
