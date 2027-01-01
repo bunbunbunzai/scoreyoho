@@ -1099,23 +1099,36 @@ def test_analytics_tag(site):
 
 
 def test_adsense_tag(site):
-    """Google AdSense：全ページの head にコードを1つ入れ、ads.txt を置き、プライバシーのページに使っていることを書く。空なら入れない。"""
+    """Google AdSense：中身のあるページの head にコードを1つ入れ、中身の少ないページと検索に出さないページには入れない。ads.txt を置き、プライバシーのページに使っていることを書く。空なら入れない。"""
     tag = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
            f'?client={config.ADSENSE_CLIENT}" crossorigin="anonymous"></script>')
     assert config.ADSENSE_CLIENT.startswith("ca-pub-")
     pages = [p for p in site.rglob("*.html") if "<head>" in p.read_text()]
     assert len(pages) > 10
+    with_tag = set()
     for p in pages:
         t = p.read_text()
-        assert t.count(tag) == 1 and t.index(tag) < t.index("</head>"), p
+        main = t[t.index("<main"):t.index("</main>")]
+        rel = "/" + str(p.relative_to(site)).removesuffix("index.html")
+        want = rel == "/" or (build.NOINDEX_META not in t and build.text_len(main) >= config.ADSENSE_MIN_TEXT)
+        assert t.count(tag) == int(want), rel
+        if want:
+            assert t.index(tag) < t.index("</head>"), rel
+            with_tag.add(rel)
+    assert {"/", "/about/", "/operator/", "/privacy/"} <= with_tag
+    assert not with_tag & {"/404.html", "/contact/", "/strategy/"}
     assert (site / "ads.txt").read_text() == f"google.com, {config.ADSENSE_CLIENT[3:]}, DIRECT, f08c47fec0942fa0\n"
     assert "Google AdSense" in (site / "privacy/index.html").read_text()
     old = config.ADSENSE_CLIENT
     try:
         config.ADSENSE_CLIENT = ""
-        assert build._adsense() == "" and "AdSense" not in build.privacy_body()
+        assert build._adsense("/", "あ" * 1000) == "" and "AdSense" not in build.privacy_body()
     finally:
         config.ADSENSE_CLIENT = old
+
+
+def test_text_len_counts_only_visible_text():
+    assert build.text_len('<p class="a">あ い</p>\n<script>var x=1;</script><svg><path d="M0"/></svg>&amp;う') == 4
 
 
 # ---- 計測（2026-12-18）：外へのリンクに、行き先の種類（data-go）と置き場所（data-place・class）を付ける ----
