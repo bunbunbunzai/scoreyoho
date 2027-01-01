@@ -4561,5 +4561,44 @@
   "state": "FINAL",
   "pref": "沖縄県",
   "arena": "沖アリ"
+ },
+ "506730": {
+  "key": "506730",
+  "league": "B.PREMIER",
+  "date": "20270101",
+  "tipoff": "17:05",
+  "home": "A東京",
+  "away": "群馬",
+  "home_score": 80,
+  "away_score": 84,
+  "state": "FINAL",
+  "pref": "東京都",
+  "arena": "トヨタA"
+ },
+ "506731": {
+  "key": "506731",
+  "league": "B.PREMIER",
+  "date": "20270101",
+  "tipoff": "15:05",
+  "home": "川崎",
+  "away": "秋田",
+  "home_score": 75,
+  "away_score": 72,
+  "state": "FINAL",
+  "pref": "神奈川県",
+  "arena": "とどろき"
+ },
+ "506732": {
+  "key": "506732",
+  "league": "B.PREMIER",
+  "date": "20270101",
+  "tipoff": "14:05",
+  "home": "神戸",
+  "away": "信州",
+  "home_score": 88,
+  "away_score": 98,
+  "state": "FINAL",
+  "pref": "兵庫県",
+  "arena": "Gアリ"
  }
 }
