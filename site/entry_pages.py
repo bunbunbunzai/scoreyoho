@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import html
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import config
 import forecast
@@ -484,6 +484,40 @@ def _schedule_rows(t: dict, data: dict) -> list[dict]:
     return sorted(rows, key=lambda r: (r["date"], r["tipoff"]))
 
 
+def _ics_text(v: str) -> str:
+    return str(v).replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+
+
+def team_ics(t: dict, data: dict) -> str:
+    """チームの試合日程をカレンダーのアプリに入れるためのファイル（iCalendar。/team/<鍵>/schedule.ics）。試合が無ければ空。
+    開始時刻が決まっていない試合は、その日の終日の予定にする。試合の長さは2時間と置く。"""
+    rows = _schedule_rows(t, data)
+    if not rows:
+        return ""
+    out = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{config.DOMAIN}//team schedule//JA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+           f"X-WR-CALNAME:{_ics_text(t['name'])}の試合日程（{config.SITE_NAME}）", "X-WR-TIMEZONE:Asia/Tokyo",
+           "BEGIN:VTIMEZONE", "TZID:Asia/Tokyo", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0900", "TZOFFSETTO:+0900",
+           "TZNAME:JST", "END:STANDARD", "END:VTIMEZONE"]
+    now = data["now"]
+    stamp = (now - (now.utcoffset() or timedelta(hours=9))).strftime("%Y%m%dT%H%M%SZ")     # DTSTAMP は世界標準時で書く決まり
+    for r in rows:
+        home, away = (t["name"], r["opp"]) if r["home"] else (r["opp"], t["name"])
+        url = f'{config.BASE_URL}/game/{r["gid"]}/' if r["gid"] else f'{config.BASE_URL}{t["path"]}'
+        out += ["BEGIN:VEVENT", f'UID:{r["date"]}-{t["key"]}-{"h" if r["home"] else "a"}@{config.DOMAIN}', f"DTSTAMP:{stamp}"]
+        if re.fullmatch(r"\d{1,2}:\d{2}", r["tipoff"] or ""):
+            start = datetime.strptime(r["date"] + r["tipoff"], "%Y%m%d%H:%M")
+            out += [f"DTSTART;TZID=Asia/Tokyo:{start:%Y%m%dT%H%M%S}", f"DTEND;TZID=Asia/Tokyo:{start + timedelta(hours=2):%Y%m%dT%H%M%S}"]
+        else:
+            day = datetime.strptime(r["date"], "%Y%m%d")
+            out += [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
+        out += [f"SUMMARY:{_ics_text(home)} vs {_ics_text(away)}（{_ics_text(r['league'])}）"]
+        if r["venue"]:
+            out.append(f"LOCATION:{_ics_text(r['venue'])}")
+        out += [f"URL:{url}", f"DESCRIPTION:予報と結果：{url}", "END:VEVENT"]
+    out.append("END:VCALENDAR")
+    return "\r\n".join(out) + "\r\n"
+
+
 SCHEDULE_OPEN = 10       # 試合日程の表で、はじめから見せておく試合の数（残りは「すべて見る」の中）
 
 
@@ -516,6 +550,9 @@ def _schedule_section(t: dict, data: dict) -> str:
         src = f'{sitekit.out_link(config.JLEAGUE_SCHEDULE_URL, "Jリーグ公式サイトの日程", "jleague", "team")}から（発表されている節まで）。'
     return (f'<section class="sec" id="schedule"><h2>{esc(t["name"])}の試合日程</h2>'
             f'<p>この先の{len(rows)}試合（{esc(last)}まで）。日付にリンクのある試合は、予報のページがある。</p>{table(head)}{more}'
+            f'<p class="sched-cal"><a href="webcal://{config.DOMAIN}{t["path"]}schedule.ics">カレンダーに入れる</a>'
+            f'<small>スマホやパソコンのカレンダーに、{esc(t["name"])}の試合日程が入り、変更も届く。'
+            f'<a href="{t["path"]}schedule.ics" download>ファイルで保存</a></small></p>'
             f'<p class="note">{src}日時・会場は変わることがある。</p></section>')
 
 

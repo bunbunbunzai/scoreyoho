@@ -225,7 +225,9 @@
     box.hidden = false;
     box.classList.toggle("is-empty", !mine.length);
     if (empty) empty.hidden = mine.length > 0;
-    if (!mine.length || !list) return;
+    // 枠の高さを覚えておき、次に開いたときは head の小さなスクリプトがはじめからその高さを取る（下がずれないように）
+    var keep = function (h) { try { if (h) localStorage.setItem("sy-mth", window.innerWidth + ":" + h); else localStorage.removeItem("sy-mth"); } catch (e) {} };
+    if (!mine.length || !list) { keep(0); document.documentElement.style.removeProperty("--mth"); return; }
     loadFeed().then(function (d) {
       while (list.firstChild) list.removeChild(list.firstChild);
       mine.slice(0, 6).forEach(function (x) {
@@ -239,6 +241,8 @@
         if (f.ls) card.appendChild(line("mt-last", "最新の結果", f.ls.u, f.ls.t));
         list.appendChild(card);
       });
+      document.documentElement.style.removeProperty("--mth");
+      keep(box.offsetHeight);
     });
   }
   var index = null;

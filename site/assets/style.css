@@ -34,6 +34,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 a { color: var(--sky); }
 a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #348fff; outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* スクリプトがあとから出す枠は、スクリプトが動く画面でははじめから場所を取る（出た瞬間に下がずれないように） */
+.js .myteams[hidden] { display: block !important; }
+.js .myteams { min-height: var(--mth, 0); }   /* 応援するチームを登録した人：前に出した高さをはじめから取る */
+.js .follow[hidden], .js .teambar[hidden], .js .bar[data-cardbar][hidden] { display: flex !important; }
+.js [data-team-jump] { display: none; }   /* スクリプトが動けば絞り込みに替わる */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrap { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
 main.wrap { max-width: 860px; padding-top: 24px; min-height: 60vh; }
@@ -146,6 +151,9 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1p
   .tbl.day tr { display: grid; grid-template-columns: 3.5em 1fr; border-bottom: 1px solid var(--mist); padding: 6px 0; }
   .tbl.day td { border: 0; padding: 2px 6px; }
   .tbl.day td:nth-child(n+3) { grid-column: 2; font-size: .85rem; }
+  .tbl.day.pv tr { grid-template-columns: 1fr; }   /* 先出し予報：1列目に時刻と対戦が入るので、1列に積む */
+  .tbl.day.pv td:first-child { font-weight: 700; }
+  .tbl.day.pv td:nth-child(n+3) { grid-column: 1; }
 }
 
 /* 結果 */
@@ -282,7 +290,7 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .vs-name[hidden] { display: none; }
 .vs-name label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
 .vs-name input { font: inherit; padding: 6px 8px; border: 1px solid var(--mist); border-radius: 6px; background: var(--card); color: var(--ink); }
-.vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: #fff; cursor: pointer; }
+.vs-name button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--sky); color: var(--card); cursor: pointer; }
 .vs-month { font-weight: 700; margin: 0 0 4px; }
 .vs-rules li { margin: 4px 0; }
 @media (max-width: 560px) {
@@ -328,8 +336,8 @@ a.nx-match:hover { text-decoration: underline; text-decoration-color: var(--mute
 .play-log li { flex: none; padding: 2px 0; border-bottom: 1px dotted var(--mist); }
 .play-ctrl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .play-ctrl button { font: inherit; font-size: .9rem; padding: 6px 12px; border: 1px solid var(--sky); border-radius: 6px; background: var(--card); color: var(--sky); cursor: pointer; }
-.play-ctrl button[data-act="start"] { background: var(--sky); color: #fff; }
-.play-ctrl button[aria-pressed="true"] { background: var(--sky); color: #fff; }
+.play-ctrl button[data-act="start"] { background: var(--sky); color: var(--card); }
+.play-ctrl button[aria-pressed="true"] { background: var(--sky); color: var(--card); }
 .play-end { background: var(--card); border: 1px solid var(--mist); border-left: 4px solid var(--sky); border-radius: 6px; padding: 8px 12px; margin-top: 6px; }
 .play-end p { margin: 2px 0; }
 .pe-score { font-weight: 700; }
@@ -868,6 +876,9 @@ div.tn-card:hover { border-color: var(--mist); }   /* 試合のページがま�
 .tbl.stand tr.me td { background: var(--soft); }
 .tbl .num { text-align: right; }
 @media (max-width: 560px) { .tbl.sched, .tbl.stand { font-size: .86rem; } .tbl.sched td small { display: block; margin-left: 0; } .tbl.sched th, .tbl.sched td, .tbl.stand th, .tbl.stand td { padding: 7px 5px; } }
+.sched-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 0; }
+.sched-cal > a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--sky); border-radius: 999px; background: var(--card); font-weight: 700; text-decoration: none; }
+.sched-cal small { color: var(--muted); font-size: .8rem; flex: 1; min-width: 14em; }
 .sched-more { margin-top: 8px; }
 .sched-more summary { cursor: pointer; color: var(--sky); font-weight: 700; padding: 8px 0; }
 .tn-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }

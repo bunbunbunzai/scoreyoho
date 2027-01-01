@@ -249,7 +249,7 @@ def page(title: str, body: str, path: str, desc: str = "", noindex: bool = False
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(config.SITE_NAME)}" href="/feed.xml">
-<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>document.documentElement.className+=" js";try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var m=(localStorage.getItem("sy-mth")||"").split(":");if(m[1]&&+m[0]===window.innerWidth)document.documentElement.style.setProperty("--mth",(+m[1]||0)+"px")}}catch(e){{}}</script>
 <link rel="stylesheet" href="/style.css?v={_ver('style.css')}">
 <script src="/app.js?v={_ver('app.js')}" defer></script>{_vs_script()}{_ga()}{lds}
 </head><body>
@@ -1296,7 +1296,7 @@ def hero(data: dict, who: str) -> str:
 
 
 # 応援するチーム（チームのページで登録したチーム）の次の試合と最新の結果。app.js が /myteam.json から作る。JavaScript が無ければ出ない
-MY_TEAMS = ('<section class="myteams" data-myteams hidden><h2>応援するチーム</h2><div class="mt-list" data-myteams-list></div>'
+MY_TEAMS = ('<section class="myteams is-empty" data-myteams hidden><h2>応援するチーム</h2><div class="mt-list" data-myteams-list></div>'
             '<p class="mt-empty" data-myteams-empty>応援するチームを登録すると、次の試合の予報と最新の結果がここに出ます。'
             '<a href="/teams/">チームを選ぶ</a></p></section>')
 
@@ -1973,6 +1973,12 @@ def build_search(data: dict) -> None:
         items.append({"t": t["full"] or t["name"], "s": f'{t["league"]}のチーム' + (f"　{nx}" if nx else ""), "u": t["path"],
                       "k": t["name"] + (" サッカー" if t["sport"] == "soccer" else " バスケ")})
     (OUT / "search.json").write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for t in entry_pages.teams(data):
+        ics = entry_pages.team_ics(t, data)
+        if ics:
+            d = OUT / t["path"].strip("/")
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "schedule.ics").write_text(ics, encoding="utf-8", newline="")
     (OUT / "myteam.json").write_text(json.dumps(entry_pages.team_feed(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 

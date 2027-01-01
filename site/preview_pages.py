@@ -125,7 +125,7 @@ def page(data: dict, team_path=None) -> dict:
         sec = rs[0].get("section", "")
         rows = "".join(_row(x, data, team_path) for x in rs)
         secs.append(f'<section class="sec"><h2>{esc(sitekit.fmt_md(d))} {esc(lg)} {esc(sec)}</h2>'
-                    '<div class="scroll"><table class="tbl day"><thead><tr><th>対戦</th><th>勝つ確率（式の数）</th><th>くじ</th></tr></thead>'
+                    '<div class="scroll"><table class="tbl day pv"><thead><tr><th>対戦</th><th>勝つ確率（式の数）</th><th>くじ</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div></section>')
     none = ('<section class="sec"><p>日程の分かっている、これからの試合は無い。新しいシーズンの日程が発表されたら、その日のうちにここに出す。'
             '発表済みのくじの対象の試合は<a href="/">今日の予報</a>から。</p></section>')
