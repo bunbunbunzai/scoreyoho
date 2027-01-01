@@ -43,7 +43,9 @@ def _collect(games, rows, results=None, have=None, ok=True, now=NOW):
 def test_quick_takes_only_final_scores_of_the_right_day():
     new, asked = _collect({"a": _g()}, [_b()])
     assert asked == ["premier"] and new["a"]["home_score"] == 84 and new["a"]["away_score"] == 81
-    assert _collect({"a": _g()}, [_b(state="4Q")])[0] == {}            # 試合中
+    assert _collect({"a": _g()}, [_b(state="試合終了")])[0]["a"]["home_score"] == 84    # 試合の直後は FINAL でなく「試合終了」
+    for s in ("4Q", ""):
+        assert _collect({"a": _g()}, [_b(state=s)])[0] == {}           # 試合中
     assert _collect({"a": _g()}, [_b(h=None, a=None)])[0] == {}
     assert _collect({"a": _g()}, [_b()], ok=False)[0] == {}            # 別の日の一覧かもしれない
     assert _collect({"a": _g()}, [_b(home="長崎")])[0] == {}
